@@ -1,0 +1,80 @@
+id: squares
+title: Squares and square roots
+summary: Why a square is never negative
+minutes: 6
+
+== read
+title: What a square is
+The square of a number is the number times itself: $3^2 = 3 \times 3 = 9$.
+
+The little 2 is called an *exponent*. It says how many copies of the number you multiply.
+
+== number
+q: Compute $7^2$.
+answer: 49
+why: $7^2 = 7 \times 7 = 49$.
+
+== read
+title: Squares are never negative
+Because of the sign rules, a negative number times itself is positive:
+$$(-3)^2 = (-3) \times (-3) = 9$$
+So a square is always positive or zero. This single fact is the reason regression squares its errors: positive and negative errors can no longer cancel each other out.
+
+== choice
+q: What is $(-5)^2$?
+- [ ] $-25$
+- [x] $25$
+- [ ] $-10$
+- [ ] $10$
+hint: $(-5)^2$ means $(-5) \times (-5)$.
+why: Same signs give a positive result: $(-5) \times (-5) = 25$.
+
+== read
+title: Careful with the parentheses
+$-3^2$ and $(-3)^2$ are not the same thing!
+- $(-3)^2 = 9$: you square $-3$.
+- $-3^2 = -(3^2) = -9$: powers come before the minus sign.
+
+When you square a negative number, always write the parentheses.
+
+== choice
+q: Which one is equal to $-9$?
+- [x] $-3^2$
+- [ ] $(-3)^2$
+- [ ] $3^2$
+hint: Powers are computed before the minus sign in front.
+why: $-3^2 = -(3 \times 3) = -9$, while $(-3)^2 = 9$.
+
+== read
+title: Square roots undo squares
+The square root $\sqrt{x}$ is the positive number whose square is $x$: $\sqrt{9} = 3$ because $3^2 = 9$.
+
+You will meet square roots when we turn a *variance* back into a *standard deviation*: $\sigma = \sqrt{\text{variance}}$.
+
+== number
+q: Compute $\sqrt{16} + \sqrt{25}$.
+answer: 9
+hint: $\sqrt{16} = 4$ because $4^2 = 16$.
+why: $\sqrt{16} = 4$ and $\sqrt{25} = 5$, so the sum is $9$.
+
+== read
+title: Big errors cost much more
+Look at how fast squares grow:
+- an error of $1$ costs $1^2 = 1$,
+- an error of $2$ costs $4$,
+- an error of $10$ costs $100$.
+
+Squaring *punishes big errors heavily*. Keep this in mind: it explains why a single strange point can pull a regression line towards it.
+
+== number
+q: An error of $3$ and an error of $-4$: what is the sum of their squares?
+answer: 25
+hint: Square each one first: $3^2$ and $(-4)^2$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+
+== write
+q: The errors of a line on four points are $2, -1, -1, 0$. Compute their sum, then the sum of their squares. Which one says that the line is not perfect?
+solution:
+- Sum: $2 - 1 - 1 + 0 = 0$. The errors cancel out!
+- Sum of squares: $4 + 1 + 1 + 0 = 6$.
+- Only the sum of squares shows that the line makes mistakes. That is why we square.

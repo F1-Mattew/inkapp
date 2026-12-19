@@ -1,0 +1,82 @@
+# Math Workbook for Kobo
+
+A maths exercise book for Kobo e-readers, written in native C. Short lessons, instant feedback and spaced review, with **scratch paper for the Kobo stylus right under every question**. You no longer have to hide the exercise to find room to write.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="30%" alt="Home screen">
+  <img src="docs/screenshots/ink.png" width="30%" alt="A question with handwritten scratch work">
+  <img src="docs/screenshots/figure.png" width="30%" alt="An explanation card with a plot">
+</p>
+
+The first course, **From Zero to Linear Regression**, starts with sign rules and goes step by step through squares, Σ notation, derivatives, least squares, variance and covariance, up to a full regression done by hand. It has 19 lessons and 175 cards and exercises.
+
+## What it does
+
+- **The question stays on screen.** It sits in a panel at the top, and the rest of the screen is dot-grid paper. You can fold the question to one line to get even more room.
+- **A real notebook.** It has a pressure-sensitive pen in three widths, an eraser (the tool, or the stylus eraser), undo and redo, clear page, and up to 20 pages per exercise. Your work is saved for each exercise.
+- **Learning by doing**, with mechanics from apps that work well (see [docs/pedagogy.md](docs/pedagogy.md)):
+  - bite-sized lessons that alternate explanations and practice,
+  - worked examples revealed one step at a time,
+  - immediate feedback, a ladder of hints, and a second chance before the answer is shown,
+  - stars for each lesson, and a daily streak,
+  - spaced review (Leitner boxes): mistakes come back tomorrow, and correct answers come back later and later.
+- **Exercise types:** multiple choice, numeric answers on a big keypad (`7/2`, `3,5` and `-0.4` all work), and "work it out on paper, then compare with the solution" for derivations.
+- **Proper maths typesetting.** A built-in TeX-like engine renders fractions, sums, roots, hats and bars. Small plots show curves, tangents, scatter plots, regression lines and residuals.
+- **Made for e-ink.** It is black and white, has no animations, and uses large tap targets. It refreshes only the pixels that changed, with a clean full refresh from time to time to remove ghosting.
+- **Runs on top of the Kobo interface.** It saves what Nickel shows, takes over the screen and touch input, and puts everything back when you quit. Nickel never restarts.
+
+## Adding courses
+
+Courses are plain text files. You don't need to write any code to add one:
+
+```
+== number
+q: Solve $-4(7 - 2a) = 0$.
+answer: 7/2
+hint: The factor $-4$ is not zero, so the bracket must be.
+why: $7 - 2a = 0$ gives $a = 3.5$.
+```
+
+See [docs/content-format.md](docs/content-format.md). `make check` validates every file and reports errors as `file:line: message`.
+
+## Building
+
+```sh
+git clone --recursive https://github.com/F1-Mattew/math_kobo_app.git
+cd math_kobo_app
+make test        # unit tests, content check, simulator tour (desktop, no Kobo needed)
+make kobo        # cross-compile for Kobo with Zig
+make package     # build/kobo/mathbook/, ready to copy to the device
+```
+
+For details, see [docs/building.md](docs/building.md) and [docs/installing.md](docs/installing.md).
+
+## Supported devices
+
+The app is developed for the **Kobo Libra Colour** (1264×1680, 300 dpi, Kobo Stylus 2). The screen size, rotation and touch quirks come from FBInk, so other recent Kobo models should work. On devices without a stylus (for example the Clara Colour), you write with your finger.
+
+## Project layout
+
+```
+src/core      utilities, UTF-8, expression evaluator
+src/gfx       canvas, fonts, TeX-like formula engine, rich text
+src/ink       strokes, eraser, undo/redo, ink files
+src/content   course and lesson parser
+src/learn     progress, stars, spaced review
+src/ui        e-ink widget kit
+src/app       screens (home, course, lesson, summary)
+src/platform  kobo/ (FBInk + evdev) and sim/ (headless simulator)
+content/      courses (plain text)
+docs/         documentation
+tests/        unit tests and simulator scripts
+```
+
+The design is explained in [docs/architecture.md](docs/architecture.md).
+
+## Contributing
+
+Contributions are welcome, especially new courses. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## License
+
+GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [assets/fonts/LICENSES.md](assets/fonts/LICENSES.md).

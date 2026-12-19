@@ -1,0 +1,35 @@
+# The course outline: units and lessons, in order.
+id: road-to-regression
+title: From Zero to Linear Regression
+subtitle: The maths behind "the line that best fits the points", step by step
+
+unit: 1. Warm-up: the algebra you need
+lesson: 01-signs.lesson
+lesson: 02-squares.lesson
+lesson: 03-expanding.lesson
+lesson: 04-equations.lesson
+
+unit: 2. Reading formulas
+lesson: 05-sigma.lesson
+lesson: 06-mean.lesson
+lesson: 07-lines.lesson
+
+unit: 3. Derivatives from scratch
+lesson: 08-slope-of-a-curve.lesson
+lesson: 09-derivative-rules.lesson
+lesson: 10-square-of-a-block.lesson
+lesson: 11-finding-a-minimum.lesson
+
+unit: 4. Measuring the error
+lesson: 12-residuals.lesson
+lesson: 13-least-squares.lesson
+
+unit: 5. Spread and moving together
+lesson: 14-expectation.lesson
+lesson: 15-variance.lesson
+lesson: 16-covariance.lesson
+
+unit: 6. Your first regression by hand
+lesson: 17-regression-by-hand.lesson
+lesson: 18-r-squared.lesson
+lesson: 19-prediction.lesson

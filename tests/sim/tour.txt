@@ -1,0 +1,45 @@
+# A guided tour through the app, used by `make test` and `make screenshots`.
+# Coordinates are for the Kobo Libra Colour screen (1264x1680).
+shot 01-home
+# open the course
+tap 600 1000
+shot 02-course
+tap 60 60
+# start the first lesson
+tap 280 520
+shot 03-read-card
+tap 1080 1610
+tap 1080 1610
+# a multiple-choice question: first a wrong answer, then the right one
+tap 300 280
+shot 04-choice-wrong
+tap 300 407
+shot 05-choice-right
+tap 1080 1610
+# a number question: open the keypad, type -18, check
+tap 1080 1610
+tap 1100 1300
+tap 160 1300
+tap 476 1000
+shot 06-keypad
+tap 1100 1450
+shot 07-number-right
+# scratch work with the stylus, then erase one stroke and undo
+pen 150 700 200 760 260 700 320 780 380 720
+pen 500 760 640 760
+pen 700 700 760 820
+shot 08-ink
+erase 560 740 600 780
+shot 09-erased
+tap 270 1610
+shot 10-undo
+# fold the question away
+tap 1200 50
+shot 11-folded
+tap 1200 50
+tap 1080 1610
+tap 1080 1610
+tap 1080 1610
+tap 1080 1610
+shot 12-steps
+power

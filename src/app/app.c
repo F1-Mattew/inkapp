@@ -1,0 +1,191 @@
+/* app.c - app core: event loop, screen dispatch and e-ink refresh policy. */
+#include "app.h"
+#include "strings.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+/* Every N screen changes, do one flashing refresh to clear ghosting. */
+#define FULL_REFRESH_EVERY 8
+
+void app_present_rect(App *a, Rect r, RefreshMode mode)
+{
+	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
+	if (rect_empty(r)) return;
+	platform_present(a->canvas, r, mode);
+	canvas_copy_rect(a->shown, a->canvas, r);
+}
+
+static void render(App *a)
+{
+	ui_begin(&a->ui);
+	canvas_reset_clip(a->canvas);
+	canvas_clear(a->canvas, GRAY_WHITE);
+	switch (a->screen) {
+	case SCR_HOME: home_render(a); break;
+	case SCR_COURSE: course_render(a); break;
+	case SCR_LESSON: lesson_render(a); break;
+	case SCR_SUMMARY: summary_render(a); break;
+	}
+	canvas_reset_clip(a->canvas);
+}
+
+/* Find the bounding columns of changes in rows [y0, y1). */
+static Rect changed_cols(App *a, int y0, int y1)
+{
+	int w = a->canvas->w, x0 = w, x1 = -1;
+	for (int y = y0; y < y1; y++) {
+		const uint8_t *p = a->canvas->px + (size_t) y * w, *q = a->shown->px + (size_t) y * w;
+		if (!memcmp(p, q, (size_t) w)) continue;
+		int l = 0, r = w - 1;
+		while (l < x0 && p[l] == q[l]) l++;
+		while (r > x1 && p[r] == q[r]) r--;
+		x0 = MB_MIN(x0, l);
+		x1 = MB_MAX(x1, r);
+	}
+	return x1 < 0 ? rect_make(0, 0, 0, 0) : rect_make(x0, y0, x1 - x0 + 1, y1 - y0);
+}
+
+/*
+ * Redraw the current screen and send only what changed. Changed rows are
+ * grouped in bands so that, e.g., a new button at the bottom and a new
+ * line at the top do not cause a refresh of everything in between.
+ */
+void app_refresh(App *a, RefreshMode mode)
+{
+	render(a);
+	if (a->want_full) {
+		mode         = REFRESH_FULL;
+		a->want_full = false;
+	}
+	if (mode == REFRESH_FULL) {
+		app_present_rect(a, rect_make(0, 0, a->canvas->w, a->canvas->h), REFRESH_FULL);
+		return;
+	}
+	int w = a->canvas->w, h = a->canvas->h;
+	int gap_limit = dp(&a->ui, 60);
+	int band_start = -1, last_changed = -1;
+	for (int y = 0; y <= h; y++) {
+		bool changed = y < h && memcmp(a->canvas->px + (size_t) y * w, a->shown->px + (size_t) y * w, (size_t) w) != 0;
+		if (changed) {
+			if (band_start < 0) band_start = y;
+			last_changed = y;
+		} else if (band_start >= 0 && (y == h || y - last_changed > gap_limit)) {
+			Rect r = changed_cols(a, band_start, last_changed + 1);
+			app_present_rect(a, r, mode);
+			band_start = -1;
+		}
+	}
+}
+
+void app_navigated(App *a)
+{
+	a->ui.pressed = 0;
+	if (++a->nav_count >= FULL_REFRESH_EVERY) {
+		a->nav_count = 0;
+		a->want_full = true;
+	}
+}
+
+void app_go(App *a, ScreenId s)
+{
+	a->screen    = s;
+	a->list_page = 0;
+	app_navigated(a);
+}
+
+void app_save(App *a)
+{
+	if (a->screen == SCR_LESSON && a->run.ink && a->run.ink->dirty && a->run.ink_path) {
+		if (ink_save(a->run.ink, a->run.ink_path)) a->run.ink->dirty = false;
+	}
+	progress_save(a->prog);
+}
+
+void draw_top_bar(App *a, const char *title, bool back, bool close)
+{
+	UI  *ui = &a->ui;
+	int  W  = a->canvas->w;
+	int  h  = dp(ui, 120);
+	if (back) ui_icon_button(ui, ID_BACK, rect_make(0, 0, h, h), ICON_BACK, false, true);
+	if (close) ui_icon_button(ui, ID_CLOSE, rect_make(W - h, 0, h, h), ICON_CLOSE, false, true);
+	int   px  = dp(ui, FS_LABEL);
+	int   x0  = back ? h : dp(ui, 50);
+	int   x1  = close ? W - h : W - dp(ui, 50);
+	char *t   = text_ellipsize(FONT_SANS_BOLD, px, title, x1 - x0);
+	draw_text(a->canvas, FONT_SANS_BOLD, px, (float) x0, (h + px * 7 / 10) / 2, t, GRAY_BLACK);
+	free(t);
+	canvas_hline(a->canvas, 0, W, h - 1, dp(ui, 2), GRAY_LIGHT);
+}
+
+/* ---- event loop ---------------------------------------------------------------- */
+
+static void tap(App *a, int id)
+{
+	switch (a->screen) {
+	case SCR_HOME: home_tap(a, id); break;
+	case SCR_COURSE: course_tap(a, id); break;
+	case SCR_LESSON: lesson_tap(a, id); break;
+	case SCR_SUMMARY: summary_tap(a, id); break;
+	}
+}
+
+static void key(App *a, EventType k)
+{
+	if (a->screen == SCR_LESSON) {
+		lesson_key(a, k);
+		return;
+	}
+	/* elsewhere, the page buttons flip list pages or trigger the main action */
+	if (a->screen == SCR_COURSE) course_tap(a, k == EV_KEY_NEXT ? ID_LIST_NEXT : ID_LIST_PREV);
+	else if (a->screen == SCR_SUMMARY && k == EV_KEY_NEXT) summary_tap(a, ID_CONTINUE);
+	else if (a->screen == SCR_HOME && k == EV_KEY_NEXT) home_tap(a, ID_RESUME);
+}
+
+void app_run(App *a)
+{
+	int pressed_id = 0;
+	a->want_full   = true;
+	app_refresh(a, REFRESH_FULL);
+	while (!a->quit) {
+		Event ev;
+		int   timeout = (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) ? 30 : -1;
+		if (!platform_wait_event(&ev, timeout)) {
+			/* idle: flush pending ink */
+			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);
+			continue;
+		}
+		if (ev.type == EV_PEN_DOWN || ev.type == EV_PEN_MOVE) a->stylus_seen = true;
+		if (a->screen == SCR_LESSON && lesson_ink_event(a, &ev)) continue;
+
+		switch (ev.type) {
+		case EV_PEN_DOWN:
+		case EV_TOUCH_DOWN:
+			pressed_id = ui_hit_test(&a->ui, ev.x, ev.y);
+			if (pressed_id) {
+				a->ui.pressed = pressed_id;
+				app_refresh(a, REFRESH_FAST); /* instant feedback: the button inverts */
+			}
+			break;
+		case EV_PEN_UP:
+		case EV_TOUCH_UP: {
+			int id        = pressed_id;
+			pressed_id    = 0;
+			a->ui.pressed = 0;
+			if (id && ev.x >= 0 && ui_hit_test(&a->ui, ev.x, ev.y) == id) tap(a, id);
+			if (!a->quit) app_refresh(a, REFRESH_UI);
+			break;
+		}
+		case EV_KEY_NEXT:
+		case EV_KEY_PREV:
+			key(a, ev.type);
+			app_refresh(a, REFRESH_UI);
+			break;
+		case EV_KEY_POWER:
+		case EV_QUIT: a->quit = true; break;
+		default: break;
+		}
+	}
+	if (a->screen == SCR_LESSON) lesson_leave(a);
+	app_save(a);
+}

@@ -1,0 +1,501 @@
+/*
+ * kobo.c - the Kobo implementation of platform.h.
+ *
+ * Screen: FBInk (https://github.com/NiLuJe/FBInk). The app runs on top of
+ * the stock Kobo interface (Nickel) without stopping it: we save the
+ * framebuffer at start and restore it when we quit.
+ *
+ * Input: raw evdev. Touch/stylus and button devices are grabbed
+ * (EVIOCGRAB) so that Nickel does not react to taps meant for us.
+ *
+ * Safety nets:
+ *   - a watchdog quits if the main loop stops responding for 30 s,
+ *   - if the device went to sleep behind our back (Nickel's auto-sleep),
+ *     we notice the clock jump and quit, saving everything first.
+ */
+#include "../platform.h"
+
+#include "fbink.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/input.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <time.h>
+#include <unistd.h>
+
+/* Our own input_event: the kernel's native layout on this device. Avoids any
+ * mismatch with 64-bit time_t in the C library headers. */
+typedef struct {
+	unsigned long sec, usec;
+	uint16_t      type, code;
+	int32_t       value;
+} RawEvent;
+
+#define MAX_SLOTS 10
+#define MAX_DEVS 8
+
+typedef struct {
+	int  id; /* tracking id, -1 = no contact */
+	int  x, y, pressure, tool;
+} Slot;
+
+typedef struct {
+	int  fd;
+	bool is_touch;
+	int  xmin, xmax, ymin, ymax, pmax;
+	int  cur_slot;
+	Slot slots[MAX_SLOTS];
+	/* single-touch/wacom style stylus reporting */
+	bool st_pen_protocol; /* this device reports the stylus with BTN_TOOL_PEN */
+	bool st_tool_pen, st_tool_rubber, st_touch;
+	int  st_x, st_y, st_p;
+} Dev;
+
+static int         g_fbfd = -1;
+static FBInkConfig g_cfg;
+static FBInkState  g_state;
+static FBInkDump   g_dump;
+static bool        g_have_dump;
+static Dev         g_devs[MAX_DEVS];
+static int         g_ndevs;
+static uint8_t    *g_tmp;
+static size_t      g_tmp_cap;
+static volatile sig_atomic_t g_quit;
+static int         g_w, g_h;
+static uint8_t     g_canon_rota;
+
+/* pointer state */
+static bool     g_pen_down, g_finger_down, g_eraser_button;
+static int      g_finger_slot = -1, g_finger_dev = -1;
+static uint32_t g_last_pen_ms;
+static int      g_last_x, g_last_y;
+
+/* event queue */
+static Event g_q[256];
+static int   g_qh, g_qt;
+
+/* sleep detection */
+static long long g_sleep_offset_ms;
+
+static void push(Event e)
+{
+	e.time = time_ms();
+	if (g_qt - g_qh >= 256) return; /* drop on overflow: never block input */
+	g_q[g_qt++ % 256] = e;
+}
+
+static void on_signal(int sig)
+{
+	(void) sig;
+	g_quit = 1;
+}
+
+static void on_watchdog(int sig)
+{
+	(void) sig;
+	/* The main loop is stuck. Exiting releases the input grabs, so the Kobo stays usable. */
+	static const char msg[] = "[mathbook] watchdog: main loop stuck, exiting\n";
+	if (write(2, msg, sizeof msg - 1) < 0) { /* nothing we can do */ }
+	_exit(3);
+}
+
+static long long clock_ms(clockid_t id)
+{
+	struct timespec ts;
+	clock_gettime(id, &ts);
+	return (long long) ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static bool test_bit(const unsigned long *bits, int bit)
+{
+	return (bits[bit / (8 * sizeof(long))] >> (bit % (8 * sizeof(long)))) & 1;
+}
+
+static void open_inputs(void)
+{
+	for (int i = 0; i < 32 && g_ndevs < MAX_DEVS; i++) {
+		char path[64];
+		snprintf(path, sizeof path, "/dev/input/event%d", i);
+		int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+		if (fd < 0) continue;
+		unsigned long evbits[(EV_MAX + 8 * sizeof(long)) / (8 * sizeof(long))]   = { 0 };
+		unsigned long absbits[(ABS_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+		unsigned long keybits[(KEY_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+		char          name[128] = "?";
+		ioctl(fd, EVIOCGNAME(sizeof name), name);
+		ioctl(fd, EVIOCGBIT(0, sizeof evbits), evbits);
+		if (test_bit(evbits, EV_ABS)) ioctl(fd, EVIOCGBIT(EV_ABS, sizeof absbits), absbits);
+		if (test_bit(evbits, EV_KEY)) ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keybits), keybits);
+		bool touch = test_bit(evbits, EV_ABS) && (test_bit(absbits, ABS_MT_POSITION_X) || test_bit(absbits, ABS_X));
+		bool keys  = test_bit(evbits, EV_KEY) && (test_bit(keybits, KEY_POWER) || test_bit(keybits, 193) ||
+		                                         test_bit(keybits, 194) || test_bit(keybits, KEY_PAGEUP) ||
+		                                         test_bit(keybits, KEY_PAGEDOWN));
+		if (!touch && !keys) {
+			close(fd);
+			continue;
+		}
+		Dev *d = &g_devs[g_ndevs++];
+		memset(d, 0, sizeof *d);
+		d->fd       = fd;
+		d->is_touch = touch;
+		for (int s = 0; s < MAX_SLOTS; s++) d->slots[s].id = -1;
+		if (touch) {
+			struct input_absinfo ai;
+			int ax = test_bit(absbits, ABS_MT_POSITION_X) ? ABS_MT_POSITION_X : ABS_X;
+			int ay = test_bit(absbits, ABS_MT_POSITION_Y) ? ABS_MT_POSITION_Y : ABS_Y;
+			if (ioctl(fd, EVIOCGABS(ax), &ai) == 0) {
+				d->xmin = ai.minimum;
+				d->xmax = ai.maximum;
+			}
+			if (ioctl(fd, EVIOCGABS(ay), &ai) == 0) {
+				d->ymin = ai.minimum;
+				d->ymax = ai.maximum;
+			}
+			int ap = test_bit(absbits, ABS_MT_PRESSURE) ? ABS_MT_PRESSURE : ABS_PRESSURE;
+			if (ioctl(fd, EVIOCGABS(ap), &ai) == 0) d->pmax = ai.maximum;
+		}
+		if (ioctl(fd, EVIOCGRAB, 1) != 0) LOG_WARN("could not grab %s", path);
+		LOG_INFO("input %s \"%s\": %s%s x=[%d,%d] y=[%d,%d] p=%d", path, name, touch ? "touch " : "", keys ? "keys" : "",
+		         d->xmin, d->xmax, d->ymin, d->ymax, d->pmax);
+	}
+}
+
+/* Raw panel coordinates -> portrait screen pixels. */
+static void map_point(const Dev *d, int rx, int ry, int *ox, int *oy)
+{
+	int x = rx - d->xmin, y = ry - d->ymin;
+	int xr = d->xmax - d->xmin, yr = d->ymax - d->ymin;
+	if (g_state.touch_swap_axes) {
+		int t = x;
+		x     = y;
+		y     = t;
+		t     = xr;
+		xr    = yr;
+		yr    = t;
+	}
+	if (g_state.touch_mirror_x) x = xr - x;
+	if (g_state.touch_mirror_y) y = yr - y;
+	/* canonical portrait size */
+	int cw = (g_canon_rota & 1) ? g_h : g_w;
+	int ch = (g_canon_rota & 1) ? g_w : g_h;
+	int px = xr > 0 ? (int) ((long long) x * (cw - 1) / xr) : x;
+	int py = yr > 0 ? (int) ((long long) y * (ch - 1) / yr) : y;
+	/* follow the current screen rotation */
+	switch (g_canon_rota) {
+	case FB_ROTATE_UR: *ox = px; *oy = py; break;
+	case FB_ROTATE_UD: *ox = cw - 1 - px; *oy = ch - 1 - py; break;
+	case FB_ROTATE_CW: *ox = ch - 1 - py; *oy = px; break;
+	default: /* CCW */ *ox = py; *oy = cw - 1 - px; break;
+	}
+	*ox = MB_CLAMP(*ox, 0, g_w - 1);
+	*oy = MB_CLAMP(*oy, 0, g_h - 1);
+}
+
+/* Tool types reported by Elan panels in ABS_MT_TOOL_TYPE. */
+enum { TOOL_FINGER = 0, TOOL_PEN = 1, TOOL_ERASER = 2 };
+
+static int scale_pressure(const Dev *d, int p)
+{
+	if (d->pmax <= 0) return 160;
+	return MB_CLAMP(p * 255 / d->pmax, 0, 255);
+}
+
+static void emit_pen(EventType t, int x, int y, int p, bool eraser)
+{
+	Event e = { .type = t, .x = x, .y = y, .pressure = p, .tool = eraser ? PEN_ERASER : PEN_TIP };
+	push(e);
+	g_last_pen_ms = time_ms();
+}
+
+/* Turn the multitouch state of a device into app events after a SYN_REPORT. */
+static void sync_device(Dev *d, int dev_index)
+{
+	/* 1. stylus via single-touch reporting (BTN_TOOL_PEN + BTN_TOUCH), as on Wacom-style digitizers */
+	if (d->st_pen_protocol) {
+		bool in_range = d->st_tool_pen || d->st_tool_rubber;
+		bool contact  = in_range && d->st_touch;
+		bool eraser   = d->st_tool_rubber || g_eraser_button;
+		int  x, y;
+		map_point(d, d->st_x, d->st_y, &x, &y);
+		if (contact && !g_pen_down) {
+			g_pen_down = true;
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, d->st_p), eraser);
+		} else if (contact && (x != g_last_x || y != g_last_y)) {
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, d->st_p), eraser);
+		} else if (!contact && g_pen_down) {
+			g_pen_down = false;
+			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, eraser);
+		}
+		if (contact) {
+			g_last_x = x;
+			g_last_y = y;
+		}
+		if (in_range || contact) return; /* hovering pen: ignore fingers (palm rejection) */
+	}
+
+	/* 2. multitouch slots */
+	int pen_slot = -1;
+	for (int s = 0; s < MAX_SLOTS; s++)
+		if (d->slots[s].id >= 0 && d->slots[s].tool != TOOL_FINGER) pen_slot = s;
+
+	if (pen_slot >= 0) {
+		Slot *sl = &d->slots[pen_slot];
+		int   x, y;
+		map_point(d, sl->x, sl->y, &x, &y);
+		bool eraser = sl->tool == TOOL_ERASER || g_eraser_button;
+		if (g_finger_down) { /* the pen wins over a resting palm */
+			g_finger_down = false;
+			push((Event) { .type = EV_TOUCH_UP, .x = -1, .y = -1 });
+		}
+		if (!g_pen_down) {
+			g_pen_down = true;
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, sl->pressure), eraser);
+		} else if (x != g_last_x || y != g_last_y) {
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, sl->pressure), eraser);
+		}
+		g_last_x = x;
+		g_last_y = y;
+		return;
+	}
+	if (g_pen_down && !d->st_pen_protocol) {
+		g_pen_down = false;
+		emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, g_eraser_button);
+		return;
+	}
+	if (g_pen_down) return;
+
+	/* 3. finger: follow one contact; ignore fingers right after the pen (palm rejection) */
+	if (g_finger_down && g_finger_dev == dev_index) {
+		Slot *sl = &d->slots[g_finger_slot];
+		int   x, y;
+		if (sl->id < 0) {
+			g_finger_down = false;
+			push((Event) { .type = EV_TOUCH_UP, .x = g_last_x, .y = g_last_y });
+			return;
+		}
+		map_point(d, sl->x, sl->y, &x, &y);
+		if (x != g_last_x || y != g_last_y) push((Event) { .type = EV_TOUCH_MOVE, .x = x, .y = y });
+		g_last_x = x;
+		g_last_y = y;
+		return;
+	}
+	if (!g_finger_down && time_ms() - g_last_pen_ms > 400) {
+		for (int s = 0; s < MAX_SLOTS; s++) {
+			Slot *sl = &d->slots[s];
+			if (sl->id < 0 || sl->tool != TOOL_FINGER) continue;
+			int x, y;
+			map_point(d, sl->x, sl->y, &x, &y);
+			g_finger_down = true;
+			g_finger_slot = s;
+			g_finger_dev  = dev_index;
+			g_last_x      = x;
+			g_last_y      = y;
+			push((Event) { .type = EV_TOUCH_DOWN, .x = x, .y = y });
+			return;
+		}
+	}
+}
+
+static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
+{
+	switch (ev->type) {
+	case EV_ABS: {
+		Slot *sl = &d->slots[MB_CLAMP(d->cur_slot, 0, MAX_SLOTS - 1)];
+		switch (ev->code) {
+		case ABS_MT_SLOT: d->cur_slot = MB_CLAMP(ev->value, 0, MAX_SLOTS - 1); break;
+		case ABS_MT_TRACKING_ID:
+			sl->id = ev->value;
+			if (ev->value < 0) sl->tool = TOOL_FINGER; /* reset for the next contact */
+			break;
+		case ABS_MT_POSITION_X: sl->x = ev->value; break;
+		case ABS_MT_POSITION_Y: sl->y = ev->value; break;
+		case ABS_MT_PRESSURE: sl->pressure = ev->value; break;
+		case ABS_MT_TOOL_TYPE: sl->tool = ev->value; break;
+		case ABS_X: d->st_x = ev->value; break;
+		case ABS_Y: d->st_y = ev->value; break;
+		case ABS_PRESSURE: d->st_p = ev->value; break;
+		}
+		break;
+	}
+	case EV_KEY:
+		switch (ev->code) {
+		case BTN_TOOL_PEN:
+			d->st_pen_protocol = true;
+			d->st_tool_pen     = ev->value != 0;
+			break;
+		case BTN_TOOL_RUBBER:
+			d->st_pen_protocol = true;
+			d->st_tool_rubber  = ev->value != 0;
+			break;
+		case BTN_TOUCH: d->st_touch = ev->value != 0; break;
+		case BTN_STYLUS: g_eraser_button = ev->value != 0; break; /* Kobo Stylus: eraser button */
+		case KEY_POWER:
+			if (ev->value == 1) push((Event) { .type = EV_KEY_POWER });
+			break;
+		case 59: /* sleep cover (KEY_F1) */
+		case 35: /* sleep cover (KEY_H) on some models */
+			if (ev->value == 1) push((Event) { .type = EV_KEY_POWER });
+			break;
+		case 193: case KEY_PAGEUP:
+			if (ev->value == 1) push((Event) { .type = EV_KEY_PREV });
+			break;
+		case 194: case KEY_PAGEDOWN:
+			if (ev->value == 1) push((Event) { .type = EV_KEY_NEXT });
+			break;
+		}
+		break;
+	case EV_SYN:
+		if (ev->code == SYN_REPORT && d->is_touch) sync_device(d, dev_index);
+		break;
+	}
+}
+
+bool platform_init(int argc, char **argv, PlatformInfo *info)
+{
+	(void) argc;
+	(void) argv;
+	g_fbfd = fbink_open();
+	if (g_fbfd < 0) {
+		LOG_ERR("cannot open the framebuffer");
+		return false;
+	}
+	g_cfg.is_quiet = true;
+	if (fbink_init(g_fbfd, &g_cfg) < 0) {
+		LOG_ERR("FBInk init failed");
+		return false;
+	}
+	fbink_get_state(&g_cfg, &g_state);
+	g_w          = (int) g_state.screen_width;
+	g_h          = (int) g_state.screen_height;
+	g_canon_rota = fbink_rota_native_to_canonical(g_state.current_rota);
+	LOG_INFO("screen %dx%d dpi %d rota native %u canonical %u, device %s (%s), touch swap=%d mx=%d my=%d", g_w, g_h,
+	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
+	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
+
+	/* Save what Nickel is showing so we can put it back when we quit. */
+	g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
+
+	open_inputs();
+	if (g_ndevs == 0) LOG_WARN("no input device found");
+
+	struct sigaction sa = { 0 };
+	sa.sa_handler       = on_signal;
+	sigaction(SIGTERM, &sa, NULL);
+	sigaction(SIGINT, &sa, NULL);
+	sigaction(SIGHUP, &sa, NULL);
+	sa.sa_handler = on_watchdog;
+	sigaction(SIGALRM, &sa, NULL);
+	alarm(30);
+
+	g_sleep_offset_ms = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
+
+	info->width      = g_w;
+	info->height     = g_h;
+	info->dpi        = g_state.screen_dpi ? g_state.screen_dpi : 300;
+	info->has_stylus = true;
+	info->name       = g_state.device_name;
+	return true;
+}
+
+void platform_present(const Canvas *c, Rect r, RefreshMode mode)
+{
+	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
+	if (rect_empty(r)) return;
+	size_t need = (size_t) r.w * (size_t) r.h;
+	if (need > g_tmp_cap) {
+		g_tmp     = xrealloc(g_tmp, need);
+		g_tmp_cap = need;
+	}
+	for (int y = 0; y < r.h; y++) memcpy(g_tmp + (size_t) y * r.w, c->px + (size_t) (r.y + y) * c->w + r.x, (size_t) r.w);
+
+	FBInkConfig cfg  = g_cfg;
+	cfg.no_refresh   = true;
+	cfg.ignore_alpha = true;
+	if (fbink_print_raw_data(g_fbfd, g_tmp, r.w, r.h, need, (short) r.x, (short) r.y, &cfg) < 0) {
+		LOG_WARN("fbink_print_raw_data failed");
+		return;
+	}
+	cfg.no_refresh  = false;
+	cfg.is_flashing = mode == REFRESH_FULL;
+	cfg.wfm_mode    = mode == REFRESH_FAST ? WFM_DU : mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
+	fbink_refresh(g_fbfd, (uint32_t) r.y, (uint32_t) r.x, (uint32_t) r.w, (uint32_t) r.h, &cfg);
+}
+
+bool platform_wait_event(Event *ev, int timeout_ms)
+{
+	uint32_t start = time_ms();
+	for (;;) {
+		if (g_quit) {
+			*ev = (Event) { .type = EV_QUIT };
+			return true;
+		}
+		if (g_qh != g_qt) {
+			*ev = g_q[g_qh++ % 256];
+			return true;
+		}
+		/* The device slept (Nickel's auto-sleep or the cover)? Then quit cleanly. */
+		long long off = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
+		if (off - g_sleep_offset_ms > 3000) {
+			LOG_INFO("device was asleep: quitting");
+			*ev = (Event) { .type = EV_QUIT };
+			return true;
+		}
+		alarm(30); /* we are alive */
+
+		int wait = 1000;
+		if (timeout_ms >= 0) {
+			int left = timeout_ms - (int) (time_ms() - start);
+			if (left <= 0) return false;
+			wait = MB_MIN(wait, left);
+		}
+		struct pollfd pfd[MAX_DEVS];
+		for (int i = 0; i < g_ndevs; i++) {
+			pfd[i].fd     = g_devs[i].fd;
+			pfd[i].events = POLLIN;
+		}
+		int n = poll(pfd, (nfds_t) g_ndevs, wait);
+		if (n < 0 && errno != EINTR) return false;
+		for (int i = 0; i < g_ndevs && n > 0; i++) {
+			if (!(pfd[i].revents & POLLIN)) continue;
+			RawEvent buf[64];
+			ssize_t  got;
+			while ((got = read(g_devs[i].fd, buf, sizeof buf)) > 0) {
+				for (size_t k = 0; k < (size_t) got / sizeof(RawEvent); k++) handle_raw(&g_devs[i], i, &buf[k]);
+			}
+		}
+	}
+}
+
+void platform_shutdown(void)
+{
+	alarm(0);
+	for (int i = 0; i < g_ndevs; i++) {
+		ioctl(g_devs[i].fd, EVIOCGRAB, 0);
+		close(g_devs[i].fd);
+	}
+	g_ndevs = 0;
+	if (g_fbfd >= 0) {
+		if (g_have_dump) {
+			FBInkConfig cfg = g_cfg;
+			cfg.no_refresh  = true;
+			fbink_restore(g_fbfd, &cfg, &g_dump);
+			fbink_free_dump_data(&g_dump);
+		}
+		/* one clean flashing refresh so that nothing of the app stays on screen */
+		FBInkConfig cfg = g_cfg;
+		cfg.is_flashing = true;
+		cfg.wfm_mode    = WFM_GC16;
+		fbink_refresh(g_fbfd, 0, 0, 0, 0, &cfg); /* 0x0 = full screen */
+		fbink_close(g_fbfd);
+		g_fbfd = -1;
+	}
+	free(g_tmp);
+	g_tmp = NULL;
+}

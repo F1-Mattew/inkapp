@@ -1,0 +1,70 @@
+id: slope-of-a-curve
+title: The derivative is a slope
+summary: What f′ means, with pictures
+minutes: 8
+
+== read
+title: Why we need derivatives
+To find the best line, we will need the **lowest point** of a curve: the place where the error is smallest. Derivatives find that point by calculation, without trying every possibility.
+
+Good news: you only need the idea of a derivative and four rules. No more.
+
+== read
+title: The slope of a curve
+A line has the same slope everywhere. A curve does not: it can go up here and down there.
+
+The **derivative** $f'(a)$ is the slope of the curve at the point $a$. Picture the straight line that just touches the curve there (the *tangent*): its slope is $f'(a)$.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at 4.5
+  xlabel a
+  ylabel f(a)
+
+== choice
+q: In the picture above, at $a = 4.5$ the curve goes up. So $f'(4.5)$ is...
+- [x] positive
+- [ ] negative
+- [ ] zero
+why: The tangent rises from left to right, so its slope is positive.
+
+== read
+title: Three cases
+- $f'(a) > 0$: the curve **goes up** at $a$.
+- $f'(a) < 0$: the curve **goes down** at $a$.
+- $f'(a) = 0$: the curve is **flat** at $a$: you are at the bottom of a valley (or the top of a hill).
+
+== read
+title: A marble in a bowl
+Drop a marble in a bowl: it rolls and stops at the bottom, exactly where the floor is **flat**.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at 3
+  point 3 1 minimum
+  xlabel a
+Finding a minimum = finding where the slope is zero. This is the key idea of the whole course.
+
+== choice
+q: Where is the minimum of a smooth bowl-shaped curve?
+- [ ] Where $f'(a)$ is largest
+- [x] Where $f'(a) = 0$
+- [ ] Where $f(a) = 0$
+hint: Think of the marble: where does the floor become flat?
+why: At the bottom, the curve is flat, so its slope $f'(a)$ is zero.
+
+== choice
+q: The curve $f(a) = (a - 3)^2 + 1$ is shown above. Where is its minimum?
+- [ ] $a = 1$
+- [x] $a = 3$
+- [ ] $a = 0$
+- [ ] $a = 4$
+hint: $(a - 3)^2$ is a square, so it is never negative. When is it zero?
+why: $(a - 3)^2$ is smallest (zero) when $a = 3$. There $f(3) = 1$ and the curve is flat.
+
+== write
+q: Sketch a bowl-shaped curve on the paper. Mark a point where $f' < 0$, a point where $f' > 0$, and the point where $f' = 0$.
+solution:
+- Left side of the bowl: the curve goes down, so $f' < 0$.
+- Right side: the curve goes up, so $f' > 0$.
+- The bottom: flat, $f' = 0$. That is the minimum.

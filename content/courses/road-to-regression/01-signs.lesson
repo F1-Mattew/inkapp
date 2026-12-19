@@ -1,0 +1,83 @@
+id: signs
+title: Plus, minus and order of operations
+summary: The sign rules used everywhere later
+minutes: 6
+
+== read
+title: Why start here?
+In regression we constantly compute things like $(y_i - \hat{y}_i)$ and multiply gaps together. A single sign mistake changes the whole answer.
+
+This first lesson makes sure the sign rules are automatic. It is quick, and everything after it gets easier.
+
+== read
+title: The sign rules for multiplying
+When you multiply (or divide) two numbers, look at their signs:
+- Same signs give a positive result: $(+3) \times (+2) = 6$ and $(-3) \times (-2) = 6$.
+- Different signs give a negative result: $(-3) \times 2 = -6$.
+
+A good picture: multiplying by $-1$ flips a number to the other side of zero. Flipping twice brings you back.
+
+== choice
+q: What is $(-4) \times (-5)$?
+- [ ] $-20$
+- [x] $20$
+- [ ] $-9$
+- [ ] $9$
+hint: Both numbers are negative: same signs.
+why: Same signs give a positive result, and $4 \times 5 = 20$.
+
+== number
+q: Compute $(-6) \times 3$.
+answer: -18
+hint: The signs are different, so the result is negative.
+why: Different signs give a negative result: $(-6) \times 3 = -18$.
+
+== read
+title: Order of operations
+When a calculation mixes operations, do them in this order:
+- First what is inside **parentheses**.
+- Then **powers** (squares like $x^2$).
+- Then **multiplications and divisions**.
+- Finally **additions and subtractions**, from left to right.
+
+So $2 + 3 \times 4 = 2 + 12 = 14$, not $20$.
+
+== steps
+title: Worked example: $10 - 2 \times (1 - 4)^2$
+- Parentheses first: $1 - 4 = -3$.
+- Then the power: $(-3)^2 = 9$.
+- Then the multiplication: $2 \times 9 = 18$.
+- Finally the subtraction: $10 - 18 = -8$.
+
+== number
+q: Compute $3 + 2 \times (5 - 7)$.
+answer: -1
+hint: Start with the parentheses: $5 - 7 = -2$.
+hint: Then $2 \times (-2) = -4$, and finally $3 + (-4)$.
+solution:
+- $5 - 7 = -2$
+- $2 \times (-2) = -4$
+- $3 - 4 = -1$
+
+== read
+title: Minus in front of parentheses
+A minus sign in front of parentheses flips **every** sign inside:
+$$-(a - b + c) = -a + b - c$$
+This is the trap behind many wrong answers, so take your time with it.
+
+== choice
+q: Which expression is equal to $5 - (x - 2)$?
+- [ ] $3 - x$
+- [x] $7 - x$
+- [ ] $5 - x - 2$
+- [ ] $x + 3$
+hint: The minus flips both signs inside: $-(x - 2) = -x + 2$.
+why: $5 - (x - 2) = 5 - x + 2 = 7 - x$.
+
+== write
+q: Simplify $4 - 2(3 - x)$. Write every step on the paper.
+hint: First distribute the $-2$ to both terms inside.
+solution:
+- Distribute $-2$: $-2 \times 3 = -6$ and $-2 \times (-x) = +2x$.
+- So $4 - 2(3 - x) = 4 - 6 + 2x$.
+- Combine the numbers: $-2 + 2x$, also written $2x - 2$.

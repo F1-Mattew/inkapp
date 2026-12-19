@@ -1,0 +1,64 @@
+id: residuals
+title: Residuals: the errors of a line
+summary: Why we add up squared errors
+minutes: 7
+
+== read
+title: No line goes through every point
+Back to the shop. The points go up roughly in a straight line, but no line passes through all of them. For each point there is a vertical gap between the point and the line.
+figure:
+  axes 0 6 0 10
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  line 2.1 1.3
+  residuals 2.1 1.3
+  xlabel ads x
+  ylabel sales y
+
+== read
+title: The residual
+For point $i$, the line predicts $\hat{y}_i = b_0 + b_1 x_i$. The **residual** is what the line failed to explain:
+$$e_i = y_i - \hat{y}_i$$
+- Point above the line: $e_i > 0$.
+- Point below the line: $e_i < 0$.
+
+== number
+q: The line is $\hat{y} = 2.1 + 1.3x$. For the point $(4, 8)$, what is the residual?
+hint: First the prediction: $\hat{y} = 2.1 + 1.3 \times 4$.
+answer: 0.7
+why: $\hat{y} = 7.3$, so $e = 8 - 7.3 = 0.7$. The point is a little above the line.
+
+== number
+q: Same line, point $(5, 8)$. What is the residual?
+answer: -0.6
+why: $\hat{y} = 2.1 + 6.5 = 8.6$, so $e = 8 - 8.6 = -0.6$: the point is below the line.
+
+== read
+title: How to give a line a grade?
+We want one number that says how bad a line is. First idea: add up the residuals.
+
+Problem: positive and negative residuals cancel. A terrible line can have a total of zero!
+
+== choice
+q: How do we stop positive and negative residuals from cancelling?
+- [ ] Ignore the negative ones
+- [x] Square them before adding
+- [ ] Divide them by $n$
+why: Squares are never negative, so nothing cancels. This is why the method is called **least squares**.
+
+== read
+title: The grade of a line
+The grade of a line is the **sum of squared residuals**:
+$$S(b_0, b_1) = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2$$
+The smaller, the better. The best line is the one with the smallest $S$. In English this is *Ordinary Least Squares* (OLS).
+
+== write
+q: For $\hat{y} = 2.1 + 1.3x$ and the points $(1,3), (2,5), (3,6), (4,8), (5,8)$, compute every residual, check that they add up to zero, then compute the sum of their squares.
+hint: Predictions: $3.4, 4.7, 6.0, 7.3, 8.6$.
+solution:
+- Residuals: $-0.4, 0.3, 0, 0.7, -0.6$.
+- Their sum: $-0.4 + 0.3 + 0 + 0.7 - 0.6 = 0$.
+- Squares: $0.16 + 0.09 + 0 + 0.49 + 0.36 = 1.1$.
+
+== read
+title: Remember the weakness
+Squaring punishes big errors a lot: an error of $10$ costs $100$. So one strange point far away (an *outlier*) can pull the whole line towards it. That weakness is what *robust regression* fixes, much later in the journey.
