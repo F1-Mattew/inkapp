@@ -1,0 +1,70 @@
+# Handwriting recognition
+
+Double-tap handwriting on the scratch paper with a finger, or circle it with the lasso and tap **Convert**. The strokes are replaced by the same formula, typeset. It is one undo step, so **Undo** brings the handwriting back. A converted formula moves, resizes and erases like any other ink.
+
+<img src="screenshots/convert.png" width="40%" alt="The quadratic formula, handwritten then converted">
+
+## Why our own engine
+
+The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. The open engines we looked at either need a desktop-class runtime or are research code that is too heavy for the Kobo's ARMv7 CPU:
+
+- [Seshat](https://github.com/falvaro/seshat), a C++ parser for handwritten expressions (GPL);
+- neural "ink to LaTeX" models such as the ones trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) dataset.
+
+So `src/recog/` is a small engine in plain C. It needs about 160 KB of weights (int8), works offline, and takes a few milliseconds per formula.
+
+## How it works
+
+1. **Features** (`features.c`). A group of strokes is scaled into a square, keeping its shape. The strokes are resampled at equal distances, and each piece adds to:
+   - a 16×16 ink map;
+   - four 8×8 maps, one per direction (0°, 45°, 90° and 135°).
+   Eight numbers describe what the maps lose: the aspect ratio, the size compared to the rest of the writing, and the number of strokes.
+2. **Classifier** (`classify.c`, `model_data.h`). A network with one hidden layer (ReLU) and int8 weights gives the probability of 96 symbols:
+   - digits and Latin letters;
+   - operators and relations;
+   - brackets, √, ∑, ∫, ∞;
+   - the common Greek letters;
+   - a **junk** class, for groups of strokes that are not one symbol.
+3. **Segmentation** (`segment.c`). A symbol is a run of 1 to 4 consecutive strokes. Every run whose strokes are close together is a candidate (`gate.c`). Dynamic programming keeps the split with the best total probability. Because of the junk class, wrong groupings score badly.
+4. **Layout** (`layout.c`):
+   - fraction bars take what is just above and below them;
+   - √ takes what is under it;
+   - ∑ and ∫ take their limits;
+   - the rest is read left to right. A symbol that is clearly higher or lower than the one before it, and smaller, is a superscript or subscript.
+
+   A small table tells where each symbol sits on its line (x is short, 2 is tall, y goes below the line). A little context fixes ambiguous shapes: an o between digits is a zero, an x between numbers is a times sign, and a lone bar is a one. Letters that spell sin, cos, tan, log, lim, ln or exp become function names.
+
+The result is LaTeX that `gfx/math.c` typesets. On the page it is stored as a stroke of kind `INK_TEXT` that holds the LaTeX and its box.
+
+## Accuracy
+
+These figures come from CROHME expressions held out from training, written by other people (`tools/recog/eval.c`):
+
+- isolated symbols: about 91% (the errors are mostly shapes that are the same by hand: x and ×, 0 and o, 1 and |, z and 2, c and C);
+- layout alone, given the right symbols: about 77% of whole expressions exactly right;
+- whole expressions, end to end: about 34% exactly right. Long expressions rarely come out perfect, but short ones (an answer, a power, a fraction) usually do.
+
+Write clearly separated symbols, and make exponents visibly smaller and higher, to get the best results.
+
+## Retraining
+
+The weights come from [CROHME](https://www.kaggle.com/datasets/rtatman/handwritten-mathematical-expressions), the competition dataset of handwritten maths: online ink with every symbol labelled. It is licensed CC BY-NC-SA 4.0, so the weights are for non-commercial use. The data is not in the repository. To retrain:
+
+```sh
+# 1. download and unpack the dataset (Kaggle) into $D
+# 2. symbol samples (2 extra distorted copies of each training expression)
+python3 tools/recog/prepare.py /tmp/train.bin train 2 $D/TrainINKML_2013 $D/MatricesTrain2014
+python3 tools/recog/prepare.py /tmp/val.bin val 0 $D/TrainINKML_2013 $D/MatricesTrain2014
+# 3. features, with the same C code as the device
+cc -O2 -o /tmp/dump tools/recog/dump_features.c src/recog/features.c src/recog/gate.c -lm
+/tmp/dump /tmp/train.bin /tmp/train 96 && /tmp/dump /tmp/val.bin /tmp/val 96   # 96 = junk class
+# 4. train (numpy only, a few minutes) and write the weights
+python3 tools/recog/train.py /tmp/train /tmp/val src/recog/model_data.h 14
+# 5. measure whole expressions
+python3 tools/recog/prepare_eval.py /tmp/eval.bin $D/TrainINKML_2013
+cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c src/recog/*.c src/core/util.c -lm
+/tmp/eval /tmp/eval.bin | python3 tools/recog/score.py 20
+/tmp/eval /tmp/eval.bin oracle | python3 tools/recog/score.py 20   # layout only
+```
+
+`classes.py` lists the symbols. If you change it, or the features, retrain. `classify.c` checks at compile time that the feature size matches the model.

@@ -14,7 +14,9 @@
  *   - scribble over ink to erase it;
  *   - lasso: circle strokes, then drag them, resize them with the corner
  *     handle, or delete them;
- *   - swipe the paper with a finger to change page.
+ *   - swipe the paper with a finger to change page;
+ *   - double-tap handwriting with a finger (or lasso it and tap Convert) to
+ *     turn it into a typeset formula, with our own recogniser (recog/).
  *
  * The settings are kept in data/notebook.txt, like the notebook keeps them.
  */
@@ -22,6 +24,7 @@
 #include "strings.h"
 #include "../gfx/palette.h"
 #include "../ink/shape.h"
+#include "../recog/recog.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -369,9 +372,10 @@ static void draw_selection(App *a)
 	int  bw = dp(ui, 200), bh = dp(ui, 84), gap = dp(ui, 12);
 	int  by = f.y - bh - gap;
 	if (by < r->scratch.y) by = MB_MIN(f.y + f.h + gap, r->scratch.y + r->scratch.h - bh);
-	int  bx = MB_CLAMP(f.x, dp(ui, 10), c->w - 2 * bw - gap - dp(ui, 10));
-	ui_button(ui, ID_SEL_DELETE, rect_make(bx, by, bw, bh), S.delete_, BTN_SECONDARY);
-	ui_button(ui, ID_SEL_DONE, rect_make(bx + bw + gap, by, bw, bh), S.done, BTN_PRIMARY);
+	int  bx = MB_CLAMP(f.x, dp(ui, 10), c->w - 3 * bw - 2 * gap - dp(ui, 10));
+	ui_button(ui, ID_SEL_CONVERT, rect_make(bx, by, bw, bh), S.convert, BTN_SECONDARY);
+	ui_button(ui, ID_SEL_DELETE, rect_make(bx + bw + gap, by, bw, bh), S.delete_, BTN_SECONDARY);
+	ui_button(ui, ID_SEL_DONE, rect_make(bx + 2 * (bw + gap), by, bw, bh), S.done, BTN_PRIMARY);
 }
 
 void nb_draw_overlay(App *a)
@@ -380,6 +384,112 @@ void nb_draw_overlay(App *a)
 	if (r->nsel > 0 && !r->drag) draw_selection(a);
 	if (r->menu == MENU_PEN) draw_pen_menu(a);
 	else if (r->menu == MENU_ERASER) draw_eraser_menu(a);
+}
+
+/* ---- converting handwriting ------------------------------------------------------------------ */
+
+/* Can this stroke be converted? (pen ink only: not highlighter, not a formula) */
+static bool convertible(const Stroke *s) { return !s->hidden && s->n > 0 && s->pen != INK_HIGHLIGHTER && s->pen != INK_TEXT; }
+
+static RStroke *to_rstrokes(const InkPage *pg, const int *idx, int n, int *out_n)
+{
+	RStroke *rs = xcalloc((size_t) (n ? n : 1), sizeof(RStroke));
+	int      m  = 0;
+	for (int i = 0; i < n; i++) {
+		const Stroke *s = &pg->strokes[idx[i]];
+		if (!convertible(s)) continue;
+		RPoint *p = xcalloc((size_t) s->n, sizeof(RPoint));
+		for (int k = 0; k < s->n; k++) p[k] = (RPoint){ s->pts[k].x, s->pts[k].y };
+		rs[m].pts = p;
+		rs[m].n   = s->n;
+		m++;
+	}
+	*out_n = m;
+	return rs;
+}
+
+static int cmp_int(const void *a, const void *b) { return *(const int *) a - *(const int *) b; }
+
+bool nb_convert(App *a, const int *sel, int n)
+{
+	Run     *r  = &a->run;
+	InkPage *pg = ink_page(r->ink);
+	if (n <= 0) return false;
+	/* writing order = stroke order */
+	int *idx = xcalloc((size_t) n, sizeof(int));
+	int  m   = 0;
+	for (int i = 0; i < n; i++)
+		if (convertible(&pg->strokes[sel[i]])) idx[m++] = sel[i];
+	qsort(idx, (size_t) m, sizeof(int), cmp_int);
+	int      ns;
+	RStroke *rs  = to_rstrokes(pg, idx, m, &ns);
+	char    *tex = ns ? recog_expression(rs, ns) : xstrdup("");
+	float    ref = recog_ref_height(rs, ns);
+	for (int i = 0; i < ns; i++) free((void *) rs[i].pts);
+	free(rs);
+	LOG_INFO("convert: %d strokes -> \"%s\"", ns, tex);
+	bool ok = false;
+	if (tex[0]) {
+		Rect box = { 0, 0, 0, 0 };
+		for (int i = 0; i < m; i++) box = rect_union(box, pg->strokes[idx[i]].bbox);
+		/* a digit is about 0.7 em: keep the size of the handwriting */
+		int  px = MB_CLAMP((int) lroundf(ref / 0.7f), dp(&a->ui, 28), dp(&a->ui, 140));
+		Rect d  = ink_convert(r->ink, idx, m, tex, px, box.x, box.y + box.h / 2);
+		ok      = !rect_empty(d);
+		if (ok) {
+			r->layer_valid = false;
+			app_refresh(a, REFRESH_UI);
+		}
+	}
+	free(tex);
+	free(idx);
+	return ok;
+}
+
+/* The writing around (x, y): strokes near the point, then everything close
+ * to those (on the same line, or just above or below as in a fraction). */
+static bool convert_at(App *a, int x, int y)
+{
+	InkPage *pg = ink_page(a->run.ink);
+	int     *all = xcalloc((size_t) (pg->n ? pg->n : 1), sizeof(int));
+	int      na  = 0;
+	for (int i = 0; i < pg->n; i++)
+		if (convertible(&pg->strokes[i])) all[na++] = i;
+	int      nrs;
+	RStroke *rs  = to_rstrokes(pg, all, na, &nrs);
+	float    ref = recog_ref_height(rs, nrs);
+	for (int i = 0; i < nrs; i++) free((void *) rs[i].pts);
+	free(rs);
+	bool *in   = xcalloc((size_t) (na ? na : 1), sizeof(bool));
+	int   nin  = 0;
+	int   near = dp(&a->ui, 40);
+	for (int i = 0; i < na; i++)
+		if (rect_contains(rect_inset(pg->strokes[all[i]].bbox, -near), x, y)) in[i] = true, nin++;
+	int gx = (int) (ref * 1.2f) + dp(&a->ui, 8), gy = (int) (ref * 0.5f) + dp(&a->ui, 4);
+	for (bool grew = nin > 0; grew;) {
+		grew = false;
+		for (int i = 0; i < na; i++) {
+			if (in[i]) continue;
+			Rect bi = pg->strokes[all[i]].bbox;
+			bi      = rect_make(bi.x - gx, bi.y - gy, bi.w + 2 * gx, bi.h + 2 * gy);
+			for (int j = 0; j < na; j++)
+				if (in[j] && !rect_empty(rect_intersect(bi, pg->strokes[all[j]].bbox))) {
+					in[i] = true;
+					nin++;
+					grew = true;
+					break;
+				}
+		}
+	}
+	int *sel = xcalloc((size_t) (nin ? nin : 1), sizeof(int));
+	int  k   = 0;
+	for (int i = 0; i < na; i++)
+		if (in[i]) sel[k++] = all[i];
+	bool ok = k && nb_convert(a, sel, k);
+	free(sel);
+	free(in);
+	free(all);
+	return ok;
 }
 
 /* ---- taps ----------------------------------------------------------------------------------- */
@@ -405,7 +515,7 @@ bool nb_tap(App *a, int id)
 	               (id >= ID_PEN_TYPE_BASE && id < ID_PEN_COLOR_BASE + PEN_COLOR_COUNT);
 	bool tool_id = id == ID_TOOL_PEN || id == ID_TOOL_ERASER;
 	if (r->menu != MENU_NONE && !menu_id && !tool_id) r->menu = MENU_NONE; /* a tap elsewhere closes the menu */
-	if (id != ID_SEL_DELETE && id != ID_SEL_DONE && r->nsel && id != 0) sel_clear(r);
+	if (id != ID_SEL_DELETE && id != ID_SEL_DONE && id != ID_SEL_CONVERT && r->nsel && id != 0) sel_clear(r);
 
 	switch (id) {
 	case ID_TOOL_PEN: set_tool(a, NB_PEN); return true;
@@ -431,6 +541,11 @@ bool nb_tap(App *a, int id)
 		r->layer_valid = false;
 		return true;
 	case ID_SEL_DONE: sel_clear(r); return true;
+	case ID_SEL_CONVERT:
+		nb_convert(a, r->sel, r->nsel);
+		sel_clear(r);
+		r->layer_valid = false;
+		return true;
 	default: break;
 	}
 	if (id >= ID_PEN_TYPE_BASE && id < ID_PEN_TYPE_BASE + INK_PEN_COUNT) {
@@ -731,6 +846,20 @@ bool lesson_ink_event(App *a, const Event *ev)
 		if (r->swiping) {
 			r->swiping = false;
 			int dx = ev->x - r->swipe_x, dy = ev->y - r->swipe_y;
+			int slop = dp(&a->ui, 24);
+			if (ev->x >= 0 && abs(dx) < slop && abs(dy) < slop) { /* a tap: the second of a double-tap converts */
+				int      tx = r->tap_x - r->swipe_x, ty = r->tap_y - r->swipe_y;
+				uint32_t now = time_ms();
+				if (r->tap_ms && now - r->tap_ms < 500 && tx * tx + ty * ty < dp(&a->ui, 60) * dp(&a->ui, 60)) {
+					r->tap_ms = 0;
+					convert_at(a, r->swipe_x, r->swipe_y);
+				} else {
+					r->tap_ms = now;
+					r->tap_x  = r->swipe_x;
+					r->tap_y  = r->swipe_y;
+				}
+				return true;
+			}
 			if (ev->x >= 0 && abs(dx) > dp(&a->ui, 200) && abs(dy) < abs(dx) / 2) {
 				/* swipe left = next page, right = previous page, like the notebook */
 				if (dx < 0 && r->ink->cur + 1 < r->ink->npages) r->ink->cur++;

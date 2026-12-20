@@ -11,7 +11,7 @@ CC      ?= cc
 ZIG     ?= zig
 CFLAGS  ?= -O2 -g
 WARN    := -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers
-COMMON_SRC := $(wildcard src/core/*.c src/gfx/*.c src/ui/*.c src/ink/*.c src/content/*.c src/learn/*.c)
+COMMON_SRC := $(wildcard src/core/*.c src/gfx/*.c src/ui/*.c src/ink/*.c src/content/*.c src/learn/*.c src/recog/*.c)
 APP_SRC    := $(wildcard src/app/*.c)
 
 HOST_BIN   := build/host/mathbook

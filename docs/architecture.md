@@ -6,7 +6,8 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 |-------|--------|------|
 | core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
 | gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
-| ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`). |
+| ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
+| recog | `src/recog` | Handwritten maths recognition: features, a small neural network, stroke grouping and layout to LaTeX. See [recognition.md](recognition.md). |
 | content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
@@ -60,7 +61,7 @@ They live in `data/`, next to the binary:
 | File | Content |
 |------|---------|
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
-| `ink/<course>/<lesson>/<item>.ink` | `MBINK3` binary: pages, then strokes (pen, colour, width), then points (x, y, pressure). `MBINK1` and `MBINK2` files still load. |
+| `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathbook.log` | Log, useful to debug on the device. |
 
