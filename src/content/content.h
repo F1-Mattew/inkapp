@@ -12,6 +12,12 @@
 #include "../core/expr.h"
 #include "../core/util.h"
 
+/* Languages. Course files are written in English; a translation of
+ * `03-foo.lesson` lives next to it in `03-foo.fr.lesson`, and of course.txt
+ * in `course.fr.txt` (see docs/content-format.md, "Translations"). */
+typedef enum { LANG_EN, LANG_FR, LANG_COUNT } Lang;
+extern const char *const LANG_CODES[LANG_COUNT]; /* "en", "fr" */
+
 typedef enum {
 	ITEM_READ,   /* an explanation card */
 	ITEM_STEPS,  /* a worked example revealed one step at a time */
@@ -72,7 +78,7 @@ typedef struct {
 	char    *why;       /* shown after answering */
 } Item;
 
-typedef struct {
+typedef struct Lesson {
 	char *id;      /* unique inside its course */
 	char *title;
 	char *summary;
@@ -80,10 +86,12 @@ typedef struct {
 	char *path;
 	Item *items;
 	int   nitems;
+	struct Lesson *tr[LANG_COUNT]; /* translations, same items in the same order (NULL: none) */
 } Lesson;
 
 typedef struct {
 	char *title;
+	char *tr_title[LANG_COUNT];
 	int   first; /* index of its first lesson */
 	int   count;
 } Unit;
@@ -92,6 +100,7 @@ typedef struct {
 	char   *id;
 	char   *title;
 	char   *subtitle;
+	char   *tr_title[LANG_COUNT], *tr_subtitle[LANG_COUNT];
 	char   *dir;
 	Unit   *units;
 	int     nunits;
@@ -121,6 +130,14 @@ bool library_load(Library *lib, const char *root, ContentErrors *errs);
 void library_free(Library *lib);
 void course_free(Course *c);
 void lesson_free(Lesson *l);
+
+/* Text in a language, falling back to English where there is no translation. */
+const Lesson *lesson_in(const Lesson *l, Lang lang);
+bool          lesson_has(const Lesson *l, Lang lang); /* English, or a translation exists */
+const char   *course_title_in(const Course *c, Lang lang);
+const char   *course_subtitle_in(const Course *c, Lang lang);
+const char   *unit_title_in(const Unit *u, Lang lang);
+Lang          lang_from_code(const char *code); /* LANG_COUNT if unknown */
 
 bool item_is_exercise(const Item *it);
 const char *item_kind_name(ItemKind k);

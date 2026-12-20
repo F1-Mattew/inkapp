@@ -28,13 +28,17 @@ static int check_content(const char *dir)
 	ContentErrors errs = { 0 };
 	Library       lib;
 	library_load(&lib, dir, &errs);
-	int items = 0, lessons = 0;
+	int items = 0, lessons = 0, tr[LANG_COUNT] = { 0 };
 	for (int i = 0; i < lib.ncourses; i++) {
 		lessons += lib.courses[i].nlessons;
-		for (int j = 0; j < lib.courses[i].nlessons; j++) items += lib.courses[i].lessons[j].nitems;
+		for (int j = 0; j < lib.courses[i].nlessons; j++) {
+			items += lib.courses[i].lessons[j].nitems;
+			for (int l = 1; l < LANG_COUNT; l++) tr[l] += lib.courses[i].lessons[j].tr[l] != NULL;
+		}
 	}
 	for (int i = 0; i < errs.n; i++) fprintf(stderr, "%s\n", errs.msgs[i]);
 	printf("%d course(s), %d lesson(s), %d item(s): %d error(s)\n", lib.ncourses, lessons, items, errs.n);
+	for (int l = 1; l < LANG_COUNT; l++) printf("translations (%s): %d of %d lesson(s)\n", LANG_CODES[l], tr[l], lessons);
 	int rc = errs.n ? 1 : 0;
 	content_errors_free(&errs);
 	library_free(&lib);
@@ -87,6 +91,7 @@ int main(int argc, char **argv)
 	char *prog = path_join(app.data_dir, "progress.txt");
 	app.prog   = progress_load(prog);
 	nb_settings_load(&app);
+	app_settings_load(&app);
 	free(prog);
 	app.today = today_days();
 

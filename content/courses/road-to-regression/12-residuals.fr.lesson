@@ -1,0 +1,64 @@
+id: residuals
+title: Les résidus : les erreurs d'une droite
+summary: Pourquoi on additionne des erreurs au carré
+minutes: 7
+
+== read
+title: Aucune droite ne passe par tous les points
+Retour à la boutique. Les points montent à peu près en ligne droite, mais aucune droite ne passe par tous. Pour chaque point, il y a un écart vertical entre le point et la droite.
+figure:
+  axes 0 6 0 10
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  line 2.1 1.3
+  residuals 2.1 1.3
+  xlabel pub x
+  ylabel ventes y
+
+== read
+title: Le résidu
+Pour le point $i$, la droite prédit $\hat{y}_i = b_0 + b_1 x_i$. Le **résidu** est ce que la droite n'a pas su expliquer :
+$$e_i = y_i - \hat{y}_i$$
+- Point au-dessus de la droite : $e_i > 0$.
+- Point en dessous : $e_i < 0$.
+
+== number
+q: La droite est $\hat{y} = 2.1 + 1.3x$. Pour le point $(4, 8)$, quel est le résidu ?
+hint: D'abord la prédiction : $\hat{y} = 2.1 + 1.3 \times 4$.
+answer: 0.7
+why: $\hat{y} = 7.3$, donc $e = 8 - 7.3 = 0.7$. Le point est un peu au-dessus de la droite.
+
+== number
+q: Même droite, point $(5, 8)$. Quel est le résidu ?
+answer: -0.6
+why: $\hat{y} = 2.1 + 6.5 = 8.6$, donc $e = 8 - 8.6 = -0.6$ : le point est sous la droite.
+
+== read
+title: Comment noter une droite ?
+On veut un seul nombre qui dit à quel point une droite est mauvaise. Première idée : additionner les résidus.
+
+Problème : les résidus positifs et négatifs s'annulent. Une droite affreuse peut avoir un total de zéro !
+
+== choice
+q: Comment empêcher les résidus positifs et négatifs de s'annuler ?
+- [ ] Ignorer les négatifs
+- [x] Les mettre au carré avant d'additionner
+- [ ] Les diviser par $n$
+why: Les carrés ne sont jamais négatifs, donc rien ne s'annule. C'est pour cela que la méthode s'appelle les **moindres carrés**.
+
+== read
+title: La note d'une droite
+La note d'une droite est la **somme des carrés des résidus** :
+$$S(b_0, b_1) = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2$$
+Plus elle est petite, mieux c'est. La meilleure droite est celle qui a le plus petit $S$. En anglais, on dit *Ordinary Least Squares* (OLS) : les moindres carrés ordinaires.
+
+== write
+q: Pour $\hat{y} = 2.1 + 1.3x$ et les points $(1,3), (2,5), (3,6), (4,8), (5,8)$, calcule chaque résidu, vérifie que leur somme vaut zéro, puis calcule la somme de leurs carrés.
+hint: Prédictions : $3.4, 4.7, 6.0, 7.3, 8.6$.
+solution:
+- Résidus : $-0.4, 0.3, 0, 0.7, -0.6$.
+- Leur somme : $-0.4 + 0.3 + 0 + 0.7 - 0.6 = 0$.
+- Carrés : $0.16 + 0.09 + 0 + 0.49 + 0.36 = 1.1$.
+
+== read
+title: Retiens la faiblesse
+Le carré punit beaucoup les grosses erreurs : une erreur de $10$ coûte $100$. Un seul point bizarre et lointain (une *valeur aberrante*) peut donc attirer toute la droite vers lui. C'est cette faiblesse que corrige la *régression robuste*, bien plus loin dans le parcours.

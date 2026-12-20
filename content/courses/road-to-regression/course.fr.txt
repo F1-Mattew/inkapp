@@ -1,0 +1,10 @@
+# French translation of course.txt: the title, the subtitle and the units, in the same order.
+title: De zéro à la régression linéaire
+subtitle: Les maths derrière « la droite qui passe au mieux par les points », pas à pas
+
+unit: 1. Échauffement : l'algèbre nécessaire
+unit: 2. Lire les formules
+unit: 3. Les dérivées depuis zéro
+unit: 4. Mesurer l'erreur
+unit: 5. Dispersion et variations communes
+unit: 6. Ta première régression à la main

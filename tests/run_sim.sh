@@ -19,5 +19,10 @@ grep -qs "^pos [1-9]" "$DATA"/runs/road-to-regression/*.txt || { echo "lesson po
 printf 'tap 600 1000\ntap 60 60\ntap 280 520\nshot 24-resumed\n' > "$DATA/resume.txt"
 "$BIN" --root "$ROOT" --data "$DATA" --sim "$DATA/resume.txt" --shots "$SHOTS" 2>> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 grep -q "lesson resumed at card" "$DATA/log.txt" || { tail -15 "$DATA/log.txt"; cat "$DATA"/runs/*/*.txt; echo "lesson not resumed"; exit 1; }
+# switch the whole app to French on the home screen; the choice is kept
+printf 'tap 237 60\nshot 26-home-fr\ntap 600 1000\nshot 27-course-fr\n' > "$DATA/lang.txt"
+"$BIN" --root "$ROOT" --data "$DATA" --sim "$DATA/lang.txt" --shots "$SHOTS" 2>> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
+grep -q "^lang fr" "$DATA/settings.txt" || { echo "language not saved"; exit 1; }
+grep -q "card shown in fr" "$DATA/log.txt" || { echo "card not translated"; exit 1; }
 echo "simulator tour OK: $COUNT screenshots in $SHOTS"
 rm -r "$DATA"

@@ -1,0 +1,78 @@
+id: covariance
+title: Covariance et corrélation
+summary: Mesurer si x et y bougent ensemble
+minutes: 9
+
+== read
+title: Bouger ensemble
+La covariance dit si deux quantités ont tendance à être grandes en même temps :
+$$\Cov(X, Y) = E\left[(X - E[X])(Y - E[Y])\right]$$
+- Positive : elles montent ensemble.
+- Négative : quand l'une monte, l'autre descend.
+- Proche de $0$ : pas de lien *linéaire*.
+
+== read
+title: Les quatre quadrants
+Trace le point moyen $(\bar{x}, \bar{y})$. Chaque point ajoute $(x_i - \bar{x})(y_i - \bar{y})$ à la covariance :
+- en haut à droite : $(+)(+) = +$, en bas à gauche : $(-)(-) = +$,
+- en haut à gauche et en bas à droite : négatif.
+figure:
+  axes 0 6 0 10
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  vline 3 moyenne de x
+  hline 6 moyenne de y
+Ici presque tous les points sont en haut à droite ou en bas à gauche : la covariance est positive.
+
+== read
+title: Sur des données
+$$\Cov(x, y) = \frac{1}{n} \sum (x_i - \bar{x})(y_i - \bar{y}) = \frac{S_{xy}}{n}$$
+Raccourci : $\Cov(x, y) = \frac{1}{n} \sum x_i y_i - \bar{x} \bar{y}$.
+
+La pente de la droite de régression est donc $\hat{b}_1 = \frac{S_{xy}}{S_{xx}} = \frac{\Cov(x, y)}{\Var(x)}$.
+
+== number
+q: Pour $x = 1, 2, 3$ et $y = 2, 4, 9$, calcule $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$.
+hint: $\bar{x} = 2$ et $\bar{y} = 5$.
+hint: Les produits sont $(-1)(-3)$, $0 \cdot (-1)$ et $1 \cdot 4$.
+answer: 7
+why: $3 + 0 + 4 = 7$.
+
+== read
+title: Variance d'une somme
+En développant un carré, on obtient la règle (souviens-toi de $(a + b)^2 = a^2 + b^2 + 2ab$) :
+$$\Var(aX + bY) = a^2 \Var(X) + b^2 \Var(Y) + 2ab \Cov(X, Y)$$
+La covariance joue le rôle du « terme du milieu ».
+
+== steps
+title: Exemple
+- $\Var(X) = 4$, $\Var(Y) = 1$, $\Cov(X, Y) = 1$. Calcule $\Var(2X - 3Y + 10)$.
+- Le $+10$ disparaît.
+- Ici $a = 2$ et $b = -3$.
+- $2^2 \cdot 4 + (-3)^2 \cdot 1 + 2 \cdot 2 \cdot (-3) \cdot 1 = 16 + 9 - 12 = 13$.
+
+== choice
+q: $\Var(X) = 4$, $\Var(Y) = 9$ et $X$, $Y$ sont indépendantes ($\Cov = 0$). Combien vaut $\Var(X - Y)$ ?
+- [ ] $-5$
+- [ ] $5$
+- [x] $13$
+- [ ] $36$
+hint: Ici $b = -1$, et $b^2 = +1$.
+why: $\Var(X - Y) = 4 + 9 - 0 = 13$. Piège numéro 2 : soustraire deux quantités incertaines **ajoute** de l'incertitude.
+
+== read
+title: La corrélation
+La covariance dépend des unités. Divise-la par les deux écarts-types et tu obtiens la **corrélation**, toujours entre $-1$ et $1$ :
+$$r = \frac{\Cov(x, y)}{\sigma_x \sigma_y}$$
+$|r|$ proche de $1$ : les points sont presque alignés.
+
+== number
+q: $\Cov(X, Y) = -3$, $\Var(X) = 4$, $\Var(Y) = 9$. Quelle est la corrélation ?
+answer: -0.5
+hint: $\sigma_X = \sqrt{4}$ et $\sigma_Y = \sqrt{9}$.
+why: $r = \frac{-3}{2 \times 3} = -0.5$ : un lien négatif modéré.
+
+== choice
+q: $X$ prend les valeurs $-1, 0, 1$ aussi souvent l'une que l'autre, et $Y = X^2$. La covariance vaut $0$. $X$ et $Y$ sont-elles indépendantes ?
+- [ ] Oui, car $\Cov = 0$
+- [x] Non, $Y$ est entièrement déterminée par $X$
+why: Piège numéro 3 : une covariance nulle veut seulement dire « pas de lien **linéaire** ». Ici le lien est parfait, mais courbe.

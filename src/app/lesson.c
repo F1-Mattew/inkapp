@@ -28,6 +28,24 @@
 
 static Item *cur_item(App *a) { return &a->run.seq[a->run.pos].lesson->items[a->run.seq[a->run.pos].item]; }
 
+/* The language the current card is shown in, and the card in that language
+ * (same structure as cur_item: only the words differ). */
+static Lang shown_lang(App *a)
+{
+	Lang l = a->run.translated ? lang_other(a->lang) : a->lang;
+	return lesson_has(a->run.seq[a->run.pos].lesson, l) ? l : LANG_EN;
+}
+static Item *shown_item(App *a)
+{
+	SeqEntry *e = &a->run.seq[a->run.pos];
+	return &lesson_in(e->lesson, shown_lang(a))->items[e->item];
+}
+static bool can_translate(App *a)
+{
+	const Lesson *L = a->run.seq[a->run.pos].lesson;
+	return lesson_has(L, a->lang) && lesson_has(L, lang_other(a->lang));
+}
+
 static char *item_key(App *a)
 {
 	SeqEntry *e = &a->run.seq[a->run.pos];
@@ -51,6 +69,7 @@ static void item_enter(App *a)
 	r->keypad        = false;
 	r->solution_open = false;
 	r->collapsed     = false;
+	r->translated    = false;
 	free(r->feedback);
 	r->feedback = NULL;
 
@@ -516,6 +535,10 @@ void lesson_tap(App *a, int id)
 		r->ink->dirty  = true;
 		r->layer_valid = false;
 		return;
+	case ID_TRANSLATE:
+		r->translated = !r->translated;
+		LOG_INFO("card shown in %s", LANG_CODES[shown_lang(a)]);
+		return;
 	case ID_COLLAPSE: r->collapsed = true; return;
 	case ID_EXPAND: r->collapsed = false; return;
 	case ID_KEY_CLOSE: r->keypad = false; return;
@@ -627,18 +650,48 @@ static void flow_choices(Flow *f, App *a, Item *it)
 	}
 }
 
-/* Draw (or, with an empty clip, just measure) the panel content. Returns the bottom y. */
+/* The feedback line in the language of the card ("Correct!" -> "Correct !"). */
+static const char *feedback_in(const char *fb, Lang lang)
+{
+	static char buf[128];
+	for (int l = 0; l < LANG_COUNT; l++) {
+		const Strings *f = &STRINGS[l], *t = &STRINGS[lang];
+		if (!strcmp(fb, f->correct)) return t->correct;
+		if (!strcmp(fb, f->not_quite)) return t->not_quite;
+		char both[128];
+		snprintf(both, sizeof both, "%s %s", f->not_quite, f->try_again);
+		if (!strcmp(fb, both)) {
+			snprintf(buf, sizeof buf, "%s %s", t->not_quite, t->try_again);
+			return buf;
+		}
+	}
+	return fb;
+}
+
+static int panel_content_in(App *a, Rect area);
+
+/* Draw (or, with an empty clip, just measure) the panel content. Returns the bottom y.
+ * A translated card also gets its labels (Hint, Why, Solution...) in that language. */
 static int panel_content(App *a, Rect area)
+{
+	const Strings *keep = g_strings;
+	strings_set_lang(shown_lang(a));
+	int bottom = panel_content_in(a, area);
+	g_strings  = keep;
+	return bottom;
+}
+
+static int panel_content_in(App *a, Rect area)
 {
 	UI   *ui = &a->ui;
 	Run  *r  = &a->run;
-	Item *it = cur_item(a);
+	Item *it = shown_item(a);
 	int   pad = dp(ui, 50);
 	Flow  f   = { a, area.x + pad, area.w - 2 * pad, area.y + dp(ui, 36) };
 	int   gap = dp(ui, 28);
 
 	if (r->review) {
-		char *t = xasprintf("%s · %s", S.review, r->seq[r->pos].lesson->title);
+		char *t = xasprintf("%s · %s", S.review, lesson_in(r->seq[r->pos].lesson, shown_lang(a))->title);
 		char *e = text_ellipsize(FONT_SANS, dp(ui, FS_SMALL), t, f.w);
 		draw_text(a->canvas, FONT_SANS, dp(ui, FS_SMALL), (float) f.x, f.y + dp(ui, 28), e, GRAY_DARK);
 		free(t);
@@ -683,7 +736,7 @@ static int panel_content(App *a, Rect area)
 		f.y += gap / 2;
 	}
 	if (r->feedback) {
-		draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) f.x, f.y + dp(ui, 44), r->feedback, GRAY_BLACK);
+		draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) f.x, f.y + dp(ui, 44), feedback_in(r->feedback, shown_lang(a)), GRAY_BLACK);
 		f.y += dp(ui, 70);
 	}
 	if (r->done && item_is_exercise(it)) {
@@ -737,7 +790,12 @@ static int panel_full_bottom(App *a, Rect area)
 		r->feedback      = (char *) S.not_quite;
 	}
 	int bottom = panel_content(a, area);
-	*r         = keep;
+	/* the same in the other language, so that translating never covers the paper */
+	if (can_translate(a)) {
+		r->translated = !r->translated;
+		bottom        = MB_MAX(bottom, panel_content(a, area));
+	}
+	*r = keep;
 	return bottom;
 }
 
@@ -808,7 +866,7 @@ static void draw_keypad(App *a, Rect kp)
 				ui_icon(c, ICON_BACKSPACE, rect_make(r.x + (r.w - dp(ui, 60)) / 2, r.y + (r.h - dp(ui, 60)) / 2, dp(ui, 60), dp(ui, 60)), pr ? GRAY_WHITE : GRAY_BLACK);
 				ui_hit(ui, ID_KEY_BACKSPACE, r);
 			} else if (k[0] == 'x') {
-				ui_button(ui, ID_KEY_CLOSE, r, "Close", BTN_QUIET);
+				ui_button(ui, ID_KEY_CLOSE, r, S.quit, BTN_QUIET);
 			} else if (k[0] == '=') {
 				ui_button(ui, ID_KEY_CHECK, r, S.check, a->run.input[0] ? BTN_PRIMARY : BTN_DISABLED);
 			} else {
@@ -835,7 +893,7 @@ void lesson_render(App *a)
 	if (!r->layer_valid) nb_layer_rebuild(a);
 
 	/* top bar with progress */
-	const char *title = r->review ? S.review : r->seq[0].lesson->title;
+	const char *title = r->review ? S.review : lesson_in(r->seq[0].lesson, a->lang)->title;
 	draw_top_bar(a, title, true, false);
 	ui_progress(c, rect_make(0, top_h - dp(ui, 10), W, dp(ui, 8)), r->pos, r->nseq);
 	bool foldable = item_is_exercise(it);
@@ -844,6 +902,15 @@ void lesson_render(App *a)
 		canvas_fill_rect(c, rect_make(W - top_h, 0, top_h, top_h - dp(ui, 12)), GRAY_WHITE);
 		ui_icon_button(ui, r->collapsed ? ID_EXPAND : ID_COLLAPSE, rect_make(W - top_h, 0, top_h, top_h - dp(ui, 12)),
 		               r->collapsed ? ICON_CHEVRON_DOWN : ICON_CHEVRON_UP, false, true);
+	}
+	if (can_translate(a)) {
+		/* show this card in the other language (left of the fold button) */
+		int  bw = dp(ui, 130), bh = dp(ui, 80);
+		int  bx = W - (foldable ? top_h : dp(ui, 20)) - bw - dp(ui, 10);
+		Rect tb = rect_make(bx, (top_h - dp(ui, 12) - bh) / 2, bw, bh);
+		canvas_fill_rect(c, rect_make(tb.x - dp(ui, 20), 0, tb.w + dp(ui, 20), top_h - dp(ui, 12)), GRAY_WHITE);
+		ui_button(ui, ID_TRANSLATE, tb, STRINGS[r->translated ? a->lang : lang_other(a->lang)].translate_to,
+		          r->translated ? BTN_PRIMARY : BTN_SECONDARY);
 	}
 
 	/* panel: measure, then draw on white */
@@ -869,7 +936,8 @@ void lesson_render(App *a)
 	canvas_set_clip(c, rect_make(0, top_h, W, panel_bottom - top_h));
 	if (r->collapsed && foldable) {
 		int   px = dp(ui, FS_LABEL);
-		char *q  = text_ellipsize(FONT_SANS, px, it->title ? it->title : S.question_hidden, W - dp(ui, 100));
+		Item *sh = shown_item(a);
+		char *q  = text_ellipsize(FONT_SANS, px, sh->title ? sh->title : S.question_hidden, W - dp(ui, 100));
 		draw_text(c, FONT_SANS, px, (float) dp(ui, 50), top_h + dp(ui, 62), q, GRAY_DARK);
 		free(q);
 	} else {
@@ -894,9 +962,14 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 {
 	int overflow = 0;
 	dir_ensure(dir);
+	Lang keep_lang = a->lang;
+	for (int lang = 0; lang < LANG_COUNT; lang++)
 	for (int ci = 0; ci < a->lib.ncourses; ci++) {
 		Course *c = &a->lib.courses[ci];
 		for (int li = 0; li < c->nlessons; li++) {
+			if (!lesson_has(&c->lessons[li], (Lang) lang)) continue;
+			a->lang = (Lang) lang;
+			strings_set_lang(a->lang);
 			lesson_start(a, c, li);
 			Run *r = &a->run;
 			for (int ii = 0; ii < r->nseq; ii++) {
@@ -921,10 +994,11 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 					int limit = a->canvas->h - dp(&a->ui, 140) - dp(&a->ui, 200);
 					if (bottom > limit) {
 						overflow++;
-						LOG_WARN("%s item %s (%s): panel too tall by %d px%s", c->lessons[li].path, it->id, item_kind_name(it->kind),
+						LOG_WARN("%s item %s (%s): panel too tall by %d px%s", lesson_in(&c->lessons[li], a->lang)->path, it->id, item_kind_name(it->kind),
 						         bottom - limit, full ? " when fully revealed" : "");
 					}
-					char *path = xasprintf("%s/%s-%02d-%s-%s.png", dir, c->id, li + 1, it->id, full ? "full" : "start");
+					char *path = xasprintf("%s/%s%s%s-%02d-%s-%s.png", dir, lang ? LANG_CODES[lang] : "", lang ? "-" : "", c->id, li + 1,
+					                       it->id, full ? "full" : "start");
 					save(a->canvas, path);
 					free(path);
 				}
@@ -932,5 +1006,7 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 			lesson_leave(a);
 		}
 	}
+	a->lang = keep_lang;
+	strings_set_lang(a->lang);
 	return overflow;
 }

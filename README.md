@@ -21,6 +21,7 @@ The first course, **From Zero to Linear Regression**, starts with sign rules and
   - immediate feedback, a ladder of hints, and a second chance before the answer is shown,
   - stars for each lesson, and a daily streak,
   - spaced review (Leitner boxes): mistakes come back tomorrow, and correct answers come back later and later.
+- **English and French.** The EN / FR buttons on the home screen switch the whole app and the course. During a lesson, one tap shows the current card in the other language, without translating everything. Translations are plain files next to the English ones (see [docs/content-format.md](docs/content-format.md#translations)).
 - **Exercise types:** multiple choice, numeric answers on a big keypad (`7/2`, `3,5` and `-0.4` all work), and "work it out on paper, then compare with the solution" for derivations.
 - **Proper maths typesetting.** A built-in TeX-like engine renders fractions, sums, roots, hats and bars. Small plots show curves, tangents, scatter plots, regression lines and residuals.
 - **Made for e-ink.** It is black and white, has no animations, and uses large tap targets. It refreshes only the pixels that changed, with a clean full refresh from time to time to remove ghosting.

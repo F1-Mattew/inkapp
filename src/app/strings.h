@@ -1,11 +1,13 @@
 /*
  * strings.h - every user-facing interface string in one place.
  *
- * To translate the interface, copy strings.c and change the values.
- * (Course text lives in content/ and is translated separately.)
+ * One table per language (see Lang in content.h). To add a language, add a
+ * table in strings.c. Course text lives in content/ and is translated there.
  */
 #ifndef MB_STRINGS_H
 #define MB_STRINGS_H
+
+#include "../content/content.h"
 
 typedef struct {
 	const char *app_name;
@@ -51,8 +53,14 @@ typedef struct {
 	const char *pen_title, *size_title, *color_title;
 	const char *eraser_title, *erase_stroke, *erase_precise, *clear_page;
 	const char *delete_, *done, *convert;
+	const char *language;      /* this language's own name: "English", "Français" */
+	const char *translate_to;  /* short label of the button that shows this language: "EN", "FR" */
 } Strings;
 
-extern const Strings S;
+extern const Strings  STRINGS[LANG_COUNT];
+extern const Strings *g_strings; /* the interface language */
+#define S (*g_strings)
+
+void strings_set_lang(Lang lang);
 
 #endif

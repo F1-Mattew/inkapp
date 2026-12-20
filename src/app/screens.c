@@ -61,6 +61,12 @@ void home_render(App *a)
 	int     m  = dp(ui, 60);
 
 	ui_icon_button(ui, ID_CLOSE, rect_make(W - dp(ui, 120), 0, dp(ui, 120), dp(ui, 120)), ICON_CLOSE, false, true);
+	/* language of the app and the courses: one button per language, the current one filled */
+	for (int l = 0; l < LANG_COUNT; l++) {
+		int bw = dp(ui, 110), bh = dp(ui, 76);
+		ui_button(ui, ID_LANG_BASE + l, rect_make(m + l * (bw + dp(ui, 12)), dp(ui, 22), bw, bh), STRINGS[l].translate_to,
+		          l == (int) a->lang ? BTN_PRIMARY : BTN_QUIET);
+	}
 	int y = dp(ui, 170);
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, 76), (float) m, y, S.app_name, GRAY_BLACK);
 	y += dp(ui, 70);
@@ -87,10 +93,10 @@ void home_render(App *a)
 		Rect    card = rect_make(m, y, W - 2 * m, dp(ui, 300));
 		canvas_round_rect(c, card, dp(ui, 24), GRAY_WHITE, dp(ui, 4), GRAY_BLACK);
 		int   px  = dp(ui, FS_SMALL);
-		char *ct  = text_ellipsize(FONT_SANS, px, co->title, card.w - dp(ui, 80));
+		char *ct  = text_ellipsize(FONT_SANS, px, course_title_in(co, a->lang), card.w - dp(ui, 80));
 		draw_text(c, FONT_SANS, px, (float) (card.x + dp(ui, 40)), card.y + dp(ui, 66), ct, GRAY_DARK);
 		free(ct);
-		char *lt = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_HEADING), co->lessons[li].title, card.w - dp(ui, 80));
+		char *lt = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_HEADING), lesson_in(&co->lessons[li], a->lang)->title, card.w - dp(ui, 80));
 		draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_HEADING), (float) (card.x + dp(ui, 40)), card.y + dp(ui, 136), lt, GRAY_BLACK);
 		free(lt);
 		ui_button(ui, ID_RESUME, rect_make(card.x + dp(ui, 40), card.y + card.h - dp(ui, 130), dp(ui, 360), dp(ui, 100)),
@@ -120,7 +126,7 @@ void home_render(App *a)
 		Rect    r  = rect_make(m, y, W - 2 * m, dp(ui, 190));
 		bool    pressed = ui->pressed == ID_COURSE_BASE + i;
 		canvas_round_rect(c, r, dp(ui, 20), pressed ? GRAY_LIGHT : GRAY_WHITE, dp(ui, 2), GRAY_MID);
-		char *t = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_BODY), co->title, r.w - dp(ui, 80));
+		char *t = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_BODY), course_title_in(co, a->lang), r.w - dp(ui, 80));
 		draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_BODY), (float) (r.x + dp(ui, 40)), r.y + dp(ui, 70), t, GRAY_BLACK);
 		free(t);
 		int  stars;
@@ -138,6 +144,8 @@ void home_tap(App *a, int id)
 {
 	if (id == ID_CLOSE) {
 		a->quit = true;
+	} else if (id >= ID_LANG_BASE && id < ID_LANG_BASE + LANG_COUNT) {
+		app_set_lang(a, (Lang) (id - ID_LANG_BASE));
 	} else if (id == ID_RESUME) {
 		int ci, li;
 		if (resume_target(a, &ci, &li)) lesson_start(a, &a->lib.courses[ci], li);
@@ -166,7 +174,7 @@ void course_render(App *a)
 	Canvas *c  = a->canvas;
 	Course *co = &a->lib.courses[a->course];
 	int     W = c->w, H = c->h, m = dp(ui, 50);
-	draw_top_bar(a, co->title, true, false);
+	draw_top_bar(a, course_title_in(co, a->lang), true, false);
 
 	/* flatten units and lessons into rows */
 	int  nrows = co->nunits + co->nlessons;
@@ -206,14 +214,14 @@ void course_render(App *a)
 	int end = a->list_page + 1 < npages ? starts[a->list_page + 1] : n;
 	for (int i = starts[a->list_page]; i < end; i++) {
 		if (rows[i].unit >= 0) {
-			char *t = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_SMALL), co->units[rows[i].unit].title, W - 2 * m);
+			char *t = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_SMALL), unit_title_in(&co->units[rows[i].unit], a->lang), W - 2 * m);
 			draw_text(c, FONT_SANS_BOLD, dp(ui, FS_SMALL), (float) m, y + dp(ui, 70), t, GRAY_DARK);
 			free(t);
 			y += unit_h;
 			continue;
 		}
 		int     li = rows[i].lesson;
-		Lesson *L  = &co->lessons[li];
+		const Lesson *L = lesson_in(&co->lessons[li], a->lang);
 		Rect    r  = rect_make(m, y, W - 2 * m, lesson_h - dp(ui, 16));
 		bool    pressed = ui->pressed == ID_LESSON_BASE + li;
 		bool    is_next = li == next;

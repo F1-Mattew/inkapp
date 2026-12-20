@@ -1,0 +1,84 @@
+id: regression-by-hand
+title: Ta première régression à la main
+summary: Cinq boutiques, un tableau, une droite
+minutes: 12
+
+== read
+title: Les données
+Pour 5 boutiques, voici le budget publicité $x$ et les ventes $y$ (en milliers d'euros) :
+- $x$ : $1, 2, 3, 4, 5$
+- $y$ : $3, 5, 6, 8, 8$
+figure:
+  axes 0 6 0 10
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  xlabel pub x
+  ylabel ventes y
+
+== read
+title: La méthode
+Fais un tableau avec une ligne par boutique et ces colonnes, puis additionne chaque colonne :
+- $x_i - \bar{x}$ et $y_i - \bar{y}$,
+- $(x_i - \bar{x})^2$, $(y_i - \bar{y})^2$ et $(x_i - \bar{x})(y_i - \bar{y})$.
+
+Utilise la feuille en dessous : il y a la place pour tout le tableau. Ajoute une page avec le bouton + si besoin.
+
+== number
+q: Calcule $\bar{x}$.
+answer: 3
+why: $(1 + 2 + 3 + 4 + 5) / 5 = 15 / 5 = 3$.
+
+== number
+q: Calcule $\bar{y}$.
+answer: 6
+why: $(3 + 5 + 6 + 8 + 8) / 5 = 30 / 5 = 6$.
+
+== number
+q: Calcule $S_{xx} = \sum (x_i - \bar{x})^2$.
+hint: Les écarts de $x$ sont $-2, -1, 0, 1, 2$.
+answer: 10
+why: $4 + 1 + 0 + 1 + 4 = 10$.
+
+== number
+q: Calcule $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$.
+hint: Les écarts de $y$ sont $-3, -1, 0, 2, 2$.
+hint: Produits : $(-2)(-3) = 6$, $(-1)(-1) = 1$, $0$, $1 \cdot 2 = 2$, $2 \cdot 2 = 4$.
+answer: 13
+why: $6 + 1 + 0 + 2 + 4 = 13$.
+
+== number
+q: Maintenant la pente : $\hat{b}_1 = \frac{S_{xy}}{S_{xx}}$.
+answer: 1.3
+why: $13 / 10 = 1.3$.
+
+== number
+q: Et l'ordonnée à l'origine $\hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$.
+answer: 2.1
+why: $6 - 1.3 \times 3 = 2.1$.
+
+== read
+title: La droite
+$$\hat{y} = 2.1 + 1.3x$$
+figure:
+  axes 0 6 0 10
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  line 2.1 1.3
+  point 3 6 point moyen
+  xlabel pub x
+  ylabel ventes y
+
+== choice
+q: Quelle phrase interprète correctement la pente $1.3$ ?
+- [ ] Les ventes valent 1.3 millier quand il n'y a pas de publicité
+- [x] Chaque millier de publicité en plus va avec environ 1.3 millier de ventes en plus, en moyenne
+- [ ] La publicité explique 1.3 % des ventes
+why: La pente est la variation de $\hat{y}$ quand $x$ augmente de $1$. C'est l'ordonnée à l'origine, pas la pente, qui donne la valeur en $x = 0$.
+
+== write
+q: Refais toute la régression pour les données $x = 1, 2, 3, 4$ et $y = 2, 3, 5, 6$, avec la méthode du tableau.
+hint: $\bar{x} = 2.5$ et $\bar{y} = 4$.
+solution:
+- Écarts de $x$ : $-1.5, -0.5, 0.5, 1.5$. Écarts de $y$ : $-2, -1, 1, 2$.
+- $S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5$.
+- $S_{xy} = 3 + 0.5 + 0.5 + 3 = 7$.
+- $\hat{b}_1 = 7 / 5 = 1.4$ et $\hat{b}_0 = 4 - 1.4 \times 2.5 = 0.5$.
+- La droite est $\hat{y} = 0.5 + 1.4x$.
