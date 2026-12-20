@@ -719,6 +719,28 @@ static int panel_content(App *a, Rect area)
 	return f.y + dp(ui, 10);
 }
 
+/* Where the panel ends once everything is shown: hints, feedback, the
+ * answer, why, the full solution. The paper starts below that from the
+ * first moment, so what appears later never covers what was written.
+ * (Measured with drawing clipped away.) */
+static int panel_full_bottom(App *a, Rect area)
+{
+	Run  *r    = &a->run;
+	Item *it   = cur_item(a);
+	Run   keep = *r;
+	r->hints   = it->nhints;
+	r->revealed = it->nsteps > 0 ? it->nsteps : r->revealed;
+	if (item_is_exercise(it)) {
+		r->done          = it->kind != ITEM_WRITE; /* a write item shows its "did you get it" buttons until done */
+		r->correct       = false;
+		r->solution_open = true;
+		r->feedback      = (char *) S.not_quite;
+	}
+	int bottom = panel_content(a, area);
+	*r         = keep;
+	return bottom;
+}
+
 static void draw_toolbar(App *a, Rect bar)
 {
 	UI     *ui = &a->ui;
@@ -832,7 +854,7 @@ void lesson_render(App *a)
 	} else {
 		canvas_set_clip(c, rect_make(0, 0, 0, 0));
 		int nh0      = ui->nhits;
-		panel_bottom = panel_content(a, panel_area);
+		panel_bottom = MB_MAX(panel_content(a, panel_area), panel_full_bottom(a, panel_area));
 		ui->nhits    = nh0; /* drop the hits registered while measuring */
 		canvas_reset_clip(c);
 		int max_bottom = H - bar_h - (r->keypad ? dp(ui, 620) : dp(ui, 200));

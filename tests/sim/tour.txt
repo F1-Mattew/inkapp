@@ -24,6 +24,8 @@ tap 476 1000
 shot 06-keypad
 tap 1100 1450
 shot 07-number-right
+# fold the question: the space kept for its solution becomes paper
+tap 1200 50
 # scratch work with the stylus, then erase one stroke and undo
 pen 150 700 200 760 260 700 320 780 380 720
 pen 500 760 640 760
@@ -100,6 +102,7 @@ tap 500 980
 tap 500 980
 shot 23-converted
 swipe 300 1000 900 1000
+tap 1200 50
 # fold the question away
 tap 1200 50
 shot 11-folded
