@@ -109,11 +109,95 @@ static void item_leave(App *a)
 	}
 }
 
+/* ---- where the learner is in a lesson, kept across quits and sleeps ----------------------
+ * data/runs/<course>/<lesson>.txt:
+ *   pos P / first F / exercises E / items N
+ *   item I revealed hints attempts done correct solution_open wrong_mask chosen |input
+ * Removed when the lesson is finished. Reviews are short and not kept. */
+
+static char *run_path(App *a)
+{
+	Run *r = &a->run;
+	if (r->review || !r->seq) return NULL;
+	return xasprintf("%s/runs/%s/%s.txt", a->data_dir, r->seq[0].course->id, r->seq[0].lesson->id);
+}
+
+static void run_file_save(App *a)
+{
+	Run  *r    = &a->run;
+	char *path = run_path(a);
+	if (!path) return;
+	char *dir = xasprintf("%s/runs/%s", a->data_dir, r->seq[0].course->id);
+	dir_ensure(dir);
+	free(dir);
+	StrBuf b = { 0 };
+	sb_appendf(&b, "pos %d\nfirst %d\nexercises %d\nitems %d\n", r->pos, r->first_try_correct, r->exercises, r->nseq);
+	for (int i = 0; i < r->nseq; i++) {
+		const ItemState *st = &r->states[i];
+		if (!st->visited) continue;
+		sb_appendf(&b, "item %d %d %d %d %d %d %d %u %d |%s\n", i, st->revealed, st->hints, st->attempts, st->done,
+		           st->correct, st->solution_open, st->wrong_mask, st->chosen, st->input);
+	}
+	if (!file_write_atomic(path, b.data, b.len)) LOG_WARN("could not save %s", path);
+	sb_free(&b);
+	free(path);
+}
+
+/* Restore the position saved by run_file_save; false if there is none (or the lesson changed). */
+static bool run_file_load(App *a)
+{
+	Run   *r    = &a->run;
+	char  *path = run_path(a);
+	size_t len;
+	char  *data = path ? file_read_all(path, &len) : NULL;
+	free(path);
+	if (!data) return false;
+	int   pos = -1, first = 0, ex = 0, n = -1;
+	char *save = NULL;
+	for (char *line = strtok_r(data, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+		int      i, rev, hints, att, done, corr, sol, chosen;
+		unsigned wm;
+		if (sscanf(line, "pos %d", &pos) == 1 || sscanf(line, "first %d", &first) == 1 ||
+		    sscanf(line, "exercises %d", &ex) == 1 || sscanf(line, "items %d", &n) == 1)
+			continue;
+		if (n != r->nseq) break; /* the lesson was edited: start again */
+		if (sscanf(line, "item %d %d %d %d %d %d %d %u %d", &i, &rev, &hints, &att, &done, &corr, &sol, &wm, &chosen) == 9 &&
+		    i >= 0 && i < r->nseq) {
+			ItemState *st = &r->states[i];
+			*st           = (ItemState) { .visited = true, .revealed = rev, .hints = hints, .attempts = att,
+                                          .done = done, .correct = corr, .solution_open = sol, .wrong_mask = wm,
+                                          .chosen = chosen };
+			const char *in = strchr(line, '|');
+			if (in) snprintf(st->input, sizeof st->input, "%s", in + 1);
+		}
+	}
+	free(data);
+	if (n != r->nseq || pos < 0 || pos >= r->nseq) {
+		for (int i = 0; i < r->nseq; i++) r->states[i] = (ItemState) { 0 };
+		return false;
+	}
+	r->pos               = pos;
+	r->first_try_correct = first;
+	r->exercises         = ex;
+	LOG_INFO("lesson resumed at card %d of %d", pos + 1, r->nseq);
+	return true;
+}
+
+void lesson_save(App *a)
+{
+	Run *r = &a->run;
+	if (!r->seq) return;
+	item_leave(a); /* keeps the current card's state and scratch work */
+	run_file_save(a);
+	progress_save(a->prog);
+}
+
 void lesson_leave(App *a)
 {
 	Run *r = &a->run;
 	if (!r->seq) return;
 	item_leave(a);
+	run_file_save(a);
 	ink_free(r->ink);
 	r->ink = NULL;
 	nb_free(a);
@@ -139,6 +223,7 @@ static void run_begin(App *a)
 	r->exercises         = 0;
 	free(r->states);
 	r->states            = xcalloc((size_t) r->nseq, sizeof(ItemState));
+	run_file_load(a); /* back where the learner left this lesson */
 	item_enter(a);
 	app_go(a, SCR_LESSON);
 	a->want_full = true; /* a clean screen at the start of every lesson */
@@ -234,7 +319,10 @@ static void finish_run(App *a)
 		progress_mark_practice(a->prog, a->today);
 	}
 	progress_save(a->prog);
+	char *done_path = run_path(a);
 	lesson_leave(a);
+	if (done_path) unlink(done_path); /* finished: next time starts from the top */
+	free(done_path);
 	app_go(a, SCR_SUMMARY);
 	a->want_full = true;
 }
@@ -246,6 +334,7 @@ static void prev_item(App *a)
 	item_leave(a);
 	r->pos--;
 	item_enter(a);
+	run_file_save(a);
 	app_navigated(a);
 }
 
@@ -259,6 +348,7 @@ static void next_item(App *a)
 	}
 	r->pos++;
 	item_enter(a);
+	run_file_save(a);
 	app_navigated(a);
 }
 
@@ -274,7 +364,7 @@ static void record_outcome(App *a, bool success)
 	char *k = item_key(a);
 	progress_record(a->prog, k, success, r->review, a->today);
 	free(k);
-	progress_save(a->prog);
+	lesson_save(a); /* every answer is on disk right away */
 }
 
 static void set_feedback(App *a, const char *msg)

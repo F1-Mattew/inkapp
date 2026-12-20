@@ -186,6 +186,16 @@ void app_run(App *a)
 			app_refresh(a, REFRESH_UI);
 			break;
 		case EV_KEY_POWER:
+		case EV_SUSPEND:
+			/* the Kobo is going to sleep (or Nickel took the screen): keep
+			 * everything safe, and stay ready to come back where we were */
+			if (a->screen == SCR_LESSON) lesson_save(a);
+			app_save(a);
+			break;
+		case EV_RESUME:
+			a->want_full = true;
+			app_refresh(a, REFRESH_FULL);
+			break;
 		case EV_QUIT: a->quit = true; break;
 		default: break;
 		}
