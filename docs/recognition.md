@@ -2,6 +2,8 @@
 
 Double-tap handwriting on the scratch paper with a finger, or circle it with the lasso and tap **Convert**. The strokes are replaced by the same formula, typeset. It is one undo step, so **Undo** brings the handwriting back. A converted formula moves, resizes and erases like any other ink.
 
+<img src="screenshots/convert.png" width="40%" alt="The quadratic formula, handwritten then converted">
+
 ## Why our own engine
 
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. The open engines we looked at either need a desktop-class runtime or are research code that is too heavy for the Kobo's ARMv7 CPU:
