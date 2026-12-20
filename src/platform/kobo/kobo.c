@@ -155,7 +155,13 @@ static void open_inputs(void)
 		ioctl(fd, EVIOCGBIT(0, sizeof evbits), evbits);
 		if (test_bit(evbits, EV_ABS)) ioctl(fd, EVIOCGBIT(EV_ABS, sizeof absbits), absbits);
 		if (test_bit(evbits, EV_KEY)) ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keybits), keybits);
-		bool touch = test_bit(evbits, EV_ABS) && (test_bit(absbits, ABS_MT_POSITION_X) || test_bit(absbits, ABS_X));
+		/* A touch panel or digitizer: multitouch positions, or single-touch positions
+		 * with a touch/pen button. This leaves out the accelerometer ("kx122-accel"),
+		 * which also reports ABS_X/ABS_Y and would keep us awake for nothing. */
+		bool touch = test_bit(evbits, EV_ABS) &&
+		             (test_bit(absbits, ABS_MT_POSITION_X) ||
+		              (test_bit(absbits, ABS_X) && test_bit(evbits, EV_KEY) &&
+		               (test_bit(keybits, BTN_TOUCH) || test_bit(keybits, BTN_TOOL_PEN))));
 		bool keys  = test_bit(evbits, EV_KEY) && (test_bit(keybits, KEY_POWER) || test_bit(keybits, 193) ||
 		                                         test_bit(keybits, 194) || test_bit(keybits, KEY_PAGEUP) ||
 		                                         test_bit(keybits, KEY_PAGEDOWN));
