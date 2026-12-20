@@ -77,7 +77,7 @@ package: $(KOBO_BIN) check
 	cp $(KOBO_BIN) build/kobo/mathbook/mathbook-bin
 	cp kobo/mathbook.sh build/kobo/mathbook/
 	cp assets/fonts/*.ttf assets/fonts/LICENSES.md build/kobo/mathbook/fonts/
-	cp -r content build/kobo/mathbook/content
+	cp -r content/courses build/kobo/mathbook/content
 	cp LICENSE build/kobo/mathbook/
 	@echo "Package ready in build/kobo/mathbook (see docs/installing.md)"
 
