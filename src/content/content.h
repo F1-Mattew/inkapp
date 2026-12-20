@@ -33,6 +33,7 @@ typedef enum {
 	FIG_POINT,     /* one highlighted point with an optional label */
 	FIG_LINE,      /* y = a + b x */
 	FIG_RESIDUALS, /* vertical gaps between the points and the line y = a + b x */
+	FIG_SQUARES,   /* a square on each of those gaps: its area is the squared error */
 	FIG_VLINE,     /* dashed vertical guide */
 	FIG_HLINE,     /* dashed horizontal guide */
 } FigCmdKind;

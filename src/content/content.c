@@ -170,12 +170,12 @@ static void figure_line(Figure *f, char *line, const char *file, int lineno, Con
 		char *l = str_trim(end2);
 		if (*l) c.label = xstrdup(l);
 		figure_add(f, c);
-	} else if (!strcmp(cmd, "line") || !strcmp(cmd, "residuals")) {
+	} else if (!strcmp(cmd, "line") || !strcmp(cmd, "residuals") || !strcmp(cmd, "squares")) {
 		if (!parse_doubles(args, v, 2, &n) || n != 2) {
 			content_errors_add(errs, file, lineno, "figure: '%s INTERCEPT SLOPE' expected", cmd);
 			return;
 		}
-		c.kind = cmd[0] == 'l' ? FIG_LINE : FIG_RESIDUALS;
+		c.kind = cmd[0] == 'l' ? FIG_LINE : cmd[0] == 'r' ? FIG_RESIDUALS : FIG_SQUARES;
 		c.a    = v[0];
 		c.b    = v[1];
 		figure_add(f, c);

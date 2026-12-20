@@ -128,6 +128,7 @@ figure:
   points 1 3, 2 5, 3 6           # scatter plot
   line 2.1 1.3                   # y = 2.1 + 1.3x
   residuals 2.1 1.3              # dashed gaps from the last points to that line
+  squares 2.1 1.3                # a shaded square on each gap: its area is the squared error
   point 3 6 mean point           # highlighted point with a label
   vline 3 label                  # dashed guides
   hline 6 label
