@@ -26,6 +26,7 @@ The scratch paper works like the Kobo Advanced Notebook:
 - **Clean shapes**: draw a line, an angle, a triangle, a rectangle or a circle, then keep the pen still on the paper for a moment. The stroke snaps to a clean shape.
 - **Scribble** over ink to erase it.
 - **Swipe** the paper with a finger to change page.
+- The paper starts **below the space kept for the question's hints, answer and solution**, even before they appear, so they never cover what you wrote.
 - The **arrow at the top right** folds the question away. Tap it again to bring the question back.
 - The **arrow next to the main button** goes back to the previous card, with your answer as you left it.
 - **Page-turn buttons**: forward runs the main action (Continue, Next step, Solution), and back goes to the previous card.
