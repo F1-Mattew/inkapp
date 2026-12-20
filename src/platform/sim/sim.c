@@ -10,6 +10,7 @@
  *   highlight X1 Y1 ...  a stroke with the stylus button held (highlighter)
  *   shape X1 Y1 ...      a pen stroke that rests 0.7 s before lifting (shape recognition)
  *   wait MS              let MS milliseconds pass with no input
+ *   swipe X1 Y1 X2 Y2    a finger sliding from one point to another
  *   next | prev | power  physical buttons
  *   shot NAME            save the current screen as DIR/NAME.png
  *   # ...                comment
@@ -23,6 +24,7 @@
 #pragma GCC diagnostic pop
 
 #include "../platform.h"
+#include "../../gfx/palette.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,6 +97,22 @@ static void parse_points_hold(char *args, EventType down, PenTool tool, int hold
 
 static void parse_points(char *args, EventType down, PenTool tool) { parse_points_hold(args, down, tool, 0); }
 
+/* Gray PNG, or RGB when the canvas holds coloured ink. */
+void sim_save_png(const Canvas *c, const char *path)
+{
+	if (!canvas_has_tint(c, rect_make(0, 0, c->w, c->h))) {
+		stbi_write_png(path, c->w, c->h, 1, c->px, c->w);
+		return;
+	}
+	uint8_t *rgb = xmalloc((size_t) c->w * (size_t) c->h * 3);
+	for (size_t i = 0; i < (size_t) c->w * (size_t) c->h; i++) {
+		RGB v = tint_rgb(c->tint[i], c->px[i]);
+		rgb[3 * i] = v.r, rgb[3 * i + 1] = v.g, rgb[3 * i + 2] = v.b;
+	}
+	stbi_write_png(path, c->w, c->h, 3, rgb, c->w * 3);
+	free(rgb);
+}
+
 /* Read script lines until at least one event is queued (or the script ends). */
 static bool refill(void)
 {
@@ -114,6 +132,8 @@ static bool refill(void)
 			parse_points(t + 10, EV_PEN_DOWN, PEN_HIGHLIGHTER);
 		} else if (str_starts_with(t, "shape ")) {
 			parse_points_hold(t + 6, EV_PEN_DOWN, PEN_TIP, 700);
+		} else if (str_starts_with(t, "swipe ")) {
+			parse_points(t + 6, EV_TOUCH_DOWN, PEN_TIP);
 		} else if (sscanf(t, "wait %d", &x) == 1) {
 			enqueue((Event) { .type = EV_NONE, .pressure = x });
 		} else if (str_starts_with(t, "erase ")) {
@@ -126,7 +146,7 @@ static bool refill(void)
 			enqueue((Event) { .type = EV_KEY_POWER });
 		} else if (str_starts_with(t, "shot ")) {
 			char *path = xasprintf("%s/%s.png", g_shots, str_trim(t + 5));
-			stbi_write_png(path, g_screen->w, g_screen->h, 1, g_screen->px, g_screen->w);
+			sim_save_png(g_screen, path);
 			LOG_INFO("screenshot %s", path);
 			free(path);
 		} else {
@@ -159,4 +179,4 @@ void platform_shutdown(void)
 }
 
 /* Used by `mathbook --preview DIR` (simulator build only). */
-void sim_save_png(const Canvas *c, const char *path) { stbi_write_png(path, c->w, c->h, 1, c->px, c->w); }
+

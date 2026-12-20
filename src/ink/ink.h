@@ -1,13 +1,15 @@
 /*
  * ink.h - handwriting on scratch pages: strokes, eraser, undo/redo, files.
  *
- * This reproduces the parts of the Kobo notebook that matter for doing
- * maths by hand: a pen with pressure, a stroke eraser (the stylus eraser
- * end or button, or the eraser tool), undo/redo, clear page and several
- * pages per exercise.
+ * This mirrors the Kobo Advanced Notebook: five pens (ballpoint, fountain,
+ * calligraphy, brush, highlighter) in five sizes and the notebook colours,
+ * a stroke eraser and a precise eraser, a lasso to move, resize or delete,
+ * undo/redo, clear page and several pages per exercise.
  *
- * Erasing hides strokes instead of deleting them, so undo is trivial and
- * stroke indices never move. Hidden strokes are dropped when saving.
+ * Strokes are never deleted while a page is open: erasing hides them (and
+ * the precise eraser adds the remaining pieces as new strokes), so undo is
+ * trivial and stroke indexes never move. Hidden strokes are dropped when
+ * saving.
  */
 #ifndef MB_INK_H
 #define MB_INK_H
@@ -19,26 +21,32 @@ typedef struct {
 	uint8_t p; /* pressure 0..255 */
 } InkPoint;
 
-typedef enum { INK_PEN = 0, INK_HIGHLIGHTER = 1 } InkKind;
-
-/* Gray level of highlighter strokes: drawn under the pen ink. */
-#define INK_HIGHLIGHT_GRAY 0xC4
+/* The pens of the Kobo Advanced Notebook, in its menu order. */
+typedef enum {
+	INK_BALLPOINT = 0, /* constant width */
+	INK_FOUNTAIN,      /* width follows pressure */
+	INK_CALLIGRAPHY,   /* width follows pressure and direction (45 degree nib) */
+	INK_BRUSH,         /* wide range of widths with pressure */
+	INK_HIGHLIGHTER,   /* constant width, translucent, under the pen ink */
+	INK_PEN_COUNT
+} InkPen;
 
 typedef struct {
 	InkPoint *pts;
 	int       n, cap;
 	uint8_t   width; /* nominal width in pixels */
-	uint8_t   kind;  /* InkKind */
+	uint8_t   pen;   /* InkPen */
+	uint8_t   color; /* pen colour (0..9) or highlighter colour (0..4), see palette.h */
 	bool      hidden;
 	Rect      bbox;
 } Stroke;
 
-typedef enum { INK_OP_ADD, INK_OP_HIDE } InkOpKind;
-
+/* One undoable step: strokes that appeared and strokes that disappeared.
+ * (Drawing adds one; the stroke eraser hides some; the precise eraser hides
+ * strokes and adds the pieces that remain; moving with the lasso does both.) */
 typedef struct {
-	InkOpKind kind;
-	int      *idx;
-	int       n;
+	int *add, nadd;
+	int *hide, nhide;
 } InkOp;
 
 typedef struct {
@@ -46,7 +54,7 @@ typedef struct {
 	int     n, cap;
 	InkOp  *undo, *redo;
 	int     nundo, nredo;
-	InkOp   pending_erase; /* strokes hidden by the eraser gesture in progress */
+	InkOp   pending; /* the eraser gesture in progress */
 } InkPage;
 
 typedef struct {
@@ -65,8 +73,8 @@ bool     ink_add_page(InkDoc *d); /* appends and switches to it */
 bool     ink_is_empty(const InkDoc *d);
 
 /* Drawing a stroke. Returns the dirty rect of the newest segment. */
-Stroke *ink_stroke_begin(InkDoc *d, int width);
-Stroke *ink_stroke_begin_kind(InkDoc *d, int width, InkKind kind);
+Stroke *ink_stroke_begin(InkDoc *d, int width); /* fountain pen, black */
+Stroke *ink_stroke_begin_pen(InkDoc *d, int width, InkPen pen, int color);
 Rect    ink_stroke_add(InkDoc *d, int x, int y, int pressure);
 /* Replace the points of the stroke in progress (shape recognition).
  * Returns the area to repaint (old and new shape). */
@@ -74,8 +82,20 @@ Rect    ink_stroke_replace(InkDoc *d, const InkPoint *pts, int n);
 void    ink_stroke_end(InkDoc *d);
 
 /* Erasing: one gesture (pen down..up) is one undo step. Returns the dirty area. */
+/* Stroke eraser: hides every stroke the eraser path touches. */
 Rect ink_erase_segment(InkDoc *d, int x0, int y0, int x1, int y1, int radius);
-void ink_erase_end(InkDoc *d);
+/* Precise eraser: removes only the parts of strokes under the eraser. */
+Rect ink_erase_precise(InkDoc *d, int x0, int y0, int x1, int y1, int radius);
+void ink_erase_end(InkDoc *d); /* ends the eraser gesture: one undo step */
+
+/* Lasso: strokes mostly inside the closed polygon pts (n points). Returns the
+ * count and fills *out (free it) with their indexes. */
+int  ink_select(const InkDoc *d, const InkPoint *poly, int n, int **out);
+Rect ink_selection_bbox(const InkDoc *d, const int *sel, int n);
+/* Move/scale the selected strokes (scale around (cx, cy), then shift by dx, dy)
+ * as one undoable step; sel is updated to the new strokes. Returns the area to repaint. */
+Rect ink_transform(InkDoc *d, int *sel, int n, float scale, int cx, int cy, int dx, int dy);
+Rect ink_delete(InkDoc *d, const int *sel, int n);
 
 Rect ink_clear_page(InkDoc *d);
 Rect ink_undo(InkDoc *d);
@@ -85,9 +105,12 @@ bool ink_can_redo(const InkDoc *d);
 
 /* Render all visible strokes that intersect `area`. */
 void ink_render(const InkPage *pg, Canvas *c, Rect area);
+void ink_render_stroke(const Stroke *s, Canvas *c);
 /* Render only the last segment of a stroke (fast path while writing). */
 void ink_render_last_segment(const Stroke *s, Canvas *c);
-float ink_point_width(const Stroke *s, const InkPoint *p);
+/* Width of the segment a-b of stroke s (a == b for a dot). */
+float ink_seg_width(const Stroke *s, const InkPoint *a, const InkPoint *b);
+static inline float ink_point_width(const Stroke *s, const InkPoint *p) { return ink_seg_width(s, p, p); }
 
 bool    ink_save(const InkDoc *d, const char *path);
 InkDoc *ink_load(const char *path); /* NULL if the file is missing or invalid */

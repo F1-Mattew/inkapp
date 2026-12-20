@@ -36,10 +36,11 @@ static Rect changed_cols(App *a, int y0, int y1)
 	int w = a->canvas->w, x0 = w, x1 = -1;
 	for (int y = y0; y < y1; y++) {
 		const uint8_t *p = a->canvas->px + (size_t) y * w, *q = a->shown->px + (size_t) y * w;
-		if (!memcmp(p, q, (size_t) w)) continue;
+		const uint8_t *pt = a->canvas->tint + (size_t) y * w, *qt = a->shown->tint + (size_t) y * w;
+		if (!memcmp(p, q, (size_t) w) && !memcmp(pt, qt, (size_t) w)) continue;
 		int l = 0, r = w - 1;
-		while (l < x0 && p[l] == q[l]) l++;
-		while (r > x1 && p[r] == q[r]) r--;
+		while (l < x0 && p[l] == q[l] && pt[l] == qt[l]) l++;
+		while (r > x1 && p[r] == q[r] && pt[r] == qt[r]) r--;
 		x0 = MB_MIN(x0, l);
 		x1 = MB_MAX(x1, r);
 	}
@@ -66,7 +67,8 @@ void app_refresh(App *a, RefreshMode mode)
 	int gap_limit = dp(&a->ui, 60);
 	int band_start = -1, last_changed = -1;
 	for (int y = 0; y <= h; y++) {
-		bool changed = y < h && memcmp(a->canvas->px + (size_t) y * w, a->shown->px + (size_t) y * w, (size_t) w) != 0;
+		bool changed = y < h && (memcmp(a->canvas->px + (size_t) y * w, a->shown->px + (size_t) y * w, (size_t) w) != 0 ||
+		                         memcmp(a->canvas->tint + (size_t) y * w, a->shown->tint + (size_t) y * w, (size_t) w) != 0);
 		if (changed) {
 			if (band_start < 0) band_start = y;
 			last_changed = y;

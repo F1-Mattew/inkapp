@@ -12,6 +12,7 @@ Canvas *canvas_new(int w, int h)
 	c->h      = h;
 	c->px     = xmalloc((size_t) w * (size_t) h);
 	memset(c->px, 0xFF, (size_t) w * (size_t) h);
+	c->tint = xcalloc((size_t) w * (size_t) h, 1);
 	canvas_reset_clip(c);
 	return c;
 }
@@ -20,6 +21,7 @@ void canvas_free(Canvas *c)
 {
 	if (!c) return;
 	free(c->px);
+	free(c->tint);
 	free(c);
 }
 
@@ -32,7 +34,31 @@ void canvas_fill_rect(Canvas *c, Rect r, uint8_t v)
 {
 	r = rect_intersect(r, c->clip);
 	if (rect_empty(r)) return;
-	for (int y = r.y; y < r.y + r.h; y++) memset(&c->px[y * c->w + r.x], v, (size_t) r.w);
+	for (int y = r.y; y < r.y + r.h; y++) {
+		memset(&c->px[y * c->w + r.x], v, (size_t) r.w);
+		memset(&c->tint[y * c->w + r.x], 0, (size_t) r.w);
+	}
+}
+
+void canvas_fill_tint(Canvas *c, Rect r, uint8_t v, uint8_t tint)
+{
+	r = rect_intersect(r, c->clip);
+	if (rect_empty(r)) return;
+	for (int y = r.y; y < r.y + r.h; y++) {
+		memset(&c->px[y * c->w + r.x], v, (size_t) r.w);
+		memset(&c->tint[y * c->w + r.x], tint, (size_t) r.w);
+	}
+}
+
+bool canvas_has_tint(const Canvas *c, Rect r)
+{
+	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
+	for (int y = r.y; y < r.y + r.h; y++) {
+		const uint8_t *t = &c->tint[y * c->w + r.x];
+		for (int x = 0; x < r.w; x++)
+			if (t[x]) return true;
+	}
+	return false;
 }
 
 void canvas_stroke_rect(Canvas *c, Rect r, int t, uint8_t v)
@@ -136,7 +162,7 @@ static float seg_dist(float px, float py, float ax, float ay, float bx, float by
 	return sqrtf(qx * qx + qy * qy);
 }
 
-static void line_impl(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, bool darken_only)
+static void line_impl(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, bool darken_only, int tint)
 {
 	float r  = width / 2.0f;
 	int   bx0 = (int) floorf(MB_MIN(x0, x1) - r - 1), bx1 = (int) ceilf(MB_MAX(x0, x1) + r + 1);
@@ -155,24 +181,31 @@ static void line_impl(Canvas *c, float x0, float y0, float x1, float y1, float w
 			 * darkest value, light lines (on dark backgrounds) the lightest. */
 			uint8_t *p   = &c->px[y * c->w + x];
 			unsigned cov = (unsigned) (a * 255.0f);
+			bool wrote = false;
 			if (v < *p || darken_only) {
 				uint8_t nv = (uint8_t) ((255u * (255u - cov) + v * cov) / 255u);
-				if (nv < *p) *p = nv;
+				if (nv < *p) *p = nv, wrote = true;
 			} else {
 				uint8_t nv = (uint8_t) ((v * cov) / 255u);
-				if (nv > *p) *p = nv;
+				if (nv > *p) *p = nv, wrote = true;
 			}
+			if (tint >= 0 && wrote && cov >= 128) c->tint[y * c->w + x] = (uint8_t) tint;
 		}
 }
 
 void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
 {
-	line_impl(c, x0, y0, x1, y1, width, v, false);
+	line_impl(c, x0, y0, x1, y1, width, v, false, -1);
 }
 
 void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
 {
-	line_impl(c, x0, y0, x1, y1, width, v, true);
+	line_impl(c, x0, y0, x1, y1, width, v, true, -1);
+}
+
+void canvas_ink_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, uint8_t tint, bool darken_only)
+{
+	line_impl(c, x0, y0, x1, y1, width, v, darken_only, tint);
 }
 
 void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float width, float dash, uint8_t v)
@@ -201,5 +234,8 @@ void canvas_alpha_blit(Canvas *c, const uint8_t *alpha, int aw, int ah, int stri
 void canvas_copy_rect(Canvas *dst, const Canvas *src, Rect r)
 {
 	r = rect_intersect(r, rect_make(0, 0, dst->w, dst->h));
-	for (int y = r.y; y < r.y + r.h; y++) memcpy(&dst->px[y * dst->w + r.x], &src->px[y * src->w + r.x], (size_t) r.w);
+	for (int y = r.y; y < r.y + r.h; y++) {
+		memcpy(&dst->px[y * dst->w + r.x], &src->px[y * src->w + r.x], (size_t) r.w);
+		memcpy(&dst->tint[y * dst->w + r.x], &src->tint[y * src->w + r.x], (size_t) r.w);
+	}
 }

@@ -22,13 +22,17 @@ typedef enum { SCR_HOME, SCR_COURSE, SCR_LESSON, SCR_SUMMARY } ScreenId;
 enum {
 	ID_NONE = 0,
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
-	ID_TOOL_PEN, ID_TOOL_ERASER, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
+	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
+	ID_SEL_DONE, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
-	ID_LESSON_BASE = 1000 /* + lesson index */
+	ID_LESSON_BASE = 1000, /* + lesson index */
+	ID_PEN_TYPE_BASE  = 9000, /* + InkPen */
+	ID_PEN_SIZE_BASE  = 9010, /* + size index */
+	ID_PEN_COLOR_BASE = 9020  /* + colour index */
 };
 
 typedef struct {
@@ -37,7 +41,22 @@ typedef struct {
 	int     item;
 } SeqEntry;
 
-typedef enum { TOOL_DRAW, TOOL_ERASE } InkTool;
+/* The scratch paper tools, as in the Kobo Advanced Notebook. */
+typedef enum { NB_PEN, NB_LASSO, NB_ERASER } NbTool;
+typedef enum { ERASE_STROKE, ERASE_PRECISE } EraseMode;
+typedef enum { MENU_NONE, MENU_PEN, MENU_ERASER } NbMenu;
+
+#define NB_SIZES 5
+
+/* Notebook settings: kept between items and sessions (data/notebook.txt). */
+typedef struct {
+	int tool;            /* NbTool */
+	int pen;             /* InkPen chosen in the pen menu */
+	int size[5];         /* size index (0..NB_SIZES-1) for each InkPen */
+	int color;           /* colour of the writing pens (0..9) */
+	int hl_color;        /* highlighter colour (0..4) */
+	int erase_mode;      /* EraseMode */
+} NbSettings;
 
 /* What the learner did on an item, kept so that going back shows it as it was. */
 typedef struct {
@@ -76,9 +95,21 @@ typedef struct {
 	/* scratch paper */
 	InkDoc  *ink;
 	char    *ink_path;
-	InkTool  tool;
-	int      width_idx;
+	NbMenu   menu;             /* open tool menu */
 	bool     drawing, erasing, finger_pending;
+	int      erase_mode;       /* of the gesture in progress */
+	/* lasso */
+	bool      lassoing;        /* drawing the loop */
+	InkPoint *loop;
+	int       nloop, loop_cap;
+	int      *sel, nsel;       /* selected strokes */
+	Rect      sel_box;
+	int       drag;            /* 0 none, 1 move, 2 resize */
+	int       drag_x, drag_y;  /* where the drag started */
+	Rect      drag_shown;      /* outline drawn during the drag */
+	/* finger swipe on the paper (page change) */
+	int       swipe_x, swipe_y;
+	bool      swiping;
 	bool     shaped;              /* the stroke in progress snapped to a shape */
 	int      hold_x, hold_y;      /* where the pen rests (shape recognition) */
 	uint32_t hold_since;
@@ -109,6 +140,7 @@ typedef struct App {
 	bool         want_full;
 	bool         quit;
 	bool         stylus_seen;
+	NbSettings   nb;
 	int          today;
 } App;
 
@@ -134,6 +166,16 @@ void summary_tap(App *a, int id);
 void lesson_start(App *a, Course *c, int lesson_index);
 void review_start(App *a);
 void lesson_leave(App *a); /* save scratch work, free state */
+/* scratch paper (notebook.c) */
+void nb_settings_load(App *a);
+void nb_settings_save(App *a);
+void nb_item_reset(App *a);                 /* a new item: close menus, drop the selection */
+void nb_free(App *a);
+void nb_layer_paint(App *a, Rect area);
+void nb_layer_rebuild(App *a);
+int  nb_draw_tools(App *a, int x, int y, int s); /* toolbar part; returns the next x */
+void nb_draw_overlay(App *a);               /* menus and the lasso selection, drawn last */
+bool nb_tap(App *a, int id);                /* true if the id was a notebook control */
 bool lesson_ink_event(App *a, const Event *ev); /* true if consumed */
 int  review_due_count(App *a);
 int  course_next_lesson(App *a, Course *c); /* first lesson without stars, or -1 */

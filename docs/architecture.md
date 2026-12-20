@@ -6,7 +6,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 |-------|--------|------|
 | core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
 | gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
-| ink | `src/ink` | Strokes with pressure, highlighter, stroke eraser, undo/redo, pages, binary ink files, shape recognition (`shape.c`). |
+| ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`). |
 | content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
@@ -27,6 +27,10 @@ The app keeps two full-screen canvases: `canvas` (what we want to show) and `sho
 Handwriting bypasses the full redraw. Each new segment is drawn into the scratch layer and into `canvas`, and the dirty rectangle is flushed about every 25 ms with `REFRESH_FAST`.
 
 The scratch layer (`Run.layer`) holds the dot grid and the ink of the current page. Screens copy it instead of re-rendering every stroke.
+
+**Colour.** Canvases are grayscale, plus a `tint` plane: a byte per pixel that names a colour from `gfx/palette.c` (the Kobo notebook's pen and highlighter colours). Grayscale screens show the gray value, which is the colour's luminance. On the Kaleido panel of the Libra Colour, rectangles that contain tinted pixels are sent as RGB and refreshed with the colour waveforms (GLRC16, or GCC16 for full refreshes). While writing, colour ink goes out with the fast DU waveform. When the pen lifts, the stroke is sent again with a colour waveform.
+
+**The notebook** (`app/notebook.c`) holds the tools, menus, lasso and gestures of the scratch paper. Their values (pen sizes in mm, colours, eraser radius, how the stylus buttons behave) come from the Kobo Advanced Notebook in firmware 4.46, so the paper feels the same as the notebook people already know.
 
 ## The formula engine
 
@@ -56,7 +60,8 @@ They live in `data/`, next to the binary:
 | File | Content |
 |------|---------|
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
-| `ink/<course>/<lesson>/<item>.ink` | `MBINK2` binary: pages, then strokes (kind, width), then points (x, y, pressure). `MBINK1` files still load. |
+| `ink/<course>/<lesson>/<item>.ink` | `MBINK3` binary: pages, then strokes (pen, colour, width), then points (x, y, pressure). `MBINK1` and `MBINK2` files still load. |
+| `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathbook.log` | Log, useful to debug on the device. |
 
 Every file is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.

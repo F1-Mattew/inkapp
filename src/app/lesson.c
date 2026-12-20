@@ -6,7 +6,8 @@
  *   - the panel: the explanation or question, always visible (it can be
  *     folded to one line to get more paper);
  *   - the scratch paper: dot grid, stylus ink, several pages per item;
- *   - the toolbar: pen, eraser, undo, redo, clear, pages, hint, main action.
+ *   - the toolbar: notebook tools (see notebook.c), pages, hint, previous
+ *     card and the main action.
  *
  * Pedagogy (see docs/pedagogy.md): immediate feedback, a ladder of hints,
  * worked examples revealed step by step, a second chance before showing the
@@ -17,15 +18,11 @@
 #include "strings.h"
 #include "../gfx/richtext.h"
 
-#include "../ink/shape.h"
-
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-static const int PEN_WIDTHS[] = { 3, 5, 8 };
 
 #define MAX_NUMBER_ATTEMPTS 3
 
@@ -35,34 +32,6 @@ static char *item_key(App *a)
 {
 	SeqEntry *e = &a->run.seq[a->run.pos];
 	return progress_key(e->course->id, e->lesson->id, e->lesson->items[e->item].id);
-}
-
-/* ---- scratch paper layer ------------------------------------------------------------ */
-
-static void layer_paint(App *a, Rect area)
-{
-	Run    *r = &a->run;
-	Canvas *L = r->layer;
-	area      = rect_intersect(area, r->writable);
-	if (rect_empty(area)) return;
-	canvas_set_clip(L, area);
-	canvas_fill_rect(L, area, GRAY_WHITE);
-	/* dot grid, 5 mm apart, anchored to the writing area */
-	int sp = dp(&a->ui, 60), d = MB_MAX(2, dp(&a->ui, 3));
-	int gx0 = r->writable.x + sp / 2, gy0 = r->writable.y + sp / 2;
-	int y0 = gy0 + ((area.y - gy0 + sp - 1) / sp) * sp;
-	if (area.y < gy0) y0 = gy0;
-	for (int y = y0; y < area.y + area.h; y += sp)
-		for (int x = gx0; x < area.x + area.w; x += sp)
-			if (x >= area.x) canvas_fill_rect(L, rect_make(x - d / 2, y - d / 2, d, d), GRAY_LIGHT);
-	ink_render(ink_page(r->ink), L, area);
-	canvas_reset_clip(L);
-}
-
-static void layer_rebuild(App *a)
-{
-	layer_paint(a, a->run.writable);
-	a->run.layer_valid = true;
 }
 
 /* ---- item lifecycle ------------------------------------------------------------------- */
@@ -84,7 +53,6 @@ static void item_enter(App *a)
 	r->collapsed     = false;
 	free(r->feedback);
 	r->feedback = NULL;
-	r->tool     = TOOL_DRAW;
 
 	Item *it = cur_item(a);
 	if (it->kind == ITEM_STEPS) r->revealed = 1; /* the first step is visible right away */
@@ -119,6 +87,7 @@ static void item_enter(App *a)
 	if (!r->ink) r->ink = ink_new();
 	r->layer_valid = false;
 	r->ink_dirty   = rect_make(0, 0, 0, 0);
+	nb_item_reset(a);
 }
 
 static void item_leave(App *a)
@@ -147,6 +116,7 @@ void lesson_leave(App *a)
 	item_leave(a);
 	ink_free(r->ink);
 	r->ink = NULL;
+	nb_free(a);
 	free(r->ink_path);
 	r->ink_path = NULL;
 	if (r->states)
@@ -167,7 +137,6 @@ static void run_begin(App *a)
 	r->pos               = 0;
 	r->first_try_correct = 0;
 	r->exercises         = 0;
-	r->width_idx         = 1;
 	free(r->states);
 	r->states            = xcalloc((size_t) r->nseq, sizeof(ItemState));
 	item_enter(a);
@@ -409,6 +378,7 @@ void lesson_tap(App *a, int id)
 {
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
+	if (nb_tap(a, id)) return;
 	switch (id) {
 	case ID_BACK: {
 		Course *c  = r->course;
@@ -443,14 +413,6 @@ void lesson_tap(App *a, int id)
 		set_feedback(a, NULL);
 		record_outcome(a, id == ID_GOT_IT && r->hints == 0);
 		return;
-	case ID_TOOL_PEN:
-		if (r->tool == TOOL_DRAW) r->width_idx = (r->width_idx + 1) % (int) MB_ARRAY_LEN(PEN_WIDTHS);
-		r->tool = TOOL_DRAW;
-		return;
-	case ID_TOOL_ERASER: r->tool = TOOL_ERASE; return;
-	case ID_UNDO: ink_undo(r->ink); r->layer_valid = false; return;
-	case ID_REDO: ink_redo(r->ink); r->layer_valid = false; return;
-	case ID_CLEAR: ink_clear_page(r->ink); r->layer_valid = false; return;
 	case ID_PAGE_PREV:
 		if (r->ink->cur > 0) r->ink->cur--;
 		r->layer_valid = false;
@@ -676,21 +638,7 @@ static void draw_toolbar(App *a, Rect bar)
 	canvas_hline(c, bar.x, bar.x + bar.w, bar.y, dp(ui, 2), GRAY_LIGHT);
 	int s = dp(ui, 96);
 	int x = dp(ui, 8), y = bar.y + (bar.h - s) / 2;
-	ui_icon_button(ui, ID_TOOL_PEN, rect_make(x, y, s, s), ICON_PEN, r->tool == TOOL_DRAW, true);
-	/* pen width indicator under the pen */
-	if (r->tool == TOOL_DRAW) {
-		int dw = PEN_WIDTHS[r->width_idx] * dp(ui, 2);
-		canvas_disc(c, (float) (x + s - dp(ui, 26)), (float) (y + s - dp(ui, 26)), dw / 2.0f + 1, GRAY_WHITE);
-	}
-	x += s;
-	ui_icon_button(ui, ID_TOOL_ERASER, rect_make(x, y, s, s), ICON_ERASER, r->tool == TOOL_ERASE, true);
-	x += s;
-	ui_icon_button(ui, ID_UNDO, rect_make(x, y, s, s), ICON_UNDO, false, ink_can_undo(r->ink));
-	x += s;
-	ui_icon_button(ui, ID_REDO, rect_make(x, y, s, s), ICON_REDO, false, ink_can_redo(r->ink));
-	x += s;
-	ui_icon_button(ui, ID_CLEAR, rect_make(x, y, s, s), ICON_TRASH, false, true);
-	x += s + dp(ui, 8);
+	x = nb_draw_tools(a, x, y, s) + dp(ui, 8);
 	/* pages */
 	ui_icon_button(ui, ID_PAGE_PREV, rect_make(x, y, s * 8 / 10, s), ICON_PREV, false, r->ink->cur > 0);
 	x += s * 8 / 10;
@@ -772,7 +720,7 @@ void lesson_render(App *a)
 	int     top_h = dp(ui, 120), bar_h = dp(ui, 140);
 
 	r->writable = rect_make(0, top_h, W, H - top_h - bar_h);
-	if (!r->layer_valid) layer_rebuild(a);
+	if (!r->layer_valid) nb_layer_rebuild(a);
 
 	/* top bar with progress */
 	const char *title = r->review ? S.review : r->seq[0].lesson->title;
@@ -823,179 +771,7 @@ void lesson_render(App *a)
 	draw_toolbar(a, rect_make(0, H - bar_h, W, bar_h));
 	r->scratch.y += dp(ui, 3); /* do not write over the edge line */
 	r->scratch.h -= dp(ui, 3);
-}
-
-/* ---- ink input ---------------------------------------------------------------------------------- */
-
-static void ink_flush(App *a)
-{
-	Run *r = &a->run;
-	if (rect_empty(r->ink_dirty)) return;
-	app_present_rect(a, rect_intersect(r->ink_dirty, r->scratch), REFRESH_FAST);
-	r->ink_dirty  = rect_make(0, 0, 0, 0);
-	r->last_flush = time_ms();
-}
-
-/* Repaint part of the paper after erasing or undoing. */
-static void repaint_area(App *a, Rect area)
-{
-	Run *r = &a->run;
-	layer_paint(a, area);
-	Rect vis = rect_intersect(area, r->scratch);
-	canvas_copy_rect(a->canvas, r->layer, vis);
-	app_present_rect(a, vis, REFRESH_UI);
-}
-
-static void draw_point(App *a, int x, int y, int pressure)
-{
-	Run *r = &a->run;
-	Rect d = ink_stroke_add(r->ink, x, y, pressure);
-	InkPage *pg = ink_page(r->ink);
-	Stroke  *s  = &pg->strokes[pg->n - 1];
-	canvas_set_clip(r->layer, r->writable);
-	ink_render_last_segment(s, r->layer);
-	canvas_reset_clip(r->layer);
-	canvas_set_clip(a->canvas, r->scratch);
-	ink_render_last_segment(s, a->canvas);
-	canvas_reset_clip(a->canvas);
-	r->ink_dirty = rect_union(r->ink_dirty, d);
-}
-
-/* Draw a shape, then keep the pen still on the paper: the stroke snaps to a
- * clean line, angle, triangle, rectangle, circle or ellipse. */
-#define HOLD_MS 600
-
-static void hold_reset(Run *r, int x, int y)
-{
-	r->hold_x     = x;
-	r->hold_y     = y;
-	r->hold_since = time_ms();
-}
-
-static void check_hold(App *a)
-{
-	Run *r = &a->run;
-	if (!r->drawing || r->shaped || time_ms() - r->hold_since < HOLD_MS) return;
-	InkPage *pg = ink_page(r->ink);
-	if (pg->n == 0) return;
-	Stroke   *s = &pg->strokes[pg->n - 1];
-	InkPoint *pts;
-	int       n;
-	ShapeKind k = shape_recognize(s->pts, s->n, &pts, &n);
-	r->shaped   = true; /* one try per stroke */
-	if (k == SHAPE_NONE) return;
-	LOG_INFO("shape: %s", shape_name(k));
-	ink_flush(a);
-	Rect d = ink_stroke_replace(r->ink, pts, n);
-	free(pts);
-	repaint_area(a, d);
-}
-
-/* Start a stroke with the right tool for this event. */
-static void stroke_begin(App *a, const Event *ev, bool pen)
-{
-	Run *r = &a->run;
-	if (pen && ev->tool == PEN_HIGHLIGHTER) ink_stroke_begin_kind(r->ink, dp(&a->ui, 26), INK_HIGHLIGHTER);
-	else ink_stroke_begin(r->ink, dp(&a->ui, PEN_WIDTHS[r->width_idx]));
-	r->drawing = true;
-	r->shaped  = false;
-	hold_reset(r, ev->x, ev->y);
-}
-
-bool lesson_ink_event(App *a, const Event *ev)
-{
-	Run *r = &a->run;
-	if (!r->seq) return false;
-	if (!ev) {
-		ink_flush(a);
-		check_hold(a);
-		return true;
-	}
-	bool pen    = ev->type == EV_PEN_DOWN || ev->type == EV_PEN_MOVE || ev->type == EV_PEN_UP;
-	bool finger = ev->type == EV_TOUCH_DOWN || ev->type == EV_TOUCH_MOVE || ev->type == EV_TOUCH_UP;
-	if (!pen && !finger) return false;
-	/* fingers write only until a stylus has been used (devices without stylus) */
-	bool can_write = pen || !a->stylus_seen;
-	EventType down = pen ? EV_PEN_DOWN : EV_TOUCH_DOWN;
-	EventType move = pen ? EV_PEN_MOVE : EV_TOUCH_MOVE;
-	EventType up   = pen ? EV_PEN_UP : EV_TOUCH_UP;
-	int       pres = pen ? ev->pressure : 160;
-
-	if (ev->type == down) {
-		if (!rect_contains(r->scratch, ev->x, ev->y) || ui_hit_test(&a->ui, ev->x, ev->y)) return false;
-		if (!can_write) return true; /* a palm on the paper: ignore */
-		r->last_x = ev->x;
-		r->last_y = ev->y;
-		if (r->tool == TOOL_ERASE || (pen && ev->tool == PEN_ERASER)) {
-			r->erasing = true;
-			Rect d     = ink_erase_segment(r->ink, ev->x, ev->y, ev->x, ev->y, dp(&a->ui, 22));
-			if (!rect_empty(d)) repaint_area(a, d);
-		} else if (pen) {
-			stroke_begin(a, ev, true);
-			draw_point(a, ev->x, ev->y, pres);
-			ink_flush(a);
-		} else {
-			r->finger_pending = true; /* a finger starts writing only once it moves: taps leave no dots */
-		}
-		return true;
-	}
-	if (ev->type == move && r->finger_pending) {
-		int dx = ev->x - r->last_x, dy = ev->y - r->last_y;
-		if (dx * dx + dy * dy < dp(&a->ui, 12) * dp(&a->ui, 12)) return true;
-		r->finger_pending = false;
-		Event start       = *ev;
-		start.x           = r->last_x;
-		start.y           = r->last_y;
-		stroke_begin(a, &start, false);
-		draw_point(a, r->last_x, r->last_y, pres);
-	}
-	if (ev->type == up && r->finger_pending) {
-		r->finger_pending = false;
-		return true;
-	}
-	if (ev->type == move && (r->drawing || r->erasing)) {
-		int x = MB_CLAMP(ev->x, r->scratch.x, r->scratch.x + r->scratch.w - 1);
-		int y = MB_CLAMP(ev->y, r->scratch.y, r->scratch.y + r->scratch.h - 1);
-		if (r->erasing) {
-			Rect d = ink_erase_segment(r->ink, r->last_x, r->last_y, x, y, dp(&a->ui, 22));
-			if (!rect_empty(d)) repaint_area(a, d);
-		} else if (r->shaped) {
-			return true; /* the stroke became a shape: the pen only has to lift now */
-		} else {
-			int hx = x - r->hold_x, hy = y - r->hold_y, tol = dp(&a->ui, 10);
-			if (hx * hx + hy * hy > tol * tol) hold_reset(r, x, y);
-			/* skip sub-pixel jitter */
-			int dx = x - r->last_x, dy = y - r->last_y;
-			if (dx * dx + dy * dy < 4) {
-				check_hold(a);
-				return true;
-			}
-			draw_point(a, x, y, pres);
-			if (time_ms() - r->last_flush > 25) ink_flush(a);
-			check_hold(a);
-		}
-		r->last_x = x;
-		r->last_y = y;
-		return true;
-	}
-	if (ev->type == up && (r->drawing || r->erasing)) {
-		if (r->drawing) {
-			ink_stroke_end(r->ink);
-			ink_flush(a);
-			r->drawing = false;
-			r->shaped  = false;
-			/* the undo button may have become active */
-			app_refresh(a, REFRESH_UI);
-		} else {
-			ink_erase_end(r->ink);
-			r->erasing = false;
-			app_refresh(a, REFRESH_UI);
-		}
-		return true;
-	}
-	if (ev->type == up && finger && !can_write && rect_contains(r->scratch, ev->x, ev->y) && !ui_hit_test(&a->ui, ev->x, ev->y))
-		return true;
-	return false;
+	nb_draw_overlay(a); /* tool menus and the lasso selection */
 }
 
 /* ---- preview (development tool) -------------------------------------------------------------------

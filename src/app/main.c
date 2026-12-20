@@ -86,6 +86,7 @@ int main(int argc, char **argv)
 
 	char *prog = path_join(app.data_dir, "progress.txt");
 	app.prog   = progress_load(prog);
+	nb_settings_load(&app);
 	free(prog);
 	app.today = today_days();
 

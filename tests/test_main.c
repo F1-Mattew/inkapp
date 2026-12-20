@@ -8,6 +8,7 @@
 #include "../src/gfx/richtext.h"
 #include "../src/ink/ink.h"
 #include "../src/ink/shape.h"
+#include "../src/gfx/palette.h"
 #include "../src/learn/progress.h"
 
 #include <math.h>
@@ -329,7 +330,7 @@ static void test_shapes(void)
 static void test_highlighter(void)
 {
 	InkDoc *d = ink_new();
-	ink_stroke_begin_kind(d, 26, INK_HIGHLIGHTER);
+	ink_stroke_begin_pen(d, 26, INK_HIGHLIGHTER, 0);
 	ink_stroke_add(d, 10, 50, 10);
 	ink_stroke_add(d, 90, 50, 250);
 	ink_stroke_end(d);
@@ -345,23 +346,116 @@ static void test_highlighter(void)
 	canvas_clear(c, GRAY_WHITE);
 	ink_render(ink_page(d), c, rect_make(0, 0, 100, 100));
 	CHECK(c->px[50 * 100 + 50] == GRAY_BLACK);
-	CHECK(c->px[50 * 100 + 20] == INK_HIGHLIGHT_GRAY);
+	CHECK(c->px[50 * 100 + 20] == hl_color_gray(0));
 	CHECK(c->px[10 * 100 + 20] == GRAY_WHITE);
 	canvas_free(c);
 
-	/* saved and loaded with its kind; old MBINK1 files still load */
+	/* saved and loaded with pen and colour; old MBINK1 files still load */
 	char path[] = "/tmp/mathbook-test-hl-XXXXXX";
 	int  fd     = mkstemp(path);
 	close(fd);
 	CHECK(ink_save(d, path));
 	InkDoc *e = ink_load(path);
-	CHECK(e && e->pages[0].n == 2 && e->pages[0].strokes[0].kind == INK_HIGHLIGHTER && e->pages[0].strokes[1].kind == INK_PEN);
+	CHECK(e && e->pages[0].n == 2 && e->pages[0].strokes[0].pen == INK_HIGHLIGHTER && e->pages[0].strokes[1].pen == INK_FOUNTAIN);
 	ink_free(e);
 	FILE *f = fopen(path, "wb");
 	fwrite("MBINK1\n\x01\x00\x01\x00\x00\x00\x05\x01\x00\x00\x00\x0a\x00\x0b\x00\x80", 1, 23, f);
 	fclose(f);
 	e = ink_load(path);
-	CHECK(e && e->pages[0].n == 1 && e->pages[0].strokes[0].kind == INK_PEN && e->pages[0].strokes[0].width == 5);
+	CHECK(e && e->pages[0].n == 1 && e->pages[0].strokes[0].pen == INK_FOUNTAIN && e->pages[0].strokes[0].width == 5);
+	ink_free(e);
+	unlink(path);
+	ink_free(d);
+}
+
+static void test_pens_and_colours(void)
+{
+	/* pen widths: ballpoint constant, fountain and brush follow pressure, calligraphy the direction */
+	InkPoint light = { 0, 0, 20 }, hard = { 10, 0, 250 }, down = { 0, 10, 250 };
+	Stroke   s     = { .width = 10, .pen = INK_BALLPOINT };
+	CHECK(ink_seg_width(&s, &light, &light) == ink_seg_width(&s, &hard, &hard));
+	s.pen = INK_FOUNTAIN;
+	CHECK(ink_seg_width(&s, &light, &light) < ink_seg_width(&s, &hard, &hard));
+	CHECK(ink_seg_width(&s, &light, &light) >= 3.0f); /* never below 30% */
+	s.pen = INK_BRUSH;
+	CHECK(ink_seg_width(&s, &light, &light) < ink_seg_width(&s, &hard, &hard));
+	s.pen = INK_CALLIGRAPHY;
+	InkPoint o = { 0, 0, 250 }, ne = { 10, -10, 250 }, se = { 10, 10, 250 };
+	CHECK(ink_seg_width(&s, &o, &ne) < ink_seg_width(&s, &o, &se)); /* thin along the 45 degree nib */
+	(void) down;
+
+	/* colours: tinted pixels, and gray for grayscale screens */
+	Canvas *c = canvas_new(60, 60);
+	canvas_clear(c, GRAY_WHITE);
+	InkDoc *d = ink_new();
+	ink_stroke_begin_pen(d, 8, INK_BALLPOINT, 1); /* red */
+	ink_stroke_add(d, 10, 30, 200);
+	ink_stroke_add(d, 50, 30, 200);
+	ink_stroke_end(d);
+	ink_render(ink_page(d), c, rect_make(0, 0, 60, 60));
+	CHECK(c->tint[30 * 60 + 30] == pen_color_tint(1) && c->px[30 * 60 + 30] == pen_color_gray(1));
+	CHECK(tint_rgb(c->tint[30 * 60 + 30], 0).r == 0xC6 && c->tint[5 * 60 + 5] == 0);
+	CHECK(canvas_has_tint(c, rect_make(0, 0, 60, 60)) && !canvas_has_tint(c, rect_make(0, 0, 60, 10)));
+	/* a black pen over the red line removes the tint there */
+	ink_stroke_begin_pen(d, 8, INK_BALLPOINT, 0);
+	ink_stroke_add(d, 30, 10, 200);
+	ink_stroke_add(d, 30, 50, 200);
+	ink_stroke_end(d);
+	ink_render(ink_page(d), c, rect_make(0, 0, 60, 60));
+	CHECK(c->tint[30 * 60 + 30] == 0 && c->px[30 * 60 + 30] == GRAY_BLACK);
+	canvas_fill_rect(c, rect_make(0, 0, 60, 60), GRAY_WHITE);
+	CHECK(!canvas_has_tint(c, rect_make(0, 0, 60, 60)));
+	canvas_free(c);
+	ink_free(d);
+}
+
+static void test_precise_eraser_and_lasso(void)
+{
+	InkDoc *d = ink_new();
+	ink_stroke_begin_pen(d, 4, INK_BALLPOINT, 7);
+	for (int i = 0; i <= 40; i++) ink_stroke_add(d, 100 + i * 5, 100, 128);
+	ink_stroke_end(d);
+
+	/* the precise eraser cuts the line in two pieces that keep pen and colour */
+	ink_erase_precise(d, 200, 80, 200, 120, 12);
+	ink_erase_end(d);
+	InkPage *pg = ink_page(d);
+	int      visible = 0;
+	for (int i = 0; i < pg->n; i++) visible += !pg->strokes[i].hidden;
+	CHECK(pg->strokes[0].hidden && visible == 2);
+	CHECK(pg->n == 3 && pg->strokes[1].color == 7 && pg->strokes[2].pts[0].x > 200);
+	ink_undo(d); /* one step brings the whole line back */
+	CHECK(!pg->strokes[0].hidden && pg->strokes[1].hidden && pg->strokes[2].hidden);
+	ink_redo(d);
+	CHECK(pg->strokes[0].hidden && !pg->strokes[1].hidden && !pg->strokes[2].hidden);
+
+	/* lasso: select the left piece, move it, then delete it */
+	InkPoint loop[4] = { { 90, 80, 0 }, { 180, 80, 0 }, { 180, 120, 0 }, { 90, 120, 0 } };
+	int     *sel     = NULL;
+	int      n       = ink_select(d, loop, 4, &sel);
+	CHECK(n == 1 && sel && sel[0] == 1);
+	Rect before = ink_selection_bbox(d, sel, n);
+	ink_transform(d, sel, n, 1.0f, 0, 0, 0, 300);
+	pg = ink_page(d);
+	Rect after = ink_selection_bbox(d, sel, n);
+	CHECK(after.y == before.y + 300 && after.x == before.x && pg->strokes[1].hidden);
+	ink_transform(d, sel, n, 2.0f, after.x, after.y, 0, 0);
+	CHECK(ink_selection_bbox(d, sel, n).w > after.w * 3 / 2);
+	ink_undo(d);
+	ink_undo(d);
+	CHECK(!pg->strokes[1].hidden); /* back where it was */
+	n = ink_select(d, loop, 4, &sel);
+	ink_delete(d, sel, n);
+	CHECK(pg->strokes[1].hidden);
+	free(sel);
+
+	/* MBINK3 keeps pens and colours */
+	char path[] = "/tmp/mathbook-test-ink3-XXXXXX";
+	int  fd     = mkstemp(path);
+	close(fd);
+	CHECK(ink_save(d, path));
+	InkDoc *e = ink_load(path);
+	CHECK(e && e->pages[0].n == 1 && e->pages[0].strokes[0].pen == INK_BALLPOINT && e->pages[0].strokes[0].color == 7);
 	ink_free(e);
 	unlink(path);
 	ink_free(d);
@@ -388,6 +482,8 @@ int main(void)
 	test_ink();
 	test_shapes();
 	test_highlighter();
+	test_pens_and_colours();
+	test_precise_eraser_and_lasso();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;
