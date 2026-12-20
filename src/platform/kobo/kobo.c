@@ -17,7 +17,9 @@
  *   - a watchdog quits if the main loop stops responding for 30 s,
  *   - sleep: Nickel keeps the power button and its auto-sleep timer. When it
  *     draws its sleep screen over the whole display, the guard leaves it
- *     there and the app saves everything (EV_SUSPEND). When the device wakes
+ *     there and the app saves everything (EV_SUSPEND). Auto-sleep is also
+ *     predicted from Nickel's own setting, so the guard is already off when
+ *     Nickel draws its sleep screen (see auto_sleep_due). When the device wakes
  *     (the boot-time clock jumps), or when the screen is touched, the app
  *     takes the screen back exactly where it was (EV_RESUME).
  */
@@ -366,6 +368,12 @@ static void sync_device(Dev *d, int dev_index)
 static uint32_t g_last_poke_ms;
 static bool     g_poke_off;
 
+/* Activity Nickel knows about (boot-time clock, counts suspended time like
+ * Nickel's wall clock): app start, then each poke. */
+static long long g_nickel_used_ms;
+/* Nickel's auto-sleep delay, from its settings (0: never). */
+static long long g_auto_sleep_ms;
+
 static void keep_nickel_awake(void)
 {
 	uint32_t now = time_ms();
@@ -379,11 +387,38 @@ static void keep_nickel_awake(void)
 	}
 	ssize_t w = write(fd, "ntp\n", 4);
 	close(fd);
+	if (w == 4) g_nickel_used_ms = clock_ms(CLOCK_BOOTTIME);
 	static bool logged;
 	if (!logged) {
 		LOG_INFO("keep awake: told Nickel there is activity (%zd)", w);
 		logged = true;
 	}
+}
+
+/* [PowerOptions] AutoSleepMinutes in Nickel's settings (5 when absent, 0 = never). */
+static long long read_auto_sleep_ms(void)
+{
+	FILE *f = fopen("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", "r");
+	if (!f) return 5 * 60000LL;
+	char line[256];
+	bool in_power = false;
+	int  minutes  = 5;
+	while (fgets(line, sizeof line, f)) {
+		if (line[0] == '[') in_power = !strncmp(line, "[PowerOptions]", 14);
+		else if (in_power && sscanf(line, "AutoSleepMinutes=%d", &minutes) == 1) break;
+	}
+	fclose(f);
+	return minutes > 0 ? minutes * 60000LL : 0;
+}
+
+/* Nickel is about to auto-sleep: no input it knows of for almost its delay.
+ * Step aside a little early, so that the guard never paints the app back
+ * over Nickel's sleep screen in the moment before the device suspends. */
+static bool auto_sleep_due(void)
+{
+	/* without the pokes Nickel's time is unknown: rely on the guard alone */
+	if (!g_auto_sleep_ms || g_away || g_poke_off) return false;
+	return clock_ms(CLOCK_BOOTTIME) - g_nickel_used_ms > g_auto_sleep_ms - 20000;
 }
 
 /* The power button or the sleep cover: Nickel is about to show its sleep
@@ -509,6 +544,9 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	alarm(30);
 
 	g_sleep_offset_ms = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
+	g_nickel_used_ms  = clock_ms(CLOCK_BOOTTIME); /* the tap that opened the app */
+	g_auto_sleep_ms   = read_auto_sleep_ms();
+	LOG_INFO("Nickel auto-sleep after %lld min", g_auto_sleep_ms / 60000);
 
 	info->width      = g_w;
 	info->height     = g_h;
@@ -658,6 +696,8 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 				g_away              = false;
 				g_swallow           = true;
 				g_wake_grace_until  = time_ms() + 3000;
+				g_last_poke_ms      = 0;
+				keep_nickel_awake(); /* this touch is activity too */
 				*ev                 = (Event) { .type = EV_RESUME };
 				return true;
 			}
@@ -686,6 +726,14 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			return true;
 		}
 		alarm(30); /* we are alive */
+
+		if (auto_sleep_due()) {
+			LOG_INFO("no input for %lld s: Nickel is about to auto-sleep, stepping aside",
+			         (clock_ms(CLOCK_BOOTTIME) - g_nickel_used_ms) / 1000);
+			g_away = true;
+			*ev    = (Event) { .type = EV_SUSPEND };
+			return true;
+		}
 
 		uint32_t now = time_ms();
 		if (g_guard && !g_away && now - g_last_input_ms > 400 && now - g_last_guard_ms > 700 && (int32_t) (now - g_guard_pause_until) >= 0) {
