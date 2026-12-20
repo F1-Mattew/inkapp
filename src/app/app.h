@@ -23,7 +23,7 @@ enum {
 	ID_NONE = 0,
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
 	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
-	ID_SEL_DONE, ID_SEL_CONVERT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
+	ID_SEL_DONE, ID_SEL_CONVERT, ID_SEL_TEXT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE,
 	ID_KEY_BASE    = 200, /* + ASCII character */
@@ -143,6 +143,8 @@ typedef struct App {
 	Run          run;
 	int          nav_count;   /* screen changes since the last full refresh */
 	bool         want_full;
+	Rect         ink_debt;    /* fresh ink sent fast: soft edges and dots around it are settled once the pen rests */
+	Rect         fast_debt;   /* sent with the fast black-and-white waveform: grays and colours there need a proper refresh */
 	bool         quit;
 	bool         stylus_seen;
 	NbSettings   nb;
@@ -155,6 +157,7 @@ void app_refresh(App *a, RefreshMode mode);
 void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 void app_present_rect(App *a, Rect r, RefreshMode mode);
+void app_present_ink(App *a, Rect r); /* fresh pen ink: fast waveform, no settling needed */
 void app_save(App *a);
 
 /* settings (data/settings.txt) */
@@ -189,7 +192,8 @@ void nb_layer_rebuild(App *a);
 int  nb_draw_tools(App *a, int x, int y, int s); /* toolbar part; returns the next x */
 void nb_draw_overlay(App *a);               /* menus and the lasso selection, drawn last */
 bool nb_tap(App *a, int id);                /* true if the id was a notebook control */
-bool nb_convert(App *a, const int *sel, int n); /* handwriting -> formula; true if converted */
+bool nb_convert(App *a, const int *sel, int n);      /* handwriting -> formula; true if converted */
+bool nb_convert_text(App *a, const int *sel, int n); /* handwriting -> text, line by line */
 bool lesson_ink_event(App *a, const Event *ev); /* true if consumed */
 int  review_due_count(App *a);
 int  course_next_lesson(App *a, Course *c); /* first lesson without stars, or -1 */

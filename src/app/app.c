@@ -15,6 +15,23 @@ void app_present_rect(App *a, Rect r, RefreshMode mode)
 	if (rect_empty(r)) return;
 	platform_present(a->canvas, r, mode);
 	canvas_copy_rect(a->shown, a->canvas, r);
+	/* The fast waveform (DU) only knows black and white: gray dots, soft
+	 * edges, highlighter and colours under it come out wrong, while
+	 * `shown` says they are right. Remember the area and send it again with
+	 * a proper waveform at the next normal refresh. */
+	if (mode == REFRESH_FAST) a->fast_debt = rect_union(a->fast_debt, r);
+	else if (rect_contains(r, a->fast_debt.x, a->fast_debt.y) &&
+	         rect_contains(r, a->fast_debt.x + a->fast_debt.w - 1, a->fast_debt.y + a->fast_debt.h - 1))
+		a->fast_debt = rect_make(0, 0, 0, 0);
+}
+
+void app_present_ink(App *a, Rect r)
+{
+	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
+	if (rect_empty(r)) return;
+	platform_present(a->canvas, r, REFRESH_FAST);
+	canvas_copy_rect(a->shown, a->canvas, r);
+	a->ink_debt = rect_union(a->ink_debt, r);
 }
 
 static void render(App *a)
@@ -62,6 +79,7 @@ void app_refresh(App *a, RefreshMode mode)
 	}
 	if (mode == REFRESH_FULL) {
 		app_present_rect(a, rect_make(0, 0, a->canvas->w, a->canvas->h), REFRESH_FULL);
+		a->fast_debt = a->ink_debt = rect_make(0, 0, 0, 0);
 		return;
 	}
 	int w = a->canvas->w, h = a->canvas->h;
@@ -78,6 +96,11 @@ void app_refresh(App *a, RefreshMode mode)
 			app_present_rect(a, r, mode);
 			band_start = -1;
 		}
+	}
+	if (mode != REFRESH_FAST && !rect_empty(a->fast_debt)) {
+		Rect debt    = a->fast_debt;
+		a->fast_debt = rect_make(0, 0, 0, 0);
+		app_present_rect(a, debt, mode);
 	}
 }
 
@@ -191,9 +214,19 @@ void app_run(App *a)
 		int   timeout = -1;
 		if (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) timeout = 30;
 		else if (a->screen == SCR_LESSON && a->run.drawing && !a->run.shaped) timeout = 100; /* shape hold */
+		Run *rn       = &a->run;
+		bool pen_busy = a->screen == SCR_LESSON && (rn->drawing || rn->erasing || rn->lassoing || rn->drag);
+		if (timeout < 0 && !rect_empty(a->ink_debt) && !pen_busy) timeout = 600;
 		if (!platform_wait_event(&ev, timeout)) {
 			/* idle: flush pending ink */
 			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);
+			/* the pen rests: give the fresh ink its soft edges and the dots
+			 * around it back (the fast waveform drew them black or white) */
+			if (!pen_busy && !rect_empty(a->ink_debt) && rect_empty(rn->ink_dirty)) {
+				Rect d      = a->ink_debt;
+				a->ink_debt = rect_make(0, 0, 0, 0);
+				app_present_rect(a, d, REFRESH_UI);
+			}
 			continue;
 		}
 		if (ev.type == EV_PEN_DOWN || ev.type == EV_PEN_MOVE) a->stylus_seen = true;

@@ -15,8 +15,9 @@
  *   - lasso: circle strokes, then drag them, resize them with the corner
  *     handle, or delete them;
  *   - swipe the paper with a finger to change page;
- *   - double-tap handwriting with a finger (or lasso it and tap Convert) to
- *     turn it into a typeset formula, with our own recogniser (recog/).
+ *   - double-tap handwriting with a finger (or lasso it) to select it, then
+ *     tap Formula or Text to turn it into a typeset formula or into text,
+ *     with our own recogniser (recog/).
  *
  * The settings are kept in data/notebook.txt, like the notebook keeps them.
  */
@@ -148,7 +149,11 @@ static void ink_flush(App *a)
 {
 	Run *r = &a->run;
 	if (rect_empty(r->ink_dirty)) return;
-	app_present_rect(a, rect_intersect(r->ink_dirty, r->scratch), REFRESH_FAST);
+	Rect d = rect_intersect(r->ink_dirty, r->scratch);
+	/* black pen ink on paper comes out right with the fast waveform; the
+	 * lasso loop crosses other ink, which then needs a proper refresh */
+	if (r->lassoing) app_present_rect(a, d, REFRESH_FAST);
+	else app_present_ink(a, d);
 	r->ink_dirty  = rect_make(0, 0, 0, 0);
 	r->last_flush = time_ms();
 }
@@ -372,10 +377,15 @@ static void draw_selection(App *a)
 	int  bw = dp(ui, 200), bh = dp(ui, 84), gap = dp(ui, 12);
 	int  by = f.y - bh - gap;
 	if (by < r->scratch.y) by = MB_MIN(f.y + f.h + gap, r->scratch.y + r->scratch.h - bh);
-	int  bx = MB_CLAMP(f.x, dp(ui, 10), c->w - 3 * bw - 2 * gap - dp(ui, 10));
-	ui_button(ui, ID_SEL_CONVERT, rect_make(bx, by, bw, bh), S.convert, BTN_SECONDARY);
-	ui_button(ui, ID_SEL_DELETE, rect_make(bx + bw + gap, by, bw, bh), S.delete_, BTN_SECONDARY);
-	ui_button(ui, ID_SEL_DONE, rect_make(bx + 2 * (bw + gap), by, bw, bh), S.done, BTN_PRIMARY);
+	/* convert to a formula or to text, delete, done */
+	int  bx = MB_CLAMP(f.x, dp(ui, 10), c->w - 4 * bw - 3 * gap - dp(ui, 10));
+	bool any = false;
+	InkPage *pg = ink_page(r->ink);
+	for (int i = 0; i < r->nsel; i++) any |= pg->strokes[r->sel[i]].pen != INK_TEXT && pg->strokes[r->sel[i]].pen != INK_HIGHLIGHTER;
+	ui_button(ui, ID_SEL_CONVERT, rect_make(bx, by, bw, bh), S.to_formula, any ? BTN_SECONDARY : BTN_DISABLED);
+	ui_button(ui, ID_SEL_TEXT, rect_make(bx + bw + gap, by, bw, bh), S.to_text, any ? BTN_SECONDARY : BTN_DISABLED);
+	ui_button(ui, ID_SEL_DELETE, rect_make(bx + 2 * (bw + gap), by, bw, bh), S.delete_, BTN_SECONDARY);
+	ui_button(ui, ID_SEL_DONE, rect_make(bx + 3 * (bw + gap), by, bw, bh), S.done, BTN_PRIMARY);
 }
 
 void nb_draw_overlay(App *a)
@@ -446,6 +456,48 @@ bool nb_convert(App *a, const int *sel, int n)
 	return ok;
 }
 
+bool nb_convert_text(App *a, const int *sel, int n)
+{
+	Run     *r  = &a->run;
+	InkPage *pg = ink_page(r->ink);
+	if (n <= 0) return false;
+	int *idx = xcalloc((size_t) n, sizeof(int));
+	int  m   = 0;
+	for (int i = 0; i < n; i++)
+		if (convertible(&pg->strokes[sel[i]])) idx[m++] = sel[i];
+	qsort(idx, (size_t) m, sizeof(int), cmp_int);
+	int       ns;
+	RStroke  *rs = to_rstrokes(pg, idx, m, &ns);
+	RTextLine lines[32];
+	int       nl = ns ? recog_text(rs, ns, lines, 32) : 0;
+	for (int i = 0; i < ns; i++) free((void *) rs[i].pts);
+	free(rs);
+	bool ok = false;
+	for (int l = 0; l < nl; l++) {
+		LOG_INFO("convert to text: line %d, %d strokes -> \"%s\"", l + 1, lines[l].nstrokes, lines[l].text);
+		if (!lines[l].text[0]) continue;
+		int *li  = xcalloc((size_t) lines[l].nstrokes, sizeof(int));
+		Rect box = { 0, 0, 0, 0 };
+		for (int k = 0; k < lines[l].nstrokes; k++) {
+			li[k] = idx[lines[l].strokes[k]];
+			box   = rect_union(box, pg->strokes[li[k]].bbox);
+		}
+		char *tex = xasprintf("\\text{%s}", lines[l].text);
+		/* a tall letter is about 0.7 em: keep the size of the handwriting */
+		int px = MB_CLAMP((int) lroundf(lines[l].height / 0.7f), dp(&a->ui, 28), dp(&a->ui, 140));
+		ok |= !rect_empty(ink_convert(r->ink, li, lines[l].nstrokes, tex, px, box.x, box.y + box.h / 2));
+		free(tex);
+		free(li);
+	}
+	recog_text_free(lines, nl);
+	free(idx);
+	if (ok) {
+		r->layer_valid = false;
+		app_refresh(a, REFRESH_UI);
+	}
+	return ok;
+}
+
 /* The writing around (x, y): strokes near the point, then everything close
  * to those (on the same line, or just above or below as in a fraction). */
 static bool convert_at(App *a, int x, int y)
@@ -485,11 +537,16 @@ static bool convert_at(App *a, int x, int y)
 	int  k   = 0;
 	for (int i = 0; i < na; i++)
 		if (in[i]) sel[k++] = all[i];
-	bool ok = k && nb_convert(a, sel, k);
-	free(sel);
+	/* select it: the selection offers Formula and Text */
+	Run *r = &a->run;
+	sel_clear(r);
+	r->sel  = sel;
+	r->nsel = k;
+	if (k) r->sel_box = ink_selection_bbox(r->ink, r->sel, r->nsel);
 	free(in);
 	free(all);
-	return ok;
+	if (k) app_refresh(a, REFRESH_UI);
+	return k > 0;
 }
 
 /* ---- taps ----------------------------------------------------------------------------------- */
@@ -515,7 +572,7 @@ bool nb_tap(App *a, int id)
 	               (id >= ID_PEN_TYPE_BASE && id < ID_PEN_COLOR_BASE + PEN_COLOR_COUNT);
 	bool tool_id = id == ID_TOOL_PEN || id == ID_TOOL_ERASER;
 	if (r->menu != MENU_NONE && !menu_id && !tool_id) r->menu = MENU_NONE; /* a tap elsewhere closes the menu */
-	if (id != ID_SEL_DELETE && id != ID_SEL_DONE && id != ID_SEL_CONVERT && r->nsel && id != 0) sel_clear(r);
+	if (id != ID_SEL_DELETE && id != ID_SEL_DONE && id != ID_SEL_CONVERT && id != ID_SEL_TEXT && r->nsel && id != 0) sel_clear(r);
 
 	switch (id) {
 	case ID_TOOL_PEN: set_tool(a, NB_PEN); return true;
@@ -542,7 +599,9 @@ bool nb_tap(App *a, int id)
 		return true;
 	case ID_SEL_DONE: sel_clear(r); return true;
 	case ID_SEL_CONVERT:
-		nb_convert(a, r->sel, r->nsel);
+	case ID_SEL_TEXT:
+		if (id == ID_SEL_TEXT) nb_convert_text(a, r->sel, r->nsel);
+		else nb_convert(a, r->sel, r->nsel);
 		sel_clear(r);
 		r->layer_valid = false;
 		return true;
