@@ -22,7 +22,8 @@ enum {
 
 typedef struct {
 	int      w, h;
-	uint8_t *px; /* w*h bytes, row-major, stride == w */
+	uint8_t *px;   /* w*h bytes, row-major, stride == w */
+	uint8_t *tint; /* w*h bytes: 0 = plain gray, else a colour from palette.h */
 	Rect     clip;
 } Canvas;
 
@@ -54,6 +55,12 @@ void canvas_disc(Canvas *c, float cx, float cy, float r, uint8_t v);
 void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
 /* Like canvas_line, but never makes a pixel lighter (a highlighter over black ink). */
 void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
+/* Ink lines: gray value v plus a colour tint (0 = none) on the pixels they cover. */
+void canvas_ink_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, uint8_t tint, bool darken_only);
+/* Fill with a colour (gray value and tint), e.g. a colour swatch. */
+void canvas_fill_tint(Canvas *c, Rect r, uint8_t v, uint8_t tint);
+/* Does the rectangle contain coloured pixels? */
+bool canvas_has_tint(const Canvas *c, Rect r);
 void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float width, float dash, uint8_t v);
 /* Draw an 8-bit coverage bitmap (e.g. a glyph) with colour v. */
 void canvas_alpha_blit(Canvas *c, const uint8_t *alpha, int aw, int ah, int stride, int x, int y, uint8_t v);

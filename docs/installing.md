@@ -17,10 +17,15 @@
 
 ## Using it
 
-- **Write** on the dotted paper with the stylus. Tap the pen again to change its width.
-- **Erase** with the eraser tool, or turn the stylus over and use its eraser end.
-- **Highlight** by holding the stylus button while you write.
+The scratch paper works like the Kobo Advanced Notebook:
+
+- **Pen**: tap the pen button again to open its menu: ballpoint, fountain pen, calligraphy, brush or highlighter, five sizes, and the notebook's colours (shown in colour on the Libra Colour). The app remembers your choice.
+- **Eraser**: tap the eraser button again to choose *Whole stroke* or *Precise*, or to clear the page. Turning the stylus over uses the eraser you chose.
+- **Highlighter**: hold the stylus button while you write.
+- **Lasso**: circle some ink, then drag it, resize it with the corner handle, or delete it.
 - **Clean shapes**: draw a line, an angle, a triangle, a rectangle or a circle, then keep the pen still on the paper for a moment. The stroke snaps to a clean shape.
+- **Scribble** over ink to erase it.
+- **Swipe** the paper with a finger to change page.
 - The **arrow at the top right** folds the question away. Tap it again to bring the question back.
 - The **arrow next to the main button** goes back to the previous card, with your answer as you left it.
 - **Page-turn buttons**: forward runs the main action (Continue, Next step, Solution), and back goes to the previous card.

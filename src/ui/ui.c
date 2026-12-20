@@ -197,6 +197,10 @@ void ui_icon(Canvas *c, Icon icon, Rect r, uint8_t v)
 	case ICON_FLAME:
 		L(&p, 12, 2, 17, 10); arc(&p, 12, 15, 6, -0.6f, 3.74f); L(&p, 12, 2, 7, 10);
 		break;
+	case ICON_LASSO: /* a dashed loop with a tail, as on the Kobo notebook */
+		for (int k = 0; k < 8; k++) arc(&p, 12, 9.5f, 8, k * 0.785f, k * 0.785f + 0.45f);
+		L(&p, 9, 17, 8, 20); L(&p, 8, 20, 10, 22);
+		break;
 	}
 }
 

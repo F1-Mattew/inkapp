@@ -21,6 +21,7 @@
 #include "../platform.h"
 
 #include "fbink.h"
+#include "../../gfx/palette.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -90,7 +91,7 @@ static int   g_qh, g_qt;
 static long long g_sleep_offset_ms;
 
 /* screen guard: what we last showed, to undo Nickel's drawing */
-static uint8_t  *g_shadow;
+static uint8_t  *g_shadow, *g_shadow_tint;
 static uint8_t  *g_fbmem;
 static size_t    g_fbsize;
 static bool      g_guard;
@@ -444,7 +445,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	g_fbmem = fbink_get_fb_pointer(g_fbfd, &g_fbsize);
 	if (g_fbmem && g_state.bpp == 32 && !g_state.is_ntx_quirky_landscape &&
 	    (size_t) g_state.scanline_stride * (size_t) g_h <= g_fbsize && g_state.scanline_stride >= (uint32_t) g_w * 4) {
-		g_shadow = xcalloc((size_t) g_w * (size_t) g_h, 1);
+		g_shadow      = xcalloc((size_t) g_w * (size_t) g_h, 1);
+		g_shadow_tint = xcalloc((size_t) g_w * (size_t) g_h, 1);
 		g_guard  = getenv("MATHBOOK_NO_GUARD") == NULL;
 	}
 	LOG_INFO("screen guard %s (bpp %u, stride %u, fb %zu bytes)", g_guard ? "on" : "off", g_state.bpp,
@@ -469,15 +471,39 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	return true;
 }
 
-/* Send a gray rectangle (stride = bytes per row of src) to the panel. */
-static void blit(const uint8_t *src, int stride, Rect r, RefreshMode mode)
+/* Send a rectangle to the panel: gray, or RGB when it holds coloured ink
+ * (tint != NULL). stride = pixels per row of src/tint. */
+static void blit(const uint8_t *src, const uint8_t *tint, int stride, Rect r, RefreshMode mode)
 {
-	size_t need = (size_t) r.w * (size_t) r.h;
+	bool   color = false;
+	if (tint)
+		for (int y = 0; y < r.h && !color; y++) {
+			const uint8_t *t = tint + (size_t) (r.y + y) * stride + r.x;
+			for (int x = 0; x < r.w; x++)
+				if (t[x]) {
+					color = true;
+					break;
+				}
+		}
+	size_t bpp  = color ? 3 : 1;
+	size_t need = (size_t) r.w * (size_t) r.h * bpp;
 	if (need > g_tmp_cap) {
 		g_tmp     = xrealloc(g_tmp, need);
 		g_tmp_cap = need;
 	}
-	for (int y = 0; y < r.h; y++) memcpy(g_tmp + (size_t) y * r.w, src + (size_t) (r.y + y) * stride + r.x, (size_t) r.w);
+	for (int y = 0; y < r.h; y++) {
+		const uint8_t *s = src + (size_t) (r.y + y) * stride + r.x;
+		uint8_t       *d = g_tmp + (size_t) y * r.w * bpp;
+		if (!color) {
+			memcpy(d, s, (size_t) r.w);
+			continue;
+		}
+		const uint8_t *t = tint + (size_t) (r.y + y) * stride + r.x;
+		for (int x = 0; x < r.w; x++) {
+			RGB c = tint_rgb(t[x], s[x]);
+			d[3 * x] = c.r, d[3 * x + 1] = c.g, d[3 * x + 2] = c.b;
+		}
+	}
 
 	FBInkConfig cfg  = g_cfg;
 	cfg.no_refresh   = true;
@@ -488,7 +514,9 @@ static void blit(const uint8_t *src, int stride, Rect r, RefreshMode mode)
 	}
 	cfg.no_refresh  = false;
 	cfg.is_flashing = mode == REFRESH_FULL;
-	cfg.wfm_mode    = mode == REFRESH_FAST ? WFM_DU : mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
+	if (mode == REFRESH_FAST) cfg.wfm_mode = WFM_DU;
+	else if (color) cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GCC16 : WFM_GLRC16; /* Kaleido colour waveforms */
+	else cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
 	fbink_refresh(g_fbfd, (uint32_t) r.y, (uint32_t) r.x, (uint32_t) r.w, (uint32_t) r.h, &cfg);
 }
 
@@ -497,8 +525,11 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
 	if (rect_empty(r)) return;
 	if (g_shadow && c->w == g_w && c->h == g_h)
-		for (int y = r.y; y < r.y + r.h; y++) memcpy(g_shadow + (size_t) y * g_w + r.x, c->px + (size_t) y * c->w + r.x, (size_t) r.w);
-	blit(c->px, c->w, r, mode);
+		for (int y = r.y; y < r.y + r.h; y++) {
+			memcpy(g_shadow + (size_t) y * g_w + r.x, c->px + (size_t) y * c->w + r.x, (size_t) r.w);
+			memcpy(g_shadow_tint + (size_t) y * g_w + r.x, c->tint + (size_t) y * c->w + r.x, (size_t) r.w);
+		}
+	blit(c->px, c->tint, c->w, r, mode);
 }
 
 /* Compare a sample of the framebuffer with what we showed, and put back
@@ -511,10 +542,12 @@ static void guard_screen(void)
 	for (int y = 0; y < g_h; y += SY) {
 		const uint8_t *row = g_fbmem + (size_t) y * st->scanline_stride;
 		const uint8_t *exp = g_shadow + (size_t) y * g_w;
+		const uint8_t *et  = g_shadow_tint + (size_t) y * g_w;
 		for (int x = 0; x < g_w; x += SX) {
 			total++;
-			int v = row[(size_t) x * 4 + 1]; /* BGRA: green = gray */
-			if (abs(v - exp[x]) > TOL) {
+			int v    = row[(size_t) x * 4 + 1]; /* BGRA: green channel */
+			int want = et[x] ? tint_rgb(et[x], exp[x]).g : exp[x];
+			if (abs(v - want) > TOL) {
 				bad++;
 				minx = MB_MIN(minx, x);
 				maxx = MB_MAX(maxx, x);
@@ -541,7 +574,7 @@ static void guard_screen(void)
 	Rect r = rect_intersect(rect_make(minx - SX, miny - SY, maxx - minx + 2 * SX + 1, maxy - miny + 2 * SY + 1),
 	                        rect_make(0, 0, g_w, g_h));
 	LOG_INFO("screen guard: restoring %dx%d at %d,%d (%d samples changed)", r.w, r.h, r.x, r.y, bad);
-	blit(g_shadow, g_w, r, REFRESH_UI);
+	blit(g_shadow, g_shadow_tint, g_w, r, REFRESH_UI);
 	if (++g_guard_streak >= 5) {
 		/* something keeps drawing: do not fight it, look again in a while */
 		g_guard_pause_until = time_ms() + 10000;
@@ -626,6 +659,7 @@ void platform_shutdown(void)
 	free(g_tmp);
 	g_tmp = NULL;
 	free(g_shadow);
-	g_shadow = NULL;
+	free(g_shadow_tint);
+	g_shadow = g_shadow_tint = NULL;
 	g_guard  = false;
 }
