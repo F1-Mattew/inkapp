@@ -221,7 +221,10 @@ void log_msg(const char *level, const char *fmt, ...)
 	for (int i = 0; i < 2; i++) {
 		FILE *out = i == 0 ? stderr : g_log_file;
 		if (!out) continue;
-		fprintf(out, "[mathbook %s] ", level);
+		time_t    t = time(NULL);
+		struct tm tm;
+		localtime_r(&t, &tm);
+		fprintf(out, "%02d:%02d:%02d [mathbook %s] ", tm.tm_hour, tm.tm_min, tm.tm_sec, level);
 		va_start(ap, fmt);
 		vfprintf(out, fmt, ap);
 		va_end(ap);
