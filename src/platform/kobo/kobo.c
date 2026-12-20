@@ -357,6 +357,35 @@ static void sync_device(Dev *d, int dev_index)
 	}
 }
 
+/* Nickel counts the time since the last input it saw to decide when to
+ * auto-sleep (PowerManager::timeLastUsed, checked in
+ * N3PowerWorkflowManager::pollBattery). We grab the touchscreen, so it sees
+ * nothing while the learner writes. A "ntp" line on its hardware FIFO makes
+ * it post a TimeEvent, which resets that time (found in libnickel 4.46).
+ * Done at most once a minute, only after real input, never blocking. */
+static uint32_t g_last_poke_ms;
+static bool     g_poke_off;
+
+static void keep_nickel_awake(void)
+{
+	uint32_t now = time_ms();
+	if (g_poke_off || g_away || (g_last_poke_ms && now - g_last_poke_ms < 60000)) return;
+	g_last_poke_ms = now ? now : 1;
+	int fd = open("/tmp/nickel-hardware-status", O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+	if (fd < 0) {
+		LOG_WARN("keep awake: cannot open Nickel's FIFO (%s): auto-sleep may interrupt", strerror(errno));
+		g_poke_off = true;
+		return;
+	}
+	ssize_t w = write(fd, "ntp\n", 4);
+	close(fd);
+	static bool logged;
+	if (!logged) {
+		LOG_INFO("keep awake: told Nickel there is activity (%zd)", w);
+		logged = true;
+	}
+}
+
 /* The power button or the sleep cover: Nickel is about to show its sleep
  * screen and suspend. Let it, and save. */
 static void going_to_sleep(void)
@@ -369,6 +398,7 @@ static void going_to_sleep(void)
 static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 {
 	g_last_input_ms = time_ms();
+	keep_nickel_awake();
 	switch (ev->type) {
 	case EV_ABS: {
 		Slot *sl = &d->slots[MB_CLAMP(d->cur_slot, 0, MAX_SLOTS - 1)];
@@ -464,6 +494,7 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 		g_shadow      = xcalloc((size_t) g_w * (size_t) g_h, 1);
 		g_shadow_tint = xcalloc((size_t) g_w * (size_t) g_h, 1);
 		g_guard  = getenv("MATHBOOK_NO_GUARD") == NULL;
+		g_poke_off = getenv("MATHBOOK_NO_KEEPAWAKE") != NULL;
 	}
 	LOG_INFO("screen guard %s (bpp %u, stride %u, fb %zu bytes)", g_guard ? "on" : "off", g_state.bpp,
 	         g_state.scanline_stride, g_fbsize);
@@ -636,9 +667,15 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			}
 			return true;
 		}
-		/* The device slept and woke up: take the screen back where we were. */
+		/* The device was suspended. Nickel also suspends the CPU for a few
+		 * seconds at a time while nothing happens ("light suspend"): the
+		 * screen is untouched then, so only take it back after a real sleep
+		 * (Nickel's sleep screen went up). */
 		long long off = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
-		if (off - g_sleep_offset_ms > 3000) {
+		if (off - g_sleep_offset_ms > 3000 && !g_away) {
+			LOG_INFO("light suspend of %lld s", (off - g_sleep_offset_ms) / 1000);
+			g_sleep_offset_ms = off;
+		} else if (off - g_sleep_offset_ms > 3000) {
 			LOG_INFO("woke up after %lld s asleep: taking the screen back", (off - g_sleep_offset_ms) / 1000);
 			g_sleep_offset_ms   = off;
 			g_away              = false;
