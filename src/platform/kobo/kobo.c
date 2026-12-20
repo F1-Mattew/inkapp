@@ -8,6 +8,11 @@
  * Input: raw evdev. Touch/stylus and button devices are grabbed
  * (EVIOCGRAB) so that Nickel does not react to taps meant for us.
  *
+ * Nickel keeps running behind us and sometimes draws on the screen (Wi-Fi
+ * pop-ups, its status bar). We keep a copy of what we showed and, when the
+ * app is idle, compare it with the framebuffer: anything Nickel painted over
+ * is put back with a gentle refresh (see guard_screen).
+ *
  * Safety nets:
  *   - a watchdog quits if the main loop stops responding for 30 s,
  *   - if the device went to sleep behind our back (Nickel's auto-sleep),
@@ -72,7 +77,7 @@ static int         g_w, g_h;
 static uint8_t     g_canon_rota;
 
 /* pointer state */
-static bool     g_pen_down, g_finger_down, g_eraser_button;
+static bool     g_pen_down, g_finger_down, g_eraser_button, g_highlight_button;
 static int      g_finger_slot = -1, g_finger_dev = -1;
 static uint32_t g_last_pen_ms;
 static int      g_last_x, g_last_y;
@@ -83,6 +88,23 @@ static int   g_qh, g_qt;
 
 /* sleep detection */
 static long long g_sleep_offset_ms;
+
+/* screen guard: what we last showed, to undo Nickel's drawing */
+static uint8_t  *g_shadow;
+static uint8_t  *g_fbmem;
+static size_t    g_fbsize;
+static bool      g_guard;
+static uint32_t  g_last_input_ms, g_last_guard_ms, g_guard_pause_until;
+static int       g_guard_streak;
+
+/* input diagnostics: the first events of each kind go to the log */
+static int g_diag_count;
+static void diag(const char *what, int dev, int type, int code, int value)
+{
+	if (g_diag_count >= 300) return;
+	g_diag_count++;
+	LOG_INFO("input dev%d %s type=%d code=%d value=%d", dev, what, type, code, value);
+}
 
 static void push(Event e)
 {
@@ -198,8 +220,16 @@ static void map_point(const Dev *d, int rx, int ry, int *ox, int *oy)
 	*oy = MB_CLAMP(*oy, 0, g_h - 1);
 }
 
-/* Tool types reported by Elan panels in ABS_MT_TOOL_TYPE. */
-enum { TOOL_FINGER = 0, TOOL_PEN = 1, TOOL_ERASER = 2 };
+/* Tool types reported by Elan panels in ABS_MT_TOOL_TYPE (Kobo Stylus 2:
+ * eraser end = 2, button held = 3, as in KOReader's input.lua). */
+enum { TOOL_FINGER = 0, TOOL_PEN = 1, TOOL_ERASER = 2, TOOL_HIGHLIGHTER = 3 };
+
+static PenTool pen_tool(int panel_tool, bool rubber)
+{
+	if (rubber || panel_tool == TOOL_ERASER || g_eraser_button) return PEN_ERASER;
+	if (panel_tool == TOOL_HIGHLIGHTER || g_highlight_button) return PEN_HIGHLIGHTER;
+	return PEN_TIP;
+}
 
 static int scale_pressure(const Dev *d, int p)
 {
@@ -207,9 +237,9 @@ static int scale_pressure(const Dev *d, int p)
 	return MB_CLAMP(p * 255 / d->pmax, 0, 255);
 }
 
-static void emit_pen(EventType t, int x, int y, int p, bool eraser)
+static void emit_pen(EventType t, int x, int y, int p, PenTool tool)
 {
-	Event e = { .type = t, .x = x, .y = y, .pressure = p, .tool = eraser ? PEN_ERASER : PEN_TIP };
+	Event e = { .type = t, .x = x, .y = y, .pressure = p, .tool = tool };
 	push(e);
 	g_last_pen_ms = time_ms();
 }
@@ -221,17 +251,17 @@ static void sync_device(Dev *d, int dev_index)
 	if (d->st_pen_protocol) {
 		bool in_range = d->st_tool_pen || d->st_tool_rubber;
 		bool contact  = in_range && d->st_touch;
-		bool eraser   = d->st_tool_rubber || g_eraser_button;
+		PenTool tool = pen_tool(TOOL_PEN, d->st_tool_rubber);
 		int  x, y;
 		map_point(d, d->st_x, d->st_y, &x, &y);
 		if (contact && !g_pen_down) {
 			g_pen_down = true;
-			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, d->st_p), eraser);
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, d->st_p), tool);
 		} else if (contact && (x != g_last_x || y != g_last_y)) {
-			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, d->st_p), eraser);
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, d->st_p), tool);
 		} else if (!contact && g_pen_down) {
 			g_pen_down = false;
-			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, eraser);
+			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, tool);
 		}
 		if (contact) {
 			g_last_x = x;
@@ -249,16 +279,16 @@ static void sync_device(Dev *d, int dev_index)
 		Slot *sl = &d->slots[pen_slot];
 		int   x, y;
 		map_point(d, sl->x, sl->y, &x, &y);
-		bool eraser = sl->tool == TOOL_ERASER || g_eraser_button;
+		PenTool tool = pen_tool(sl->tool, false);
 		if (g_finger_down) { /* the pen wins over a resting palm */
 			g_finger_down = false;
 			push((Event) { .type = EV_TOUCH_UP, .x = -1, .y = -1 });
 		}
 		if (!g_pen_down) {
 			g_pen_down = true;
-			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, sl->pressure), eraser);
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, sl->pressure), tool);
 		} else if (x != g_last_x || y != g_last_y) {
-			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, sl->pressure), eraser);
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, sl->pressure), tool);
 		}
 		g_last_x = x;
 		g_last_y = y;
@@ -266,7 +296,7 @@ static void sync_device(Dev *d, int dev_index)
 	}
 	if (g_pen_down && !d->st_pen_protocol) {
 		g_pen_down = false;
-		emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, g_eraser_button);
+		emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, pen_tool(TOOL_PEN, false));
 		return;
 	}
 	if (g_pen_down) return;
@@ -305,6 +335,7 @@ static void sync_device(Dev *d, int dev_index)
 
 static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 {
+	g_last_input_ms = time_ms();
 	switch (ev->type) {
 	case EV_ABS: {
 		Slot *sl = &d->slots[MB_CLAMP(d->cur_slot, 0, MAX_SLOTS - 1)];
@@ -317,7 +348,10 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 		case ABS_MT_POSITION_X: sl->x = ev->value; break;
 		case ABS_MT_POSITION_Y: sl->y = ev->value; break;
 		case ABS_MT_PRESSURE: sl->pressure = ev->value; break;
-		case ABS_MT_TOOL_TYPE: sl->tool = ev->value; break;
+		case ABS_MT_TOOL_TYPE:
+			if (sl->tool != ev->value) diag("tool", dev_index, ev->type, ev->code, ev->value);
+			sl->tool = ev->value;
+			break;
 		case ABS_X: d->st_x = ev->value; break;
 		case ABS_Y: d->st_y = ev->value; break;
 		case ABS_PRESSURE: d->st_p = ev->value; break;
@@ -325,6 +359,7 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 		break;
 	}
 	case EV_KEY:
+		if (ev->code != BTN_TOUCH) diag("key", dev_index, ev->type, ev->code, ev->value);
 		switch (ev->code) {
 		case BTN_TOOL_PEN:
 			d->st_pen_protocol = true;
@@ -335,7 +370,8 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 			d->st_tool_rubber  = ev->value != 0;
 			break;
 		case BTN_TOUCH: d->st_touch = ev->value != 0; break;
-		case BTN_STYLUS: g_eraser_button = ev->value != 0; break; /* Kobo Stylus: eraser button */
+		case BTN_STYLUS: g_eraser_button = ev->value != 0; break;     /* Kobo Stylus 2: eraser end */
+		case BTN_STYLUS2: g_highlight_button = ev->value != 0; break; /* Kobo Stylus 2: button */
 		case KEY_POWER:
 			if (ev->value == 1) push((Event) { .type = EV_KEY_POWER });
 			break;
@@ -354,6 +390,8 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 	case EV_SYN:
 		if (ev->code == SYN_REPORT && d->is_touch) sync_device(d, dev_index);
 		break;
+	case EV_MSC: break;
+	default: diag("other", dev_index, ev->type, ev->code, ev->value); break;
 	}
 }
 
@@ -385,6 +423,16 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	open_inputs();
 	if (g_ndevs == 0) LOG_WARN("no input device found");
 
+	/* screen guard (32bpp framebuffers in the usual layout only) */
+	g_fbmem = fbink_get_fb_pointer(g_fbfd, &g_fbsize);
+	if (g_fbmem && g_state.bpp == 32 && !g_state.is_ntx_quirky_landscape &&
+	    (size_t) g_state.scanline_stride * (size_t) g_h <= g_fbsize && g_state.scanline_stride >= (uint32_t) g_w * 4) {
+		g_shadow = xcalloc((size_t) g_w * (size_t) g_h, 1);
+		g_guard  = getenv("MATHBOOK_NO_GUARD") == NULL;
+	}
+	LOG_INFO("screen guard %s (bpp %u, stride %u, fb %zu bytes)", g_guard ? "on" : "off", g_state.bpp,
+	         g_state.scanline_stride, g_fbsize);
+
 	struct sigaction sa = { 0 };
 	sa.sa_handler       = on_signal;
 	sigaction(SIGTERM, &sa, NULL);
@@ -404,16 +452,15 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	return true;
 }
 
-void platform_present(const Canvas *c, Rect r, RefreshMode mode)
+/* Send a gray rectangle (stride = bytes per row of src) to the panel. */
+static void blit(const uint8_t *src, int stride, Rect r, RefreshMode mode)
 {
-	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
-	if (rect_empty(r)) return;
 	size_t need = (size_t) r.w * (size_t) r.h;
 	if (need > g_tmp_cap) {
 		g_tmp     = xrealloc(g_tmp, need);
 		g_tmp_cap = need;
 	}
-	for (int y = 0; y < r.h; y++) memcpy(g_tmp + (size_t) y * r.w, c->px + (size_t) (r.y + y) * c->w + r.x, (size_t) r.w);
+	for (int y = 0; y < r.h; y++) memcpy(g_tmp + (size_t) y * r.w, src + (size_t) (r.y + y) * stride + r.x, (size_t) r.w);
 
 	FBInkConfig cfg  = g_cfg;
 	cfg.no_refresh   = true;
@@ -426,6 +473,63 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 	cfg.is_flashing = mode == REFRESH_FULL;
 	cfg.wfm_mode    = mode == REFRESH_FAST ? WFM_DU : mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
 	fbink_refresh(g_fbfd, (uint32_t) r.y, (uint32_t) r.x, (uint32_t) r.w, (uint32_t) r.h, &cfg);
+}
+
+void platform_present(const Canvas *c, Rect r, RefreshMode mode)
+{
+	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
+	if (rect_empty(r)) return;
+	if (g_shadow && c->w == g_w && c->h == g_h)
+		for (int y = r.y; y < r.y + r.h; y++) memcpy(g_shadow + (size_t) y * g_w + r.x, c->px + (size_t) y * c->w + r.x, (size_t) r.w);
+	blit(c->px, c->w, r, mode);
+}
+
+/* Compare a sample of the framebuffer with what we showed, and put back
+ * whatever someone else (Nickel) painted over. */
+static void guard_screen(void)
+{
+	enum { SY = 4, SX = 8, TOL = 40 };
+	const FBInkState *st = &g_state;
+	int  minx = g_w, miny = g_h, maxx = -1, maxy = -1, bad = 0, total = 0;
+	for (int y = 0; y < g_h; y += SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * st->scanline_stride;
+		const uint8_t *exp = g_shadow + (size_t) y * g_w;
+		for (int x = 0; x < g_w; x += SX) {
+			total++;
+			int v = row[(size_t) x * 4 + 1]; /* BGRA: green = gray */
+			if (abs(v - exp[x]) > TOL) {
+				bad++;
+				minx = MB_MIN(minx, x);
+				maxx = MB_MAX(maxx, x);
+				miny = MB_MIN(miny, y);
+				maxy = MB_MAX(maxy, y);
+			}
+		}
+	}
+	static bool first = true;
+	if (first) {
+		first = false;
+		/* Right after our own first full refresh the framebuffer must match. If
+		 * not, the memory layout is not what we think: switch the guard off. */
+		if (bad > total / 50) {
+			LOG_WARN("screen guard: framebuffer layout not understood (%d/%d differ), guard off", bad, total);
+			g_guard = false;
+			return;
+		}
+	}
+	if (!bad) {
+		g_guard_streak = 0;
+		return;
+	}
+	Rect r = rect_intersect(rect_make(minx - SX, miny - SY, maxx - minx + 2 * SX + 1, maxy - miny + 2 * SY + 1),
+	                        rect_make(0, 0, g_w, g_h));
+	LOG_INFO("screen guard: restoring %dx%d at %d,%d (%d samples changed)", r.w, r.h, r.x, r.y, bad);
+	blit(g_shadow, g_w, r, REFRESH_UI);
+	if (++g_guard_streak >= 5) {
+		/* something keeps drawing: do not fight it, look again in a while */
+		g_guard_pause_until = time_ms() + 10000;
+		g_guard_streak      = 0;
+	}
 }
 
 bool platform_wait_event(Event *ev, int timeout_ms)
@@ -449,7 +553,13 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 		}
 		alarm(30); /* we are alive */
 
-		int wait = 1000;
+		uint32_t now = time_ms();
+		if (g_guard && now - g_last_input_ms > 400 && now - g_last_guard_ms > 700 && (int32_t) (now - g_guard_pause_until) >= 0) {
+			g_last_guard_ms = now;
+			guard_screen();
+		}
+
+		int wait = g_guard ? 350 : 1000;
 		if (timeout_ms >= 0) {
 			int left = timeout_ms - (int) (time_ms() - start);
 			if (left <= 0) return false;
@@ -498,4 +608,7 @@ void platform_shutdown(void)
 	}
 	free(g_tmp);
 	g_tmp = NULL;
+	free(g_shadow);
+	g_shadow = NULL;
+	g_guard  = false;
 }

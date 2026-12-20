@@ -7,6 +7,7 @@
 #include "../src/gfx/math.h"
 #include "../src/gfx/richtext.h"
 #include "../src/ink/ink.h"
+#include "../src/ink/shape.h"
 #include "../src/learn/progress.h"
 
 #include <math.h>
@@ -242,6 +243,130 @@ static void test_ink(void)
 	ink_free(d);
 }
 
+/* Hand-drawn-looking strokes: a shape traced with a small wobble. */
+static int wobble(int i) { return (i * 7919 % 11) - 5; }
+
+static ShapeKind recognize(InkPoint *p, int n, int *nout)
+{
+	InkPoint *o = NULL;
+	ShapeKind k = shape_recognize(p, n, &o, nout);
+	free(o);
+	return k;
+}
+
+static void test_shapes(void)
+{
+	InkPoint p[400];
+	int      n, nout;
+
+	/* a slightly wavy, slightly tilted line snaps to horizontal */
+	n = 0;
+	for (int i = 0; i <= 50; i++) p[n++] = (InkPoint) { (int16_t) (100 + i * 10), (int16_t) (300 + i / 10 + wobble(i) / 2), 150 };
+	InkPoint *o = NULL;
+	CHECK(shape_recognize(p, n, &o, &nout) == SHAPE_LINE && nout == 2 && o && o[0].y == o[1].y);
+	free(o);
+
+	/* an "L" (the axes of a graph) */
+	n = 0;
+	for (int i = 0; i <= 40; i++) p[n++] = (InkPoint) { (int16_t) (200 + wobble(i) / 2), (int16_t) (200 + i * 10), 150 };
+	for (int i = 1; i <= 40; i++) p[n++] = (InkPoint) { (int16_t) (200 + i * 10), (int16_t) (600 + wobble(i) / 2), 150 };
+	CHECK(recognize(p, n, &nout) == SHAPE_POLYLINE && nout == 3);
+
+	/* a rectangle started in the middle of its top side */
+	n = 0;
+	for (int i = 0; i <= 20; i++) p[n++] = (InkPoint) { (int16_t) (400 + i * 10), (int16_t) (200 + wobble(i) / 2), 150 };
+	for (int i = 1; i <= 30; i++) p[n++] = (InkPoint) { (int16_t) (600 + wobble(i) / 2), (int16_t) (200 + i * 10), 150 };
+	for (int i = 1; i <= 40; i++) p[n++] = (InkPoint) { (int16_t) (600 - i * 10), (int16_t) (500 + wobble(i) / 2), 150 };
+	for (int i = 1; i <= 30; i++) p[n++] = (InkPoint) { (int16_t) (200 + wobble(i) / 2), (int16_t) (500 - i * 10), 150 };
+	for (int i = 1; i <= 19; i++) p[n++] = (InkPoint) { (int16_t) (200 + i * 10), (int16_t) (200 + wobble(i) / 2), 150 };
+	CHECK(recognize(p, n, &nout) == SHAPE_RECT && nout == 5);
+
+	/* a triangle */
+	n = 0;
+	int tri[4][2] = { { 300, 600 }, { 500, 250 }, { 700, 600 }, { 300, 600 } };
+	for (int sde = 0; sde < 3; sde++)
+		for (int i = 0; i < 30; i++) {
+			float t = i / 30.0f;
+			p[n++]  = (InkPoint) { (int16_t) (tri[sde][0] + t * (tri[sde + 1][0] - tri[sde][0]) + wobble(i) / 2),
+			                       (int16_t) (tri[sde][1] + t * (tri[sde + 1][1] - tri[sde][1])), 150 };
+		}
+	p[n++] = (InkPoint) { 302, 598, 150 };
+	CHECK(recognize(p, n, &nout) == SHAPE_TRIANGLE && nout == 4);
+
+	/* a circle, and an ellipse */
+	n = 0;
+	for (int i = 0; i <= 80; i++) {
+		float a = i * 2 * 3.14159f / 80;
+		p[n++]  = (InkPoint) { (int16_t) (600 + (200 + wobble(i)) * cosf(a)), (int16_t) (800 + (200 + wobble(i)) * sinf(a)), 150 };
+	}
+	CHECK(recognize(p, n, &nout) == SHAPE_CIRCLE);
+	n = 0;
+	for (int i = 0; i <= 80; i++) {
+		float a = i * 2 * 3.14159f / 80;
+		p[n++]  = (InkPoint) { (int16_t) (600 + (300 + wobble(i)) * cosf(a)), (int16_t) (800 + (150 + wobble(i)) * sinf(a)), 150 };
+	}
+	CHECK(recognize(p, n, &nout) == SHAPE_ELLIPSE);
+
+	/* handwriting (a scribble) is left alone */
+	n = 0;
+	for (int i = 0; i < 120; i++) p[n++] = (InkPoint) { (int16_t) (300 + i * 3), (int16_t) (300 + 40 * sinf(i * 0.9f) + (i % 7) * 6), 150 };
+	CHECK(recognize(p, n, &nout) == SHAPE_NONE);
+	/* tiny strokes too */
+	p[0] = (InkPoint) { 10, 10, 1 }, p[1] = (InkPoint) { 12, 11, 1 }, p[2] = (InkPoint) { 14, 13, 1 }, p[3] = (InkPoint) { 15, 15, 1 };
+	CHECK(recognize(p, 4, &nout) == SHAPE_NONE);
+
+	/* a recognised stroke replaces the points of the stroke in progress */
+	InkDoc *d = ink_new();
+	ink_stroke_begin(d, 4);
+	for (int i = 0; i < 10; i++) ink_stroke_add(d, 100 + i * 10, 100 + (i % 2), 128);
+	InkPoint line[2] = { { 100, 100, 128 }, { 190, 100, 128 } };
+	Rect     dirty   = ink_stroke_replace(d, line, 2);
+	ink_stroke_end(d);
+	CHECK(ink_page(d)->strokes[0].n == 2 && !rect_empty(dirty));
+	ink_free(d);
+}
+
+static void test_highlighter(void)
+{
+	InkDoc *d = ink_new();
+	ink_stroke_begin_kind(d, 26, INK_HIGHLIGHTER);
+	ink_stroke_add(d, 10, 50, 10);
+	ink_stroke_add(d, 90, 50, 250);
+	ink_stroke_end(d);
+	ink_stroke_begin(d, 6);
+	ink_stroke_add(d, 50, 10, 200);
+	ink_stroke_add(d, 50, 90, 200);
+	ink_stroke_end(d);
+	const Stroke *h = &ink_page(d)->strokes[0];
+	CHECK(ink_point_width(h, &h->pts[0]) == ink_point_width(h, &h->pts[1])); /* no pressure effect */
+
+	/* rendering: the pen stays black where the highlighter crosses it */
+	Canvas *c = canvas_new(100, 100);
+	canvas_clear(c, GRAY_WHITE);
+	ink_render(ink_page(d), c, rect_make(0, 0, 100, 100));
+	CHECK(c->px[50 * 100 + 50] == GRAY_BLACK);
+	CHECK(c->px[50 * 100 + 20] == INK_HIGHLIGHT_GRAY);
+	CHECK(c->px[10 * 100 + 20] == GRAY_WHITE);
+	canvas_free(c);
+
+	/* saved and loaded with its kind; old MBINK1 files still load */
+	char path[] = "/tmp/mathbook-test-hl-XXXXXX";
+	int  fd     = mkstemp(path);
+	close(fd);
+	CHECK(ink_save(d, path));
+	InkDoc *e = ink_load(path);
+	CHECK(e && e->pages[0].n == 2 && e->pages[0].strokes[0].kind == INK_HIGHLIGHTER && e->pages[0].strokes[1].kind == INK_PEN);
+	ink_free(e);
+	FILE *f = fopen(path, "wb");
+	fwrite("MBINK1\n\x01\x00\x01\x00\x00\x00\x05\x01\x00\x00\x00\x0a\x00\x0b\x00\x80", 1, 23, f);
+	fclose(f);
+	e = ink_load(path);
+	CHECK(e && e->pages[0].n == 1 && e->pages[0].strokes[0].kind == INK_PEN && e->pages[0].strokes[0].width == 5);
+	ink_free(e);
+	unlink(path);
+	ink_free(d);
+}
+
 static void test_real_content(void)
 {
 	Library       lib;
@@ -261,6 +386,8 @@ int main(void)
 	test_lesson_parse();
 	test_progress();
 	test_ink();
+	test_shapes();
+	test_highlighter();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;

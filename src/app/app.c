@@ -149,7 +149,9 @@ void app_run(App *a)
 	app_refresh(a, REFRESH_FULL);
 	while (!a->quit) {
 		Event ev;
-		int   timeout = (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) ? 30 : -1;
+		int   timeout = -1;
+		if (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) timeout = 30;
+		else if (a->screen == SCR_LESSON && a->run.drawing && !a->run.shaped) timeout = 100; /* shape hold */
 		if (!platform_wait_event(&ev, timeout)) {
 			/* idle: flush pending ink */
 			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);

@@ -73,11 +73,14 @@ static void clear_redo(InkPage *pg)
 
 float ink_point_width(const Stroke *s, const InkPoint *p)
 {
+	if (s->kind == INK_HIGHLIGHTER) return s->width; /* a felt tip: same width everywhere */
 	float k = 0.6f + 0.8f * (p->p / 255.0f);
 	return MB_MAX(1.5f, s->width * k);
 }
 
-Stroke *ink_stroke_begin(InkDoc *d, int width)
+Stroke *ink_stroke_begin(InkDoc *d, int width) { return ink_stroke_begin_kind(d, width, INK_PEN); }
+
+Stroke *ink_stroke_begin_kind(InkDoc *d, int width, InkKind kind)
 {
 	InkPage *pg = ink_page(d);
 	if (pg->n == pg->cap) {
@@ -86,7 +89,8 @@ Stroke *ink_stroke_begin(InkDoc *d, int width)
 	}
 	Stroke *s = &pg->strokes[pg->n++];
 	memset(s, 0, sizeof *s);
-	s->width = (uint8_t) MB_CLAMP(width, 1, 40);
+	s->width = (uint8_t) MB_CLAMP(width, 1, 100);
+	s->kind  = (uint8_t) kind;
 	return s;
 }
 
@@ -110,6 +114,17 @@ Rect ink_stroke_add(InkDoc *d, int x, int y, int pressure)
 		seg         = rect_union(seg, rect_make(q->x - r, q->y - r, 2 * r + 1, 2 * r + 1));
 	}
 	return seg;
+}
+
+Rect ink_stroke_replace(InkDoc *d, const InkPoint *pts, int n)
+{
+	InkPage *pg = ink_page(d);
+	if (pg->n == 0 || n <= 0) return rect_make(0, 0, 0, 0);
+	Stroke *s   = &pg->strokes[pg->n - 1];
+	Rect    old = s->bbox;
+	s->n        = 0;
+	for (int i = 0; i < n; i++) ink_stroke_add(d, pts[i].x, pts[i].y, pts[i].p);
+	return rect_union(old, s->bbox);
 }
 
 void ink_stroke_end(InkDoc *d)
@@ -241,46 +256,50 @@ Rect ink_redo(InkDoc *d)
 bool ink_can_undo(const InkDoc *d) { return d->pages[d->cur].nundo > 0; }
 bool ink_can_redo(const InkDoc *d) { return d->pages[d->cur].nredo > 0; }
 
+static void render_segment(const Stroke *s, int i, Canvas *c)
+{
+	const InkPoint *b = &s->pts[i];
+	const InkPoint *a = i > 0 ? &s->pts[i - 1] : b;
+	float           w = (ink_point_width(s, a) + ink_point_width(s, b)) / 2.0f;
+	if (s->kind == INK_HIGHLIGHTER) canvas_line_darken(c, a->x, a->y, b->x, b->y, w, INK_HIGHLIGHT_GRAY);
+	else if (i == 0) canvas_disc(c, b->x, b->y, w / 2.0f, GRAY_BLACK);
+	else canvas_line(c, a->x, a->y, b->x, b->y, w, GRAY_BLACK);
+}
+
 static void render_stroke(const Stroke *s, Canvas *c)
 {
 	if (s->n == 1) {
-		canvas_disc(c, s->pts[0].x, s->pts[0].y, ink_point_width(s, &s->pts[0]) / 2.0f, GRAY_BLACK);
+		render_segment(s, 0, c);
 		return;
 	}
-	for (int i = 1; i < s->n; i++) {
-		const InkPoint *a = &s->pts[i - 1], *b = &s->pts[i];
-		float           w = (ink_point_width(s, a) + ink_point_width(s, b)) / 2.0f;
-		canvas_line(c, a->x, a->y, b->x, b->y, w, GRAY_BLACK);
-	}
+	for (int i = 1; i < s->n; i++) render_segment(s, i, c);
 }
 
 void ink_render(const InkPage *pg, Canvas *c, Rect area)
 {
 	Rect old = c->clip;
 	canvas_set_clip(c, rect_intersect(area, old));
-	for (int i = 0; i < pg->n; i++) {
-		const Stroke *s = &pg->strokes[i];
-		if (s->hidden || s->n == 0) continue;
-		if (rect_empty(rect_intersect(s->bbox, area))) continue;
-		render_stroke(s, c);
-	}
+	/* highlighter first, so that it stays under the pen */
+	for (int pass = 0; pass < 2; pass++)
+		for (int i = 0; i < pg->n; i++) {
+			const Stroke *s = &pg->strokes[i];
+			if (s->hidden || s->n == 0 || (s->kind == INK_HIGHLIGHTER) != (pass == 0)) continue;
+			if (rect_empty(rect_intersect(s->bbox, area))) continue;
+			render_stroke(s, c);
+		}
 	c->clip = old;
 }
 
 void ink_render_last_segment(const Stroke *s, Canvas *c)
 {
 	if (s->n == 0) return;
-	if (s->n == 1) {
-		canvas_disc(c, s->pts[0].x, s->pts[0].y, ink_point_width(s, &s->pts[0]) / 2.0f, GRAY_BLACK);
-		return;
-	}
-	const InkPoint *a = &s->pts[s->n - 2], *b = &s->pts[s->n - 1];
-	canvas_line(c, a->x, a->y, b->x, b->y, (ink_point_width(s, a) + ink_point_width(s, b)) / 2.0f, GRAY_BLACK);
+	render_segment(s, s->n - 1, c);
 }
 
 /* ---- file format --------------------------------------------------------------
  * "MBINK1\n" then little-endian: u16 pages; per page: u32 strokes;
  * per stroke: u8 width, u32 points, points as (i16 x, i16 y, u8 p).
+ * "MBINK2\n": same, with a u8 kind (InkKind) before each stroke's width.
  */
 
 static void put_u8(StrBuf *b, unsigned v) { char c = (char) v; sb_appendn(b, &c, 1); }
@@ -290,7 +309,7 @@ static void put_u32(StrBuf *b, uint32_t v) { put_u16(b, v & 0xFFFF); put_u16(b, 
 bool ink_save(const InkDoc *d, const char *path)
 {
 	StrBuf b = { 0 };
-	sb_append(&b, "MBINK1\n");
+	sb_append(&b, "MBINK2\n");
 	/* drop trailing empty pages, but keep at least one */
 	int npages = d->npages;
 	put_u16(&b, (unsigned) npages);
@@ -302,6 +321,7 @@ bool ink_save(const InkDoc *d, const char *path)
 		for (int i = 0; i < pg->n; i++) {
 			const Stroke *s = &pg->strokes[i];
 			if (s->hidden || s->n == 0) continue;
+			put_u8(&b, s->kind);
 			put_u8(&b, s->width);
 			put_u32(&b, (uint32_t) s->n);
 			for (int k = 0; k < s->n; k++) {
@@ -336,7 +356,8 @@ InkDoc *ink_load(const char *path)
 	size_t len;
 	char  *data = file_read_all(path, &len);
 	if (!data) return NULL;
-	if (len < 9 || memcmp(data, "MBINK1\n", 7) != 0) {
+	int version = len >= 9 && !memcmp(data, "MBINK1\n", 7) ? 1 : len >= 9 && !memcmp(data, "MBINK2\n", 7) ? 2 : 0;
+	if (!version) {
 		free(data);
 		return NULL;
 	}
@@ -351,13 +372,18 @@ InkDoc *ink_load(const char *path)
 		if (p > 0) ink_add_page(d);
 		uint32_t ns = get_u32(&r);
 		for (uint32_t i = 0; i < ns && !r.bad; i++) {
-			int      w  = (int) get_u8(&r);
+			int      kind = version >= 2 ? (int) get_u8(&r) : INK_PEN;
+			int      w    = (int) get_u8(&r);
+			if (kind != INK_PEN && kind != INK_HIGHLIGHTER) {
+				r.bad = true;
+				break;
+			}
 			uint32_t np = get_u32(&r);
 			if (np > 100000) {
 				r.bad = true;
 				break;
 			}
-			ink_stroke_begin(d, w);
+			ink_stroke_begin_kind(d, w, (InkKind) kind);
 			for (uint32_t k = 0; k < np && !r.bad; k++) {
 				int x  = (int16_t) get_u16(&r);
 				int y  = (int16_t) get_u16(&r);

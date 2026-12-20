@@ -70,6 +70,7 @@ bool  str_ends_with(const char *s, const char *suffix);
 
 /* Time. */
 uint32_t time_ms(void);  /* monotonic milliseconds */
+void     time_skip(uint32_t ms); /* simulator and tests: pretend that time passed */
 int      today_days(void); /* days since 1970-01-01 in local time */
 
 /* Logging (stderr, and optionally a log file on device). */

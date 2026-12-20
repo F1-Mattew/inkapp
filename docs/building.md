@@ -16,6 +16,9 @@ The simulator runs a script of taps and pen strokes and writes PNG screenshots. 
 tap X Y
 pen X1 Y1 X2 Y2 ...     a stylus stroke
 erase X1 Y1 X2 Y2 ...   a stroke with the stylus eraser end
+highlight X1 Y1 ...     a stroke with the stylus button held
+shape X1 Y1 ...         a pen stroke that rests 0.7 s before lifting
+wait MS                 let time pass with no input
 next | prev | power     buttons
 shot NAME               save build/shots/NAME.png
 ```

@@ -186,12 +186,16 @@ bool str_ends_with(const char *s, const char *suffix)
 	return ls >= lx && strcmp(s + ls - lx, suffix) == 0;
 }
 
+static uint32_t g_time_skew;
+
 uint32_t time_ms(void)
 {
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return (uint32_t) (ts.tv_sec * 1000u + ts.tv_nsec / 1000000u);
+	return (uint32_t) (ts.tv_sec * 1000u + ts.tv_nsec / 1000000u) + g_time_skew;
 }
+
+void time_skip(uint32_t ms) { g_time_skew += ms; }
 
 int today_days(void)
 {

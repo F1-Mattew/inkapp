@@ -7,6 +7,9 @@
  *   tap X Y              finger tap
  *   pen X1 Y1 X2 Y2 ...  a stylus stroke through the given points
  *   erase X1 Y1 X2 Y2 .. a stroke with the stylus eraser end
+ *   highlight X1 Y1 ...  a stroke with the stylus button held (highlighter)
+ *   shape X1 Y1 ...      a pen stroke that rests 0.7 s before lifting (shape recognition)
+ *   wait MS              let MS milliseconds pass with no input
  *   next | prev | power  physical buttons
  *   shot NAME            save the current screen as DIR/NAME.png
  *   # ...                comment
@@ -72,7 +75,7 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 	if (mode == REFRESH_FULL) g_full++;
 }
 
-static void parse_points(char *args, EventType down, PenTool tool)
+static void parse_points_hold(char *args, EventType down, PenTool tool, int hold_ms)
 {
 	int   x, y, n = 0;
 	char *p = args;
@@ -83,11 +86,14 @@ static void parse_points(char *args, EventType down, PenTool tool)
 		p += consumed;
 		n++;
 	}
+	if (n && hold_ms) enqueue((Event) { .type = EV_NONE, .pressure = hold_ms }); /* time passes */
 	if (n) {
 		Event e = { .type = down + 2, .x = x, .y = y, .tool = tool };
 		enqueue(e);
 	}
 }
+
+static void parse_points(char *args, EventType down, PenTool tool) { parse_points_hold(args, down, tool, 0); }
 
 /* Read script lines until at least one event is queued (or the script ends). */
 static bool refill(void)
@@ -104,6 +110,12 @@ static bool refill(void)
 			enqueue(u);
 		} else if (str_starts_with(t, "pen ")) {
 			parse_points(t + 4, EV_PEN_DOWN, PEN_TIP);
+		} else if (str_starts_with(t, "highlight ")) {
+			parse_points(t + 10, EV_PEN_DOWN, PEN_HIGHLIGHTER);
+		} else if (str_starts_with(t, "shape ")) {
+			parse_points_hold(t + 6, EV_PEN_DOWN, PEN_TIP, 700);
+		} else if (sscanf(t, "wait %d", &x) == 1) {
+			enqueue((Event) { .type = EV_NONE, .pressure = x });
 		} else if (str_starts_with(t, "erase ")) {
 			parse_points(t + 6, EV_PEN_DOWN, PEN_ERASER);
 		} else if (!strcmp(t, "next")) {
@@ -132,6 +144,10 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 		return true;
 	}
 	*ev = g_queue[g_qhead++ % 4096];
+	if (ev->type == EV_NONE) { /* a pause: the app sees a timeout */
+		time_skip((uint32_t) ev->pressure);
+		return false;
+	}
 	return true;
 }
 

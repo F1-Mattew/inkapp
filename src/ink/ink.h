@@ -19,10 +19,16 @@ typedef struct {
 	uint8_t p; /* pressure 0..255 */
 } InkPoint;
 
+typedef enum { INK_PEN = 0, INK_HIGHLIGHTER = 1 } InkKind;
+
+/* Gray level of highlighter strokes: drawn under the pen ink. */
+#define INK_HIGHLIGHT_GRAY 0xC4
+
 typedef struct {
 	InkPoint *pts;
 	int       n, cap;
 	uint8_t   width; /* nominal width in pixels */
+	uint8_t   kind;  /* InkKind */
 	bool      hidden;
 	Rect      bbox;
 } Stroke;
@@ -60,7 +66,11 @@ bool     ink_is_empty(const InkDoc *d);
 
 /* Drawing a stroke. Returns the dirty rect of the newest segment. */
 Stroke *ink_stroke_begin(InkDoc *d, int width);
+Stroke *ink_stroke_begin_kind(InkDoc *d, int width, InkKind kind);
 Rect    ink_stroke_add(InkDoc *d, int x, int y, int pressure);
+/* Replace the points of the stroke in progress (shape recognition).
+ * Returns the area to repaint (old and new shape). */
+Rect    ink_stroke_replace(InkDoc *d, const InkPoint *pts, int n);
 void    ink_stroke_end(InkDoc *d);
 
 /* Erasing: one gesture (pen down..up) is one undo step. Returns the dirty area. */
