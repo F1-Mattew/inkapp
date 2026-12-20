@@ -23,7 +23,7 @@ enum {
 	ID_NONE = 0,
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
 	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
-	ID_SEL_DONE, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
+	ID_SEL_DONE, ID_SEL_CONVERT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM,
 	ID_KEY_BASE    = 200, /* + ASCII character */
@@ -110,6 +110,9 @@ typedef struct {
 	/* finger swipe on the paper (page change) */
 	int       swipe_x, swipe_y;
 	bool      swiping;
+	/* finger double-tap on writing: convert it (time and place of the last tap) */
+	uint32_t  tap_ms;
+	int       tap_x, tap_y;
 	bool     shaped;              /* the stroke in progress snapped to a shape */
 	int      hold_x, hold_y;      /* where the pen rests (shape recognition) */
 	uint32_t hold_since;
@@ -176,6 +179,7 @@ void nb_layer_rebuild(App *a);
 int  nb_draw_tools(App *a, int x, int y, int s); /* toolbar part; returns the next x */
 void nb_draw_overlay(App *a);               /* menus and the lasso selection, drawn last */
 bool nb_tap(App *a, int id);                /* true if the id was a notebook control */
+bool nb_convert(App *a, const int *sel, int n); /* handwriting -> formula; true if converted */
 bool lesson_ink_event(App *a, const Event *ev); /* true if consumed */
 int  review_due_count(App *a);
 int  course_next_lesson(App *a, Course *c); /* first lesson without stars, or -1 */

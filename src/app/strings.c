@@ -50,4 +50,5 @@ const Strings S = {
 	.clear_page      = "Clear page",
 	.delete_         = "Delete",
 	.done            = "Done",
+	.convert         = "Convert",
 };
