@@ -133,7 +133,7 @@ static char *line_text(TSym *ts, int n, float *tall_out)
 	return out;
 }
 
-int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
+int recog_text_symbols(const RStroke *s, int ns, RTextLine *out, int max)
 {
 	if (ns <= 0 || max <= 0) return 0;
 	int   nc   = recog_class_count();

@@ -45,7 +45,7 @@ test: $(TEST_BIN) $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN)
 
 preview: $(HOST_BIN)
-	@mkdir -p build/root && ln -sfn ../../assets/fonts build/root/fonts && ln -sfn ../../content/courses build/root/content
+	@mkdir -p build/root && ln -sfn ../../assets/fonts build/root/fonts && ln -sfn ../../content/courses build/root/content && ln -sfn ../../models build/root/models
 	$(HOST_BIN) --root build/root --data build/preview-data --preview build/preview
 
 screenshots: $(HOST_BIN)
@@ -78,6 +78,8 @@ package: $(KOBO_BIN) check
 	cp kobo/mathbook.sh build/kobo/mathbook/
 	cp assets/fonts/*.ttf assets/fonts/LICENSES.md build/kobo/mathbook/fonts/
 	cp -r content/courses build/kobo/mathbook/content
+	mkdir -p build/kobo/mathbook/models
+	cp models/*.seq models/lexicon-*.txt models/LICENSES.md build/kobo/mathbook/models/
 	cp LICENSE build/kobo/mathbook/
 	@echo "Package ready in build/kobo/mathbook (see docs/installing.md)"
 

@@ -435,9 +435,17 @@ bool nb_convert(App *a, const int *sel, int n)
 	RStroke *rs  = to_rstrokes(pg, idx, m, &ns);
 	char    *tex = ns ? recog_expression(rs, ns) : xstrdup("");
 	float    ref = recog_ref_height(rs, ns);
+	LOG_INFO("convert: %d strokes -> \"%s\"", ns, tex);
+	int tw, th;
+	if (tex[0] && !ink_text_size(tex, 40, &tw, &th)) {
+		/* the line model wrote something the formula engine cannot typeset
+		 * (a matrix, a blackboard letter...): use the symbol engine */
+		free(tex);
+		tex = recog_expression_symbols(rs, ns);
+		LOG_INFO("convert: not typeset, symbol engine -> \"%s\"", tex);
+	}
 	for (int i = 0; i < ns; i++) free((void *) rs[i].pts);
 	free(rs);
-	LOG_INFO("convert: %d strokes -> \"%s\"", ns, tex);
 	bool ok = false;
 	if (tex[0]) {
 		Rect box = { 0, 0, 0, 0 };

@@ -10,6 +10,7 @@
  * saved (default: ROOT/data).
  */
 #include "app.h"
+#include "../recog/recog.h"
 
 #include <libgen.h>
 #include <stdio.h>
@@ -81,6 +82,10 @@ int main(int argc, char **argv)
 	}
 	free(fonts);
 
+	char *models = path_join(root_dir, "models");
+	recog_load_models(models);
+	free(models);
+
 	char         *content = path_join(root_dir, "content");
 	ContentErrors errs    = { 0 };
 	library_load(&app.lib, content, &errs);
@@ -92,6 +97,7 @@ int main(int argc, char **argv)
 	app.prog   = progress_load(prog);
 	nb_settings_load(&app);
 	app_settings_load(&app);
+	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
 	app.today = today_days();
 

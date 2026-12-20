@@ -6,14 +6,24 @@ Double-tap handwriting on the scratch paper with a finger, or circle it with the
 
 ## Why our own engine
 
-The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. The open engines we looked at either need a desktop-class runtime or are research code that is too heavy for the Kobo's ARMv7 CPU:
+The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
-- [Seshat](https://github.com/falvaro/seshat), a C++ parser for handwritten expressions (GPL);
-- neural "ink to LaTeX" models such as the ones trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) dataset.
+- **Line models** (`src/recog/seq.c`, `lines.c`), used when `models/` is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
+- **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
-So `src/recog/` is a small engine in plain C. It needs about 160 KB of weights (int8), works offline, and takes a few milliseconds per formula.
+## Line models
 
-## How it works
+1. **Preprocessing** (`seq_features`, same code as `tools/seqrec/ink.py`). The writing is scaled by the median stroke size, each stroke is resampled every 0.15 units, and each point becomes 4 numbers: the pen movement (dx, dy), "pen just touched down", and the height against the middle of the line.
+2. **Network**: two 1-D convolutions (the second halves the length), two bidirectional LSTM layers of 160 units, and one score per token and per step. About 1.1 M weights, stored as int8 (about 1 MB per model).
+3. **Decoding** (CTC):
+   - formulas: the best token at each step, repeats and blanks removed, braces balanced, and `sin`, `cos`, `log`... turned into `\sin`, `\cos`, `\log`;
+   - text: a beam search over characters that favours words of the word lists (`models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
+
+The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists.
+
+RESULTS_PLACEHOLDER
+
+## Symbol engine
 
 1. **Features** (`features.c`). A group of strokes is scaled into a square, keeping its shape. The strokes are resampled at equal distances, and each piece adds to:
    - a 16×16 ink map;

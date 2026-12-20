@@ -614,7 +614,7 @@ char *recog_layout(const RSymbol *in, int n)
 	return s;
 }
 
-char *recog_expression(const RStroke *s, int ns)
+char *recog_expression_symbols(const RStroke *s, int ns)
 {
 	if (ns <= 0) return xstrdup("");
 	RSymbol *sym = xcalloc((size_t) ns, sizeof(RSymbol));

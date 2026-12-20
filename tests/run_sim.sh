@@ -8,6 +8,7 @@ ROOT=build/root
 mkdir -p "$ROOT" "$SHOTS"
 ln -sfn ../../assets/fonts "$ROOT/fonts"
 ln -sfn ../../content/courses "$ROOT/content"
+ln -sfn ../../models "$ROOT/models"
 DATA=$(mktemp -d)
 "$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)

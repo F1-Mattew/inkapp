@@ -70,8 +70,20 @@ typedef struct {
 int recog_segment(const RStroke *s, int ns, RSymbol *out, int max);
 /* LaTeX for recognised symbols (malloc'ed). */
 char *recog_layout(const RSymbol *sym, int n);
-/* Whole pipeline: strokes to LaTeX (malloc'ed, "" when nothing is found). */
+/* Whole pipeline: strokes to LaTeX (malloc'ed, "" when nothing is found).
+ * Uses the line model (seq.h) once recog_load_models found it, else the
+ * symbol engine above (recog_expression_symbols). */
 char *recog_expression(const RStroke *s, int ns);
+char *recog_expression_symbols(const RStroke *s, int ns);
+
+/* ---- line models (seq.h) ---- */
+/* Loads models/math.seq, models/text.seq and the word lists
+ * models/lexicon-<lang>.txt from dir. Missing files are skipped: the symbol
+ * engine is then used. Returns true if a model was loaded. */
+bool recog_load_models(const char *dir);
+/* Words of this language ("en", "fr") win over the other ones. */
+void recog_set_language(const char *code);
+void recog_unload_models(void);
 
 /* ---- text ---- */
 /* One line of handwritten text: its characters and the strokes it used. */
@@ -83,9 +95,12 @@ typedef struct {
 } RTextLine;
 
 /* Print handwriting (separate letters, not joined-up writing) to text,
- * line by line. Uses the same symbol classifier, limited to letters, digits
- * and punctuation. Returns the number of lines written to out. */
+ * line by line, French or English (accents included) with the text line
+ * model and the word lists; without them, the symbol classifier limited to
+ * letters, digits and punctuation (recog_text_symbols). Returns the number
+ * of lines written to out. */
 int  recog_text(const RStroke *s, int ns, RTextLine *out, int max);
+int  recog_text_symbols(const RStroke *s, int ns, RTextLine *out, int max);
 void recog_text_free(RTextLine *lines, int n);
 
 #endif
