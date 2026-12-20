@@ -35,7 +35,7 @@ The scratch paper works like the Kobo Advanced Notebook:
 
 ## Files
 
-Everything the app saves lives in `.adds/mathbook/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app.
+Everything the app saves lives in `.adds/mathbook/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app. When updating, copy `mathbook-bin`, `content/` and `models/` (the handwriting recognition models and word lists, about 3 MB); without `models/` the app falls back to its older, less accurate recogniser.
 
 ## Troubleshooting
 

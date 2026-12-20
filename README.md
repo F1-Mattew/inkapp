@@ -14,7 +14,7 @@ The first course, **From Zero to Linear Regression**, starts with sign rules and
 
 - **The question stays on screen.** It sits in a panel at the top, and the rest of the screen is dot-grid paper. You can fold the question to one line to get even more room.
 - **A real notebook.** It works like the Kobo Advanced Notebook: five pens (ballpoint, fountain, calligraphy, brush, highlighter) in five sizes and the notebook colours, a whole-stroke or precise eraser (also on the stylus eraser end), the highlighter on the stylus button, a lasso to move, resize or delete, clean shapes (draw, then hold the pen still), scribble to erase, undo and redo, clear page, and up to 20 pages per exercise. Your work is saved for each exercise.
-- **Handwriting to maths or text.** Double-tap your writing with a finger (or lasso it), then tap *Formula* or *Text*. It becomes a typeset formula (digits, letters, operators, powers, indices, fractions, roots, sums and integrals) or plain text (print letters). The recogniser is our own, small and fully offline (see [docs/recognition.md](docs/recognition.md)).
+- **Handwriting to maths or text.** Double-tap your writing with a finger (or lasso it), then tap *Formula* or *Text*. It becomes a typeset formula (digits, letters, operators, powers, indices, fractions, roots, sums and integrals) or plain text in French or English (print letters, accents included, with word lists). The recognisers are our own, small and fully offline (see [docs/recognition.md](docs/recognition.md)).
 - **Learning by doing**, with mechanics from apps that work well (see [docs/pedagogy.md](docs/pedagogy.md)):
   - bite-sized lessons that alternate explanations and practice,
   - worked examples revealed one step at a time,

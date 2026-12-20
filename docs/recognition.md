@@ -16,7 +16,7 @@ The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language
 1. **Preprocessing** (`seq_features`, same code as `tools/seqrec/ink.py`). The writing is scaled by the median stroke size, each stroke is resampled every 0.15 units, and each point becomes 4 numbers: the pen movement (dx, dy), "pen just touched down", and the height against the middle of the line.
 2. **Network**: two 1-D convolutions (the second halves the length), two bidirectional LSTM layers of 160 units, and one score per token and per step. About 1.1 M weights, stored as int8 (about 1 MB per model).
 3. **Decoding** (CTC):
-   - formulas: the best token at each step, repeats and blanks removed, braces balanced, and `sin`, `cos`, `log`... turned into `\sin`, `\cos`, `\log`;
+   - formulas: a beam search that only keeps well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces), then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`. Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first;
    - text: a beam search over characters that favours words of the word lists (`models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
 
 The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists.
@@ -27,12 +27,12 @@ Measured on writing the models never saw, against the symbol engine on the same 
 
 | Test | Symbol engine | Line models |
 |---|---|---|
-| CROHME expressions held out from training (1,742), exactly right | 34% | 48% |
-| of which short ones (8 symbols or fewer) | 52% | 65% |
-| MathWriting test set (1,000 expressions), exactly right | 5% | 34% |
-| French and English phrases with accents (2,000), exactly right | 17% | TEXT_EXACT |
-| the same, characters right | 75% | TEXT_CHARS |
-| the older 300-phrase text test, exactly right | 37% | TEXT_OLD |
+| CROHME expressions held out from training (1,742), exactly right | 34% | 49% |
+| of which short ones (8 symbols or fewer) | 52% | 67% |
+| MathWriting test set (1,000 expressions), exactly right | 5% | 36% |
+| French and English phrases with accents (2,000), exactly right | 17% | 88% |
+| the same, characters right | 75% | 99% |
+| the older 300-phrase text test, exactly right | 37% | 89% |
 
 The phrases are built from held-out handwritten letters and words of the word lists, so real notes (names, symbols, joined-up writing) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
