@@ -281,6 +281,16 @@ static void sync_device(Dev *d, int dev_index)
 	for (int s = 0; s < MAX_SLOTS; s++)
 		if (d->slots[s].id >= 0 && d->slots[s].tool != TOOL_FINGER) pen_slot = s;
 
+	if (pen_slot >= 0 && d->pmax > 0 && d->slots[pen_slot].pressure <= 0) {
+		/* The pen hovers above the glass: the panel tracks it, but it only writes
+		 * on contact (pressure > 0), like the Kobo notebook. KOReader does the same. */
+		if (g_pen_down) {
+			g_pen_down = false;
+			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, pen_tool(TOOL_PEN, false));
+		}
+		g_last_pen_ms = time_ms();
+		return; /* a hovering pen also means a resting palm: ignore fingers */
+	}
 	if (pen_slot >= 0) {
 		Slot *sl = &d->slots[pen_slot];
 		int   x, y;
@@ -349,6 +359,7 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 		case ABS_MT_SLOT: d->cur_slot = MB_CLAMP(ev->value, 0, MAX_SLOTS - 1); break;
 		case ABS_MT_TRACKING_ID:
 			sl->id = ev->value;
+			sl->pressure = 0; /* a new contact starts without pressure (a pen may only hover) */
 			if (ev->value < 0) sl->tool = TOOL_FINGER; /* reset for the next contact */
 			break;
 		case ABS_MT_POSITION_X: sl->x = ev->value; break;
