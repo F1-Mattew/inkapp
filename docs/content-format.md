@@ -136,6 +136,27 @@ figure:
 
 Each figure command is indented by two spaces under `figure:`.
 
+## Translations
+
+The course files are written in English. A translation sits next to the file it translates:
+
+```
+content/courses/road-to-regression/
+  course.txt
+  course.fr.txt          title, subtitle and unit names in French
+  02-squares.lesson
+  02-squares.fr.lesson   the same lesson in French
+```
+
+- `course.fr.txt` holds `title:`, `subtitle:` and one `unit:` line per unit, in the same order as `course.txt`. Lessons are not listed again.
+- A translated lesson is a full copy of the English file with the words translated. It must keep the same `id:`, the same items in the same order (with the same item ids), the same `[x]` options, the same number of steps and hints, a `why:` and a `figure:` exactly where the English item has one, and the same answers. Translate figure labels too.
+- `make check` compares every translation with its English lesson and names each difference. A translation with an error is not used: the app shows the English lesson instead.
+- A lesson without a translation is shown in English.
+
+In the app, the **EN / FR** buttons at the top of the home screen choose the language of the whole app (saved in `data/settings.txt`). During a lesson, the button next to the fold arrow shows the current card in the other language, until the next card. The space kept for the solution is measured in both languages, so switching never covers the paper.
+
+To add a language, add it to `Lang` and `LANG_CODES` in `src/content/content.h` and `content.c`, and a table of interface strings in `src/app/strings.c`.
+
 ## Writing good lessons
 
 See [pedagogy.md](pedagogy.md). In short:
@@ -147,4 +168,4 @@ See [pedagogy.md](pedagogy.md). In short:
 - Always write a `why:`. It is where most of the learning happens.
 - Keep cards short enough to leave room to write. `make preview` tells you when a card is too tall.
 - Use one running story per course. This course uses a shop that tracks its advertising and sales.
-- The repository is in English. Translations will live in their own course folders.
+- The repository is in English. Translations sit next to the English files (see "Translations" above). When you change an English lesson, change its translation in the same commit.

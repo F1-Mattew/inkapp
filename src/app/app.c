@@ -2,6 +2,7 @@
 #include "app.h"
 #include "strings.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -103,6 +104,42 @@ void app_save(App *a)
 	}
 	progress_save(a->prog);
 }
+
+/* ---- settings ------------------------------------------------------------------ */
+
+void app_settings_load(App *a)
+{
+	a->lang    = LANG_EN;
+	char *path = path_join(a->data_dir, "settings.txt");
+	char *data = file_read_all(path, NULL);
+	free(path);
+	for (char *line = data ? strtok(data, "\n") : NULL; line; line = strtok(NULL, "\n")) {
+		char code[16];
+		if (sscanf(line, "lang %15s", code) == 1 && lang_from_code(code) < LANG_COUNT) a->lang = lang_from_code(code);
+	}
+	free(data);
+	strings_set_lang(a->lang);
+}
+
+void app_settings_save(App *a)
+{
+	char *txt  = xasprintf("lang %s\n", LANG_CODES[a->lang]);
+	char *path = path_join(a->data_dir, "settings.txt");
+	file_write_atomic(path, txt, strlen(txt));
+	free(path);
+	free(txt);
+}
+
+void app_set_lang(App *a, Lang lang)
+{
+	if (lang >= LANG_COUNT || lang == a->lang) return;
+	a->lang = lang;
+	strings_set_lang(lang);
+	app_settings_save(a);
+	LOG_INFO("language: %s", LANG_CODES[lang]);
+}
+
+Lang lang_other(Lang lang) { return lang == LANG_EN ? LANG_FR : LANG_EN; }
 
 void draw_top_bar(App *a, const char *title, bool back, bool close)
 {

@@ -1,0 +1,80 @@
+id: squares
+title: Carrés et racines carrées
+summary: Pourquoi un carré n'est jamais négatif
+minutes: 6
+
+== read
+title: Ce qu'est un carré
+Le carré d'un nombre, c'est ce nombre multiplié par lui-même : $3^2 = 3 \times 3 = 9$.
+
+Le petit 2 s'appelle un *exposant*. Il dit combien de copies du nombre on multiplie.
+
+== number
+q: Calcule $7^2$.
+answer: 49
+why: $7^2 = 7 \times 7 = 49$.
+
+== read
+title: Un carré n'est jamais négatif
+À cause des règles des signes, un nombre négatif multiplié par lui-même donne un résultat positif :
+$$(-3)^2 = (-3) \times (-3) = 9$$
+Un carré est donc toujours positif ou nul. Ce seul fait explique pourquoi la régression met ses erreurs au carré : les erreurs positives et négatives ne peuvent plus s'annuler.
+
+== choice
+q: Combien fait $(-5)^2$ ?
+- [ ] $-25$
+- [x] $25$
+- [ ] $-10$
+- [ ] $10$
+hint: $(-5)^2$ veut dire $(-5) \times (-5)$.
+why: Même signe donne un résultat positif : $(-5) \times (-5) = 25$.
+
+== read
+title: Attention aux parenthèses
+$-3^2$ et $(-3)^2$, ce n'est pas la même chose !
+- $(-3)^2 = 9$ : on met $-3$ au carré.
+- $-3^2 = -(3^2) = -9$ : la puissance passe avant le signe moins.
+
+Quand tu mets un nombre négatif au carré, écris toujours les parenthèses.
+
+== choice
+q: Laquelle est égale à $-9$ ?
+- [x] $-3^2$
+- [ ] $(-3)^2$
+- [ ] $3^2$
+hint: Les puissances se calculent avant le signe moins placé devant.
+why: $-3^2 = -(3 \times 3) = -9$, alors que $(-3)^2 = 9$.
+
+== read
+title: La racine carrée défait le carré
+La racine carrée $\sqrt{x}$ est le nombre positif dont le carré vaut $x$ : $\sqrt{9} = 3$ car $3^2 = 9$.
+
+Tu retrouveras les racines carrées quand on transformera une *variance* en *écart-type* : $\sigma = \sqrt{\text{variance}}$.
+
+== number
+q: Calcule $\sqrt{16} + \sqrt{25}$.
+answer: 9
+hint: $\sqrt{16} = 4$ car $4^2 = 16$.
+why: $\sqrt{16} = 4$ et $\sqrt{25} = 5$, donc la somme vaut $9$.
+
+== read
+title: Les grosses erreurs coûtent beaucoup plus
+Regarde à quelle vitesse les carrés grandissent :
+- une erreur de $1$ coûte $1^2 = 1$,
+- une erreur de $2$ coûte $4$,
+- une erreur de $10$ coûte $100$.
+
+Le carré *punit fortement les grosses erreurs*. Garde-le en tête : c'est pour cela qu'un seul point bizarre peut attirer une droite de régression vers lui.
+
+== number
+q: Une erreur de $3$ et une erreur de $-4$ : quelle est la somme de leurs carrés ?
+answer: 25
+hint: Mets d'abord chacune au carré : $3^2$ et $(-4)^2$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+
+== write
+q: Les erreurs d'une droite sur quatre points valent $2, -1, -1, 0$. Calcule leur somme, puis la somme de leurs carrés. Laquelle montre que la droite n'est pas parfaite ?
+solution:
+- Somme : $2 - 1 - 1 + 0 = 0$. Les erreurs s'annulent !
+- Somme des carrés : $4 + 1 + 1 + 0 = 6$.
+- Seule la somme des carrés montre que la droite se trompe. C'est pour cela qu'on met au carré.

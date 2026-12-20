@@ -25,14 +25,15 @@ enum {
 	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
 	ID_SEL_DONE, ID_SEL_CONVERT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
-	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM,
+	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
 	ID_LESSON_BASE = 1000, /* + lesson index */
 	ID_PEN_TYPE_BASE  = 9000, /* + InkPen */
 	ID_PEN_SIZE_BASE  = 9010, /* + size index */
-	ID_PEN_COLOR_BASE = 9020  /* + colour index */
+	ID_PEN_COLOR_BASE = 9020, /* + colour index */
+	ID_LANG_BASE      = 9100  /* + Lang */
 };
 
 typedef struct {
@@ -90,6 +91,7 @@ typedef struct {
 	bool     keypad;
 	bool     solution_open;
 	bool     collapsed;
+	bool     translated; /* this card is shown in the other language (the translate button) */
 	char    *feedback; /* short message under the question */
 
 	/* scratch paper */
@@ -144,6 +146,7 @@ typedef struct App {
 	bool         quit;
 	bool         stylus_seen;
 	NbSettings   nb;
+	Lang         lang;        /* interface and course language (data/settings.txt) */
 	int          today;
 } App;
 
@@ -153,6 +156,12 @@ void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 void app_present_rect(App *a, Rect r, RefreshMode mode);
 void app_save(App *a);
+
+/* settings (data/settings.txt) */
+void app_settings_load(App *a);
+void app_settings_save(App *a);
+void app_set_lang(App *a, Lang lang);
+Lang lang_other(Lang lang); /* the language the translate button switches to */
 
 /* screens */
 void home_render(App *a);

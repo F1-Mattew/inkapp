@@ -1,0 +1,60 @@
+id: mean
+title: La moyenne et les écarts
+summary: x̄, et pourquoi les écarts s'annulent toujours
+minutes: 7
+
+== read
+title: La moyenne
+La moyenne, c'est la somme divisée par le nombre de valeurs. On l'écrit avec une barre :
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+On lit $\bar{x}$ « x barre ».
+
+== number
+q: Calcule la moyenne de $3, 5, 6, 8, 8$.
+answer: 6
+hint: La somme vaut $30$ et il y a $5$ valeurs.
+why: $\bar{y} = 30 / 5 = 6$.
+
+== read
+title: Les écarts à la moyenne
+L'écart d'une valeur, c'est sa distance à la moyenne : $x_i - \bar{x}$.
+- Au-dessus de la moyenne : écart positif.
+- En dessous : écart négatif.
+
+Les formules de la régression sont pleines de $(x_i - \bar{x})$ : ça vaut la peine de s'y habituer.
+
+== number
+q: Les valeurs sont $1, 2, 3, 4, 5$ et leur moyenne est $\bar{x} = 3$. Quel est l'écart de $x_1 = 1$ ?
+answer: -2
+why: $x_1 - \bar{x} = 1 - 3 = -2$.
+
+== read
+title: Un fait surprenant
+Additionne tous les écarts de $1, 2, 3, 4, 5$ : $(-2) + (-1) + 0 + 1 + 2 = 0$.
+
+C'est toujours vrai, pour n'importe quelle liste de nombres :
+$$\sum_{i=1}^{n} (x_i - \bar{x}) = 0$$
+La moyenne est le point d'équilibre : ce qui dépasse au-dessus compense exactement ce qui dépasse en dessous.
+
+== write
+q: Démontre que $\sum (x_i - \bar{x}) = 0$ avec les règles du signe $\Sigma$.
+hint: Sépare la somme, et souviens-toi que $\bar{x}$ est une constante.
+hint: $\sum_{i=1}^{n} \bar{x} = n \bar{x}$, et $\sum x_i = n \bar{x}$ par définition de la moyenne.
+solution:
+- On sépare : $\sum (x_i - \bar{x}) = \sum x_i - \sum \bar{x}$.
+- $\bar{x}$ est une constante ajoutée $n$ fois : $\sum \bar{x} = n \bar{x}$.
+- Par définition $\bar{x} = \frac{1}{n} \sum x_i$, donc $\sum x_i = n \bar{x}$.
+- Le total vaut donc $n \bar{x} - n \bar{x} = 0$.
+
+== choice
+q: Pourquoi ne peut-on pas mesurer la dispersion des données en faisant la moyenne des écarts ?
+- [x] Parce que leur somme vaut toujours zéro
+- [ ] Parce que les écarts peuvent être grands
+- [ ] Parce que la moyenne est inconnue
+why: Les écarts positifs et négatifs s'annulent exactement. C'est pour cela qu'on va les **mettre au carré** pour mesurer la dispersion (la variance).
+
+== number
+q: Pour $y = 3, 5, 6, 8, 8$ (moyenne $6$), calcule $\sum (y_i - \bar{y})^2$.
+hint: Les écarts sont $-3, -1, 0, 2, 2$.
+answer: 18
+why: $9 + 1 + 0 + 4 + 4 = 18$. Cette quantité a un nom que tu reverras : $S_{yy}$.

@@ -1,0 +1,60 @@
+id: prediction
+title: Prédire, et ses limites
+summary: Se servir de la droite, et savoir quand s'en méfier
+minutes: 8
+
+== read
+title: Prédire
+Pour prédire $y$ pour un nouveau $x$, on le met dans la droite :
+$$\hat{y} = \hat{b}_0 + \hat{b}_1 x$$
+
+== number
+q: Avec $\hat{y} = 2.1 + 1.3x$, prédis les ventes pour $x = 6$.
+answer: 9.9
+why: $2.1 + 1.3 \times 6 = 2.1 + 7.8 = 9.9$.
+
+== read
+title: Danger : l'extrapolation
+Nos données n'avaient que des $x$ entre $1$ et $5$. Prédire pour $x = 6$, c'est faire confiance à la droite **en dehors** des données. Personne ne sait si la droite continue là-bas : peut-être que les ventes arrêtent de monter au bout d'un moment.
+
+Prédire à l'intérieur de la plage des données, c'est *interpoler* (plutôt sûr). En dehors, c'est *extrapoler* (risqué).
+
+== choice
+q: Avec des données pour $x$ de $1$ à $5$, quelle prédiction est la plus fiable ?
+- [x] $x = 3.5$
+- [ ] $x = 6$
+- [ ] $x = 50$
+why: $3.5$ est dans la plage observée. $50$ est dix fois au-delà de tout ce qu'on a vu : rien ne dit que la droite tient encore là.
+
+== read
+title: La pente est-elle réelle, ou due à la chance ?
+Avec peu de points, une pente peut apparaître par hasard. Les statisticiens le testent avec la variance du bruit et la précision de la pente :
+$$\hat{\sigma}^2 = \frac{SSE}{n - 2} \qquad SE(\hat{b}_1) = \sqrt{\frac{\hat{\sigma}^2}{S_{xx}}}$$
+On divise par $n - 2$ parce que deux nombres ($b_0$ et $b_1$) ont été estimés à partir des données.
+
+== number
+q: Données de la boutique : $SSE = 1.1$ et $n = 5$. Calcule $\hat{\sigma}^2 = \frac{SSE}{n - 2}$ (deux décimales).
+answer: 1.1/3
+tolerance: 0.01
+why: $1.1 / 3 \approx 0.37$.
+
+== read
+title: La statistique t
+On divise la pente par sa précision :
+$$T = \frac{\hat{b}_1}{SE(\hat{b}_1)}$$
+Si $|T|$ dépasse un seuil de la table de Student (ici $3.182$ pour $n - 2 = 3$ au niveau 5 %), la pente est trop grande pour être due à la chance.
+
+Pour la boutique : $SE(\hat{b}_1) = \sqrt{0.367 / 10} \approx 0.19$ et $T = 1.3 / 0.19 \approx 6.8$.
+
+== choice
+q: $T \approx 6.8$ et le seuil est $3.182$. Que conclut-on ?
+- [x] Il est très peu probable que la pente soit due au hasard : la publicité a un effet significatif
+- [ ] La pente est due au hasard
+- [ ] On ne peut rien dire avec 5 points
+why: $6.8 > 3.182$, donc on rejette l'hypothèse « la pente est nulle ». C'est un test de significativité.
+
+== read
+title: Et ensuite
+Tu sais maintenant calculer une droite de régression à la main, la juger avec le $R^2$ et tester sa pente. C'est la base de tout ce qui suit : la régression multiple, les valeurs aberrantes et l'effet de levier, et enfin la régression robuste, qui remplace le carré par une fonction plus douce pour qu'un seul point bizarre ne puisse pas attirer la droite.
+
+Reviens aux révisions chaque jour : quelques minutes suffisent pour tout garder.

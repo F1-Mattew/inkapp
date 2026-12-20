@@ -1,0 +1,67 @@
+id: lines
+title: Les droites
+summary: Ordonnée à l'origine et pente de y = b₀ + b₁x
+minutes: 8
+
+== read
+title: L'équation d'une droite
+Toute droite (non verticale) peut s'écrire
+$$y = b_0 + b_1 x$$
+- $b_0$ est l'**ordonnée à l'origine** : la hauteur de la droite quand $x = 0$.
+- $b_1$ est la **pente** : de combien $y$ monte quand $x$ augmente de $1$.
+figure:
+  axes -1 6 -1 10
+  line 2 1.5
+  point 0 2 b0
+  xlabel x
+  ylabel y
+
+== number
+q: Pour la droite $y = 2 + 1.5x$, combien vaut $y$ quand $x = 4$ ?
+answer: 8
+why: $2 + 1.5 \times 4 = 2 + 6 = 8$.
+
+== read
+title: Lire la pente
+La pente, c'est « ce qu'on monte pour ce qu'on avance » : avance de $1$ vers la droite, et la droite monte de $b_1$.
+- $b_1 > 0$ : la droite monte.
+- $b_1 < 0$ : la droite descend.
+- $b_1 = 0$ : la droite est plate.
+
+Dans l'histoire de la boutique, la pente répond à la question : *« si je dépense 1 de plus en publicité, combien je vends de plus ? »*
+
+== choice
+q: La droite $y = 10 - 2x$...
+- [ ] monte
+- [x] descend
+- [ ] est plate
+why: Sa pente est $b_1 = -2 < 0$ : chaque pas vers la droite fait descendre $y$ de $2$.
+
+== read
+title: La pente à partir de deux points
+Si une droite passe par $(x_A, y_A)$ et $(x_B, y_B)$, sa pente vaut
+$$b_1 = \frac{y_B - y_A}{x_B - x_A} = \frac{\text{montée}}{\text{avancée}}$$
+
+== number
+q: Quelle est la pente de la droite qui passe par $(1, 3)$ et $(5, 11)$ ?
+answer: 2
+hint: Montée : $11 - 3$. Avancée : $5 - 1$.
+why: $\frac{11 - 3}{5 - 1} = \frac{8}{4} = 2$.
+
+== number
+q: Cette droite a pour pente $2$ et passe par $(1, 3)$. Quelle est son ordonnée à l'origine $b_0$ ?
+hint: Écris $3 = b_0 + 2 \times 1$ et résous.
+answer: 1
+why: $3 = b_0 + 2$, donc $b_0 = 1$. La droite est $y = 1 + 2x$.
+
+== read
+title: La notation chapeau
+En régression, la valeur prédite par la droite porte un chapeau :
+$$\hat{y} = b_0 + b_1 x$$
+$\hat{y}$ (« y chapeau ») est la prédiction de la droite. La vraie donnée $y$ est en général un peu au-dessus ou en dessous. De manière générale, un chapeau veut dire *estimé à partir des données*.
+
+== write
+q: Une boutique trouve la droite $\hat{y} = 2.1 + 1.3x$ ($x$ = publicité, $y$ = ventes, en milliers). Explique la pente en une phrase, puis prédis les ventes pour $x = 4$.
+solution:
+- Pente : chaque millier de plus dépensé en publicité va avec environ $1.3$ millier de ventes en plus, en moyenne.
+- Prédiction : $\hat{y} = 2.1 + 1.3 \times 4 = 2.1 + 5.2 = 7.3$.

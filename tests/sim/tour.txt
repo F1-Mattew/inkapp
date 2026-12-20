@@ -24,6 +24,10 @@ tap 476 1000
 shot 06-keypad
 tap 1100 1450
 shot 07-number-right
+# show this card in French, then back to English
+tap 1069 54
+shot 25-translated
+tap 1069 54
 # fold the question: the space kept for its solution becomes paper
 tap 1200 50
 # scratch work with the stylus, then erase one stroke and undo

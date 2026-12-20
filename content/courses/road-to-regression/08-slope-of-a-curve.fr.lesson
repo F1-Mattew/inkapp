@@ -1,0 +1,70 @@
+id: slope-of-a-curve
+title: La dérivée est une pente
+summary: Ce que veut dire f′, en images
+minutes: 8
+
+== read
+title: Pourquoi on a besoin des dérivées
+Pour trouver la meilleure droite, il nous faudra le **point le plus bas** d'une courbe : l'endroit où l'erreur est la plus petite. Les dérivées trouvent ce point par le calcul, sans essayer toutes les possibilités.
+
+Bonne nouvelle : il te faut seulement l'idée de dérivée et quatre règles. Pas plus.
+
+== read
+title: La pente d'une courbe
+Une droite a la même pente partout. Pas une courbe : elle peut monter ici et descendre là.
+
+La **dérivée** $f'(a)$ est la pente de la courbe au point $a$. Imagine la droite qui touche juste la courbe à cet endroit (la *tangente*) : sa pente vaut $f'(a)$.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at 4.5
+  xlabel a
+  ylabel f(a)
+
+== choice
+q: Sur le dessin ci-dessus, en $a = 4.5$ la courbe monte. Donc $f'(4.5)$ est...
+- [x] positive
+- [ ] négative
+- [ ] nulle
+why: La tangente monte de gauche à droite, donc sa pente est positive.
+
+== read
+title: Trois cas
+- $f'(a) > 0$ : la courbe **monte** en $a$.
+- $f'(a) < 0$ : la courbe **descend** en $a$.
+- $f'(a) = 0$ : la courbe est **plate** en $a$ : tu es au fond d'une vallée (ou en haut d'une colline).
+
+== read
+title: Une bille dans un bol
+Lâche une bille dans un bol : elle roule et s'arrête au fond, exactement là où le sol est **plat**.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at 3
+  point 3 1 minimum
+  xlabel a
+Trouver un minimum = trouver où la pente est nulle. C'est l'idée clé de tout le cours.
+
+== choice
+q: Où se trouve le minimum d'une courbe lisse en forme de bol ?
+- [ ] Là où $f'(a)$ est la plus grande
+- [x] Là où $f'(a) = 0$
+- [ ] Là où $f(a) = 0$
+hint: Pense à la bille : où le sol devient-il plat ?
+why: Au fond, la courbe est plate, donc sa pente $f'(a)$ est nulle.
+
+== choice
+q: La courbe $f(a) = (a - 3)^2 + 1$ est dessinée plus haut. Où est son minimum ?
+- [ ] $a = 1$
+- [x] $a = 3$
+- [ ] $a = 0$
+- [ ] $a = 4$
+hint: $(a - 3)^2$ est un carré, donc jamais négatif. Quand vaut-il zéro ?
+why: $(a - 3)^2$ est le plus petit (zéro) quand $a = 3$. Là, $f(3) = 1$ et la courbe est plate.
+
+== write
+q: Dessine une courbe en forme de bol sur la feuille. Marque un point où $f' < 0$, un point où $f' > 0$, et le point où $f' = 0$.
+solution:
+- Côté gauche du bol : la courbe descend, donc $f' < 0$.
+- Côté droit : la courbe monte, donc $f' > 0$.
+- Le fond : plat, $f' = 0$. C'est le minimum.

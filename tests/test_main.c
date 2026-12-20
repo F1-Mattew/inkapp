@@ -596,6 +596,50 @@ static void test_real_content(void)
 	content_errors_free(&errs);
 }
 
+static void put(const char *dir, const char *name, const char *text)
+{
+	char *p = path_join(dir, name);
+	file_write_atomic(p, text, strlen(text));
+	free(p);
+}
+
+static void test_translations(void)
+{
+	char tmpl[] = "/tmp/mb-tr-XXXXXX";
+	char *dir   = mkdtemp(tmpl);
+	CHECK(dir != NULL);
+	if (!dir) return;
+	put(dir, "course.txt", "id: c\ntitle: Course\nunit: One\nlesson: a.lesson\nlesson: b.lesson\n");
+	put(dir, "course.fr.txt", "title: Cours\nunit: Un\n");
+	const char *en = "id: a\ntitle: Signs\n\n== choice\nq: Pick\n- [ ] one\n- [x] two\nhint: h\nwhy: w\n\n== number\nq: n?\nanswer: 3.5\n";
+	put(dir, "a.lesson", en);
+	put(dir, "a.fr.lesson", "id: a\ntitle: Signes\n\n== choice\nq: Choisis\n- [ ] un\n- [x] deux\nhint: i\nwhy: p\n\n== number\nq: n ?\nanswer: 7/2\n");
+	put(dir, "b.lesson", en);
+	/* wrong translation: the correct option moved and the answer changed */
+	put(dir, "b.fr.lesson", "id: a\ntitle: Signes\n\n== choice\nq: Choisis\n- [x] un\n- [ ] deux\nhint: i\nwhy: p\n\n== number\nq: n ?\nanswer: 4\n");
+	Course        c;
+	ContentErrors errs = { 0 };
+	course_load(&c, dir, &errs);
+	CHECK(errs.n == 4); /* two options with [x] moved, answer differs, duplicate id of b */
+	CHECK(c.lessons[0].tr[LANG_FR] != NULL);
+	CHECK(c.lessons[1].tr[LANG_FR] == NULL); /* a broken translation is not used */
+	CHECK(!strcmp(lesson_in(&c.lessons[0], LANG_FR)->items[0].text, "Choisis"));
+	CHECK(!strcmp(lesson_in(&c.lessons[1], LANG_FR)->items[0].text, "Pick")); /* falls back to English */
+	CHECK(lesson_has(&c.lessons[0], LANG_FR) && !lesson_has(&c.lessons[1], LANG_FR));
+	CHECK(!strcmp(course_title_in(&c, LANG_FR), "Cours") && !strcmp(course_title_in(&c, LANG_EN), "Course"));
+	CHECK(!strcmp(unit_title_in(&c.units[0], LANG_FR), "Un"));
+	for (int i = 0; i < errs.n; i++) printf("  (expected) %s\n", errs.msgs[i]);
+	course_free(&c);
+	content_errors_free(&errs);
+	const char *names[] = { "course.txt", "course.fr.txt", "a.lesson", "a.fr.lesson", "b.lesson", "b.fr.lesson" };
+	for (int i = 0; i < 6; i++) {
+		char *p = path_join(dir, names[i]);
+		unlink(p);
+		free(p);
+	}
+	rmdir(dir);
+}
+
 int main(void)
 {
 	test_expr();
@@ -608,6 +652,7 @@ int main(void)
 	test_pens_and_colours();
 	test_precise_eraser_and_lasso();
 	test_recognition();
+	test_translations();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;

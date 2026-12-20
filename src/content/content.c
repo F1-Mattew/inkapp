@@ -9,6 +9,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+const char *const LANG_CODES[LANG_COUNT] = { "en", "fr" };
+
+Lang lang_from_code(const char *code)
+{
+	for (int i = 0; i < LANG_COUNT; i++)
+		if (code && !strcmp(code, LANG_CODES[i])) return (Lang) i;
+	return LANG_COUNT;
+}
+
 /* ---- errors -------------------------------------------------------------- */
 
 void content_errors_add(ContentErrors *e, const char *file, int line, const char *fmt, ...)
@@ -226,6 +235,11 @@ void lesson_free(Lesson *l)
 	free(l->title);
 	free(l->summary);
 	free(l->path);
+	for (int i = 0; i < LANG_COUNT; i++)
+		if (l->tr[i]) {
+			lesson_free(l->tr[i]);
+			free(l->tr[i]);
+		}
 	memset(l, 0, sizeof *l);
 }
 
@@ -482,13 +496,146 @@ void course_free(Course *c)
 {
 	for (int i = 0; i < c->nlessons; i++) lesson_free(&c->lessons[i]);
 	free(c->lessons);
-	for (int i = 0; i < c->nunits; i++) free(c->units[i].title);
+	for (int i = 0; i < c->nunits; i++) {
+		free(c->units[i].title);
+		for (int k = 0; k < LANG_COUNT; k++) free(c->units[i].tr_title[k]);
+	}
 	free(c->units);
+	for (int k = 0; k < LANG_COUNT; k++) {
+		free(c->tr_title[k]);
+		free(c->tr_subtitle[k]);
+	}
 	free(c->id);
 	free(c->title);
 	free(c->subtitle);
 	free(c->dir);
 	memset(c, 0, sizeof *c);
+}
+
+/* ---- translations ------------------------------------------------------------------ */
+
+/* A translation must be the same lesson in other words: same items, same
+ * answers, same number of options, steps and hints, so that progress, grading
+ * and the place kept for the solution do not depend on the language. */
+static void translation_check(const Lesson *L, const Lesson *T, const char *file, ContentErrors *errs)
+{
+	if (strcmp(L->id, T->id)) content_errors_add(errs, file, 0, "id '%s' differs from the English lesson ('%s')", T->id, L->id);
+	if (L->nitems != T->nitems) {
+		content_errors_add(errs, file, 0, "%d items, the English lesson has %d", T->nitems, L->nitems);
+		return;
+	}
+	for (int i = 0; i < L->nitems; i++) {
+		const Item *a = &L->items[i], *b = &T->items[i];
+		int         ln = b->line;
+		if (a->kind != b->kind) {
+			content_errors_add(errs, file, ln, "item %d is '%s', the English one is '%s'", i + 1, item_kind_name(b->kind), item_kind_name(a->kind));
+			continue;
+		}
+		if (strcmp(a->id, b->id)) content_errors_add(errs, file, ln, "item id '%s' differs from the English one ('%s')", b->id, a->id);
+		if (a->nchoices != b->nchoices) content_errors_add(errs, file, ln, "%d options, the English item has %d", b->nchoices, a->nchoices);
+		else
+			for (int k = 0; k < a->nchoices; k++)
+				if (a->choices[k].correct != b->choices[k].correct)
+					content_errors_add(errs, file, ln, "option %d: '[x]' must match the English item", k + 1);
+		if (a->nsteps != b->nsteps) content_errors_add(errs, file, ln, "%d steps, the English item has %d", b->nsteps, a->nsteps);
+		if (a->nhints != b->nhints) content_errors_add(errs, file, ln, "%d hints, the English item has %d", b->nhints, a->nhints);
+		if (!a->why != !b->why) content_errors_add(errs, file, ln, "'why:' must be there exactly when the English item has one");
+		if (!a->figure != !b->figure) content_errors_add(errs, file, ln, "'figure:' must be there exactly when the English item has one");
+		if (a->kind == ITEM_NUMBER && (a->answer_value != b->answer_value || a->tolerance != b->tolerance))
+			content_errors_add(errs, file, ln, "answer or tolerance differs from the English item");
+	}
+}
+
+/* `dir/name.lesson` -> `dir/name.<code>.lesson` */
+static char *translated_path(const char *path, const char *code)
+{
+	size_t n = strlen(path);
+	if (n > 7 && !strcmp(path + n - 7, ".lesson")) return xasprintf("%.*s.%s.lesson", (int) (n - 7), path, code);
+	return xasprintf("%s.%s", path, code);
+}
+
+static void lesson_load_translations(Lesson *L, ContentErrors *errs)
+{
+	for (int lang = 1; lang < LANG_COUNT; lang++) {
+		char *tpath = translated_path(L->path, LANG_CODES[lang]);
+		char *text  = file_read_all(tpath, NULL);
+		if (text) {
+			Lesson *T = xcalloc(1, sizeof *T);
+			int     before = errs ? errs->n : 0;
+			lesson_parse(T, text, tpath, errs);
+			translation_check(L, T, tpath, errs);
+			T->path = xstrdup(tpath);
+			if (errs && errs->n > before) { /* a broken translation is not used */
+				lesson_free(T);
+				free(T);
+			} else {
+				L->tr[lang] = T;
+			}
+			free(text);
+		}
+		free(tpath);
+	}
+}
+
+/* course.<code>.txt: title, subtitle and the unit names, in the same order. */
+static void course_load_translations(Course *C, ContentErrors *errs)
+{
+	for (int lang = 1; lang < LANG_COUNT; lang++) {
+		char *name = xasprintf("course.%s.txt", LANG_CODES[lang]);
+		char *path = path_join(C->dir, name);
+		free(name);
+		char *text = file_read_all(path, NULL);
+		int   unit = 0, ln = 0;
+		char *save = NULL;
+		for (char *line = text; line; line = save) {
+			save = strchr(line, '\n');
+			if (save) *save++ = 0;
+			ln++;
+			char *t = str_trim(line);
+			if (!*t || t[0] == '#') continue;
+			char *colon = strchr(t, ':');
+			if (!colon) {
+				content_errors_add(errs, path, ln, "expected 'key: value'");
+				continue;
+			}
+			*colon      = 0;
+			char *key   = str_trim(t);
+			char *value = str_trim(colon + 1);
+			if (!strcmp(key, "title")) {
+				free(C->tr_title[lang]);
+				C->tr_title[lang] = xstrdup(value);
+			} else if (!strcmp(key, "subtitle")) {
+				free(C->tr_subtitle[lang]);
+				C->tr_subtitle[lang] = xstrdup(value);
+			} else if (!strcmp(key, "unit")) {
+				if (unit < C->nunits) C->units[unit].tr_title[lang] = xstrdup(value);
+				unit++;
+			} else if (strcmp(key, "id") && strcmp(key, "lesson")) {
+				content_errors_add(errs, path, ln, "unknown key '%s'", key);
+			}
+		}
+		if (text && unit != C->nunits) content_errors_add(errs, path, 0, "%d units, course.txt has %d", unit, C->nunits);
+		free(text);
+		free(path);
+	}
+}
+
+const Lesson *lesson_in(const Lesson *l, Lang lang)
+{
+	return lang > LANG_EN && lang < LANG_COUNT && l->tr[lang] ? l->tr[lang] : l;
+}
+bool lesson_has(const Lesson *l, Lang lang) { return lang == LANG_EN || (lang < LANG_COUNT && l->tr[lang]); }
+const char *course_title_in(const Course *c, Lang lang)
+{
+	return lang > LANG_EN && lang < LANG_COUNT && c->tr_title[lang] ? c->tr_title[lang] : c->title;
+}
+const char *course_subtitle_in(const Course *c, Lang lang)
+{
+	return lang > LANG_EN && lang < LANG_COUNT && c->tr_subtitle[lang] ? c->tr_subtitle[lang] : c->subtitle;
+}
+const char *unit_title_in(const Unit *u, Lang lang)
+{
+	return lang > LANG_EN && lang < LANG_COUNT && u->tr_title[lang] ? u->tr_title[lang] : u->title;
 }
 
 bool course_load(Course *C, const char *dir, ContentErrors *errs)
@@ -524,7 +671,7 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 		else if (!strcmp(key, "subtitle")) C->subtitle = xstrdup(value);
 		else if (!strcmp(key, "unit")) {
 			C->units = xrealloc(C->units, (size_t) (C->nunits + 1) * sizeof(Unit));
-			Unit u   = { xstrdup(value), C->nlessons, 0 };
+			Unit u   = { .title = xstrdup(value), .first = C->nlessons };
 			C->units[C->nunits++] = u;
 		} else if (!strcmp(key, "lesson")) {
 			if (C->nunits == 0) {
@@ -543,6 +690,7 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 			lesson_parse(L, ltext, lpath, errs);
 			L->path = lpath;
 			free(ltext);
+			lesson_load_translations(L, errs);
 			for (int j = 0; j < C->nlessons; j++)
 				if (!strcmp(C->lessons[j].id, L->id)) content_errors_add(errs, lpath, 0, "duplicate lesson id '%s'", L->id);
 			C->nlessons++;
@@ -556,6 +704,7 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 	if (!C->title) content_errors_add(errs, path, 0, "missing 'title:'");
 	if (!C->id) C->id = xstrdup("?");
 	if (!C->title) C->title = xstrdup("?");
+	course_load_translations(C, errs);
 	free(path);
 	return !errs || errs->n == before;
 }

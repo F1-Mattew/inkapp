@@ -1,0 +1,70 @@
+id: least-squares
+title: La droite des moindres carrés
+summary: Démontrer les formules de b₀ et b₁
+minutes: 10
+
+== read
+title: Le plan
+On cherche les $b_0$ et $b_1$ qui rendent $S(b_0, b_1) = \sum (y_i - b_0 - b_1 x_i)^2$ le plus petit possible. Comme la bille dans le bol : on annule les deux dérivées partielles.
+
+Tu as déjà fait la première moitié dans la leçon sur les minimums.
+
+== steps
+title: Étape 1 : par rapport à b₀
+- Bloc $u = y_i - b_0 - b_1 x_i$, et $u' = -1$.
+- $\frac{\partial S}{\partial b_0} = -2 \sum (y_i - b_0 - b_1 x_i) = 0$.
+- Donc $\sum y_i = n b_0 + b_1 \sum x_i$.
+- On divise par $n$ : $b_0 = \bar{y} - b_1 \bar{x}$.
+
+== choice
+q: Que nous dit $b_0 = \bar{y} - b_1 \bar{x}$ sur la meilleure droite ?
+- [x] Elle passe toujours par le point moyen $(\bar{x}, \bar{y})$
+- [ ] Elle passe toujours par l'origine
+- [ ] Sa pente vaut $\bar{y}$
+hint: Remplace $x$ par $\bar{x}$ dans $\hat{y} = b_0 + b_1 x$.
+why: $\hat{y}(\bar{x}) = \bar{y} - b_1 \bar{x} + b_1 \bar{x} = \bar{y}$. La droite passe par le « centre de gravité » du nuage.
+
+== steps
+title: Étape 2 : par rapport à b₁
+- Même bloc, mais maintenant $u' = -x_i$.
+- $\frac{\partial S}{\partial b_1} = -2 \sum x_i (y_i - b_0 - b_1 x_i) = 0$.
+- On remplace $b_0$ par $\bar{y} - b_1 \bar{x}$ et on réarrange.
+- Résultat : $\hat{b}_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$.
+
+== read
+title: Des noms courts
+Ces deux sommes reviennent partout, alors on leur donne un nom :
+$$S_{xx} = \sum (x_i - \bar{x})^2 \qquad S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$$
+Et les formules deviennent faciles à retenir :
+$$\hat{b}_1 = \frac{S_{xy}}{S_{xx}} \qquad \hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$$
+
+== number
+q: Un jeu de données a $S_{xy} = 13$ et $S_{xx} = 10$. Quelle est la pente $\hat{b}_1$ ?
+answer: 1.3
+why: $\hat{b}_1 = 13 / 10 = 1.3$.
+
+== number
+q: Mêmes données, avec $\bar{x} = 3$ et $\bar{y} = 6$. Quelle est l'ordonnée à l'origine $\hat{b}_0$ ?
+answer: 2.1
+hint: $\hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$.
+why: $6 - 1.3 \times 3 = 6 - 3.9 = 2.1$. La droite est $\hat{y} = 2.1 + 1.3x$.
+
+== read
+title: Comment lire la formule de la pente
+$$\hat{b}_1 = \frac{S_{xy}}{S_{xx}} = \frac{\text{combien } x \text{ et } y \text{ bougent ensemble}}{\text{combien } x \text{ bouge seul}}$$
+Si $x$ et $y$ ont tendance à monter ensemble, $S_{xy} > 0$ et la pente est positive. Tu verras au chapitre 5 que c'est $\frac{\Cov(x, y)}{\Var(x)}$.
+
+== choice
+q: Si les grands $x$ vont plutôt avec de petits $y$, la pente $\hat{b}_1$ est...
+- [ ] positive
+- [x] négative
+- [ ] nulle
+why: Alors $(x_i - \bar{x})$ et $(y_i - \bar{y})$ ont plutôt des signes opposés, donc $S_{xy} < 0$.
+
+== write
+q: (Défi) Fais toi-même le réarrangement de l'étape 2. Pars de $\sum x_i (y_i - \bar{y} - b_1 (x_i - \bar{x})) = 0$.
+hint: Utilise $\sum x_i (x_i - \bar{x}) = \sum (x_i - \bar{x})^2$, vrai car $\sum \bar{x}(x_i - \bar{x}) = 0$.
+solution:
+- On sépare : $\sum x_i (y_i - \bar{y}) = b_1 \sum x_i (x_i - \bar{x})$.
+- Comme la somme des écarts est nulle, on peut remplacer $x_i$ par $(x_i - \bar{x})$ devant chaque parenthèse.
+- Donc $S_{xy} = b_1 S_{xx}$, ce qui donne $\hat{b}_1 = S_{xy} / S_{xx}$.
