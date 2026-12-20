@@ -1,6 +1,6 @@
 # Handwriting recognition
 
-Double-tap handwriting on the scratch paper with a finger, or circle it with the lasso and tap **Convert**. The strokes are replaced by the same formula, typeset. It is one undo step, so **Undo** brings the handwriting back. A converted formula moves, resizes and erases like any other ink.
+Double-tap handwriting on the scratch paper with a finger, or circle it with the lasso: it is selected, with **Formula**, **Text**, **Delete** and **Done** above it. **Formula** replaces the strokes with the same formula, typeset. **Text** replaces them with plain text, one line of text per line of writing (see "Text" below). It is one undo step, so **Undo** brings the handwriting back. A converted formula moves, resizes and erases like any other ink.
 
 <img src="screenshots/convert.png" width="40%" alt="The quadratic formula, handwritten then converted">
 
@@ -45,6 +45,19 @@ These figures come from CROHME expressions held out from training, written by ot
 - whole expressions, end to end: about 34% exactly right. Long expressions rarely come out perfect, but short ones (an answer, a power, a fraction) usually do.
 
 Write clearly separated symbols, and make exponents visibly smaller and higher, to get the best results.
+
+## Text
+
+The text mode uses the same classifier, limited to digits, letters and `. , ! '` (`src/recog/text.c`). It then:
+
+- splits the symbols into lines (a symbol that sits below the current line and starts back on the left begins a new one),
+- puts a space where the gap between two symbols is wider than about half a letter,
+- picks the case of letters that look the same in both cases (c, o, s, v, w, x, z, k, u) from their height against the small letters of the line, and p/P from whether it goes below the baseline,
+- reads 0, 1 and 5 inside a word as o, l and s.
+
+It works on **print** handwriting, with separate letters. Joined-up (cursive) writing does not work, because its letters share strokes. There are no accents, and no dictionary yet.
+
+Accuracy, measured on 300 short phrases built from held-out CROHME letters (`tools/recog/prepare_text_eval.py`, then `tools/recog/eval_text.c`): 88% of characters right, 43% of phrases exactly right. Most errors are letters that look alike (r/n, a/o, l/P).
 
 ## Retraining
 

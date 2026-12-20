@@ -73,4 +73,19 @@ char *recog_layout(const RSymbol *sym, int n);
 /* Whole pipeline: strokes to LaTeX (malloc'ed, "" when nothing is found). */
 char *recog_expression(const RStroke *s, int ns);
 
+/* ---- text ---- */
+/* One line of handwritten text: its characters and the strokes it used. */
+typedef struct {
+	char  *text;     /* UTF-8, malloc'ed */
+	int   *strokes;  /* indices into the strokes given, malloc'ed */
+	int    nstrokes;
+	float  height;   /* typical height of a tall letter, in input units */
+} RTextLine;
+
+/* Print handwriting (separate letters, not joined-up writing) to text,
+ * line by line. Uses the same symbol classifier, limited to letters, digits
+ * and punctuation. Returns the number of lines written to out. */
+int  recog_text(const RStroke *s, int ns, RTextLine *out, int max);
+void recog_text_free(RTextLine *lines, int n);
+
 #endif

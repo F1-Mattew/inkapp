@@ -15,6 +15,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Classes the segmentation may use (NULL: all). Set by recog_text. */
+static const bool *g_mask;
+void recog_set_class_mask(const bool *mask) { g_mask = mask; }
+
 /* Best non-junk class of a group and its log-probability. */
 static float score_group(const RStroke *s, int ns, float ref, int *cls, float *prob, int *alt, float *alt_prob)
 {
@@ -26,7 +30,7 @@ static float score_group(const RStroke *s, int ns, float ref, int *cls, float *p
 	int   best = -1, second = -1;
 	float bp = -1, sp = -1;
 	for (int k = 0; k < recog_class_count(); k++) {
-		if (k == junk) continue;
+		if (k == junk || (g_mask && !g_mask[k])) continue;
 		if (pr[k] > bp) {
 			second = best, sp = bp;
 			bp = pr[k], best = k;

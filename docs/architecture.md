@@ -27,6 +27,8 @@ The app keeps two full-screen canvases: `canvas` (what we want to show) and `sho
 
 Handwriting bypasses the full redraw. Each new segment is drawn into the scratch layer and into `canvas`, and the dirty rectangle is flushed about every 25 ms with `REFRESH_FAST`.
 
+DU only shows black and white. Gray dots, soft edges, highlighter and colours under a DU update come out wrong on the panel, while `shown` says they are right, so the row comparison would never send them again. The app keeps two debts for this. `fast_debt` collects every other DU rectangle (the lasso loop, the drag preview, pressed buttons) and goes out again with the next normal refresh. `ink_debt` collects fresh pen ink and goes out with GL16 once the pen has rested for 0.6 s, so writing stays fast.
+
 The scratch layer (`Run.layer`) holds the dot grid and the ink of the current page. Screens copy it instead of re-rendering every stroke.
 
 **Colour.** Canvases are grayscale, plus a `tint` plane: a byte per pixel that names a colour from `gfx/palette.c` (the Kobo notebook's pen and highlighter colours). Grayscale screens show the gray value, which is the colour's luminance. On the Kaleido panel of the Libra Colour, rectangles that contain tinted pixels are sent as RGB and refreshed with the colour waveforms (GLRC16, or GCC16 for full refreshes). While writing, colour ink goes out with the fast DU waveform. When the pen lifts, the stroke is sent again with a colour waveform.

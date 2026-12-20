@@ -603,6 +603,24 @@ static void put(const char *dir, const char *name, const char *text)
 	free(p);
 }
 
+static void test_text_lines(void)
+{
+	/* two rows of short vertical bars: two lines of text, one stroke each */
+	RPoint  pts[6][8];
+	RStroke st[6];
+	for (int i = 0; i < 6; i++) {
+		float x = 20.0f + (float) (i % 3) * 30, y = i < 3 ? 0 : 120;
+		for (int k = 0; k < 8; k++) pts[i][k] = (RPoint) { x, y + (float) k * 6 };
+		st[i] = (RStroke) { pts[i], 8 };
+	}
+	RTextLine lines[4];
+	int       n = recog_text(st, 6, lines, 4);
+	CHECK(n == 2);
+	if (n == 2) CHECK(lines[0].nstrokes == 3 && lines[1].nstrokes == 3 && lines[0].text[0] && lines[1].text[0]);
+	recog_text_free(lines, n);
+	CHECK(recog_text(st, 0, lines, 4) == 0);
+}
+
 static void test_translations(void)
 {
 	char tmpl[] = "/tmp/mb-tr-XXXXXX";
@@ -653,6 +671,7 @@ int main(void)
 	test_precise_eraser_and_lasso();
 	test_recognition();
 	test_translations();
+	test_text_lines();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;
