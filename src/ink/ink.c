@@ -1,5 +1,6 @@
 /* ink.c - see ink.h */
 #include "ink.h"
+#include "../gfx/math.h"
 
 #include "../gfx/palette.h"
 
@@ -25,7 +26,10 @@ static void op_free(InkOp *op)
 
 static void page_free(InkPage *pg)
 {
-	for (int i = 0; i < pg->n; i++) free(pg->strokes[i].pts);
+	for (int i = 0; i < pg->n; i++) {
+		free(pg->strokes[i].pts);
+		free(pg->strokes[i].tex);
+	}
 	free(pg->strokes);
 	for (int i = 0; i < pg->nundo; i++) op_free(&pg->undo[i]);
 	for (int i = 0; i < pg->nredo; i++) op_free(&pg->redo[i]);
@@ -234,6 +238,54 @@ void ink_stroke_end(InkDoc *d)
 	commit(d, op);
 }
 
+/* ---- converted handwriting ----------------------------------------------------- */
+
+/* A formula's box is exactly its two points. */
+static void text_box(Stroke *s)
+{
+	if (s->n < 2) return;
+	s->bbox = rect_make(s->pts[0].x, s->pts[0].y, s->pts[1].x - s->pts[0].x + 1, s->pts[1].y - s->pts[0].y + 1);
+}
+
+bool ink_text_size(const char *tex, int px, int *w, int *h)
+{
+	MathNode *m = math_parse(tex, NULL);
+	if (!m) return false;
+	MathBox b = math_layout(m, px, true);
+	math_free(m);
+	*w = b.w;
+	*h = b.asc + b.desc;
+	return b.w > 0;
+}
+
+Rect ink_convert(InkDoc *d, const int *idx, int n, const char *tex, int px, int x, int cy)
+{
+	Rect dirty = { 0, 0, 0, 0 };
+	int  w, h;
+	px = MB_CLAMP(px, 12, 255);
+	if (!tex || !tex[0] || !ink_text_size(tex, px, &w, &h)) return dirty;
+	InkPage *pg = ink_page(d);
+	InkOp    op = { 0 };
+	for (int i = 0; i < n; i++) {
+		Stroke *s = &pg->strokes[idx[i]];
+		if (s->hidden) continue;
+		s->hidden = true;
+		dirty     = rect_union(dirty, s->bbox);
+		list_push(&op.hide, &op.nhide, idx[i]);
+	}
+	Stroke *t = new_stroke(pg);
+	t->pen    = INK_TEXT;
+	t->width  = (uint8_t) px;
+	t->tex    = xstrdup(tex);
+	point_add(t, x, cy - h / 2, 0);
+	point_add(t, x + w - 1, cy - h / 2 + h - 1, 0);
+	text_box(t);
+	dirty = rect_union(dirty, t->bbox);
+	list_push(&op.add, &op.nadd, pg->n - 1);
+	commit(d, op);
+	return dirty;
+}
+
 /* ---- erasers -------------------------------------------------------------------- */
 
 static float seg_dist2(float px, float py, float ax, float ay, float bx, float by)
@@ -255,6 +307,7 @@ static Rect eraser_rect(int x0, int y0, int x1, int y1, int r)
 static bool stroke_hit(const Stroke *s, float ex0, float ey0, float ex1, float ey1, float r)
 {
 	if (rect_empty(rect_intersect(eraser_rect((int) ex0, (int) ey0, (int) ex1, (int) ey1, (int) r + 1), s->bbox))) return false;
+	if (s->pen == INK_TEXT) return true; /* a formula is erased as a whole */
 	float rr = r + s->width / 2.0f;
 	rr *= rr;
 	for (int i = 0; i < s->n; i++) {
@@ -293,6 +346,12 @@ Rect ink_erase_precise(InkDoc *d, int x0, int y0, int x1, int y1, int radius)
 	for (int i = 0; i < n; i++) {
 		Stroke *s = &pg->strokes[i];
 		if (s->hidden || !stroke_hit(s, (float) x0, (float) y0, (float) x1, (float) y1, (float) radius)) continue;
+		if (s->pen == INK_TEXT) {
+			s->hidden = true;
+			dirty     = rect_union(dirty, s->bbox);
+			list_push(&pg->pending.hide, &pg->pending.nhide, i);
+			continue;
+		}
 		/* keep the runs of points outside the eraser as new strokes */
 		bool *gone = xcalloc((size_t) s->n, sizeof(bool));
 		int   ngone = 0;
@@ -376,6 +435,10 @@ int ink_select(const InkDoc *d, const InkPoint *poly, int n, int **out)
 	for (int i = 0; i < pg->n; i++) {
 		const Stroke *s = &pg->strokes[i];
 		if (s->hidden || s->n == 0) continue;
+		if (s->pen == INK_TEXT) {
+			if (point_in_poly(poly, n, s->bbox.x + s->bbox.w / 2.0f, s->bbox.y + s->bbox.h / 2.0f)) list_push(out, &cnt, i);
+			continue;
+		}
 		int inside = 0;
 		for (int k = 0; k < s->n; k++) inside += point_in_poly(poly, n, s->pts[k].x, s->pts[k].y);
 		if (inside * 2 >= s->n) list_push(out, &cnt, i); /* mostly inside */
@@ -405,6 +468,10 @@ Rect ink_transform(InkDoc *d, int *sel, int n, float scale, int cx, int cy, int 
 		for (int k = 0; k < s->n; k++) {
 			float x = cx + (s->pts[k].x - cx) * scale + dx, y = cy + (s->pts[k].y - cy) * scale + dy;
 			point_add(piece, (int) lroundf(x), (int) lroundf(y), s->pts[k].p);
+		}
+		if (s->pen == INK_TEXT) {
+			piece->tex = xstrdup(s->tex);
+			text_box(piece);
 		}
 		s->hidden = true;
 		dirty     = rect_union(rect_union(dirty, s->bbox), piece->bbox);
@@ -447,6 +514,15 @@ static void render_segment(const Stroke *s, int i, Canvas *c)
 
 void ink_render_stroke(const Stroke *s, Canvas *c)
 {
+	if (s->pen == INK_TEXT) {
+		if (s->n < 2 || !s->tex) return;
+		MathNode *m = math_parse(s->tex, NULL);
+		if (!m) return;
+		MathBox b = math_layout(m, s->width, true);
+		math_draw(c, m, s->pts[0].x, s->pts[0].y + b.asc, pen_color_gray(s->color));
+		math_free(m);
+		return;
+	}
 	if (s->n == 1) {
 		render_segment(s, 0, c);
 		return;
@@ -476,10 +552,10 @@ void ink_render_last_segment(const Stroke *s, Canvas *c)
 }
 
 /* ---- file format -----------------------------------------------------------------------
- * "MBINK3\n" then little-endian: u16 pages; per page: u32 strokes;
- * per stroke: u8 pen (InkPen), u8 colour, u8 width, u32 points,
- * points as (i16 x, i16 y, u8 p).
- * Older files still load: "MBINK2\n" (u8 kind 0 = pen, 1 = highlighter, then
+ * "MBINK4\n" then little-endian: u16 pages; per page: u32 strokes;
+ * per stroke: u8 pen (InkPen), u8 colour, u8 width, [INK_TEXT only: u16
+ * length, LaTeX bytes], u32 points, points as (i16 x, i16 y, u8 p).
+ * Older files still load: "MBINK3\n" (the same without formulas), "MBINK2\n" (u8 kind 0 = pen, 1 = highlighter, then
  * width) and "MBINK1\n" (width only); their pens become fountain pens.
  */
 
@@ -490,7 +566,7 @@ static void put_u32(StrBuf *b, uint32_t v) { put_u16(b, v & 0xFFFF); put_u16(b, 
 bool ink_save(const InkDoc *d, const char *path)
 {
 	StrBuf b = { 0 };
-	sb_append(&b, "MBINK3\n");
+	sb_append(&b, "MBINK4\n");
 	put_u16(&b, (unsigned) d->npages);
 	for (int p = 0; p < d->npages; p++) {
 		const InkPage *pg = &d->pages[p];
@@ -503,6 +579,12 @@ bool ink_save(const InkDoc *d, const char *path)
 			put_u8(&b, s->pen);
 			put_u8(&b, s->color);
 			put_u8(&b, s->width);
+			if (s->pen == INK_TEXT) {
+				size_t tl = s->tex ? strlen(s->tex) : 0;
+				if (tl > 0xFFFF) tl = 0xFFFF;
+				put_u16(&b, (unsigned) tl);
+				sb_appendn(&b, s->tex ? s->tex : "", tl);
+			}
 			put_u32(&b, (uint32_t) s->n);
 			for (int k = 0; k < s->n; k++) {
 				put_u16(&b, (uint16_t) s->pts[k].x);
@@ -540,6 +622,7 @@ InkDoc *ink_load(const char *path)
 	if (len >= 9 && !memcmp(data, "MBINK1\n", 7)) version = 1;
 	if (len >= 9 && !memcmp(data, "MBINK2\n", 7)) version = 2;
 	if (len >= 9 && !memcmp(data, "MBINK3\n", 7)) version = 3;
+	if (len >= 9 && !memcmp(data, "MBINK4\n", 7)) version = 4;
 	if (!version) {
 		free(data);
 		return NULL;
@@ -560,24 +643,39 @@ InkDoc *ink_load(const char *path)
 				unsigned kind = get_u8(&r);
 				if (kind > 1) r.bad = true;
 				pen = kind == 1 ? INK_HIGHLIGHTER : INK_FOUNTAIN;
-			} else if (version == 3) {
+			} else if (version >= 3) {
 				pen   = (int) get_u8(&r);
 				color = (int) get_u8(&r);
-				if (pen >= INK_PEN_COUNT || color >= PEN_COLOR_COUNT) r.bad = true;
+				if ((pen >= INK_PEN_COUNT && !(version >= 4 && pen == INK_TEXT)) || color >= PEN_COLOR_COUNT) r.bad = true;
 			}
-			int      w  = (int) get_u8(&r);
+			int   w   = (int) get_u8(&r);
+			char *tex = NULL;
+			if (pen == INK_TEXT) {
+				unsigned tl = get_u16(&r);
+				if (r.end - r.p < (long) tl) r.bad = true;
+				else {
+					tex = xstrndup((const char *) r.p, tl);
+					r.p += tl;
+				}
+			}
 			uint32_t np = get_u32(&r);
 			if (r.bad || np > 100000) {
+				free(tex);
 				r.bad = true;
 				break;
 			}
-			ink_stroke_begin_pen(d, w, (InkPen) pen, color);
+			Stroke *st = ink_stroke_begin_pen(d, w, (InkPen) pen, color);
+			if (pen == INK_TEXT) {
+				st->pen = INK_TEXT;
+				st->tex = tex;
+			}
 			for (uint32_t k = 0; k < np && !r.bad; k++) {
 				int x  = (int16_t) get_u16(&r);
 				int y  = (int16_t) get_u16(&r);
 				int pr = (int) get_u8(&r);
 				ink_stroke_add(d, x, y, pr);
 			}
+			if (pen == INK_TEXT) text_box(&ink_page(d)->strokes[ink_page(d)->n - 1]);
 		}
 	}
 	free(data);

@@ -28,7 +28,8 @@ typedef enum {
 	INK_CALLIGRAPHY,   /* width follows pressure and direction (45 degree nib) */
 	INK_BRUSH,         /* wide range of widths with pressure */
 	INK_HIGHLIGHTER,   /* constant width, translucent, under the pen ink */
-	INK_PEN_COUNT
+	INK_PEN_COUNT,
+	INK_TEXT = 8 /* not a pen: handwriting converted to a typeset formula */
 } InkPen;
 
 typedef struct {
@@ -39,6 +40,7 @@ typedef struct {
 	uint8_t   color; /* pen colour (0..9) or highlighter colour (0..4), see palette.h */
 	bool      hidden;
 	Rect      bbox;
+	char     *tex; /* INK_TEXT: the formula (LaTeX); pts[0], pts[1] = its box; width = font size */
 } Stroke;
 
 /* One undoable step: strokes that appeared and strokes that disappeared.
@@ -96,6 +98,13 @@ Rect ink_selection_bbox(const InkDoc *d, const int *sel, int n);
  * as one undoable step; sel is updated to the new strokes. Returns the area to repaint. */
 Rect ink_transform(InkDoc *d, int *sel, int n, float scale, int cx, int cy, int dx, int dy);
 Rect ink_delete(InkDoc *d, const int *sel, int n);
+
+/* Converting handwriting: hide strokes idx[0..n-1] and put the formula
+ * `tex` in their place, at font size px, left edge x, centred on cy, as one
+ * undoable step. Returns the area to repaint, empty if tex cannot be typeset. */
+Rect ink_convert(InkDoc *d, const int *idx, int n, const char *tex, int px, int x, int cy);
+/* The box of a formula of font size px. */
+bool ink_text_size(const char *tex, int px, int *w, int *h);
 
 Rect ink_clear_page(InkDoc *d);
 Rect ink_undo(InkDoc *d);

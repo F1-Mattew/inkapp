@@ -8,6 +8,7 @@
 #include "../src/gfx/richtext.h"
 #include "../src/ink/ink.h"
 #include "../src/ink/shape.h"
+#include "../src/recog/recog.h"
 #include "../src/gfx/palette.h"
 #include "../src/learn/progress.h"
 
@@ -461,6 +462,128 @@ static void test_precise_eraser_and_lasso(void)
 	ink_free(d);
 }
 
+/* A straight stroke from (x0,y0) to (x1,y1), as a pen would sample it. */
+static RStroke line_stroke(RPoint *buf, float x0, float y0, float x1, float y1)
+{
+	for (int i = 0; i < 20; i++) buf[i] = (RPoint){ x0 + (x1 - x0) * i / 19, y0 + (y1 - y0) * i / 19 };
+	return (RStroke){ buf, 20 };
+}
+
+static int class_of(const char *name)
+{
+	for (int k = 0; k < recog_class_count(); k++)
+		if (!strcmp(recog_class_name(k), name)) return k;
+	return -1;
+}
+
+static RSymbol sym_at(const char *name, float x0, float y0, float x1, float y1)
+{
+	RSymbol s = { 0 };
+	s.cls     = class_of(name);
+	s.prob    = 1;
+	s.alt     = -1;
+	s.x0 = x0, s.y0 = y0, s.x1 = x1, s.y1 = y1;
+	return s;
+}
+
+static bool layout_is(const RSymbol *s, int n, const char *want)
+{
+	char *t  = recog_layout(s, n);
+	bool  ok = !strcmp(t, want);
+	if (!ok) fprintf(stderr, "layout: got %s, want %s\n", t, want);
+	free(t);
+	return ok;
+}
+
+static void test_recognition(void)
+{
+	RPoint  b[10][20];
+	RStroke s[10];
+	CHECK(recog_class_count() > 90 && recog_junk_class() == recog_class_count() - 1);
+	/* two crossing strokes: plus; two parallel ones: equals */
+	s[0]    = line_stroke(b[0], 100, 150, 180, 150);
+	s[1]    = line_stroke(b[1], 140, 110, 140, 190);
+	char *t = recog_expression(s, 2);
+	CHECK(!strcmp(t, "+"));
+	free(t);
+	s[0] = line_stroke(b[0], 100, 140, 180, 140);
+	s[1] = line_stroke(b[1], 100, 170, 180, 170);
+	t    = recog_expression(s, 2);
+	CHECK(!strcmp(t, "="));
+	free(t);
+
+	/* the layout step, on symbols placed by hand */
+	RSymbol frac[] = { sym_at("1", 100, 100, 110, 160), sym_at("+", 130, 115, 170, 155), sym_at("1", 190, 100, 200, 160),
+		           sym_at("-", 80, 180, 220, 184), sym_at("2", 130, 200, 170, 260) };
+	CHECK(layout_is(frac, 5, "\\frac{1+1}{2}"));
+	RSymbol pow[] = { sym_at("x", 100, 130, 140, 160), sym_at("2", 145, 95, 165, 125), sym_at("+", 180, 125, 210, 155),
+		          sym_at("1", 225, 100, 235, 160) };
+	CHECK(layout_is(pow, 4, "x^{2}+1"));
+	RSymbol sub[] = { sym_at("a", 100, 130, 130, 160), sym_at("n", 135, 155, 150, 175) };
+	CHECK(layout_is(sub, 2, "a_{n}"));
+	RSymbol root[] = { sym_at("\\sqrt", 100, 90, 260, 170), sym_at("x", 150, 120, 180, 160), sym_at("+", 190, 125, 210, 155),
+		           sym_at("1", 225, 100, 235, 160) };
+	CHECK(layout_is(root, 4, "\\sqrt{x+1}"));
+	RSymbol sum[] = { sym_at("\\sum", 100, 100, 160, 160), sym_at("i", 120, 170, 130, 195), sym_at("n", 120, 70, 140, 90),
+		          sym_at("i", 170, 110, 180, 160) };
+	CHECK(layout_is(sum, 4, "\\sum_{i}^{n}i"));
+	RSymbol fn[] = { sym_at("s", 100, 130, 125, 160), sym_at("i", 130, 105, 138, 160), sym_at("n", 145, 130, 170, 160),
+		         sym_at("x", 185, 130, 210, 160) };
+	CHECK(layout_is(fn, 4, "\\sin x"));
+	RSymbol eq[] = { sym_at("y", 100, 130, 125, 175), sym_at("-", 140, 135, 170, 138), sym_at("-", 140, 150, 170, 153),
+		         sym_at("3", 185, 100, 205, 160) };
+	CHECK(layout_is(eq, 4, "y=3"));
+	/* context: an o between digits is a zero */
+	RSymbol ctx[] = { sym_at("1", 100, 100, 110, 160), sym_at("o", 125, 130, 150, 160) };
+	ctx[1].prob = 0.5f, ctx[1].alt = class_of("0"), ctx[1].alt_prob = 0.4f;
+	CHECK(layout_is(ctx, 2, "10"));
+
+	/* features: fixed size, scale invariant */
+	float f1[RECOG_NFEAT], f2[RECOG_NFEAT];
+	RPoint  c[20];
+	RStroke big = line_stroke(c, 1000, 1000, 1020, 2000);
+	s[0] = line_stroke(b[0], 100, 100, 102, 200);
+	recog_features(&s[0], 1, 100, f1);
+	recog_features(&big, 1, 1000, f2);
+	float diff = 0;
+	for (int i = 0; i < RECOG_NFEAT; i++) diff += fabsf(f1[i] - f2[i]);
+	CHECK(diff < 1.0f);
+
+	/* converting ink: strokes become one formula, undo brings them back, files keep it */
+	InkDoc *d = ink_new();
+	for (int i = 0; i < 2; i++) {
+		ink_stroke_begin_pen(d, 7, INK_BALLPOINT, 0);
+		ink_stroke_add(d, 100 + 50 * i, 100, 160);
+		ink_stroke_add(d, 100 + 50 * i, 200, 160);
+		ink_stroke_end(d);
+	}
+	int  idx[2] = { 0, 1 };
+	Rect r      = ink_convert(d, idx, 2, "x^{2}", 60, 100, 150);
+	CHECK(!rect_empty(r));
+	InkPage *pg = ink_page(d);
+	CHECK(pg->n == 3 && pg->strokes[0].hidden && pg->strokes[1].hidden && pg->strokes[2].pen == INK_TEXT);
+	CHECK(pg->strokes[2].bbox.x == 100 && pg->strokes[2].bbox.w > 0);
+	CHECK(rect_empty(ink_convert(d, idx, 2, "\\frac{", 60, 100, 150))); /* not typesettable: nothing happens */
+	ink_save(d, "/tmp/mb_test_ink4.bin");
+	InkDoc *e = ink_load("/tmp/mb_test_ink4.bin");
+	CHECK(e && ink_page(e)->n == 1 && ink_page(e)->strokes[0].pen == INK_TEXT &&
+	      !strcmp(ink_page(e)->strokes[0].tex, "x^{2}") && ink_page(e)->strokes[0].bbox.w == pg->strokes[2].bbox.w);
+	/* the stroke eraser removes a formula as a whole; the lasso selects it */
+	int *sel = NULL;
+	InkPoint poly[4] = { { 50, 50, 0 }, { 400, 50, 0 }, { 400, 300, 0 }, { 50, 300, 0 } };
+	CHECK(ink_select(e, poly, 4, &sel) == 1);
+	free(sel);
+	Rect bb = ink_page(e)->strokes[0].bbox;
+	ink_erase_segment(e, bb.x + 2, bb.y + 2, bb.x + 2, bb.y + 2, 5);
+	ink_erase_end(e);
+	CHECK(ink_page(e)->strokes[0].hidden);
+	ink_free(e);
+	ink_undo(d);
+	CHECK(!pg->strokes[0].hidden && !pg->strokes[1].hidden && pg->strokes[2].hidden);
+	ink_free(d);
+	remove("/tmp/mb_test_ink4.bin");
+}
+
 static void test_real_content(void)
 {
 	Library       lib;
@@ -484,6 +607,7 @@ int main(void)
 	test_highlighter();
 	test_pens_and_colours();
 	test_precise_eraser_and_lasso();
+	test_recognition();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;
