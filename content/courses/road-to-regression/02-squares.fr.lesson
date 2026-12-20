@@ -72,9 +72,59 @@ answer: 25
 hint: Mets d'abord chacune au carré : $3^2$ et $(-4)^2$.
 why: $3^2 + (-4)^2 = 9 + 16 = 25$.
 
-== write
-q: Les erreurs d'une droite sur quatre points valent $2, -1, -1, 0$. Calcule leur somme, puis la somme de leurs carrés. Laquelle montre que la droite n'est pas parfaite ?
+== read error-picture
+title: Les erreurs en image
+Une droite essaie de passer près de quatre points. Les traits pointillés sont ses **erreurs** : de combien chaque point est au-dessus ($+$) ou en dessous ($-$) de la droite.
+Ici les erreurs valent $+2$, $-1$, $-1$ et $0$. Additionne-les : $2 - 1 - 1 + 0 = 0$. Selon ce calcul la droite serait parfaite, alors qu'elle rate clairement les points !
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  residuals 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== read error-squares
+title: Un carré sur chaque erreur
+Dessine maintenant un carré sur chaque écart. Son côté est l'erreur, donc son **aire** est l'erreur au carré.
+Une aire n'est jamais négative, donc rien ne s'annule : $4 + 1 + 1 + 0 = 6$. Cette aire totale est la **somme des carrés**. La régression cherche la droite dont les carrés ont la plus petite aire totale : c'est pour cela qu'on parle de *moindres carrés*.
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  squares 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== choice compare-lines
+q: La droite A a pour erreurs $2, -1, -1, 0$ (aire totale $6$). La droite B a pour erreurs $1, -1, 1, -1$. Quelle droite passe le mieux par les points ?
+- [ ] La droite A
+- [x] La droite B
+- [ ] Elles se valent : les deux sommes d'erreurs font $0$
+hint: Mets au carré chaque erreur de la droite B et additionne les aires.
+why: Droite B : $1 + 1 + 1 + 1 = 4$, moins que $6$. Ses carrés sont plus petits au total, donc B passe plus près des points. La simple somme des erreurs ($0$ pour les deux) ne permet pas de les départager.
+
+== read why-root
+title: Alors pourquoi une racine carrée ?
+Les aires sont en unités *au carré* : si $y$ est en euros, les carrés sont en euros². C'est difficile à lire.
+
+Pour retrouver une erreur typique dans l'unité de $y$, on prend l'aire moyenne, puis sa racine carrée : le côté du « carré moyen ».
+$$\text{erreur typique} = \sqrt{\frac{\text{somme des carrés}}{n}}$$
+Pour la droite A : $\sqrt{6 / 4} \approx 1.22$ : la droite se trompe d'environ $1.2$ sur un point typique. En machine learning, c'est la **RMSE** (*root mean squared error*, racine de l'erreur quadratique moyenne). La racine défait le carré, exactement comme $\sqrt{9} = 3$ défait $3^2$.
+
+== number rmse
+q: Une droite a pour erreurs $3, -3, 3, -3$. Calcule son erreur typique $\sqrt{\frac{\text{somme des carrés}}{n}}$.
+answer: 3
+hint: Chaque carré a une aire de $9$, donc la somme des carrés vaut $36$ et $n = 4$.
+why: $\sqrt{36 / 4} = \sqrt{9} = 3$. Chaque point est à $3$ de la droite, et la RMSE redonne exactement cette distance, dans la même unité que $y$.
+
+== write 11
+q: Une autre droite a pour erreurs $1, -2, 3, -2$ sur quatre points. Calcule leur somme, puis la somme de leurs carrés, puis l'erreur typique. Quel nombre montre que la droite n'est pas parfaite ?
+hint: Dessine les quatre carrés si ça t'aide : leurs aires valent $1$, $4$, $9$ et $4$.
 solution:
-- Somme : $2 - 1 - 1 + 0 = 0$. Les erreurs s'annulent !
-- Somme des carrés : $4 + 1 + 1 + 0 = 6$.
-- Seule la somme des carrés montre que la droite se trompe. C'est pour cela qu'on met au carré.
+- Somme : $1 - 2 + 3 - 2 = 0$. Les erreurs s'annulent !
+- Somme des carrés : $1 + 4 + 9 + 4 = 18$, l'aire totale des carrés.
+- Erreur typique : $\sqrt{18 / 4} = \sqrt{4.5} \approx 2.12$.
+- Seuls les carrés (et leur racine) montrent que la droite se trompe. C'est pour cela qu'on met au carré.

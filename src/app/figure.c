@@ -138,6 +138,29 @@ int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 					canvas_dashed_line(c, mx(&m, xv), my(&m, yv), mx(&m, xv), my(&m, cmd->a + cmd->b * xv), (float) dp(ui, 3), (float) dp(ui, 9), GRAY_DARK);
 				}
 			break;
+		case FIG_SQUARES:
+			/* each gap as the side of a shaded square, drawn on the side away from
+			 * the y axis; the points are drawn again on top */
+			if (last_points) {
+				for (int k = 0; k < last_points->npts; k++) {
+					double xv = last_points->xy[2 * k], yv = last_points->xy[2 * k + 1];
+					float  Yp = my(&m, yv), Yl = my(&m, cmd->a + cmd->b * xv), X = mx(&m, xv);
+					int    side = (int) fabsf(Yp - Yl);
+					if (side < 2) continue;
+					bool left = X + side > m.plot.x + m.plot.w;
+					Rect sq   = rect_make(left ? (int) X - side : (int) X, (int) fminf(Yp, Yl), side, side);
+					canvas_round_rect(c, sq, 0, GRAY_LIGHT, dp(ui, 3), GRAY_DARK);
+					/* its area in the corner: e^2 */
+					double e = yv - (cmd->a + cmd->b * xv);
+					fmt_num(buf, sizeof buf, e * e);
+					float tw = text_width(FONT_SANS_BOLD, lpx, buf);
+					if (side > lpx * 3 / 2 && tw < side - dp(ui, 8))
+						draw_text(c, FONT_SANS_BOLD, lpx, sq.x + (side - tw) / 2, sq.y + side / 2 + lpx * 35 / 100, buf, GRAY_BLACK);
+				}
+				for (int k = 0; k < last_points->npts; k++)
+					canvas_disc(c, mx(&m, last_points->xy[2 * k]), my(&m, last_points->xy[2 * k + 1]), (float) dp(ui, 9), GRAY_BLACK);
+			}
+			break;
 		case FIG_POINTS:
 			last_points = cmd;
 			for (int k = 0; k < cmd->npts; k++) canvas_disc(c, mx(&m, cmd->xy[2 * k]), my(&m, cmd->xy[2 * k + 1]), (float) dp(ui, 9), GRAY_BLACK);
