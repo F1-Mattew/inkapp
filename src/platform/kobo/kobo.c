@@ -589,7 +589,11 @@ static void guard_screen(void)
 	}
 	/* Most of the screen changed at once: Nickel's sleep screen (power
 	 * button, sleep cover or auto-sleep). Leave it, save, and wait. */
-	if (bad * 3 > total && (int32_t) (time_ms() - g_wake_grace_until) >= 0) {
+	/* (Sleep screens seen on the Libra Colour changed 37-41% of the samples:
+	 * white areas match our paper. Pop-ups and the status bar stay far below
+	 * 15% and never span the whole screen.) */
+	bool whole = maxx - minx > g_w * 8 / 10 && maxy - miny > g_h * 8 / 10;
+	if ((bad * 5 > total || (whole && bad * 8 > total)) && (int32_t) (time_ms() - g_wake_grace_until) >= 0) {
 		LOG_INFO("screen guard: Nickel drew over %d%% of the screen (sleep screen): stepping aside", bad * 100 / total);
 		g_away = true;
 		push((Event) { .type = EV_SUSPEND });
