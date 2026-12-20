@@ -4,7 +4,7 @@ usage: eval ... | python3 score.py [N_EXAMPLES_TO_SHOW]"""
 import re
 import sys
 
-ALIAS = [('\\lt', '<'), ('\\gt', '>'), ('\\cdots', '\\ldots'), ('\\left', ''), ('\\right', ''),
+ALIAS = [('\\lt', '<'), ('\\gt', '>'), ('\\cdots', '\\ldots'), ('\\ldots', '...'), ('\\left', ''), ('\\right', ''),
          ('\\Bigg', ''), ('\\Big', ''), ('\\bigg', ''), ('\\big', ''), ('\\mbox', ''),
          ('\\cdot', '\\times'), ('\\limits', ''), ('^{}', ''), ('_{}', '')]
 

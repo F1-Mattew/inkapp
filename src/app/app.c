@@ -1,5 +1,6 @@
 /* app.c - app core: event loop, screen dispatch and e-ink refresh policy. */
 #include "app.h"
+#include "../recog/recog.h"
 #include "strings.h"
 
 #include <stdio.h>
@@ -158,6 +159,7 @@ void app_set_lang(App *a, Lang lang)
 	if (lang >= LANG_COUNT || lang == a->lang) return;
 	a->lang = lang;
 	strings_set_lang(lang);
+	recog_set_language(LANG_CODES[lang]);
 	app_settings_save(a);
 	LOG_INFO("language: %s", LANG_CODES[lang]);
 }

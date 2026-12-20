@@ -9,6 +9,7 @@
 #include "../src/ink/ink.h"
 #include "../src/ink/shape.h"
 #include "../src/recog/recog.h"
+#include "../src/recog/seq.h"
 #include "../src/gfx/palette.h"
 #include "../src/learn/progress.h"
 
@@ -658,6 +659,102 @@ static void test_translations(void)
 	rmdir(dir);
 }
 
+/* The C network must give what PyTorch gave (tools/seqrec/export_seq.py
+ * writes the expected features and log-probabilities beside each model). */
+static void check_golden(const char *model)
+{
+	char      golden[256];
+	snprintf(golden, sizeof golden, "%s.golden", model);
+	SeqModel *m = seq_load(model);
+	FILE     *f = fopen(golden, "rb");
+	CHECK(m != NULL && f != NULL);
+	if (!m || !f) {
+		seq_free(m);
+		if (f) fclose(f);
+		return;
+	}
+	int ns = 0;
+	CHECK(fread(&ns, 4, 1, f) == 1 && ns > 0 && ns < 100);
+	RStroke *s = calloc((size_t) ns, sizeof(RStroke));
+	for (int i = 0; i < ns; i++) {
+		int     n = 0;
+		CHECK(fread(&n, 4, 1, f) == 1);
+		RPoint *p = calloc((size_t) n + 1, sizeof(RPoint));
+		CHECK(fread(p, sizeof(RPoint), (size_t) n, f) == (size_t) n);
+		s[i].pts = p, s[i].n = n;
+	}
+	int sh[2], lh[2];
+	CHECK(fread(sh, 4, 2, f) == 2);
+	float *ef = calloc((size_t) sh[0] * 4 + 1, sizeof(float));
+	CHECK(fread(ef, 4, (size_t) sh[0] * 4, f) == (size_t) sh[0] * 4);
+	CHECK(fread(lh, 4, 2, f) == 2);
+	float *el = calloc((size_t) lh[0] * (size_t) lh[1] + 1, sizeof(float));
+	CHECK(fread(el, 4, (size_t) lh[0] * (size_t) lh[1], f) == (size_t) lh[0] * (size_t) lh[1]);
+	fclose(f);
+	int    n;
+	float *ft = seq_features(s, ns, &n);
+	CHECK(n == sh[0]);
+	float d = 0;
+	for (int i = 0; i < n * 4 && n == sh[0]; i++) d = fmaxf(d, fabsf(ft[i] - ef[i]));
+	CHECK(d < 1e-4f);
+	int    t;
+	float *lp = seq_run(m, ef, sh[0], &t);
+	CHECK(t == lh[0] && seq_vocab(m) == lh[1]);
+	d = 0;
+	for (int i = 0; i < t * lh[1] && t == lh[0]; i++) d = fmaxf(d, fabsf(lp[i] - el[i]));
+	CHECK(d < 2e-3f);
+	free(lp), free(ft), free(ef), free(el);
+	for (int i = 0; i < ns; i++) free((void *) s[i].pts);
+	free(s);
+	seq_free(m);
+}
+
+static void test_line_models(void)
+{
+	check_golden("models/math.seq");
+	check_golden("models/text.seq");
+	SeqModel *m = seq_load("models/text.seq");
+	CHECK(m && seq_is_text(m));
+	CHECK(!seq_load("models/LICENSES.md"));
+	if (!m) return;
+	/* the lexicon turns an unknown "chqt" into "chat" when 'a' is a close
+	 * second choice for the third letter */
+	int V = seq_vocab(m), id[128] = { 0 };
+	for (int k = 1; k < V; k++)
+		if (strlen(seq_token(m, k)) == 1) id[(unsigned char) seq_token(m, k)[0]] = k;
+	const char *best = "chqt", *second = "chat";
+	float      *lp   = calloc((size_t) 8 * (size_t) V, sizeof(float));
+	for (int t = 0; t < 8; t++) {
+		for (int k = 0; k < V; k++) lp[t * V + k] = -20;
+		if (t % 2) {
+			lp[t * V] = -0.01f; /* blank */
+		} else {
+			lp[t * V + id[(unsigned char) best[t / 2]]]   = -0.5f;
+			lp[t * V + id[(unsigned char) second[t / 2]]] = best[t / 2] == second[t / 2] ? -0.5f : -1.2f;
+		}
+	}
+	char *plain = seq_decode_text(m, lp, 8, NULL);
+	CHECK(!strcmp(plain, "chqt"));
+	char *tmp = strdup("/tmp/mb-lexXXXXXX");
+	int   fd  = mkstemp(tmp);
+	CHECK(fd >= 0 && write(fd, "chat 100\nchien 50\n", 18) == 18);
+	close(fd);
+	Lexicon *lx = lex_new();
+	CHECK(lex_add_file(lx, tmp, 0) && lex_words(lx) == 2);
+	char *word = seq_decode_text(m, lp, 8, lx);
+	CHECK(!strcmp(word, "chat"));
+	unlink(tmp);
+	free(tmp), free(plain), free(word), free(lp);
+	lex_free(lx);
+	seq_free(m);
+	/* the app's switch: models found -> line models, else the symbol engine */
+	CHECK(recog_load_models("models"));
+	recog_set_language("fr");
+	recog_unload_models();
+	CHECK(!recog_load_models("/nonexistent"));
+	recog_unload_models();
+}
+
 int main(void)
 {
 	test_expr();
@@ -672,6 +769,7 @@ int main(void)
 	test_recognition();
 	test_translations();
 	test_text_lines();
+	test_line_models();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);
 	return g_failures ? 1 : 0;

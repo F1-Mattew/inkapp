@@ -7,7 +7,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
 | gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
 | ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
-| recog | `src/recog` | Handwritten maths recognition: features, a small neural network, stroke grouping and layout to LaTeX. See [recognition.md](recognition.md). |
+| recog | `src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
 | content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
