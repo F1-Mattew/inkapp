@@ -45,14 +45,14 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 - The first 300 key and tool events are logged, to diagnose new styluses.
 - Palm rejection: while a pen is in contact, and for 400 ms afterwards, fingers are ignored. Once a stylus has been used, fingers no longer write on the paper.
 - Coordinates are mapped with FBInk's per-device quirks (axis swap and mirroring) and the current rotation.
-- Page-turn buttons map to "next" and "previous". The power button or the sleep cover saves everything and quits.
+- Page-turn buttons map to "next" and "previous".
 
 Safety nets:
 
 - The framebuffer is saved with `fbink_dump` at start and restored at exit, followed by one full refresh.
 - A 30-second watchdog (`alarm`) exits if the main loop gets stuck. Exiting releases the input grabs, so the Kobo stays usable.
 - Nickel keeps running behind the app and sometimes draws on the screen (Wi-Fi pop-ups, its status bar). The platform keeps a copy of what it showed and, when no input arrived for 0.4 s, samples the framebuffer every 0.7 s. Whatever differs is repainted with a non-flashing refresh. If the framebuffer doesn't match right after the first refresh, the layout is unknown and the guard turns itself off. We do not pause Nickel: its freeze watchdog (`sickel`) can reboot the Kobo when Nickel stops answering.
-- If the device went to sleep behind our back (detected as a gap between `CLOCK_BOOTTIME` and `CLOCK_MONOTONIC`), the app saves and quits.
+- **Sleep stays Nickel's job.** Nickel keeps the power button and its auto-sleep timer. When the guard sees most of the screen change at once, that is Nickel's sleep screen: the guard leaves it alone, and the app saves everything (`EV_SUSPEND`). The same happens if a power or sleep-cover key reaches us. On waking (a jump between `CLOCK_BOOTTIME` and `CLOCK_MONOTONIC`), or on a touch while Nickel's screen is up, the app takes the screen back with a full refresh, on the same card (`EV_RESUME`). It does not quit.
 
 ## Files written at runtime
 
@@ -62,6 +62,7 @@ They live in `data/`, next to the binary:
 |------|---------|
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
 | `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
+| `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts. Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathbook.log` | Log, useful to debug on the device. |
 

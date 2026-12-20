@@ -29,7 +29,8 @@ The scratch paper works like the Kobo Advanced Notebook:
 - The **arrow at the top right** folds the question away. Tap it again to bring the question back.
 - The **arrow next to the main button** goes back to the previous card, with your answer as you left it.
 - **Page-turn buttons**: forward runs the main action (Continue, Next step, Solution), and back goes to the previous card.
-- The **power button** (or closing the cover) saves everything and quits.
+- The **power button** (or closing the cover) puts the Kobo to sleep as usual, with its own sleep screen. The app saves everything first. When the Kobo wakes up, you are back on the same card.
+- **Leaving a lesson halfway** is fine: open it again and it continues from the card you were on, with your answers and scratch work.
 
 ## Files
 

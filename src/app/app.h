@@ -169,6 +169,7 @@ void summary_tap(App *a, int id);
 void lesson_start(App *a, Course *c, int lesson_index);
 void review_start(App *a);
 void lesson_leave(App *a); /* save scratch work, free state */
+void lesson_save(App *a);  /* save everything (going to sleep), stay in the lesson */
 /* scratch paper (notebook.c) */
 void nb_settings_load(App *a);
 void nb_settings_save(App *a);

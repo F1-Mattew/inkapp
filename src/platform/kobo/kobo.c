@@ -15,8 +15,11 @@
  *
  * Safety nets:
  *   - a watchdog quits if the main loop stops responding for 30 s,
- *   - if the device went to sleep behind our back (Nickel's auto-sleep),
- *     we notice the clock jump and quit, saving everything first.
+ *   - sleep: Nickel keeps the power button and its auto-sleep timer. When it
+ *     draws its sleep screen over the whole display, the guard leaves it
+ *     there and the app saves everything (EV_SUSPEND). When the device wakes
+ *     (the boot-time clock jumps), or when the screen is touched, the app
+ *     takes the screen back exactly where it was (EV_RESUME).
  */
 #include "../platform.h"
 
@@ -97,6 +100,10 @@ static size_t    g_fbsize;
 static bool      g_guard;
 static uint32_t  g_last_input_ms, g_last_guard_ms, g_guard_pause_until;
 static int       g_guard_streak;
+/* Nickel has the screen (its sleep screen): no guarding until we come back */
+static bool      g_away;
+static bool      g_swallow;          /* drop the touch that brought us back */
+static uint32_t  g_wake_grace_until; /* just woke up: repaint whatever Nickel draws */
 
 /* input diagnostics: the first events of each kind go to the log */
 static int g_diag_count;
@@ -350,6 +357,15 @@ static void sync_device(Dev *d, int dev_index)
 	}
 }
 
+/* The power button or the sleep cover: Nickel is about to show its sleep
+ * screen and suspend. Let it, and save. */
+static void going_to_sleep(void)
+{
+	LOG_INFO("power button / sleep cover: stepping aside");
+	g_away = true;
+	push((Event) { .type = EV_SUSPEND });
+}
+
 static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 {
 	g_last_input_ms = time_ms();
@@ -391,11 +407,11 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 		case BTN_STYLUS: g_eraser_button = ev->value != 0; break;     /* Kobo Stylus 2: eraser end */
 		case BTN_STYLUS2: g_highlight_button = ev->value != 0; break; /* Kobo Stylus 2: button */
 		case KEY_POWER:
-			if (ev->value == 1) push((Event) { .type = EV_KEY_POWER });
+			if (ev->value == 1) going_to_sleep();
 			break;
 		case 59: /* sleep cover (KEY_F1) */
 		case 35: /* sleep cover (KEY_H) on some models */
-			if (ev->value == 1) push((Event) { .type = EV_KEY_POWER });
+			if (ev->value == 1) going_to_sleep();
 			break;
 		case 193: case KEY_PAGEUP:
 			if (ev->value == 1) push((Event) { .type = EV_KEY_PREV });
@@ -571,6 +587,14 @@ static void guard_screen(void)
 		g_guard_streak = 0;
 		return;
 	}
+	/* Most of the screen changed at once: Nickel's sleep screen (power
+	 * button, sleep cover or auto-sleep). Leave it, save, and wait. */
+	if (bad * 3 > total && (int32_t) (time_ms() - g_wake_grace_until) >= 0) {
+		LOG_INFO("screen guard: Nickel drew over %d%% of the screen (sleep screen): stepping aside", bad * 100 / total);
+		g_away = true;
+		push((Event) { .type = EV_SUSPEND });
+		return;
+	}
 	Rect r = rect_intersect(rect_make(minx - SX, miny - SY, maxx - minx + 2 * SX + 1, maxy - miny + 2 * SY + 1),
 	                        rect_make(0, 0, g_w, g_h));
 	LOG_INFO("screen guard: restoring %dx%d at %d,%d (%d samples changed)", r.w, r.h, r.x, r.y, bad);
@@ -592,19 +616,38 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 		}
 		if (g_qh != g_qt) {
 			*ev = g_q[g_qh++ % 256];
+			bool down = ev->type == EV_TOUCH_DOWN || ev->type == EV_PEN_DOWN;
+			bool up   = ev->type == EV_TOUCH_UP || ev->type == EV_PEN_UP;
+			if (g_away && down) { /* a touch while Nickel's screen is up: come back */
+				LOG_INFO("touched while away: taking the screen back");
+				g_away              = false;
+				g_swallow           = true;
+				g_wake_grace_until  = time_ms() + 3000;
+				*ev                 = (Event) { .type = EV_RESUME };
+				return true;
+			}
+			if (g_swallow) {
+				if (up) g_swallow = false;
+				continue;
+			}
 			return true;
 		}
-		/* The device slept (Nickel's auto-sleep or the cover)? Then quit cleanly. */
+		/* The device slept and woke up: take the screen back where we were. */
 		long long off = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
 		if (off - g_sleep_offset_ms > 3000) {
-			LOG_INFO("device was asleep: quitting");
-			*ev = (Event) { .type = EV_QUIT };
+			LOG_INFO("woke up after %lld s asleep: taking the screen back", (off - g_sleep_offset_ms) / 1000);
+			g_sleep_offset_ms   = off;
+			g_away              = false;
+			g_guard_streak      = 0;
+			g_guard_pause_until = 0;
+			g_wake_grace_until  = time_ms() + 6000; /* Nickel redraws after waking: keep repairing */
+			*ev                 = (Event) { .type = EV_RESUME };
 			return true;
 		}
 		alarm(30); /* we are alive */
 
 		uint32_t now = time_ms();
-		if (g_guard && now - g_last_input_ms > 400 && now - g_last_guard_ms > 700 && (int32_t) (now - g_guard_pause_until) >= 0) {
+		if (g_guard && !g_away && now - g_last_input_ms > 400 && now - g_last_guard_ms > 700 && (int32_t) (now - g_guard_pause_until) >= 0) {
 			g_last_guard_ms = now;
 			guard_screen();
 		}

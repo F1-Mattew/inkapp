@@ -25,8 +25,10 @@ typedef enum {
 	EV_PEN_UP,
 	EV_KEY_NEXT,   /* page-turn button: forward */
 	EV_KEY_PREV,   /* page-turn button: back */
-	EV_KEY_POWER,  /* power button: the app saves and quits */
+	EV_KEY_POWER,  /* power button or sleep cover: the device is about to sleep */
 	EV_QUIT,       /* the platform asks the app to quit (signal, end of script) */
+	EV_SUSPEND,    /* the system (Nickel) took the screen, e.g. its sleep screen: save everything */
+	EV_RESUME,     /* we have the screen again (woke up): repaint all of it */
 } EventType;
 
 typedef enum { PEN_TIP, PEN_ERASER, PEN_HIGHLIGHTER } PenTool;
