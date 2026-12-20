@@ -24,7 +24,7 @@ enum {
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
 	ID_TOOL_PEN, ID_TOOL_ERASER, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
-	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE,
+	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
@@ -39,6 +39,17 @@ typedef struct {
 
 typedef enum { TOOL_DRAW, TOOL_ERASE } InkTool;
 
+/* What the learner did on an item, kept so that going back shows it as it was. */
+typedef struct {
+	bool     visited;
+	int      revealed, hints, attempts;
+	bool     done, correct, solution_open;
+	unsigned wrong_mask;
+	int      chosen;
+	char     input[32];
+	char    *feedback;
+} ItemState;
+
 typedef struct {
 	bool      review;
 	Course   *course;
@@ -46,6 +57,7 @@ typedef struct {
 	SeqEntry *seq;
 	int       nseq, pos;
 	int       first_try_correct, exercises;
+	ItemState *states; /* one per entry of seq */
 
 	/* state of the current item */
 	int      revealed; /* steps shown */
@@ -67,6 +79,9 @@ typedef struct {
 	InkTool  tool;
 	int      width_idx;
 	bool     drawing, erasing, finger_pending;
+	bool     shaped;              /* the stroke in progress snapped to a shape */
+	int      hold_x, hold_y;      /* where the pen rests (shape recognition) */
+	uint32_t hold_since;
 	int      last_x, last_y;
 	Rect     ink_dirty;
 	uint32_t last_flush;

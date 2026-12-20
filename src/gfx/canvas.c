@@ -136,7 +136,7 @@ static float seg_dist(float px, float py, float ax, float ay, float bx, float by
 	return sqrtf(qx * qx + qy * qy);
 }
 
-void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
+static void line_impl(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, bool darken_only)
 {
 	float r  = width / 2.0f;
 	int   bx0 = (int) floorf(MB_MIN(x0, x1) - r - 1), bx1 = (int) ceilf(MB_MAX(x0, x1) + r + 1);
@@ -155,7 +155,7 @@ void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width,
 			 * darkest value, light lines (on dark backgrounds) the lightest. */
 			uint8_t *p   = &c->px[y * c->w + x];
 			unsigned cov = (unsigned) (a * 255.0f);
-			if (v < *p) {
+			if (v < *p || darken_only) {
 				uint8_t nv = (uint8_t) ((255u * (255u - cov) + v * cov) / 255u);
 				if (nv < *p) *p = nv;
 			} else {
@@ -163,6 +163,16 @@ void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width,
 				if (nv > *p) *p = nv;
 			}
 		}
+}
+
+void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
+{
+	line_impl(c, x0, y0, x1, y1, width, v, false);
+}
+
+void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
+{
+	line_impl(c, x0, y0, x1, y1, width, v, true);
 }
 
 void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float width, float dash, uint8_t v)

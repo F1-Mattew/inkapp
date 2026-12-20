@@ -52,6 +52,8 @@ static inline void canvas_blend(Canvas *c, int x, int y, uint8_t v, unsigned a)
 void canvas_disc(Canvas *c, float cx, float cy, float r, uint8_t v);
 /* Anti-aliased thick line with round caps. */
 void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
+/* Like canvas_line, but never makes a pixel lighter (a highlighter over black ink). */
+void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
 void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float width, float dash, uint8_t v);
 /* Draw an 8-bit coverage bitmap (e.g. a glyph) with colour v. */
 void canvas_alpha_blit(Canvas *c, const uint8_t *alpha, int aw, int ah, int stride, int x, int y, uint8_t v);

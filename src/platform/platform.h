@@ -29,7 +29,7 @@ typedef enum {
 	EV_QUIT,       /* the platform asks the app to quit (signal, end of script) */
 } EventType;
 
-typedef enum { PEN_TIP, PEN_ERASER } PenTool;
+typedef enum { PEN_TIP, PEN_ERASER, PEN_HIGHLIGHTER } PenTool;
 
 typedef struct {
 	EventType type;

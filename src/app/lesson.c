@@ -17,6 +17,8 @@
 #include "strings.h"
 #include "../gfx/richtext.h"
 
+#include "../ink/shape.h"
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,6 +90,21 @@ static void item_enter(App *a)
 	if (it->kind == ITEM_STEPS) r->revealed = 1; /* the first step is visible right away */
 	if (it->kind == ITEM_READ) r->done = true;
 
+	/* coming back to an item: show it as it was left */
+	ItemState *st = r->states ? &r->states[r->pos] : NULL;
+	if (st && st->visited) {
+		r->revealed      = st->revealed;
+		r->hints         = st->hints;
+		r->attempts      = st->attempts;
+		r->done          = st->done;
+		r->correct       = st->correct;
+		r->solution_open = st->solution_open;
+		r->wrong_mask    = st->wrong_mask;
+		r->chosen        = st->chosen;
+		memcpy(r->input, st->input, sizeof r->input);
+		r->feedback = st->feedback ? xstrdup(st->feedback) : NULL;
+	}
+
 	/* scratch work is kept per item; reviews start on a blank page */
 	char *dir = r->review ? xasprintf("%s/ink/review/%s/%s", a->data_dir, e->course->id, e->lesson->id)
 	                      : xasprintf("%s/ink/%s/%s", a->data_dir, e->course->id, e->lesson->id);
@@ -107,6 +124,15 @@ static void item_enter(App *a)
 static void item_leave(App *a)
 {
 	Run *r = &a->run;
+	if (r->states && r->pos >= 0 && r->pos < r->nseq) {
+		ItemState *st = &r->states[r->pos];
+		free(st->feedback);
+		*st = (ItemState) { .visited = true, .revealed = r->revealed, .hints = r->hints, .attempts = r->attempts,
+		                    .done = r->done, .correct = r->correct, .solution_open = r->solution_open,
+		                    .wrong_mask = r->wrong_mask, .chosen = r->chosen,
+		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL };
+		memcpy(st->input, r->input, sizeof st->input);
+	}
 	if (r->ink && r->ink->dirty && r->ink_path) {
 		if (ink_is_empty(r->ink)) unlink(r->ink_path);
 		else ink_save(r->ink, r->ink_path);
@@ -123,6 +149,10 @@ void lesson_leave(App *a)
 	r->ink = NULL;
 	free(r->ink_path);
 	r->ink_path = NULL;
+	if (r->states)
+		for (int i = 0; i < r->nseq; i++) free(r->states[i].feedback);
+	free(r->states);
+	r->states = NULL;
 	free(r->seq);
 	r->seq = NULL;
 	free(r->feedback);
@@ -138,6 +168,8 @@ static void run_begin(App *a)
 	r->first_try_correct = 0;
 	r->exercises         = 0;
 	r->width_idx         = 1;
+	free(r->states);
+	r->states            = xcalloc((size_t) r->nseq, sizeof(ItemState));
 	item_enter(a);
 	app_go(a, SCR_LESSON);
 	a->want_full = true; /* a clean screen at the start of every lesson */
@@ -236,6 +268,16 @@ static void finish_run(App *a)
 	lesson_leave(a);
 	app_go(a, SCR_SUMMARY);
 	a->want_full = true;
+}
+
+static void prev_item(App *a)
+{
+	Run *r = &a->run;
+	if (r->pos == 0) return;
+	item_leave(a);
+	r->pos--;
+	item_enter(a);
+	app_navigated(a);
 }
 
 static void next_item(App *a)
@@ -383,6 +425,7 @@ void lesson_tap(App *a, int id)
 		return;
 	}
 	case ID_CONTINUE: next_item(a); return;
+	case ID_PREV_ITEM: prev_item(a); return;
 	case ID_NEXT_STEP:
 		if (r->revealed < it->nsteps) r->revealed++;
 		return;
@@ -443,8 +486,8 @@ void lesson_key(App *a, EventType k)
 		Action act = primary_action(a);
 		if (act.id == ID_CONTINUE || act.id == ID_NEXT_STEP || act.id == ID_SOLUTION) lesson_tap(a, act.id);
 	} else if (k == EV_KEY_PREV) {
-		/* back = previous scratch page */
-		if (r->ink->cur > 0) lesson_tap(a, ID_PAGE_PREV);
+		/* back = previous card, like the back arrow next to the main button */
+		if (r->pos > 0) lesson_tap(a, ID_PREV_ITEM);
 	}
 }
 
@@ -631,8 +674,8 @@ static void draw_toolbar(App *a, Rect bar)
 	Canvas *c  = a->canvas;
 	canvas_fill_rect(c, bar, GRAY_WHITE);
 	canvas_hline(c, bar.x, bar.x + bar.w, bar.y, dp(ui, 2), GRAY_LIGHT);
-	int s = dp(ui, 104);
-	int x = dp(ui, 10), y = bar.y + (bar.h - s) / 2;
+	int s = dp(ui, 96);
+	int x = dp(ui, 8), y = bar.y + (bar.h - s) / 2;
 	ui_icon_button(ui, ID_TOOL_PEN, rect_make(x, y, s, s), ICON_PEN, r->tool == TOOL_DRAW, true);
 	/* pen width indicator under the pen */
 	if (r->tool == TOOL_DRAW) {
@@ -664,6 +707,16 @@ static void draw_toolbar(App *a, Rect bar)
 	bool  can_hint = item_is_exercise(it) && !r->done && r->hints < it->nhints;
 	ui_icon_button(ui, ID_HINT, rect_make(x, y, s, s), ICON_BULB, false, can_hint);
 	x += s + dp(ui, 6);
+	/* previous card: an outlined arrow button paired with the main button */
+	{
+		Rect pb    = rect_make(x, y + dp(ui, 6), s, s - dp(ui, 12));
+		bool en    = r->pos > 0;
+		int  is    = dp(ui, 52);
+		ui_button(ui, ID_PREV_ITEM, pb, "", en ? BTN_SECONDARY : BTN_DISABLED);
+		uint8_t ic = !en ? GRAY_LIGHT : ui->pressed == ID_PREV_ITEM ? GRAY_WHITE : GRAY_BLACK;
+		ui_icon(c, ICON_BACK, rect_make(pb.x + (pb.w - is) / 2, pb.y + (pb.h - is) / 2, is, is), ic);
+	}
+	x += s + dp(ui, 10);
 	/* main action */
 	Action act = primary_action(a);
 	Rect   br  = rect_make(x, y + dp(ui, 6), bar.x + bar.w - x - dp(ui, 16), s - dp(ui, 12));
@@ -808,12 +861,54 @@ static void draw_point(App *a, int x, int y, int pressure)
 	r->ink_dirty = rect_union(r->ink_dirty, d);
 }
 
+/* Draw a shape, then keep the pen still on the paper: the stroke snaps to a
+ * clean line, angle, triangle, rectangle, circle or ellipse. */
+#define HOLD_MS 600
+
+static void hold_reset(Run *r, int x, int y)
+{
+	r->hold_x     = x;
+	r->hold_y     = y;
+	r->hold_since = time_ms();
+}
+
+static void check_hold(App *a)
+{
+	Run *r = &a->run;
+	if (!r->drawing || r->shaped || time_ms() - r->hold_since < HOLD_MS) return;
+	InkPage *pg = ink_page(r->ink);
+	if (pg->n == 0) return;
+	Stroke   *s = &pg->strokes[pg->n - 1];
+	InkPoint *pts;
+	int       n;
+	ShapeKind k = shape_recognize(s->pts, s->n, &pts, &n);
+	r->shaped   = true; /* one try per stroke */
+	if (k == SHAPE_NONE) return;
+	LOG_INFO("shape: %s", shape_name(k));
+	ink_flush(a);
+	Rect d = ink_stroke_replace(r->ink, pts, n);
+	free(pts);
+	repaint_area(a, d);
+}
+
+/* Start a stroke with the right tool for this event. */
+static void stroke_begin(App *a, const Event *ev, bool pen)
+{
+	Run *r = &a->run;
+	if (pen && ev->tool == PEN_HIGHLIGHTER) ink_stroke_begin_kind(r->ink, dp(&a->ui, 26), INK_HIGHLIGHTER);
+	else ink_stroke_begin(r->ink, dp(&a->ui, PEN_WIDTHS[r->width_idx]));
+	r->drawing = true;
+	r->shaped  = false;
+	hold_reset(r, ev->x, ev->y);
+}
+
 bool lesson_ink_event(App *a, const Event *ev)
 {
 	Run *r = &a->run;
 	if (!r->seq) return false;
 	if (!ev) {
 		ink_flush(a);
+		check_hold(a);
 		return true;
 	}
 	bool pen    = ev->type == EV_PEN_DOWN || ev->type == EV_PEN_MOVE || ev->type == EV_PEN_UP;
@@ -836,8 +931,7 @@ bool lesson_ink_event(App *a, const Event *ev)
 			Rect d     = ink_erase_segment(r->ink, ev->x, ev->y, ev->x, ev->y, dp(&a->ui, 22));
 			if (!rect_empty(d)) repaint_area(a, d);
 		} else if (pen) {
-			r->drawing = true;
-			ink_stroke_begin(r->ink, dp(&a->ui, PEN_WIDTHS[r->width_idx]));
+			stroke_begin(a, ev, true);
 			draw_point(a, ev->x, ev->y, pres);
 			ink_flush(a);
 		} else {
@@ -849,8 +943,10 @@ bool lesson_ink_event(App *a, const Event *ev)
 		int dx = ev->x - r->last_x, dy = ev->y - r->last_y;
 		if (dx * dx + dy * dy < dp(&a->ui, 12) * dp(&a->ui, 12)) return true;
 		r->finger_pending = false;
-		r->drawing        = true;
-		ink_stroke_begin(r->ink, dp(&a->ui, PEN_WIDTHS[r->width_idx]));
+		Event start       = *ev;
+		start.x           = r->last_x;
+		start.y           = r->last_y;
+		stroke_begin(a, &start, false);
 		draw_point(a, r->last_x, r->last_y, pres);
 	}
 	if (ev->type == up && r->finger_pending) {
@@ -863,12 +959,20 @@ bool lesson_ink_event(App *a, const Event *ev)
 		if (r->erasing) {
 			Rect d = ink_erase_segment(r->ink, r->last_x, r->last_y, x, y, dp(&a->ui, 22));
 			if (!rect_empty(d)) repaint_area(a, d);
+		} else if (r->shaped) {
+			return true; /* the stroke became a shape: the pen only has to lift now */
 		} else {
+			int hx = x - r->hold_x, hy = y - r->hold_y, tol = dp(&a->ui, 10);
+			if (hx * hx + hy * hy > tol * tol) hold_reset(r, x, y);
 			/* skip sub-pixel jitter */
 			int dx = x - r->last_x, dy = y - r->last_y;
-			if (dx * dx + dy * dy < 4) return true;
+			if (dx * dx + dy * dy < 4) {
+				check_hold(a);
+				return true;
+			}
 			draw_point(a, x, y, pres);
 			if (time_ms() - r->last_flush > 25) ink_flush(a);
+			check_hold(a);
 		}
 		r->last_x = x;
 		r->last_y = y;
@@ -879,6 +983,7 @@ bool lesson_ink_event(App *a, const Event *ev)
 			ink_stroke_end(r->ink);
 			ink_flush(a);
 			r->drawing = false;
+			r->shaped  = false;
 			/* the undo button may have become active */
 			app_refresh(a, REFRESH_UI);
 		} else {

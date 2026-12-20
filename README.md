@@ -13,7 +13,7 @@ The first course, **From Zero to Linear Regression**, starts with sign rules and
 ## What it does
 
 - **The question stays on screen.** It sits in a panel at the top, and the rest of the screen is dot-grid paper. You can fold the question to one line to get even more room.
-- **A real notebook.** It has a pressure-sensitive pen in three widths, an eraser (the tool, or the stylus eraser), undo and redo, clear page, and up to 20 pages per exercise. Your work is saved for each exercise.
+- **A real notebook.** It has a pressure-sensitive pen in three widths, an eraser (the tool, or the eraser end of the stylus), a highlighter (the stylus button), clean shapes (draw, then hold the pen still), undo and redo, clear page, and up to 20 pages per exercise. Your work is saved for each exercise.
 - **Learning by doing**, with mechanics from apps that work well (see [docs/pedagogy.md](docs/pedagogy.md)):
   - bite-sized lessons that alternate explanations and practice,
   - worked examples revealed one step at a time,

@@ -6,7 +6,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 |-------|--------|------|
 | core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
 | gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
-| ink | `src/ink` | Strokes with pressure, stroke eraser, undo/redo, pages, binary ink files. |
+| ink | `src/ink` | Strokes with pressure, highlighter, stroke eraser, undo/redo, pages, binary ink files, shape recognition (`shape.c`). |
 | content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
@@ -36,7 +36,8 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 
 `platform/kobo/kobo.c` opens every touch and button device, grabs them (`EVIOCGRAB`) so that Nickel does not react, and decodes multitouch protocol B:
 
-- The stylus is recognised by `ABS_MT_TOOL_TYPE` (1 = pen, 2 = eraser end) or by `BTN_TOOL_PEN` / `BTN_TOOL_RUBBER`. The stylus button (`BTN_STYLUS`) switches to the eraser.
+- The stylus is recognised by `ABS_MT_TOOL_TYPE` (1 = pen, 2 = eraser end, 3 = button held) or by `BTN_TOOL_PEN` / `BTN_TOOL_RUBBER`. As in KOReader, `BTN_STYLUS` (331) means the eraser end and `BTN_STYLUS2` (332) the button, which selects the highlighter.
+- The first 300 key and tool events are logged, to diagnose new styluses.
 - Palm rejection: while a pen is in contact, and for 400 ms afterwards, fingers are ignored. Once a stylus has been used, fingers no longer write on the paper.
 - Coordinates are mapped with FBInk's per-device quirks (axis swap and mirroring) and the current rotation.
 - Page-turn buttons map to "next" and "previous". The power button or the sleep cover saves everything and quits.
@@ -45,6 +46,7 @@ Safety nets:
 
 - The framebuffer is saved with `fbink_dump` at start and restored at exit, followed by one full refresh.
 - A 30-second watchdog (`alarm`) exits if the main loop gets stuck. Exiting releases the input grabs, so the Kobo stays usable.
+- Nickel keeps running behind the app and sometimes draws on the screen (Wi-Fi pop-ups, its status bar). The platform keeps a copy of what it showed and, when no input arrived for 0.4 s, samples the framebuffer every 0.7 s. Whatever differs is repainted with a non-flashing refresh. If the framebuffer doesn't match right after the first refresh, the layout is unknown and the guard turns itself off. We do not pause Nickel: its freeze watchdog (`sickel`) can reboot the Kobo when Nickel stops answering.
 - If the device went to sleep behind our back (detected as a gap between `CLOCK_BOOTTIME` and `CLOCK_MONOTONIC`), the app saves and quits.
 
 ## Files written at runtime
@@ -54,7 +56,7 @@ They live in `data/`, next to the binary:
 | File | Content |
 |------|---------|
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
-| `ink/<course>/<lesson>/<item>.ink` | `MBINK1` binary: pages, then strokes, then points (x, y, pressure). |
+| `ink/<course>/<lesson>/<item>.ink` | `MBINK2` binary: pages, then strokes (kind, width), then points (x, y, pressure). `MBINK1` files still load. |
 | `mathbook.log` | Log, useful to debug on the device. |
 
 Every file is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.
