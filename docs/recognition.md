@@ -21,9 +21,26 @@ The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language
 
 The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists.
 
-RESULTS_PLACEHOLDER
+### Accuracy
+
+Measured on writing the models never saw, against the symbol engine on the same files:
+
+| Test | Symbol engine | Line models |
+|---|---|---|
+| CROHME expressions held out from training (1,742), exactly right | 34% | 48% |
+| of which short ones (8 symbols or fewer) | 52% | 65% |
+| MathWriting test set (1,000 expressions), exactly right | 5% | 34% |
+| French and English phrases with accents (2,000), exactly right | 17% | TEXT_EXACT |
+| the same, characters right | 75% | TEXT_CHARS |
+| the older 300-phrase text test, exactly right | 37% | TEXT_OLD |
+
+The phrases are built from held-out handwritten letters and words of the word lists, so real notes (names, symbols, joined-up writing) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
+
+Joined-up (cursive) writing is not learnt yet: the text model has only seen separate letters.
 
 ## Symbol engine
+
+The fallback engine, compiled into the binary.
 
 1. **Features** (`features.c`). A group of strokes is scaled into a square, keeping its shape. The strokes are resampled at equal distances, and each piece adds to:
    - a 16×16 ink map;
@@ -46,7 +63,7 @@ RESULTS_PLACEHOLDER
 
 The result is LaTeX that `gfx/math.c` typesets. On the page it is stored as a stroke of kind `INK_TEXT` that holds the LaTeX and its box.
 
-## Accuracy
+### Accuracy of the symbol engine
 
 These figures come from CROHME expressions held out from training, written by other people (`tools/recog/eval.c`):
 
@@ -56,20 +73,20 @@ These figures come from CROHME expressions held out from training, written by ot
 
 Write clearly separated symbols, and make exponents visibly smaller and higher, to get the best results.
 
-## Text
+### Text with the symbol engine
 
-The text mode uses the same classifier, limited to digits, letters and `. , ! '` (`src/recog/text.c`). It then:
+Without the text model, the text mode uses the same classifier, limited to digits, letters and `. , ! '` (`src/recog/text.c`). It then:
 
 - splits the symbols into lines (a symbol that sits below the current line and starts back on the left begins a new one),
 - puts a space where the gap between two symbols is wider than about half a letter,
 - picks the case of letters that look the same in both cases (c, o, s, v, w, x, z, k, u) from their height against the small letters of the line, and p/P from whether it goes below the baseline,
 - reads 0, 1 and 5 inside a word as o, l and s.
 
-It works on **print** handwriting, with separate letters. Joined-up (cursive) writing does not work, because its letters share strokes. There are no accents, and no dictionary yet.
+It works on **print** handwriting, with separate letters. Joined-up (cursive) writing does not work, because its letters share strokes. It has no accents and no word list (the line model has both).
 
 Accuracy, measured on 300 short phrases built from held-out CROHME letters (`tools/recog/prepare_text_eval.py`, then `tools/recog/eval_text.c`): 88% of characters right, 43% of phrases exactly right. Most errors are letters that look alike (r/n, a/o, l/P).
 
-## Retraining
+## Retraining the symbol engine
 
 The weights come from [CROHME](https://www.kaggle.com/datasets/rtatman/handwritten-mathematical-expressions), the competition dataset of handwritten maths: online ink with every symbol labelled. It is licensed CC BY-NC-SA 4.0, so the weights are for non-commercial use. The data is not in the repository. To retrain:
 
@@ -91,3 +108,32 @@ cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c src/recog/*.c src/core/util
 ```
 
 `classes.py` lists the symbols. If you change it, or the features, retrain. `classify.c` checks at compile time that the feature size matches the model.
+
+## Retraining the line models
+
+PyTorch (from PyPI) on a CPU is enough: about 3 hours for formulas and 1.5 hours for text on 4 cores. Data is not in the repository.
+
+```sh
+T=tools/seqrec; MW=/path/to/mathwriting-2024; D=/path/to/crohme
+# formulas: MathWriting (storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz)
+for s in train synthetic valid test; do python3 $T/convert_mathwriting.py $MW $s /tmp/$s.npz; done
+python3 $T/train_ctc.py --data /tmp/train.npz,/tmp/synthetic.npz --valid /tmp/valid.npz --out /tmp/math1 --epochs 3
+python3 $T/convert_crohme.py /tmp/crohme.npz $D/TrainINKML_2013 $D/MatricesTrain2014
+python3 $T/train_ctc.py --init /tmp/math1/model.pt --data /tmp/crohme.npz,/tmp/crohme.npz,/tmp/crohme.npz,/tmp/train.npz \
+    --valid /tmp/valid.npz --out /tmp/math2 --epochs 0.25 --lr 3e-4
+python3 $T/export_seq.py /tmp/math2 models/math.seq        # also writes models/math.seq.golden
+# text: glyphs, then synthetic lines (LEX holds fr.txt and en.txt, one word per line)
+python3 $T/glyphs.py /tmp/glyphs.pkl $D $MW
+python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_train.npz 300000 1 train
+python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_valid.npz 2000 8 train
+python3 $T/train_ctc.py --chars --data /tmp/text_train.npz --valid /tmp/text_valid.npz --out /tmp/text1 --epochs 3
+python3 $T/export_seq.py /tmp/text1 models/text.seq
+# measure with the C code of the device
+cc -O2 -D_GNU_SOURCE -o /tmp/eval_seq $T/eval_seq.c src/recog/seq.c src/core/*.c -lm
+python3 $T/mw_eval.py $MW /tmp/mw_test.bin 1000
+/tmp/eval_seq math models/math.seq /tmp/mw_test.bin | python3 tools/recog/score.py 20
+python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_eval.npz 2000 9 eval /tmp/text_eval.bin
+/tmp/eval_seq text models/text.seq /tmp/text_eval.bin models/lexicon-fr.txt models/lexicon-en.txt
+```
+
+If you change the preprocessing, change `tools/seqrec/ink.py` and `seq_features` together: `make test` compares them through the `.golden` files.

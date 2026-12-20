@@ -155,6 +155,7 @@ def main():
     ap.add_argument('--init', help='start from this model.pt (fine-tuning; keeps its vocabulary)')
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
+    torch.set_flush_denormal(True)  # tiny LSTM gradients otherwise slow the CPU down many times
     os.makedirs(a.out, exist_ok=True)
     vocab = None
     if a.init:

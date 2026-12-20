@@ -90,20 +90,6 @@ static float *run(const SeqModel *m, const RStroke *s, int ns, int *t)
 	return lp;
 }
 
-char *recog_expression(const RStroke *s, int ns)
-{
-	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
-	int    t;
-	float *lp  = run(g_math, s, ns, &t);
-	char  *tex = lp ? seq_decode_latex(g_math, lp, t) : xstrdup("");
-	free(lp);
-	if (!tex[0]) {
-		free(tex);
-		return recog_expression_symbols(s, ns);
-	}
-	return tex;
-}
-
 typedef struct {
 	float x0, y0, x1, y1;
 } Box;
@@ -116,6 +102,50 @@ static Box stroke_box(const RStroke *s)
 		b.y0 = fminf(b.y0, s->pts[k].y), b.y1 = fmaxf(b.y1, s->pts[k].y);
 	}
 	return b;
+}
+
+/* The model reads strokes in writing order, which for formulas is mostly
+ * left to right. Strokes added afterwards entirely to the left of what was
+ * already written ("x =" put in front of an expression) are moved first. */
+static RStroke *reading_order(const RStroke *s, int ns)
+{
+	RStroke *o = xcalloc((size_t) ns, sizeof(RStroke));
+	int      n = 0;
+	float    left = INFINITY;
+	for (int i = 0; i < ns;) {
+		Box b = stroke_box(&s[i]);
+		if (n == 0 || s[i].n == 0 || !(b.x1 < left)) {
+			o[n++] = s[i];
+			if (s[i].n) left = fminf(left, b.x0);
+			i++;
+			continue;
+		}
+		int j = i;
+		while (j < ns && (s[j].n == 0 || stroke_box(&s[j]).x1 < left)) j++;
+		memmove(o + (j - i), o, sizeof(RStroke) * (size_t) n);
+		memcpy(o, s + i, sizeof(RStroke) * (size_t) (j - i));
+		n += j - i;
+		for (int k = i; k < j; k++)
+			if (s[k].n) left = fminf(left, stroke_box(&s[k]).x0);
+		i = j;
+	}
+	return o;
+}
+
+char *recog_expression(const RStroke *s, int ns)
+{
+	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
+	int      t;
+	RStroke *ord = reading_order(s, ns);
+	float   *lp  = run(g_math, ord, ns, &t);
+	free(ord);
+	char  *tex = lp ? seq_decode_latex(g_math, lp, t) : xstrdup("");
+	free(lp);
+	if (!tex[0]) {
+		free(tex);
+		return recog_expression_symbols(s, ns);
+	}
+	return tex;
 }
 
 int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
