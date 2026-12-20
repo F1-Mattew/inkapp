@@ -19,9 +19,11 @@
  *     draws its sleep screen over the whole display, the guard leaves it
  *     there and the app saves everything (EV_SUSPEND). Auto-sleep is also
  *     predicted from Nickel's own setting, so the guard is already off when
- *     Nickel draws its sleep screen (see auto_sleep_due). When the device wakes
- *     (the boot-time clock jumps), or when the screen is touched, the app
- *     takes the screen back exactly where it was (EV_RESUME).
+ *     Nickel draws its sleep screen (see auto_sleep_due). While asleep the
+ *     device wakes up briefly every minute or so with the screen off: that
+ *     is not a reason to come back. The app comes back (EV_RESUME, same
+ *     card) when Nickel replaces its sleep screen (a real wake), or when the
+ *     screen is touched (see watch_away).
  */
 #include "../platform.h"
 
@@ -104,6 +106,14 @@ static uint32_t  g_last_input_ms, g_last_guard_ms, g_guard_pause_until;
 static int       g_guard_streak;
 /* Nickel has the screen (its sleep screen): no guarding until we come back */
 static bool      g_away;
+/* While away: 1 = waiting for Nickel's sleep screen, 2 = it is up (snapshot
+ * soon), 3 = snapshot taken: we come back when the screen moves away from it
+ * (Nickel redraws on a real wake; it does not on the short "dark" wake-ups it
+ * makes while asleep). */
+static int       g_away_state;
+static uint32_t  g_away_check_ms;
+static uint8_t  *g_away_snap;
+static void      step_aside(int state);
 static bool      g_swallow;          /* drop the touch that brought us back */
 static uint32_t  g_wake_grace_until; /* just woke up: repaint whatever Nickel draws */
 
@@ -426,8 +436,7 @@ static bool auto_sleep_due(void)
 static void going_to_sleep(void)
 {
 	LOG_INFO("power button / sleep cover: stepping aside");
-	g_away = true;
-	push((Event) { .type = EV_SUSPEND });
+	if (!g_away) step_aside(1);
 }
 
 static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
@@ -617,6 +626,85 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 	blit(c->px, c->tint, c->w, r, mode);
 }
 
+/* Green channel of the framebuffer on the guard's sample grid. */
+enum { SAMPLE_SY = 4, SAMPLE_SX = 8 };
+static int fb_samples(void) { return ((g_h + SAMPLE_SY - 1) / SAMPLE_SY) * ((g_w + SAMPLE_SX - 1) / SAMPLE_SX); }
+static void fb_sample(uint8_t *dst)
+{
+	int k = 0;
+	for (int y = 0; y < g_h; y += SAMPLE_SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * g_state.scanline_stride;
+		for (int x = 0; x < g_w; x += SAMPLE_SX) dst[k++] = row[(size_t) x * 4 + 1];
+	}
+}
+/* Share of samples (in %) that differ from ref (ref NULL: from what we showed). */
+static int fb_changed_pct(const uint8_t *ref)
+{
+	int bad = 0, total = 0, k = 0;
+	for (int y = 0; y < g_h; y += SAMPLE_SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * g_state.scanline_stride;
+		const uint8_t *exp = g_shadow + (size_t) y * g_w;
+		const uint8_t *et  = g_shadow_tint + (size_t) y * g_w;
+		for (int x = 0; x < g_w; x += SAMPLE_SX, k++) {
+			int v    = row[(size_t) x * 4 + 1];
+			int want = ref ? ref[k] : et[x] ? tint_rgb(et[x], exp[x]).g : exp[x];
+			total++;
+			bad += abs(v - want) > 40;
+		}
+	}
+	return total ? bad * 100 / total : 0;
+}
+
+/* Nickel takes the screen for its sleep screen: stop guarding and save. */
+static void step_aside(int state)
+{
+	g_away          = true;
+	g_away_state    = state;
+	g_away_check_ms = time_ms() + (state == 2 ? 2000 : 0); /* let the sleep screen finish drawing */
+	push((Event) { .type = EV_SUSPEND });
+}
+
+/* Come back: the app redraws everything (EV_RESUME). */
+static void take_back(Event *ev, uint32_t grace_ms)
+{
+	g_away              = false;
+	g_away_state        = 0;
+	g_guard_streak      = 0;
+	g_guard_pause_until = 0;
+	g_wake_grace_until  = time_ms() + grace_ms;
+	*ev                 = (Event) { .type = EV_RESUME };
+}
+
+/* While away, once a second: has Nickel shown its sleep screen, and has it
+ * left it again (a real wake)? */
+static bool watch_away(Event *ev)
+{
+	if (!g_away || !g_shadow || (int32_t) (time_ms() - g_away_check_ms) < 0) return false;
+	g_away_check_ms = time_ms() + 1000;
+	if (g_away_state == 1) {
+		int pct = fb_changed_pct(NULL);
+		if (pct >= 20) {
+			LOG_INFO("Nickel's sleep screen is up (%d%% of the screen changed)", pct);
+			g_away_state    = 2;
+			g_away_check_ms = time_ms() + 2000;
+		}
+	} else if (g_away_state == 2) {
+		if (!g_away_snap) g_away_snap = malloc((size_t) fb_samples());
+		if (g_away_snap) {
+			fb_sample(g_away_snap);
+			g_away_state = 3;
+		}
+	} else if (g_away_state == 3) {
+		int pct = fb_changed_pct(g_away_snap);
+		if (pct >= 20) {
+			LOG_INFO("Nickel left its sleep screen (%d%% changed): awake, taking the screen back", pct);
+			take_back(ev, 6000); /* Nickel redraws after waking: keep repairing */
+			return true;
+		}
+	}
+	return false;
+}
+
 /* Compare a sample of the framebuffer with what we showed, and put back
  * whatever someone else (Nickel) painted over. */
 static void guard_screen(void)
@@ -664,8 +752,7 @@ static void guard_screen(void)
 	bool whole = maxx - minx > g_w * 8 / 10 && maxy - miny > g_h * 8 / 10;
 	if ((bad * 5 > total || (whole && bad * 8 > total)) && (int32_t) (time_ms() - g_wake_grace_until) >= 0) {
 		LOG_INFO("screen guard: Nickel drew over %d%% of the screen (sleep screen): stepping aside", bad * 100 / total);
-		g_away = true;
-		push((Event) { .type = EV_SUSPEND });
+		step_aside(2);
 		return;
 	}
 	Rect r = rect_intersect(rect_make(minx - SX, miny - SY, maxx - minx + 2 * SX + 1, maxy - miny + 2 * SY + 1),
@@ -693,9 +780,8 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			bool up   = ev->type == EV_TOUCH_UP || ev->type == EV_PEN_UP;
 			if (g_away && down) { /* a touch while Nickel's screen is up: come back */
 				LOG_INFO("touched while away: taking the screen back");
-				g_away              = false;
+				take_back(ev, 3000);
 				g_swallow           = true;
-				g_wake_grace_until  = time_ms() + 3000;
 				g_last_poke_ms      = 0;
 				keep_nickel_awake(); /* this touch is activity too */
 				*ev                 = (Event) { .type = EV_RESUME };
@@ -707,32 +793,24 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			}
 			return true;
 		}
-		/* The device was suspended. Nickel also suspends the CPU for a few
-		 * seconds at a time while nothing happens ("light suspend"): the
-		 * screen is untouched then, so only take it back after a real sleep
-		 * (Nickel's sleep screen went up). */
+		/* The device was suspended. Nickel suspends the CPU for a few seconds
+		 * at a time while nothing happens ("light suspend"), and while asleep
+		 * it wakes up now and then without turning the screen on ("dark"
+		 * wake-ups, about every 80 s). Neither is a reason to take the screen:
+		 * a real wake is seen on the screen (watch_away) or by a touch. */
 		long long off = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
-		if (off - g_sleep_offset_ms > 3000 && !g_away) {
-			LOG_INFO("light suspend of %lld s", (off - g_sleep_offset_ms) / 1000);
+		if (off - g_sleep_offset_ms > 3000) {
+			LOG_INFO("%s of %lld s", g_away ? "suspended" : "light suspend", (off - g_sleep_offset_ms) / 1000);
 			g_sleep_offset_ms = off;
-		} else if (off - g_sleep_offset_ms > 3000) {
-			LOG_INFO("woke up after %lld s asleep: taking the screen back", (off - g_sleep_offset_ms) / 1000);
-			g_sleep_offset_ms   = off;
-			g_away              = false;
-			g_guard_streak      = 0;
-			g_guard_pause_until = 0;
-			g_wake_grace_until  = time_ms() + 6000; /* Nickel redraws after waking: keep repairing */
-			*ev                 = (Event) { .type = EV_RESUME };
-			return true;
 		}
+		if (watch_away(ev)) return true;
 		alarm(30); /* we are alive */
 
 		if (auto_sleep_due()) {
 			LOG_INFO("no input for %lld s: Nickel is about to auto-sleep, stepping aside",
 			         (clock_ms(CLOCK_BOOTTIME) - g_nickel_used_ms) / 1000);
-			g_away = true;
-			*ev    = (Event) { .type = EV_SUSPEND };
-			return true;
+			step_aside(1);
+			continue;
 		}
 
 		uint32_t now = time_ms();
@@ -792,6 +870,8 @@ void platform_shutdown(void)
 	g_tmp = NULL;
 	free(g_shadow);
 	free(g_shadow_tint);
+	free(g_away_snap);
+	g_away_snap = NULL;
 	g_shadow = g_shadow_tint = NULL;
 	g_guard  = false;
 }
