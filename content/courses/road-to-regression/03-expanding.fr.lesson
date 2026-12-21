@@ -2,6 +2,8 @@ id: expanding
 title: Développer
 summary: (a + b)² et compagnie
 minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/expanding
 
 == read
 title: Distribuer

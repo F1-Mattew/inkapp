@@ -1,0 +1,74 @@
+id: powers-ex1
+title: Exercises 1: powers and roots
+summary: Direct application of each rule
+minutes: 10
+
+== number e1
+q: Compute $3^4$.
+answer: 81
+why: $3 \times 3 \times 3 \times 3 = 81$.
+
+== number e2
+q: Compute $(-1)^7$.
+answer: -1
+why: Odd power of $-1$: the result is $-1$.
+
+== number e3
+q: Compute $-2^4$.
+answer: -16
+hint: The power applies only to the $2$.
+why: $-2^4 = -(2^4) = -16$.
+
+== number e4
+q: Compute $(-2)^4$.
+answer: 16
+why: Even power of a negative number: $(-2)^4 = 16$.
+
+== number e5
+q: Compute $5^0 + 5^1$.
+answer: 6
+why: $5^0 = 1$ and $5^1 = 5$.
+
+== choice e6
+q: Simplify $x^3 \times x^4$.
+- [x] $x^7$
+- [ ] $x^{12}$
+- [ ] $2x^7$
+- [ ] $x^{34}$
+why: Multiplying powers of the same number adds the exponents: $3 + 4 = 7$.
+
+== choice e7
+q: Simplify $(x^2)^3$.
+- [ ] $x^5$
+- [x] $x^6$
+- [ ] $x^8$
+- [ ] $3x^2$
+why: A power of a power multiplies the exponents: $2 \times 3 = 6$.
+
+== choice e8
+q: Simplify $(3a)^2$.
+- [ ] $3a^2$
+- [ ] $6a^2$
+- [x] $9a^2$
+- [ ] $9a$
+why: $(3a)^2 = 3^2 \times a^2 = 9a^2$. The square applies to the $3$ too.
+
+== number e9
+q: Compute $\sqrt{64}$.
+answer: 8
+why: $8^2 = 64$ and $8 \ge 0$.
+
+== number e10
+q: Compute $\sqrt{0.25}$.
+answer: 0.5
+why: $0.5^2 = 0.25$.
+
+== number e11
+q: Compute $3^2 + 4^2$.
+answer: 25
+why: $9 + 16 = 25$.
+
+== number e12
+q: Compute $(3 + 4)^2$.
+answer: 49
+why: $7^2 = 49$. Not the same as $3^2 + 4^2 = 25$: the square of a sum is not the sum of the squares.

@@ -1,0 +1,71 @@
+id: derivative-number-ex1
+title: Exercises 1: derivative and tangent
+summary: Direct application: rates of change, reading slopes
+minutes: 12
+
+== number e1
+q: $f(x) = x^2$. Compute the rate of change of $f$ between $1$ and $3$.
+answer: 4
+why: $\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$.
+
+== number e2
+q: $f(x) = 3x + 1$. Compute the rate of change between $0$ and $5$.
+answer: 3
+why: $\frac{16 - 1}{5} = 3$. For a straight line, it is always the slope.
+
+== write e3
+q: $f(x) = x^2$. Simplify $\frac{f(2 + h) - f(2)}{h}$ and deduce $f'(2)$.
+solution:
+- $f(2 + h) = 4 + 4h + h^2$.
+- $\frac{4 + 4h + h^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h$.
+- When $h$ tends to $0$: $f'(2) = 4$.
+
+== number e4
+q: $f(x) = 5x - 2$. What is $f'(a)$, for any $a$?
+answer: 5
+why: The tangent to a line is the line itself: its slope is $5$ everywhere.
+
+== number e5
+title: Reading a graph
+q: The curve of $f(x) = x^2 - 4x + 5$ and its tangent at $x = 1$ are drawn. Read $f'(1)$.
+figure:
+  height 340
+  axes -1 5 0 8
+  xlabel x
+  ylabel y
+  curve x^2 - 4x + 5
+  tangent x^2 - 4x + 5 at 1
+answer: -2
+hint: The tangent goes through $(1, 2)$ and $(0, 4)$.
+why: The tangent goes down by $2$ when $x$ increases by $1$: $f'(1) = -2$.
+
+== number e6
+q: Same curve. At its lowest point, $x = 2$. What is $f'(2)$?
+answer: 0
+why: At the lowest point the tangent is horizontal.
+
+== number e7
+q: $f(1) = 4$ and $f'(1) = 3$. The tangent at $1$ is $y = 3(x - 1) + 4$. What is its intercept?
+answer: 1
+why: $y = 3x - 3 + 4 = 3x + 1$.
+
+== choice e8
+q: $f'(a) = 0$ means that at $a$...
+- [ ] the curve crosses the $x$-axis
+- [x] the tangent is horizontal
+- [ ] $f(a) = 0$
+- [ ] the curve stops
+why: $f'(a)$ is the slope of the tangent: zero slope means horizontal.
+
+== number e9
+q: For $f(x) = x^2$ we found $f'(3) = 6$ and $f'(2) = 4$. In general $f'(a) = 2a$. What is $f'(5)$?
+answer: 10
+why: $2 \times 5 = 10$.
+
+== choice e10
+q: $f'(a) > 0$. Near $a$, the curve...
+- [x] goes up
+- [ ] goes down
+- [ ] is flat
+- [ ] is above the $x$-axis
+why: A positive slope means the curve goes up from left to right.

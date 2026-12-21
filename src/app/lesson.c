@@ -386,6 +386,40 @@ static void record_outcome(App *a, bool success)
 	lesson_save(a); /* every answer is on disk right away */
 }
 
+/* The full course on the current card's topic ("see:" in the lesson file), if it exists. */
+static const char *cur_see(App *a)
+{
+	Run        *r = &a->run;
+	SeqEntry   *e = &r->seq[r->pos];
+	const char *ref = item_see(e->lesson, &e->lesson->items[e->item]);
+	int         ci, li;
+	if (!ref || !library_find(&a->lib, ref, &ci, &li)) return NULL;
+	if (&a->lib.courses[ci] == e->course && &a->lib.courses[ci].lessons[li] == e->lesson) return NULL;
+	return ref;
+}
+
+/* Leave this lesson (its place is kept) for the full course, which offers a way back. */
+static void open_full_course(App *a)
+{
+	Run        *r   = &a->run;
+	const char *ref = cur_see(a);
+	int         ci, li;
+	if (!ref || !library_find(&a->lib, ref, &ci, &li)) return;
+	a->has_back = false;
+	if (!r->review && r->course)
+		for (int i = 0; i < a->lib.ncourses; i++)
+			if (&a->lib.courses[i] == r->course) {
+				a->has_back    = true;
+				a->back_course = i;
+				a->back_lesson = r->lesson_index;
+			}
+	LOG_INFO("full course %s opened from card %d", ref, r->pos + 1);
+	lesson_leave(a);
+	a->course = ci;
+	app_go(a, SCR_COURSE);
+	a->list_page = -1 - li;
+}
+
 static void set_feedback(App *a, const char *msg)
 {
 	free(a->run.feedback);
@@ -535,6 +569,7 @@ void lesson_tap(App *a, int id)
 		r->ink->dirty  = true;
 		r->layer_valid = false;
 		return;
+	case ID_SEE_COURSE: open_full_course(a); return;
 	case ID_TRANSLATE:
 		r->translated = !r->translated;
 		LOG_INFO("card shown in %s", LANG_CODES[shown_lang(a)]);
@@ -737,6 +772,12 @@ static int panel_content_in(App *a, Rect area)
 	}
 	if (r->feedback) {
 		draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) f.x, f.y + dp(ui, 44), feedback_in(r->feedback, shown_lang(a)), GRAY_BLACK);
+		if (r->done && !r->correct && it->kind != ITEM_WRITE && cur_see(a)) {
+			/* missed: offer the full course, on the same line so that nothing moves down */
+			int bh = dp(ui, 68);
+			int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), S.too_hard) + dp(ui, 60);
+			ui_button(ui, ID_SEE_COURSE, rect_make(f.x + f.w - bw, f.y, bw, bh), S.too_hard, BTN_SECONDARY);
+		}
 		f.y += dp(ui, 70);
 	}
 	if (r->done && item_is_exercise(it)) {
@@ -766,6 +807,11 @@ static int panel_content_in(App *a, Rect area)
 			int bw = (f.w - dp(ui, 30)) / 2, bh = dp(ui, 110);
 			ui_button(ui, ID_NOT_YET, rect_make(f.x, f.y, bw, bh), S.not_yet, BTN_SECONDARY);
 			ui_button(ui, ID_GOT_IT, rect_make(f.x + bw + dp(ui, 30), f.y, bw, bh), S.got_it, BTN_PRIMARY);
+			f.y += bh + gap;
+		} else if (r->done && !r->correct && cur_see(a)) {
+			/* in place of the "did you get it" buttons, so the paper below is never covered */
+			int bh = dp(ui, 110);
+			ui_button(ui, ID_SEE_COURSE, rect_make(f.x, f.y, f.w, bh), S.too_hard, BTN_SECONDARY);
 			f.y += bh + gap;
 		}
 	}
@@ -911,6 +957,14 @@ void lesson_render(App *a)
 		canvas_fill_rect(c, rect_make(tb.x - dp(ui, 20), 0, tb.w + dp(ui, 20), top_h - dp(ui, 12)), GRAY_WHITE);
 		ui_button(ui, ID_TRANSLATE, tb, STRINGS[r->translated ? a->lang : lang_other(a->lang)].translate_to,
 		          r->translated ? BTN_PRIMARY : BTN_SECONDARY);
+	}
+	if (cur_see(a)) {
+		/* the full course on this topic (left of the translate button) */
+		int  bw = dp(ui, 190), bh = dp(ui, 80);
+		int  right = W - (foldable ? top_h : dp(ui, 20)) - (can_translate(a) ? dp(ui, 130) + dp(ui, 10) : 0);
+		Rect cb    = rect_make(right - bw - dp(ui, 10), (top_h - dp(ui, 12) - bh) / 2, bw, bh);
+		canvas_fill_rect(c, rect_make(cb.x - dp(ui, 20), 0, cb.w + dp(ui, 20), top_h - dp(ui, 12)), GRAY_WHITE);
+		ui_button(ui, ID_SEE_COURSE, cb, S.full_course, BTN_QUIET);
 	}
 
 	/* panel: measure, then draw on white */

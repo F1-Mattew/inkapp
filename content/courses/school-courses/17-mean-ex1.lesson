@@ -1,0 +1,61 @@
+id: mean-ex1
+title: Exercises 1: the mean
+summary: Direct application: means and weighted means
+minutes: 10
+
+== number e1
+q: Compute the mean of $4, 7, 10$.
+answer: 7
+why: $\frac{21}{3} = 7$.
+
+== number e2
+q: Compute the mean of $2, 3, 3, 5, 7, 10$.
+answer: 5
+why: $\frac{30}{6} = 5$.
+
+== number e3
+q: Compute the mean of $-2, 4, 1, -3$.
+answer: 0
+why: $\frac{0}{4} = 0$.
+
+== number e4
+title: Frequencies
+q: The value $1$ appears $5$ times, $2$ appears $3$ times and $3$ appears $2$ times. Compute the mean.
+answer: 1.7
+why: $\frac{5 \times 1 + 3 \times 2 + 2 \times 3}{10} = \frac{17}{10} = 1.7$.
+
+== number e5
+title: Weights
+q: A grade of $12$ with weight $2$ and a grade of $15$ with weight $3$. What is the weighted mean?
+answer: 13.8
+why: $\frac{24 + 45}{5} = \frac{69}{5} = 13.8$.
+
+== number e6
+title: Frequencies
+q: Number of children per family: $0$ (4 families), $1$ (6), $2$ (8), $3$ (2). Compute the mean.
+answer: 1.4
+why: $\frac{0 + 6 + 16 + 6}{20} = \frac{28}{20} = 1.4$.
+
+== number e7
+q: The mean of $3, 5, 6, 8, 8$ is $6$. What is the mean of $30, 50, 60, 80, 80$?
+answer: 60
+why: Every value is multiplied by $10$, so the mean is too.
+
+== choice e8
+q: We add $2$ to every value of a list. The mean...
+- [ ] does not change
+- [x] increases by $2$
+- [ ] is multiplied by $2$
+- [ ] increases by $2n$
+why: The total increases by $2n$, and dividing by $n$ gives $+2$.
+
+== number e9
+title: Deviations
+q: The values $2, 4, 9$ have mean $5$. What is the deviation of $9$ from the mean?
+answer: 4
+why: $9 - 5 = 4$.
+
+== number e10
+q: Same values. What is the sum of the three deviations from the mean?
+answer: 0
+why: $-3 - 1 + 4 = 0$, as always.

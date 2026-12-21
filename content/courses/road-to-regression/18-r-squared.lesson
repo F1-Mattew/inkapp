@@ -2,6 +2,8 @@ id: r-squared
 title: How good is the line? R²
 summary: Splitting the variation: SST = SSR + SSE
 minutes: 10
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: Three sums of squares

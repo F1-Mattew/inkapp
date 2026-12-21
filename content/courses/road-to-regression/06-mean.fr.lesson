@@ -2,6 +2,8 @@ id: mean
 title: La moyenne et les écarts
 summary: x̄, et pourquoi les écarts s'annulent toujours
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/mean
 
 == read
 title: La moyenne
@@ -37,6 +39,7 @@ $$\sum_{i=1}^{n} (x_i - \bar{x}) = 0$$
 La moyenne est le point d'équilibre : ce qui dépasse au-dessus compense exactement ce qui dépasse en dessous.
 
 == write
+see: school-courses/sigma
 q: Démontre que $\sum (x_i - \bar{x}) = 0$ avec les règles du signe $\Sigma$.
 hint: Sépare la somme, et souviens-toi que $\bar{x}$ est une constante.
 hint: $\sum_{i=1}^{n} \bar{x} = n \bar{x}$, et $\sum x_i = n \bar{x}$ par définition de la moyenne.

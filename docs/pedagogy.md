@@ -16,6 +16,15 @@ The app reuses mechanics from popular maths and language apps that are backed by
 | Streak | Duolingo | Shown quietly on the home screen. It counts consecutive days with practice. |
 | A running story | Brilliant | Concepts are anchored in one concrete situation (here, a shop tracking advertising and sales). |
 
+## Two kinds of courses
+
+- **The fast path** (*From Zero to Linear Regression*): one running story, each lesson moves one step closer to the goal. It is quick, but one exercise can mix several skills.
+- **The full courses** (*Full courses: lessons and exercises*): one chapter per topic of the fast path, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and two sets of exercises: set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
+
+Every lesson of the fast path names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is the fall-back that keeps the fast path short without leaving anyone stuck.
+
+The exercises are our own. Yvan Monka's site [maths-et-tiques.fr](https://maths-et-tiques.fr/) inspired the format and is linked from the end of each lesson; its content is under "all rights reserved" and is not copied here.
+
 ## Why paper matters
 
 On a phone, maths apps limit you to taps. On a Kobo with a stylus you can do the real work: expanding, differentiating, filling in a table. So the question stays visible above a large writing area, and the work is saved for each exercise. Reviews start on a blank page, because seeing your old work would spoil the point of recalling it.

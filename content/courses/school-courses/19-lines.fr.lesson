@@ -1,0 +1,69 @@
+id: lines
+title: Cours : fonctions affines et droites
+summary: f(x) = ax + b, pente, ordonnée à l'origine, droite par deux points
+minutes: 14
+
+== read
+title: Définition
+Une **fonction affine** est une fonction de la forme $f(x) = ax + b$. Sa représentation graphique est une droite d'équation $y = ax + b$ :
+- $a$ est le **coefficient directeur** (la pente) : quand $x$ augmente de $1$, $y$ varie de $a$ ;
+- $b$ est l'**ordonnée à l'origine** : la valeur de $y$ quand $x = 0$.
+
+Dans le cours de régression, la même droite s'écrit $y = b_0 + b_1 x$ : $b_1$ est la pente et $b_0$ l'ordonnée à l'origine.
+
+== number
+q: $f(x) = 3x - 2$. Calcule $f(4)$.
+answer: 10
+why: $3 \times 4 - 2 = 10$.
+
+== read
+title: Lire un graphique
+figure:
+  axes -1 5 -1 5
+  xlabel x
+  ylabel y
+  line 1 0.5
+  point 0 1
+  point 2 2
+  point 4 3
+La droite $y = 0.5x + 1$ coupe l'axe des ordonnées en $1$, et monte de $0.5$ chaque fois que $x$ augmente de $1$. Si $a > 0$ la droite monte, si $a < 0$ elle descend, si $a = 0$ elle est horizontale.
+
+== choice
+q: La droite $y = 7 - 2x$...
+- [ ] monte, avec ordonnée à l'origine $-2$
+- [x] descend, avec ordonnée à l'origine $7$
+- [ ] descend, avec ordonnée à l'origine $-2$
+- [ ] monte, avec ordonnée à l'origine $7$
+why: La pente vaut $-2 < 0$ et l'ordonnée à l'origine vaut $7$.
+
+== read
+title: La pente à partir de deux points
+Pour deux points $A(x_A, y_A)$ et $B(x_B, y_B)$ avec $x_A \ne x_B$ :
+$$a = \frac{y_B - y_A}{x_B - x_A}$$
+On trouve ensuite $b$ en écrivant que $A$ est sur la droite : $b = y_A - a x_A$.
+
+== steps
+title: Méthode : la droite passant par $A(1, 2)$ et $B(3, 8)$
+- Pente : $a = \frac{8 - 2}{3 - 1} = \frac{6}{2} = 3$.
+- $A$ est sur la droite : $2 = 3 \times 1 + b$, donc $b = -1$.
+- Équation : $y = 3x - 1$.
+- Vérification avec $B$ : $3 \times 3 - 1 = 8$.
+
+== read
+title: Points d'une droite, droites parallèles
+- Un point $(x_0, y_0)$ est sur la droite quand $y_0 = a x_0 + b$.
+- Deux droites sont parallèles quand elles ont la même pente.
+
+== choice
+q: Quel point est sur la droite $y = 2x - 3$ ?
+- [ ] $(0, 3)$
+- [ ] $(1, 1)$
+- [x] $(4, 5)$
+- [ ] $(2, 2)$
+why: $2 \times 4 - 3 = 5$. Pour les autres : $-3 \ne 3$, $-1 \ne 1$, $1 \ne 2$.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne la lecture et le calcul. La série 2 cherche des équations, des intersections, et interprète une droite de régression.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Fonctions, suites › Fonctions* (fonctions affines) et *› Vecteurs, repérage › Repérage* (équations de droites).

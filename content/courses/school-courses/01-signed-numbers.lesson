@@ -1,0 +1,69 @@
+id: signed-numbers
+title: Lesson: signed numbers and order of operations
+summary: Adding, multiplying and the order of operations
+minutes: 10
+
+== read
+title: Adding signed numbers
+- **Same signs:** add the distances to zero and keep the sign. $(-3) + (-5) = -8$.
+- **Different signs:** subtract the distances and keep the sign of the number farther from zero. $(-7) + 3 = -4$.
+
+To **subtract**, add the opposite: $a - b = a + (-b)$. So $4 - (-6) = 4 + 6 = 10$.
+
+== choice
+q: What is $(-9) + 4$?
+- [ ] $-13$
+- [x] $-5$
+- [ ] $5$
+- [ ] $13$
+why: Different signs: $9 - 4 = 5$, and $-9$ is farther from zero, so the result is $-5$.
+
+== read
+title: Multiplying and dividing
+**Rule.** Same signs give a positive result, different signs give a negative result. The same rule holds for division.
+
+With several factors, count the negative ones: an **even** number gives $+$, an **odd** number gives $-$.
+
+== number
+q: Compute $(-2) \times (-3) \times (-5)$.
+answer: -30
+hint: Three negative factors: odd, so the result is negative.
+why: $2 \times 3 \times 5 = 30$, and three minus signs give a negative result: $-30$.
+
+== read
+title: Order of operations
+- Parentheses first, from the innermost.
+- Then powers.
+- Then $\times$ and $\div$, from left to right.
+- Finally $+$ and $-$, from left to right.
+
+== steps
+title: Method: $5 - 3 \times (2 - 6) \div 2$
+- Parentheses: $2 - 6 = -4$.
+- Then $\times$ and $\div$ from left to right: $3 \times (-4) = -12$, then $-12 \div 2 = -6$.
+- Finally: $5 - (-6) = 5 + 6 = 11$.
+
+== number
+q: Compute $8 - 2 \times (3 - 7)$.
+answer: 16
+hint: Start with the parentheses: $3 - 7 = -4$.
+why: $2 \times (-4) = -8$, and $8 - (-8) = 16$.
+
+== read
+title: A minus sign before parentheses
+A minus sign before parentheses changes the sign of **every** term inside:
+$$-(a - b + c) = -a + b - c$$
+
+== choice
+q: Which expression is equal to $7 - (2x - 5)$?
+- [ ] $2 - 2x$
+- [x] $12 - 2x$
+- [ ] $12 + 2x$
+- [ ] $2 + 2x$
+why: $7 - 2x + 5 = 12 - 2x$. The $-5$ becomes $+5$.
+
+== read
+title: Go further
+This chapter has two sets of exercises: set 1 applies each rule directly, set 2 mixes them.
+
+In French, Yvan Monka's site **maths-et-tiques.fr** has lessons, videos and many more exercises on this topic: *Cours par thème › Règles de calcul › Relatifs*.

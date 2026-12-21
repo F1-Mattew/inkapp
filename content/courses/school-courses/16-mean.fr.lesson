@@ -1,0 +1,52 @@
+id: mean
+title: Cours : la moyenne
+summary: Moyenne, moyenne pondérée, écarts à la moyenne
+minutes: 12
+
+== read
+title: Définition
+La **moyenne** de $n$ valeurs $x_1, \dots, x_n$ est leur somme divisée par $n$ :
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
+C'est la valeur qu'aurait chacune si le total était partagé également.
+
+== number
+q: Calcule la moyenne de $12, 15, 9, 14$.
+answer: 12.5
+why: $\frac{50}{4} = 12.5$.
+
+== read
+title: Moyenne pondérée
+Quand la valeur $x_i$ apparaît $n_i$ fois (son **effectif**, ou son coefficient) :
+$$\bar{x} = \frac{\sum n_i x_i}{\sum n_i}$$
+
+== steps
+title: Méthode : notes $8$ (deux fois), $12$ (5 fois), $15$ (3 fois)
+- Somme pondérée : $2 \times 8 + 5 \times 12 + 3 \times 15 = 16 + 60 + 45 = 121$.
+- Total des effectifs : $2 + 5 + 3 = 10$.
+- Moyenne : $\frac{121}{10} = 12.1$.
+
+== read
+title: Propriétés
+- Ajouter $c$ à toutes les valeurs ajoute $c$ à la moyenne.
+- Multiplier toutes les valeurs par $k$ multiplie la moyenne par $k$.
+- Les **écarts** $x_i - \bar{x}$ ont toujours une somme nulle : $\sum (x_i - \bar{x}) = 0$.
+
+== number
+q: La moyenne de $3, 5, 6, 8, 8$ est $6$. Quelle est la moyenne de $13, 15, 16, 18, 18$ ?
+answer: 16
+why: Chaque valeur a augmenté de $10$, donc la moyenne augmente de $10$.
+
+== read
+title: Mesurer les écarts
+Comme les écarts s'annulent, on les élève au carré avant de les additionner : $\sum (x_i - \bar{x})^2$. Cette somme est le point de départ de la variance (chapitre 12) et des moindres carrés (chapitre 14).
+
+== number
+q: Pour $3, 5, 6, 8, 8$ (moyenne $6$), calcule $\sum (x_i - 6)^2$.
+answer: 18
+why: Écarts $-3, -1, 0, 2, 2$ ; carrés $9 + 1 + 0 + 4 + 4 = 18$.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne moyennes et moyennes pondérées. La série 2 propose des problèmes : une valeur manquante, deux groupes réunis, des démonstrations.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques*.

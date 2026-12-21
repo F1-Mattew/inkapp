@@ -1,0 +1,65 @@
+id: variations-ex1
+title: Exercises 1: variations
+summary: Direct application: sign of f′, minimum, maximum
+minutes: 12
+
+== choice e1
+q: $f'(x) = 2x - 4$. Then $f$...
+- [ ] increases, then decreases; maximum at $2$
+- [x] decreases, then increases; minimum at $2$
+- [ ] always increases
+- [ ] decreases, then increases; minimum at $-4$
+why: $2x - 4 < 0$ for $x < 2$ and $> 0$ for $x > 2$.
+
+== number e2
+q: $f(x) = x^2 - 8x + 3$. At which $x$ is the minimum?
+answer: 4
+why: $f'(x) = 2x - 8$, zero at $x = 4$, negative before and positive after.
+
+== number e3
+q: Same function. What is the minimum value?
+answer: -13
+why: $f(4) = 16 - 32 + 3 = -13$.
+
+== number e4
+q: $f(x) = -x^2 + 6x$. What is its maximum value?
+answer: 9
+why: $f'(x) = -2x + 6$, zero at $3$, positive before and negative after. $f(3) = -9 + 18 = 9$.
+
+== choice e5
+q: $f(x) = 5 - 2x$ on all real numbers. $f$ is...
+- [ ] increasing
+- [x] decreasing
+- [ ] decreasing then increasing
+why: $f'(x) = -2 < 0$ everywhere.
+
+== number e6
+q: $f(x) = 2x^2 + 4x + 1$. At which $x$ is the minimum?
+answer: -1
+why: $f'(x) = 4x + 4$, zero at $x = -1$.
+
+== choice e7
+q: $f'(x) = (x - 1)(x - 3)$. Then $f$ has...
+- [ ] a minimum at $1$ and a maximum at $3$
+- [x] a maximum at $1$ and a minimum at $3$
+- [ ] two minima
+- [ ] no extremum
+why: $f' > 0$ before $1$, $< 0$ between $1$ and $3$, $> 0$ after $3$.
+
+== number e8
+q: Which $a$ minimises $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$?
+answer: 5
+why: The mean of $2, 6, 7$, as in the lesson.
+
+== number e9
+q: What is the minimum value $S(5)$?
+answer: 14
+why: $9 + 1 + 4 = 14$.
+
+== choice e10
+q: A function $f$ with $f(x) = (x - 2)^2 + 3$...
+- [x] has minimum value $3$, at $x = 2$
+- [ ] has minimum value $2$, at $x = 3$
+- [ ] has maximum value $3$, at $x = 2$
+- [ ] has no minimum
+why: A square is never negative, so $f(x) \ge 3$, and $f(2) = 3$. With derivatives: $f'(x) = 2(x - 2)$.

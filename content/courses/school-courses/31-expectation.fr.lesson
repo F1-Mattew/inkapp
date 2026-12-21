@@ -1,0 +1,52 @@
+id: expectation
+title: Cours : variables aléatoires et espérance
+summary: Loi de probabilité, E(X), linéarité
+minutes: 14
+
+== read
+title: Variable aléatoire
+Une **variable aléatoire** $X$ associe un nombre à chaque issue d'une expérience aléatoire. Sa **loi de probabilité** est le tableau de ses valeurs $x_i$ avec leurs probabilités $p_i = P(X = x_i)$.
+
+Les probabilités sont entre $0$ et $1$ et leur somme vaut $1$ : $\sum p_i = 1$.
+
+== number
+q: $X$ prend les valeurs $1$, $2$, $3$ avec les probabilités $0.2$, $0.5$ et $p$. Combien vaut $p$ ?
+answer: 0.3
+why: $0.2 + 0.5 + p = 1$, donc $p = 0.3$.
+
+== read
+title: Espérance
+L'**espérance** de $X$ est la moyenne de ses valeurs pondérées par leurs probabilités :
+$$E(X) = \sum p_i x_i = p_1 x_1 + p_2 x_2 + \dots + p_n x_n$$
+C'est la valeur moyenne de $X$ si l'on répète l'expérience un très grand nombre de fois. On l'écrit aussi $E[X]$.
+
+== steps
+title: Méthode : un jeu
+- On perd $2$ euros avec la probabilité $0.5$, on gagne $1$ euro avec la probabilité $0.3$, et on gagne $10$ euros avec la probabilité $0.2$.
+- $E(X) = 0.5 \times (-2) + 0.3 \times 1 + 0.2 \times 10$.
+- $= -1 + 0.3 + 2 = 1.3$.
+- En moyenne on gagne $1.3$ euro par partie. Un jeu est **équitable** quand $E(X) = 0$.
+
+== read
+title: Linéarité
+Pour des nombres $a$ et $b$ et des variables aléatoires $X$ et $Y$ :
+$$E(aX + b) = aE(X) + b \qquad E(X + Y) = E(X) + E(Y)$$
+
+== number
+q: $E(X) = 4$. Calcule $E(3X - 5)$.
+answer: 7
+why: $3 \times 4 - 5 = 7$.
+
+== choice
+q: $E(X) = 5$. Qu'est-ce que cela signifie ?
+- [ ] $X$ vaut toujours $5$
+- [ ] $5$ est la valeur la plus probable de $X$
+- [x] Sur beaucoup de répétitions, la moyenne des valeurs de $X$ se rapproche de $5$
+- [ ] $P(X = 5) = 0.5$
+why: L'espérance est une moyenne à long terme. $X$ peut ne jamais valoir $5$ (un dé a $E = 3.5$).
+
+== read
+title: Pour aller plus loin
+La série 1 calcule des lois et des espérances. La série 2 propose des jeux, l'équité, et l'espérance d'une moyenne.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Probabilités* (variables aléatoires).

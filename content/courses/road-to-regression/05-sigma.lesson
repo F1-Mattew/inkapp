@@ -2,6 +2,8 @@ id: sigma
 title: The sigma sign
 summary: Σ simply means "add them all up"
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/sigma
 
 == read
 title: A story to carry us

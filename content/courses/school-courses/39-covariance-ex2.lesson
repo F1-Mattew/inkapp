@@ -1,0 +1,74 @@
+id: covariance-ex2
+title: Exercises 2: covariance and correlation
+summary: Practice: complete calculations and interpretation
+minutes: 16
+
+== write e1
+q: For $x = 2, 4, 6$ and $y = 1, 5, 6$, compute $\bar{x}$, $\bar{y}$, $S_{xy}$ and $\Cov(x, y)$.
+solution:
+- $\bar{x} = 4$ and $\bar{y} = 4$.
+- Deviations of $x$: $-2, 0, 2$. Deviations of $y$: $-3, 1, 2$.
+- $S_{xy} = 6 + 0 + 4 = 10$.
+- $\Cov(x, y) = \frac{10}{3} \approx 3.33$.
+
+== write e2
+q: Same data. Compute $r$, using $r = \frac{S_{xy}}{\sqrt{S_{xx} S_{yy}}}$ with $S_{xx} = \sum (x_i - \bar{x})^2$ and $S_{yy} = \sum (y_i - \bar{y})^2$.
+solution:
+- $S_{xx} = 4 + 0 + 4 = 8$.
+- $S_{yy} = 9 + 1 + 4 = 14$.
+- $r = \frac{10}{\sqrt{8 \times 14}} = \frac{10}{\sqrt{112}} \approx 0.945$.
+
+== number e3
+q: Give that value of $r$ (two decimals).
+answer: 10/sqrt(112)
+tolerance: 0.01
+why: $\frac{10}{10.58} \approx 0.94$ or $0.95$: a strong increasing trend.
+
+== number e4
+q: For $x = 1, 2, 3$ and $y = 2x + 1$ (so $y = 3, 5, 7$), compute $\Cov(x, y)$ (two decimals).
+answer: 4/3
+tolerance: 0.01
+why: Deviations $-1, 0, 1$ and $-2, 0, 2$: products add up to $4$, and $\frac{4}{3} \approx 1.33$.
+
+== choice e5
+q: Same data, $y = 2x + 1$ exactly. What is $r$?
+- [x] $1$
+- [ ] $2$
+- [ ] $0.5$
+- [ ] $-1$
+why: The points are exactly on an increasing line.
+
+== choice e6
+q: If $y = -3x + 5$ exactly, what is $r$?
+- [ ] $-3$
+- [x] $-1$
+- [ ] $0$
+- [ ] $1$
+why: Exactly on a decreasing line: $r = -1$. The slope's size does not matter.
+
+== choice e7
+q: For $x = -1, 0, 1$ and $y = x^2$, $r = 0$. What is the right conclusion?
+- [ ] $x$ and $y$ have no link
+- [x] There is no straight-line link, but $y$ depends exactly on $x$
+- [ ] The calculation must be wrong
+- [ ] $y$ is constant
+why: $r$ only detects straight-line trends. The points form a curve.
+
+== choice e8
+q: In many towns, the number of doctors and the number of deaths are strongly correlated. What is the best explanation?
+- [ ] Doctors cause deaths
+- [x] Both grow with the size of the town
+- [ ] Deaths attract doctors
+- [ ] It must be a coincidence
+why: A third quantity, the population, drives both. Correlation is not causation.
+
+== number e9
+q: $\Cov(x, y) = 2$. Compute $\Cov(3x, y)$.
+answer: 6
+why: Multiplying $x$ by $3$ multiplies its deviations by $3$, so the covariance too.
+
+== number e10
+title: Variance of a sum
+q: $V(X) = 4$, $V(Y) = 9$ and $\Cov(X, Y) = 1$. Compute $V(X + Y)$.
+answer: 15
+why: $4 + 9 + 2 \times 1 = 15$.

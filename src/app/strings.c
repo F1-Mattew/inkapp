@@ -56,6 +56,9 @@ const Strings STRINGS[LANG_COUNT] = {
 	.to_text         = "Text",
 	.language        = "English",
 	.translate_to    = "EN",
+	.full_course     = "Course",
+	.too_hard        = "Too hard? Full course",
+	.back_to         = "Back to: %s",
 },
 [LANG_FR] = {
 	.app_name       = "Cahier de maths",
@@ -112,6 +115,9 @@ const Strings STRINGS[LANG_COUNT] = {
 	.to_text         = "Texte",
 	.language        = "Français",
 	.translate_to    = "FR",
+	.full_course     = "Cours",
+	.too_hard        = "Trop dur ? Cours complet",
+	.back_to         = "Retour à : %s",
 },
 };
 

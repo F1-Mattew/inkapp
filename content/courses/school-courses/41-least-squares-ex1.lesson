@@ -1,0 +1,62 @@
+id: least-squares-ex1
+title: Exercises 1: least squares
+summary: Direct application: residuals, b₁, b₀, R², predictions
+minutes: 12
+
+== number e1
+q: The line is $\hat{y} = 1 + 2x$. What is the residual of the point $(3, 8)$?
+answer: 1
+why: $\hat{y} = 7$, so $e = 8 - 7 = 1$.
+
+== number e2
+q: Same line. What is the residual of the point $(2, 3)$?
+answer: -2
+why: $\hat{y} = 5$, so $e = 3 - 5 = -2$: the point is below the line.
+
+== number e3
+q: A line has residuals $1, -2, 1$. Compute the sum of the squared residuals.
+answer: 6
+why: $1 + 4 + 1 = 6$.
+
+== number e4
+q: $S_{xy} = 12$ and $S_{xx} = 8$. Compute the slope $b_1$.
+answer: 1.5
+why: $\frac{12}{8} = 1.5$.
+
+== number e5
+q: $\bar{x} = 4$, $\bar{y} = 10$ and $b_1 = 1.5$. Compute $b_0$.
+answer: 4
+why: $10 - 1.5 \times 4 = 4$.
+
+== number e6
+q: With $\hat{y} = 4 + 1.5x$, predict $y$ for $x = 6$.
+answer: 13
+why: $4 + 9 = 13$.
+
+== choice e7
+q: Which point is always on the least-squares line?
+- [ ] The first data point
+- [ ] The origin $(0, 0)$
+- [x] The mean point $(\bar{x}, \bar{y})$
+- [ ] The highest point
+why: $b_0 = \bar{y} - b_1\bar{x}$ means exactly that $\bar{y} = b_0 + b_1\bar{x}$.
+
+== number e8
+q: Data with $\Cov(x, y) = 3.2$ and $V(x) = 2$. Compute $b_1$.
+answer: 1.6
+why: $\frac{3.2}{2} = 1.6$.
+
+== number e9
+q: Same data, $\bar{x} = 3$ and $\bar{y} = 5$. Compute $b_0$.
+answer: 0.2
+why: $5 - 1.6 \times 3 = 5 - 4.8 = 0.2$.
+
+== number e10
+q: $SSE = 2$ and $SST = 10$. Compute $R^2$.
+answer: 0.8
+why: $1 - \frac{2}{10} = 0.8$.
+
+== number e11
+q: A correlation of $r = 0.9$. What is $R^2$?
+answer: 0.81
+why: $R^2 = r^2 = 0.81$.

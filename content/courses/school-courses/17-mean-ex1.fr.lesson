@@ -1,0 +1,61 @@
+id: mean-ex1
+title: Exercices 1 : la moyenne
+summary: Application directe : moyennes et moyennes pondérées
+minutes: 10
+
+== number e1
+q: Calcule la moyenne de $4, 7, 10$.
+answer: 7
+why: $\frac{21}{3} = 7$.
+
+== number e2
+q: Calcule la moyenne de $2, 3, 3, 5, 7, 10$.
+answer: 5
+why: $\frac{30}{6} = 5$.
+
+== number e3
+q: Calcule la moyenne de $-2, 4, 1, -3$.
+answer: 0
+why: $\frac{0}{4} = 0$.
+
+== number e4
+title: Effectifs
+q: La valeur $1$ apparaît $5$ fois, $2$ apparaît $3$ fois et $3$ apparaît $2$ fois. Calcule la moyenne.
+answer: 1.7
+why: $\frac{5 \times 1 + 3 \times 2 + 2 \times 3}{10} = \frac{17}{10} = 1.7$.
+
+== number e5
+title: Coefficients
+q: Une note de $12$ coefficient $2$ et une note de $15$ coefficient $3$. Quelle est la moyenne pondérée ?
+answer: 13.8
+why: $\frac{24 + 45}{5} = \frac{69}{5} = 13.8$.
+
+== number e6
+title: Effectifs
+q: Nombre d'enfants par famille : $0$ (4 familles), $1$ (6), $2$ (8), $3$ (2). Calcule la moyenne.
+answer: 1.4
+why: $\frac{0 + 6 + 16 + 6}{20} = \frac{28}{20} = 1.4$.
+
+== number e7
+q: La moyenne de $3, 5, 6, 8, 8$ est $6$. Quelle est la moyenne de $30, 50, 60, 80, 80$ ?
+answer: 60
+why: Chaque valeur est multipliée par $10$, la moyenne aussi.
+
+== choice e8
+q: On ajoute $2$ à toutes les valeurs d'une liste. La moyenne...
+- [ ] ne change pas
+- [x] augmente de $2$
+- [ ] est multipliée par $2$
+- [ ] augmente de $2n$
+why: Le total augmente de $2n$, et diviser par $n$ donne $+2$.
+
+== number e9
+title: Écarts
+q: Les valeurs $2, 4, 9$ ont pour moyenne $5$. Quel est l'écart de $9$ à la moyenne ?
+answer: 4
+why: $9 - 5 = 4$.
+
+== number e10
+q: Mêmes valeurs. Quelle est la somme des trois écarts à la moyenne ?
+answer: 0
+why: $-3 - 1 + 4 = 0$, comme toujours.

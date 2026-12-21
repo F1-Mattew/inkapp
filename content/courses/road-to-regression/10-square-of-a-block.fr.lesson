@@ -2,6 +2,8 @@ id: square-of-a-block
 title: Le carré d'un bloc
 summary: (u²)′ = 2·u·u′, la règle derrière les moindres carrés
 minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-functions
 
 == read
 title: Règle 4 : le carré d'un bloc

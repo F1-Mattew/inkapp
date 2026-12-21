@@ -1,0 +1,68 @@
+id: powers
+title: Lesson: powers and square roots
+summary: aⁿ, the rules for powers, and √
+minutes: 12
+
+== read
+title: Definition
+For a number $a$ and a whole number $n \ge 1$:
+$$a^n = a \times a \times \dots \times a \quad (n \text{ factors})$$
+By convention $a^1 = a$ and $a^0 = 1$ (for $a \ne 0$). The power $a^2$ is called "$a$ squared".
+
+== number
+q: Compute $2^5$.
+answer: 32
+why: $2 \times 2 \times 2 \times 2 \times 2 = 32$.
+
+== read
+title: Careful with the minus sign
+$(-3)^2 = (-3) \times (-3) = 9$, but $-3^2 = -(3 \times 3) = -9$: the power applies only to what it touches.
+
+An **even** power of a negative number is positive, an **odd** power is negative. In particular, a square is never negative.
+
+== choice
+q: What is $(-2)^3$?
+- [ ] $8$
+- [x] $-8$
+- [ ] $-6$
+- [ ] $6$
+why: $(-2) \times (-2) \times (-2) = 4 \times (-2) = -8$. Odd power of a negative number: negative.
+
+== read
+title: Rules for powers
+For $a, b \ne 0$ and whole numbers $m, n$:
+- $a^m \times a^n = a^{m+n}$
+- $\frac{a^m}{a^n} = a^{m-n}$
+- $(a^m)^n = a^{m \times n}$
+- $(ab)^n = a^n b^n$
+
+== steps
+title: Method: simplify $(2x^3)^2 \times x$
+- $(2x^3)^2 = 2^2 \times (x^3)^2 = 4x^6$.
+- $4x^6 \times x = 4x^{6+1}$.
+- $= 4x^7$.
+
+== read
+title: Square roots
+For $a \ge 0$, $\sqrt{a}$ is the **positive** number whose square is $a$. So $\sqrt{25} = 5$ and $(\sqrt{a})^2 = a$.
+- $\sqrt{ab} = \sqrt{a}\sqrt{b}$ and $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$.
+- But $\sqrt{a + b} \ne \sqrt{a} + \sqrt{b}$ in general.
+
+== number
+q: Compute $\sqrt{49} + \sqrt{9}$.
+answer: 10
+why: $7 + 3 = 10$.
+
+== choice
+q: What is $\sqrt{9 + 16}$?
+- [ ] $7$
+- [x] $5$
+- [ ] $25$
+- [ ] $12.5$
+why: Add first: $\sqrt{25} = 5$. Taking the roots separately would give $3 + 4 = 7$, which is wrong.
+
+== read
+title: Go further
+Set 1 practises each rule, set 2 combines them and adds the squared errors used in regression.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Règles de calcul › Puissances* and *› Racines*.

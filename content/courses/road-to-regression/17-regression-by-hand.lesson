@@ -2,6 +2,8 @@ id: regression-by-hand
 title: Your first regression by hand
 summary: Five shops, one table, one line
 minutes: 12
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: The data
@@ -23,22 +25,26 @@ Make a table with one row per shop and these columns, then add up each column:
 Use the paper below: there is room for the whole table. Add a page with the + button if you need more.
 
 == number
+see: school-courses/mean
 q: Compute $\bar{x}$.
 answer: 3
 why: $(1 + 2 + 3 + 4 + 5) / 5 = 15 / 5 = 3$.
 
 == number
+see: school-courses/mean
 q: Compute $\bar{y}$.
 answer: 6
 why: $(3 + 5 + 6 + 8 + 8) / 5 = 30 / 5 = 6$.
 
 == number
+see: school-courses/covariance
 q: Compute $S_{xx} = \sum (x_i - \bar{x})^2$.
 hint: The deviations of $x$ are $-2, -1, 0, 1, 2$.
 answer: 10
 why: $4 + 1 + 0 + 1 + 4 = 10$.
 
 == number
+see: school-courses/covariance
 q: Compute $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$.
 hint: The deviations of $y$ are $-3, -1, 0, 2, 2$.
 hint: Products: $(-2)(-3) = 6$, $(-1)(-1) = 1$, $0$, $1 \cdot 2 = 2$, $2 \cdot 2 = 4$.

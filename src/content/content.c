@@ -225,6 +225,7 @@ static void item_free(Item *it)
 	for (int i = 0; i < it->nhints; i++) free(it->hints[i]);
 	free(it->hints);
 	free(it->why);
+	free(it->see);
 }
 
 void lesson_free(Lesson *l)
@@ -234,6 +235,7 @@ void lesson_free(Lesson *l)
 	free(l->id);
 	free(l->title);
 	free(l->summary);
+	free(l->see);
 	free(l->path);
 	for (int i = 0; i < LANG_COUNT; i++)
 		if (l->tr[i]) {
@@ -389,7 +391,10 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 				else if (!strcmp(key, "title")) L->title = xstrdup(value);
 				else if (!strcmp(key, "summary")) L->summary = xstrdup(value);
 				else if (!strcmp(key, "minutes")) L->minutes = atoi(value);
-				else known = false;
+				else if (!strcmp(key, "see")) {
+					free(L->see);
+					L->see = xstrdup(value);
+				} else known = false;
 			} else if (!strcmp(key, "q") || !strcmp(key, "text")) {
 				field_append(&it->text, value, it->text != NULL);
 				cur = &it->text;
@@ -403,6 +408,10 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 			} else if (!strcmp(key, "why")) {
 				field_append(&it->why, value, it->why != NULL);
 				cur = &it->why;
+			} else if (!strcmp(key, "see")) {
+				free(it->see);
+				it->see = xstrdup(value);
+				cur     = NULL;
 			} else if (!strcmp(key, "answer")) {
 				free(it->answer);
 				it->answer = xstrdup(value);
@@ -519,6 +528,8 @@ void course_free(Course *c)
  * and the place kept for the solution do not depend on the language. */
 static void translation_check(const Lesson *L, const Lesson *T, const char *file, ContentErrors *errs)
 {
+	if (!L->see != !T->see || (L->see && strcmp(L->see, T->see)))
+		content_errors_add(errs, file, 0, "'see:' must be the same as in the English lesson");
 	if (strcmp(L->id, T->id)) content_errors_add(errs, file, 0, "id '%s' differs from the English lesson ('%s')", T->id, L->id);
 	if (L->nitems != T->nitems) {
 		content_errors_add(errs, file, 0, "%d items, the English lesson has %d", T->nitems, L->nitems);
@@ -541,6 +552,8 @@ static void translation_check(const Lesson *L, const Lesson *T, const char *file
 		if (a->nhints != b->nhints) content_errors_add(errs, file, ln, "%d hints, the English item has %d", b->nhints, a->nhints);
 		if (!a->why != !b->why) content_errors_add(errs, file, ln, "'why:' must be there exactly when the English item has one");
 		if (!a->figure != !b->figure) content_errors_add(errs, file, ln, "'figure:' must be there exactly when the English item has one");
+		if (!a->see != !b->see || (a->see && strcmp(a->see, b->see)))
+			content_errors_add(errs, file, ln, "'see:' must be the same as in the English item");
 		if (a->kind == ITEM_NUMBER && (a->answer_value != b->answer_value || a->tolerance != b->tolerance))
 			content_errors_add(errs, file, ln, "answer or tolerance differs from the English item");
 	}
@@ -739,7 +752,46 @@ bool library_load(Library *lib, const char *root, ContentErrors *errs)
 		free(names[i]);
 	}
 	free(names);
+	/* every "see:" must name a lesson that exists */
+	for (int ci = 0; ci < lib->ncourses; ci++)
+		for (int li = 0; li < lib->courses[ci].nlessons; li++) {
+			const Lesson *L = &lib->courses[ci].lessons[li];
+			int           c, l;
+			if (L->see && !library_find(lib, L->see, &c, &l)) {
+				content_errors_add(errs, L->path, 0, "see: no lesson '%s' (write course-id/lesson-id)", L->see);
+				ok = false;
+			}
+			for (int k = 0; k < L->nitems; k++)
+				if (L->items[k].see && !library_find(lib, L->items[k].see, &c, &l)) {
+					content_errors_add(errs, L->path, L->items[k].line, "see: no lesson '%s' (write course-id/lesson-id)", L->items[k].see);
+					ok = false;
+				}
+		}
 	return ok;
+}
+
+bool library_find(const Library *lib, const char *ref, int *course, int *lesson)
+{
+	const char *slash = ref ? strchr(ref, '/') : NULL;
+	if (!slash) return false;
+	size_t n = (size_t) (slash - ref);
+	for (int ci = 0; ci < lib->ncourses; ci++) {
+		const Course *c = &lib->courses[ci];
+		if (strlen(c->id) != n || strncmp(c->id, ref, n)) continue;
+		for (int li = 0; li < c->nlessons; li++)
+			if (!strcmp(c->lessons[li].id, slash + 1)) {
+				*course = ci;
+				*lesson = li;
+				return true;
+			}
+	}
+	return false;
+}
+
+const char *item_see(const Lesson *l, const Item *it)
+{
+	if (it && it->see) return it->see;
+	return l ? l->see : NULL;
 }
 
 void library_free(Library *lib)

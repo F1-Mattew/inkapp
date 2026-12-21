@@ -2,6 +2,8 @@ id: regression-by-hand
 title: Ta première régression à la main
 summary: Cinq boutiques, un tableau, une droite
 minutes: 12
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: Les données
@@ -23,22 +25,26 @@ Fais un tableau avec une ligne par boutique et ces colonnes, puis additionne cha
 Utilise la feuille en dessous : il y a la place pour tout le tableau. Ajoute une page avec le bouton + si besoin.
 
 == number
+see: school-courses/mean
 q: Calcule $\bar{x}$.
 answer: 3
 why: $(1 + 2 + 3 + 4 + 5) / 5 = 15 / 5 = 3$.
 
 == number
+see: school-courses/mean
 q: Calcule $\bar{y}$.
 answer: 6
 why: $(3 + 5 + 6 + 8 + 8) / 5 = 30 / 5 = 6$.
 
 == number
+see: school-courses/covariance
 q: Calcule $S_{xx} = \sum (x_i - \bar{x})^2$.
 hint: Les écarts de $x$ sont $-2, -1, 0, 1, 2$.
 answer: 10
 why: $4 + 1 + 0 + 1 + 4 = 10$.
 
 == number
+see: school-courses/covariance
 q: Calcule $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$.
 hint: Les écarts de $y$ sont $-3, -1, 0, 2, 2$.
 hint: Produits : $(-2)(-3) = 6$, $(-1)(-1) = 1$, $0$, $1 \cdot 2 = 2$, $2 \cdot 2 = 4$.

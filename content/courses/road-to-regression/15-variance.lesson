@@ -2,6 +2,8 @@ id: variance
 title: Variance and standard deviation
 summary: Measuring how spread out things are
 minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/variance
 
 == read
 title: Definition

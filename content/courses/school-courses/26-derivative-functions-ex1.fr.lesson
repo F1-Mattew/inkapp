@@ -1,0 +1,74 @@
+id: derivative-functions-ex1
+title: Exercices 1 : fonctions dérivées
+summary: Application directe du tableau et des règles
+minutes: 12
+
+== choice e1
+q: Dérive $f(x) = 7$.
+- [x] $0$
+- [ ] $7$
+- [ ] $7x$
+- [ ] $1$
+why: Une constante ne varie pas : sa dérivée est $0$.
+
+== choice e2
+q: Dérive $f(x) = x^5$.
+- [ ] $x^4$
+- [x] $5x^4$
+- [ ] $5x^5$
+- [ ] $4x^5$
+why: $(x^n)' = nx^{n-1}$ avec $n = 5$.
+
+== write e3
+q: Dérive $f(x) = 3x^2 - 4x + 1$.
+solution:
+- $(3x^2)' = 6x$, $(-4x)' = -4$, $(1)' = 0$.
+- $f'(x) = 6x - 4$.
+
+== write e4
+q: Dérive $f(x) = x^3 + 2x^2 - x$.
+solution:
+- $(x^3)' = 3x^2$, $(2x^2)' = 4x$, $(-x)' = -1$.
+- $f'(x) = 3x^2 + 4x - 1$.
+
+== number e5
+q: $f(x) = 2x^3 - x$. Calcule $f'(1)$.
+answer: 5
+why: $f'(x) = 6x^2 - 1$, donc $f'(1) = 5$.
+
+== number e6
+q: $f(x) = 5 - 3x + x^2$. Calcule $f'(4)$.
+answer: 5
+why: $f'(x) = -3 + 2x$, donc $f'(4) = 5$.
+
+== choice e7
+q: Dérive $f(x) = \frac{1}{x} + x$.
+- [ ] $\frac{1}{x^2} + 1$
+- [x] $-\frac{1}{x^2} + 1$
+- [ ] $-\frac{1}{x^2}$
+- [ ] $\ln x + 1$
+why: $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$ et $(x)' = 1$.
+
+== number e8
+q: $f(x) = \sqrt{x}$. Calcule $f'(4)$.
+answer: 0.25
+why: $f'(x) = \frac{1}{2\sqrt{x}}$, donc $f'(4) = \frac{1}{4}$.
+
+== number e9
+q: $f(x) = \frac{1}{x}$. Calcule $f'(2)$.
+answer: -0.25
+why: $-\frac{1}{2^2} = -\frac{1}{4}$.
+
+== choice e10
+q: Dérive $(2x - 3)^2$.
+- [ ] $2(2x - 3)$
+- [x] $4(2x - 3)$
+- [ ] $4x$
+- [ ] $(4x - 3)$
+why: $2u \cdot u'$ avec $u' = 2$ : $4(2x - 3)$.
+
+== number e11
+q: $f(a) = (5 - a)^2$, de variable $a$. Calcule $f'(1)$.
+answer: -8
+hint: $u = 5 - a$, donc $u' = -1$.
+why: $f'(a) = -2(5 - a)$, donc $f'(1) = -8$.

@@ -1,0 +1,74 @@
+id: powers-ex1
+title: Exercices 1 : puissances et racines
+summary: Application directe de chaque règle
+minutes: 10
+
+== number e1
+q: Calcule $3^4$.
+answer: 81
+why: $3 \times 3 \times 3 \times 3 = 81$.
+
+== number e2
+q: Calcule $(-1)^7$.
+answer: -1
+why: Puissance impaire de $-1$ : le résultat est $-1$.
+
+== number e3
+q: Calcule $-2^4$.
+answer: -16
+hint: La puissance ne porte que sur le $2$.
+why: $-2^4 = -(2^4) = -16$.
+
+== number e4
+q: Calcule $(-2)^4$.
+answer: 16
+why: Puissance paire d'un nombre négatif : $(-2)^4 = 16$.
+
+== number e5
+q: Calcule $5^0 + 5^1$.
+answer: 6
+why: $5^0 = 1$ et $5^1 = 5$.
+
+== choice e6
+q: Simplifie $x^3 \times x^4$.
+- [x] $x^7$
+- [ ] $x^{12}$
+- [ ] $2x^7$
+- [ ] $x^{34}$
+why: Multiplier des puissances d'un même nombre additionne les exposants : $3 + 4 = 7$.
+
+== choice e7
+q: Simplifie $(x^2)^3$.
+- [ ] $x^5$
+- [x] $x^6$
+- [ ] $x^8$
+- [ ] $3x^2$
+why: Une puissance de puissance multiplie les exposants : $2 \times 3 = 6$.
+
+== choice e8
+q: Simplifie $(3a)^2$.
+- [ ] $3a^2$
+- [ ] $6a^2$
+- [x] $9a^2$
+- [ ] $9a$
+why: $(3a)^2 = 3^2 \times a^2 = 9a^2$. Le carré porte aussi sur le $3$.
+
+== number e9
+q: Calcule $\sqrt{64}$.
+answer: 8
+why: $8^2 = 64$ et $8 \ge 0$.
+
+== number e10
+q: Calcule $\sqrt{0.25}$.
+answer: 0.5
+why: $0.5^2 = 0.25$.
+
+== number e11
+q: Calcule $3^2 + 4^2$.
+answer: 25
+why: $9 + 16 = 25$.
+
+== number e12
+q: Calcule $(3 + 4)^2$.
+answer: 49
+why: $7^2 = 49$. Ce n'est pas $3^2 + 4^2 = 25$ : le carré d'une somme n'est pas la somme des carrés.

@@ -2,6 +2,8 @@ id: residuals
 title: Les résidus : les erreurs d'une droite
 summary: Pourquoi on additionne des erreurs au carré
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: Aucune droite ne passe par tous les points

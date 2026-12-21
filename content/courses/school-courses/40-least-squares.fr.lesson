@@ -1,0 +1,65 @@
+id: least-squares
+title: Cours : droite des moindres carrés et prévision
+summary: Résidus, formules de b₁ et b₀, R², prévoir
+minutes: 16
+
+== read
+title: Ajuster une droite
+Quand un nuage de points ressemble à une droite, on cherche une droite $\hat{y} = b_0 + b_1 x$ qui passe le plus près possible des points. Pour chaque point, le **résidu** est l'écart vertical
+$$e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i)$$
+
+== number
+q: La droite est $\hat{y} = 2 + 0.5x$. Quel est le résidu du point $(4, 5)$ ?
+answer: 1
+why: $\hat{y} = 2 + 2 = 4$, et $e = 5 - 4 = 1$ : le point est $1$ au-dessus de la droite.
+
+== read
+title: La droite des moindres carrés
+La **droite des moindres carrés** est celle qui rend la somme des carrés des résidus $\sum e_i^2$ la plus petite possible. Ses coefficients sont
+$$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\Cov(x, y)}{V(x)} \qquad b_0 = \bar{y} - b_1 \bar{x}$$
+avec $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$ et $S_{xx} = \sum (x_i - \bar{x})^2$. La droite passe toujours par le point moyen $G(\bar{x}, \bar{y})$.
+
+== steps
+title: Méthode : $x = 1, 2, 3, 4$ et $y = 2, 3, 5, 6$
+- Moyennes : $\bar{x} = 2.5$ et $\bar{y} = 4$.
+- Écarts de $x$ : $-1.5, -0.5, 0.5, 1.5$. Écarts de $y$ : $-2, -1, 1, 2$.
+- $S_{xy} = 3 + 0.5 + 0.5 + 3 = 7$ et $S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5$.
+- $b_1 = \frac{7}{5} = 1.4$ et $b_0 = 4 - 1.4 \times 2.5 = 0.5$.
+- La droite est $\hat{y} = 0.5 + 1.4x$.
+
+== read
+title: La droite et ses résidus
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  points 1 2, 2 3, 3 5, 4 6
+  line 0.5 1.4
+  residuals 0.5 1.4
+  point 2.5 4 G
+Les résidus sont petits, et leur somme est nulle.
+
+== read
+title: Qualité de l'ajustement : R²
+$$R^2 = 1 - \frac{SSE}{SST} \quad \text{avec } SSE = \sum e_i^2 \text{ et } SST = \sum (y_i - \bar{y})^2$$
+$R^2$ est la part de la variation de $y$ expliquée par la droite, entre $0$ et $1$. Pour une droite, $R^2 = r^2$.
+
+== number
+q: Ici $SSE = 0.2$ et $SST = 10$. Calcule $R^2$.
+answer: 0.98
+why: $1 - \frac{0.2}{10} = 0.98$ : la droite explique $98$ pour cent de la variation de $y$.
+
+== read
+title: Prévoir
+Pour prévoir $y$ pour un nouveau $x$, on calcule $\hat{y} = b_0 + b_1 x$. Ce n'est fiable que pour $x$ dans l'intervalle des données : loin en dehors (**extrapolation**), rien ne dit que la tendance continue.
+
+== number
+q: Avec $\hat{y} = 0.5 + 1.4x$, prévois $y$ pour $x = 3.5$.
+answer: 5.4
+why: $0.5 + 1.4 \times 3.5 = 0.5 + 4.9 = 5.4$. Ici $x = 3.5$ est dans l'intervalle des données : une prévision sûre.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne chaque formule. La série 2 fait une régression complète à la main, du tableau à la prévision.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques* (statistiques à deux variables, ajustement affine).

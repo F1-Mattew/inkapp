@@ -1,0 +1,52 @@
+id: expectation
+title: Lesson: random variables and expectation
+summary: Probability distribution, E(X), linearity
+minutes: 14
+
+== read
+title: Random variable
+A **random variable** $X$ gives a number to each outcome of a random experiment. Its **probability distribution** is the table of its values $x_i$ with their probabilities $p_i = P(X = x_i)$.
+
+The probabilities are between $0$ and $1$ and add up to $1$: $\sum p_i = 1$.
+
+== number
+q: $X$ takes the values $1$, $2$, $3$ with probabilities $0.2$, $0.5$ and $p$. What is $p$?
+answer: 0.3
+why: $0.2 + 0.5 + p = 1$, so $p = 0.3$.
+
+== read
+title: Expectation
+The **expectation** of $X$ is the mean of its values weighted by their probabilities:
+$$E(X) = \sum p_i x_i = p_1 x_1 + p_2 x_2 + \dots + p_n x_n$$
+It is the average value of $X$ if the experiment is repeated a very large number of times. It is also written $E[X]$.
+
+== steps
+title: Method: a game
+- You lose $2$ euros with probability $0.5$, win $1$ euro with probability $0.3$, and win $10$ euros with probability $0.2$.
+- $E(X) = 0.5 \times (-2) + 0.3 \times 1 + 0.2 \times 10$.
+- $= -1 + 0.3 + 2 = 1.3$.
+- On average you win $1.3$ euros per game. A game is **fair** when $E(X) = 0$.
+
+== read
+title: Linearity
+For numbers $a$ and $b$ and random variables $X$ and $Y$:
+$$E(aX + b) = aE(X) + b \qquad E(X + Y) = E(X) + E(Y)$$
+
+== number
+q: $E(X) = 4$. Compute $E(3X - 5)$.
+answer: 7
+why: $3 \times 4 - 5 = 7$.
+
+== choice
+q: $E(X) = 5$. What does that mean?
+- [ ] $X$ always equals $5$
+- [ ] $5$ is the most likely value of $X$
+- [x] Over many repetitions, the average of the values of $X$ gets close to $5$
+- [ ] $P(X = 5) = 0.5$
+why: The expectation is a long-run average. $X$ may never take the value $5$ (a die has $E = 3.5$).
+
+== read
+title: Go further
+Set 1 computes distributions and expectations. Set 2 has games, fairness, and the expectation of an average.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Gestion de données › Probabilités* (random variables).

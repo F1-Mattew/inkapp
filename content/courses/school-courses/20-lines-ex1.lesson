@@ -1,0 +1,70 @@
+id: lines-ex1
+title: Exercises 1: straight lines
+summary: Direct application: images, slopes, intercepts
+minutes: 12
+
+== number e1
+q: $f(x) = 2x + 5$. Compute $f(-3)$.
+answer: -1
+why: $2 \times (-3) + 5 = -6 + 5 = -1$.
+
+== number e2
+q: $f(x) = -x + 4$. Compute $f(0)$.
+answer: 4
+why: At $x = 0$ we get the intercept, $4$.
+
+== choice e3
+q: What are the slope and the intercept of $y = 7 - 2x$?
+- [ ] Slope $7$, intercept $-2$
+- [x] Slope $-2$, intercept $7$
+- [ ] Slope $2$, intercept $7$
+- [ ] Slope $-2$, intercept $-7$
+why: $y = -2x + 7$: the number in front of $x$ is the slope.
+
+== number e4
+q: What is the slope of the line through $(0, 1)$ and $(2, 7)$?
+answer: 3
+why: $\frac{7 - 1}{2 - 0} = 3$.
+
+== number e5
+q: What is the slope of the line through $(-1, 4)$ and $(3, -4)$?
+answer: -2
+why: $\frac{-4 - 4}{3 - (-1)} = \frac{-8}{4} = -2$.
+
+== number e6
+q: A line has slope $3$ and goes through $(2, 5)$. What is its intercept?
+answer: -1
+why: $5 = 3 \times 2 + b$, so $b = -1$.
+
+== choice e7
+q: The function $f(x) = -0.5x + 3$ is...
+- [ ] increasing
+- [x] decreasing
+- [ ] constant
+why: Its slope $-0.5$ is negative.
+
+== number e8
+q: For which $x$ is $4x - 10 = 0$?
+answer: 2.5
+why: $4x = 10$, so $x = 2.5$. This is where the line crosses the $x$-axis.
+
+== number e9
+title: Reading a graph
+q: Read the slope of the line.
+figure:
+  height 340
+  axes -1 4 -1 8
+  xlabel x
+  ylabel y
+  line 1 2
+  point 0 1
+  point 2 5
+answer: 2
+hint: From $(0, 1)$ to $(2, 5)$: how much does $y$ change when $x$ changes by $2$?
+why: $\frac{5 - 1}{2 - 0} = 2$.
+
+== number e10
+title: Parallel line
+q: A line is parallel to $y = 4x + 1$ and goes through $(1, 0)$. What is its intercept?
+answer: -4
+why: Same slope $4$: $0 = 4 \times 1 + b$, so $b = -4$.

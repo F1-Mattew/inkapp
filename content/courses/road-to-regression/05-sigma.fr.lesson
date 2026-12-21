@@ -2,6 +2,8 @@ id: sigma
 title: Le signe sigma
 summary: Σ veut simplement dire « additionne tout »
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/sigma
 
 == read
 title: Une histoire pour nous guider

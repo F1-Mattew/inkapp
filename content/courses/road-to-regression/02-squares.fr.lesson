@@ -2,6 +2,8 @@ id: squares
 title: Carrés et racines carrées
 summary: Pourquoi un carré n'est jamais négatif
 minutes: 6
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/powers
 
 == read
 title: Ce qu'est un carré

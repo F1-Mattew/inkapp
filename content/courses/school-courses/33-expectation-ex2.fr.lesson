@@ -1,0 +1,68 @@
+id: expectation-ex2
+title: Exercices 2 : espérance
+summary: Entraînement : jeux, équité, moyennes
+minutes: 15
+
+== write e1
+title: L'urne
+q: Une urne contient $3$ boules rouges et $2$ boules bleues. On en tire une : rouge fait gagner $2$ euros, bleue fait perdre $4$ euros. Donne la loi du gain $X$ et calcule $E(X)$.
+solution:
+- $P(X = 2) = \frac{3}{5} = 0.6$ et $P(X = -4) = \frac{2}{5} = 0.4$.
+- $E(X) = 0.6 \times 2 + 0.4 \times (-4)$.
+- $= 1.2 - 1.6 = -0.4$ euro.
+
+== number e2
+q: Même urne. Combien une boule bleue devrait-elle faire perdre pour que le jeu soit équitable ?
+answer: 3
+why: $0.6 \times 2 - 0.4L = 0$ donne $L = \frac{1.2}{0.4} = 3$ euros.
+
+== write e3
+title: Deux pièces
+q: On lance deux pièces équilibrées. $X$ est le nombre de piles. Donne la loi de $X$ et calcule $E(X)$.
+solution:
+- Quatre issues équiprobables : PP, PF, FP, FF.
+- $P(X = 0) = 0.25$, $P(X = 1) = 0.5$, $P(X = 2) = 0.25$.
+- $E(X) = 0 + 0.5 + 0.5 = 1$.
+
+== number e4
+q: Même $X$. Calcule $E(2X - 3)$.
+answer: -1
+why: $2 \times 1 - 3 = -1$.
+
+== number e5
+title: Assurance
+q: Un contrat rembourse $1000$ euros avec la probabilité $0.01$, $200$ euros avec la probabilité $0.05$, et rien sinon. Quel est le remboursement espéré ?
+answer: 20
+why: $10 + 10 = 20$ euros. L'assureur doit demander plus de $20$ euros pour gagner de l'argent en moyenne.
+
+== number e6
+title: Deux dés
+q: On lance deux dés équilibrés. Quelle est l'espérance de la somme ?
+answer: 7
+why: $E(X + Y) = E(X) + E(Y) = 3.5 + 3.5 = 7$, sans écrire toute la loi.
+
+== number e7
+title: Une moyenne
+q: $X_1$, $X_2$, $X_3$ ont chacune pour espérance $6$. Calcule $E\left(\frac{X_1 + X_2 + X_3}{3}\right)$.
+answer: 6
+why: $\frac{1}{3}(6 + 6 + 6) = 6$. La moyenne de mesures a la même espérance que chaque mesure.
+
+== choice e8
+q: $X_1$ et $X_2$ ont la même espérance $\mu$. Quelle estimation de $\mu$ est sans biais (son espérance vaut $\mu$) ?
+- [x] $\frac{X_1 + X_2}{2}$
+- [ ] $X_1 + X_2$
+- [ ] $\frac{X_1 + X_2}{3}$
+- [ ] $\frac{X_1}{2}$
+why: $E\left(\frac{X_1 + X_2}{2}\right) = \frac{\mu + \mu}{2} = \mu$. Les autres donnent $2\mu$, $\frac{2\mu}{3}$ et $\frac{\mu}{2}$.
+
+== write e9
+q: $X$ prend les valeurs $-1$ et $1$ avec la probabilité $0.5$ chacune, et $Y = X^2$. Calcule $E(X)$, $E(Y)$, et vérifie que $E(Y) \ne E(X)^2$.
+solution:
+- $E(X) = -0.5 + 0.5 = 0$.
+- $Y$ vaut toujours $1$, donc $E(Y) = 1$.
+- $E(X)^2 = 0 \ne 1$. L'espérance d'un carré n'est pas le carré de l'espérance : l'écart est la variance (chapitre suivant).
+
+== number e10
+q: Un jeu coûte $c$ euros. On gagne $10$ euros avec la probabilité $0.3$, sinon rien. Pour quel prix $c$ est-il équitable ?
+answer: 3
+why: $0.3 \times 10 - c = 0$ donne $c = 3$.

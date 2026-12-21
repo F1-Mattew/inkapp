@@ -1,0 +1,62 @@
+id: sigma-ex1
+title: Exercises 1: the sum sign Σ
+summary: Direct application: computing sums
+minutes: 10
+
+== number e1
+q: Compute $\sum_{i=1}^{5} i$.
+answer: 15
+why: $1 + 2 + 3 + 4 + 5 = 15$.
+
+== number e2
+q: Compute $\sum_{k=1}^{4} 2k$.
+answer: 20
+why: $2 + 4 + 6 + 8 = 20$, or $2 \times (1 + 2 + 3 + 4) = 20$.
+
+== number e3
+q: Compute $\sum_{i=2}^{4} i^2$.
+hint: The sum starts at $i = 2$.
+answer: 29
+why: $4 + 9 + 16 = 29$.
+
+== choice e4
+q: What is $\sum_{i=1}^{6} 5$?
+- [ ] $5$
+- [ ] $11$
+- [x] $30$
+- [ ] $21$
+why: We add $5$ six times: $6 \times 5 = 30$.
+
+== number e5
+title: Data
+q: The data are $x_1 = 1$, $x_2 = 4$, $x_3 = 2$, $x_4 = 5$. Compute $\sum x_i$.
+answer: 12
+why: $1 + 4 + 2 + 5 = 12$.
+
+== number e6
+q: Same data ($1, 4, 2, 5$). Compute $\sum x_i^2$.
+answer: 46
+why: $1 + 16 + 4 + 25 = 46$.
+
+== number e7
+q: Same data. Compute $\left(\sum x_i\right)^2$.
+answer: 144
+why: $12^2 = 144$, very different from $\sum x_i^2 = 46$.
+
+== number e8
+q: Same data. Compute $\sum (x_i - 3)$.
+answer: 0
+why: $-2 + 1 - 1 + 2 = 0$. Here $3$ is the mean: deviations from the mean always add up to $0$.
+
+== number e9
+q: Same data. Compute $\sum (x_i - 3)^2$.
+answer: 10
+why: $4 + 1 + 1 + 4 = 10$.
+
+== choice e10
+q: Which sum is equal to $1 + 3 + 5 + 7 + 9$?
+- [ ] $\sum_{k=1}^{5} (2k + 1)$
+- [x] $\sum_{k=1}^{5} (2k - 1)$
+- [ ] $\sum_{k=1}^{5} 2k$
+- [ ] $\sum_{k=1}^{9} k$
+why: For $k = 1, \dots, 5$, $2k - 1$ gives $1, 3, 5, 7, 9$. The first option gives $3, 5, 7, 9, 11$.

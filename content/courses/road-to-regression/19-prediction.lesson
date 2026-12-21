@@ -2,6 +2,8 @@ id: prediction
 title: Predicting, and its limits
 summary: Using the line, and when not to trust it
 minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: Predicting

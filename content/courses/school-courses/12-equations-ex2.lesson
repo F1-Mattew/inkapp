@@ -1,0 +1,73 @@
+id: equations-ex2
+title: Exercises 2: equations
+summary: Practice: longer equations, problems, a first system
+minutes: 15
+
+== write e1
+q: Solve $3(2x - 1) - 2(x + 4) = 5$.
+solution:
+- Expand: $6x - 3 - 2x - 8 = 5$.
+- Simplify: $4x - 11 = 5$.
+- $4x = 16$, so $x = 4$.
+
+== write e2
+q: Solve $\frac{x}{2} + \frac{x}{3} = 10$.
+hint: Multiply both sides by $6$.
+solution:
+- Multiply by $6$: $3x + 2x = 60$.
+- $5x = 60$, so $x = 12$.
+
+== write e3
+q: Solve $(2x - 5)(x + 3) = 0$.
+solution:
+- Either $2x - 5 = 0$, so $x = \frac{5}{2}$.
+- Or $x + 3 = 0$, so $x = -3$.
+
+== write e4
+q: Solve $x^2 = 3x$.
+hint: Do not divide by $x$: you would lose a solution. Bring everything to one side and factorise.
+solution:
+- $x^2 - 3x = 0$.
+- $x(x - 3) = 0$.
+- $x = 0$ or $x = 3$.
+
+== write e5
+q: Solve $x^2 - 49 = 0$.
+solution:
+- $(x - 7)(x + 7) = 0$.
+- $x = 7$ or $x = -7$.
+
+== choice e6
+q: Solve $\bar{y} = b_0 + b_1 \bar{x}$ for $b_1$ (with $\bar{x} \ne 0$).
+- [x] $b_1 = \frac{\bar{y} - b_0}{\bar{x}}$
+- [ ] $b_1 = \bar{y} - b_0 - \bar{x}$
+- [ ] $b_1 = \frac{\bar{y}}{\bar{x}} - b_0$
+- [ ] $b_1 = \frac{\bar{x}}{\bar{y} - b_0}$
+why: Subtract $b_0$, then divide by $\bar{x}$.
+
+== number e7
+title: Problem
+q: A delivery costs a fixed $30$ euros plus $4$ euros per item. The bill is $110$ euros. How many items?
+answer: 20
+why: $30 + 4x = 110$, so $4x = 80$ and $x = 20$.
+
+== number e8
+title: Problem
+q: Three consecutive whole numbers add up to $72$. What is the smallest?
+answer: 23
+why: $n + (n + 1) + (n + 2) = 72$, so $3n + 3 = 72$ and $n = 23$.
+
+== number e9
+q: Solve $-2(10 - 3b) + 4b = 0$.
+answer: 2
+why: $-20 + 6b + 4b = 0$, so $10b = 20$ and $b = 2$.
+
+== write e10
+title: A first system
+q: Find $b_0$ and $b_1$ such that $b_0 + 2b_1 = 5$ and $b_0 + 4b_1 = 9$.
+hint: Subtract the first equation from the second: $b_0$ disappears.
+solution:
+- Subtract: $(b_0 + 4b_1) - (b_0 + 2b_1) = 9 - 5$, so $2b_1 = 4$.
+- $b_1 = 2$.
+- In the first equation: $b_0 + 4 = 5$, so $b_0 = 1$.
+- Check in the second: $1 + 8 = 9$.

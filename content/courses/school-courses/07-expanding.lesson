@@ -1,0 +1,71 @@
+id: expanding
+title: Lesson: expanding and factorising
+summary: Distributing, the three identities, common factors
+minutes: 14
+
+== read
+title: Distributivity
+To expand, multiply the factor by **each** term in the brackets:
+$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
+Example: $-2(x - 5) = -2x + 10$.
+
+== choice
+q: Expand $-3(2x - 5)$.
+- [ ] $-6x - 15$
+- [x] $-6x + 15$
+- [ ] $6x - 15$
+- [ ] $-6x - 5$
+why: $-3 \times 2x = -6x$ and $-3 \times (-5) = +15$.
+
+== read
+title: Double distributivity
+Each term of the first bracket multiplies each term of the second:
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+
+== steps
+title: Method: expand $(2x - 1)(x + 4)$
+- $2x \times x = 2x^2$ and $2x \times 4 = 8x$.
+- $-1 \times x = -x$ and $-1 \times 4 = -4$.
+- $2x^2 + 8x - x - 4 = 2x^2 + 7x - 4$.
+
+== read
+title: The three identities
+$$(a + b)^2 = a^2 + 2ab + b^2$$
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+$$(a + b)(a - b) = a^2 - b^2$$
+They are double distributivity done once and for all. Do not forget the middle term $2ab$.
+
+== choice
+q: Expand $(x - 5)^2$.
+- [ ] $x^2 - 25$
+- [ ] $x^2 + 25$
+- [x] $x^2 - 10x + 25$
+- [ ] $x^2 - 5x + 25$
+why: $a = x$, $b = 5$: $x^2 - 2 \cdot x \cdot 5 + 25$.
+
+== read
+title: Factorising
+Factorising is expanding backwards: we write a sum as a product.
+- Common factor: $ka + kb = k(a + b)$.
+- Identities read from right to left: $a^2 - b^2 = (a - b)(a + b)$, $a^2 + 2ab + b^2 = (a + b)^2$.
+
+== steps
+title: Method: factorise $6x^2 + 9x$, then $x^2 - 16$
+- $6x^2 = 3x \times 2x$ and $9x = 3x \times 3$: the common factor is $3x$.
+- $6x^2 + 9x = 3x(2x + 3)$.
+- $x^2 - 16 = x^2 - 4^2$: a difference of two squares.
+- $x^2 - 16 = (x - 4)(x + 4)$.
+
+== write
+q: Factorise $x^2 + 6x + 9$.
+hint: $9 = 3^2$ and $6x = 2 \times x \times 3$.
+solution:
+- $x^2 + 6x + 9 = x^2 + 2 \cdot x \cdot 3 + 3^2$.
+- This is $a^2 + 2ab + b^2$ with $a = x$, $b = 3$.
+- So $x^2 + 6x + 9 = (x + 3)^2$.
+
+== read
+title: Go further
+Set 1 practises each rule. Set 2 mixes expanding and factorising, with the expressions met in regression.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Calcul algébrique › Développement* and *› Factorisation*.

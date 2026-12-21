@@ -1,0 +1,17 @@
+title: Cours complets : leçons et exercices
+subtitle: Chaque notion du cours de régression, depuis le début, avec beaucoup d'entraînement
+
+unit: 1. Nombres relatifs et priorités opératoires
+unit: 2. Puissances et racines carrées
+unit: 3. Développer et factoriser
+unit: 4. Équations
+unit: 5. Le symbole somme Σ
+unit: 6. La moyenne
+unit: 7. Fonctions affines et droites
+unit: 8. Nombre dérivé et tangente
+unit: 9. Fonctions dérivées
+unit: 10. Variations, minimum et maximum
+unit: 11. Variables aléatoires et espérance
+unit: 12. Variance et écart-type
+unit: 13. Deux variables : covariance et corrélation
+unit: 14. Droite des moindres carrés et prévision

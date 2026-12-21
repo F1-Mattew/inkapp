@@ -1,0 +1,67 @@
+id: covariance
+title: Lesson: two variables, covariance and correlation
+summary: Scatter plot, mean point, cov(x, y), r
+minutes: 15
+
+== read
+title: Two-variable data
+We measure two quantities on each individual: the pairs $(x_i, y_i)$. On a graph they form a **scatter plot**. The point $G(\bar{x}, \bar{y})$ is the **mean point**.
+figure:
+  axes 0 6 0 10
+  xlabel advertising x
+  ylabel sales y
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  point 3 6 G
+  vline 3
+  hline 6
+
+== number
+q: For the points $(1, 3), (2, 5), (3, 6), (4, 8), (5, 8)$, what is $\bar{y}$?
+answer: 6
+why: $\frac{3 + 5 + 6 + 8 + 8}{5} = 6$. So $G = (3, 6)$.
+
+== read
+title: Covariance
+$$\Cov(x, y) = \frac{1}{n}\sum (x_i - \bar{x})(y_i - \bar{y}) = \frac{1}{n}\sum x_i y_i - \bar{x}\,\bar{y}$$
+- $\Cov > 0$: when $x$ is above its mean, $y$ tends to be too: they move together.
+- $\Cov < 0$: when one is high, the other tends to be low.
+
+The regression course uses $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y}) = n\Cov(x, y)$.
+
+== steps
+title: Method: $x = 1, 2, 3$ and $y = 2, 4, 9$
+- Means: $\bar{x} = 2$ and $\bar{y} = 5$.
+- Deviations of $x$: $-1, 0, 1$. Deviations of $y$: $-3, -1, 4$.
+- Products: $3, 0, 4$; sum $S_{xy} = 7$.
+- $\Cov(x, y) = \frac{7}{3} \approx 2.33$.
+
+== read
+title: Correlation
+$$r = \frac{\Cov(x, y)}{\sigma_x \sigma_y}$$
+$r$ is always between $-1$ and $1$, and has no unit.
+- $r$ close to $1$: the points are close to an increasing line.
+- $r$ close to $-1$: close to a decreasing line.
+- $r$ close to $0$: no straight-line trend.
+
+== choice
+q: $r = -0.95$. The points...
+- [ ] are scattered with no trend
+- [x] are close to a decreasing line
+- [ ] are close to an increasing line
+- [ ] are on a horizontal line
+why: Close to $-1$: a strong decreasing straight-line trend.
+
+== read
+title: Two warnings
+- Correlation is not causation: ice-cream sales and drownings both rise in summer, because of the heat.
+- $r = 0$ does not mean "no link": for $x = -1, 0, 1$ and $y = x^2$, $r = 0$ but $y$ depends exactly on $x$. $r$ only measures straight-line links.
+
+== read
+title: Variance of a sum
+For random variables: $V(X + Y) = V(X) + V(Y) + 2\Cov(X, Y)$. It is $(a + b)^2 = a^2 + b^2 + 2ab$ again. If $X$ and $Y$ are independent, $\Cov(X, Y) = 0$.
+
+== read
+title: Go further
+Set 1 computes means, covariances and correlations. Set 2 does complete calculations and interprets them.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Gestion de données › Statistiques* (two-variable statistics).

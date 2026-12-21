@@ -1,0 +1,58 @@
+id: equations
+title: Lesson: equations
+summary: First-degree equations, zero products, solving for a letter
+minutes: 14
+
+== read
+title: What solving means
+Solving an equation means finding every value of the unknown that makes the equality true.
+
+**Balance rule.** An equality stays true when we
+- add or subtract the same number on both sides;
+- multiply or divide both sides by the same **non-zero** number.
+
+== steps
+title: Method: solve $5x - 3 = 2x + 9$
+- Subtract $2x$ on both sides: $3x - 3 = 9$.
+- Add $3$ on both sides: $3x = 12$.
+- Divide by $3$: $x = 4$.
+- Check: $5 \times 4 - 3 = 17$ and $2 \times 4 + 9 = 17$.
+
+== number
+q: Solve $4x + 7 = 19$.
+answer: 3
+why: $4x = 12$, so $x = 3$.
+
+== read
+title: Brackets and fractions
+- With brackets: expand first, then gather the $x$ terms on one side.
+- With fractions: multiply both sides by the denominator to get rid of it.
+
+== steps
+title: Method: solve $\frac{x}{3} + 2 = 5$
+- Subtract $2$: $\frac{x}{3} = 3$.
+- Multiply by $3$: $x = 9$.
+- Check: $\frac{9}{3} + 2 = 5$.
+
+== read
+title: Zero product
+**Property.** A product is zero exactly when one of its factors is zero:
+$$A \times B = 0 \iff A = 0 \text{ or } B = 0$$
+
+== steps
+title: Method: solve $(x - 2)(3x + 6) = 0$
+- Either $x - 2 = 0$, so $x = 2$.
+- Or $3x + 6 = 0$, so $3x = -6$ and $x = -2$.
+- Two solutions: $2$ and $-2$.
+
+== read
+title: Solving for a letter
+With several letters, choose the unknown and treat the other letters like numbers.
+
+Example: solve $y = a + bx$ for $b$. Subtract $a$: $y - a = bx$. Divide by $x$ (if $x \ne 0$): $b = \frac{y - a}{x}$.
+
+== read
+title: Go further
+Set 1 practises each type of equation. Set 2 has longer equations, word problems and a first system of two equations.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Calcul algébrique › Équations, inéquations* and *› Systèmes*.

@@ -152,7 +152,8 @@ void home_tap(App *a, int id)
 	} else if (id == ID_REVIEW) {
 		review_start(a);
 	} else if (id >= ID_COURSE_BASE && id < ID_COURSE_BASE + a->lib.ncourses) {
-		a->course = id - ID_COURSE_BASE;
+		a->has_back = false;
+		a->course   = id - ID_COURSE_BASE;
 		app_go(a, SCR_COURSE);
 		/* open on the page of the next lesson */
 		int next     = course_next_lesson(a, &a->lib.courses[a->course]);
@@ -186,6 +187,17 @@ void course_render(App *a)
 	}
 	int unit_h = dp(ui, 100), lesson_h = dp(ui, 150);
 	int top = dp(ui, 150), bottom = H - dp(ui, 150);
+	bool back = a->has_back && a->back_course < a->lib.ncourses && a->back_lesson < a->lib.courses[a->back_course].nlessons;
+	if (back) {
+		/* came here from a lesson with the "Course" button: one tap goes back to it */
+		const Lesson *from = lesson_in(&a->lib.courses[a->back_course].lessons[a->back_lesson], a->lang);
+		char         *t    = xasprintf(S.back_to, from->title);
+		char         *e    = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_LABEL), t, W - 2 * m - dp(ui, 60));
+		ui_button(ui, ID_BACK_TO_LESSON, rect_make(m, top, W - 2 * m, dp(ui, 110)), e, BTN_PRIMARY);
+		free(t);
+		free(e);
+		top += dp(ui, 140);
+	}
 
 	/* paginate: compute page starts */
 	int starts[256], npages = 0, y = top;
@@ -271,8 +283,13 @@ void course_render(App *a)
 void course_tap(App *a, int id)
 {
 	Course *co = &a->lib.courses[a->course];
-	if (id == ID_BACK) app_go(a, SCR_HOME);
-	else if (id == ID_LIST_PREV) {
+	if (id == ID_BACK_TO_LESSON && a->has_back) {
+		a->has_back = false;
+		lesson_start(a, &a->lib.courses[a->back_course], a->back_lesson); /* resumes at the card left */
+	} else if (id == ID_BACK) {
+		a->has_back = false;
+		app_go(a, SCR_HOME);
+	} else if (id == ID_LIST_PREV) {
 		if (a->list_page > 0) {
 			a->list_page--;
 			app_navigated(a);

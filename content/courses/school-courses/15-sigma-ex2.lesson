@@ -1,0 +1,72 @@
+id: sigma-ex2
+title: Exercises 2: the sum sign Σ
+summary: Practice: rules of Σ and sums of statistics
+minutes: 15
+
+== number e1
+q: $\sum_{i=1}^{5} x_i = 20$. Compute $\sum_{i=1}^{5} (2x_i + 3)$.
+answer: 55
+why: $2 \times 20 + 5 \times 3 = 40 + 15 = 55$.
+
+== number e2
+q: Four values have $\sum x_i = 12$ and $\sum x_i^2 = 46$. Compute $\sum (x_i - 1)^2$ without knowing the values.
+hint: Expand $(x_i - 1)^2 = x_i^2 - 2x_i + 1$, then split the sum.
+answer: 26
+why: $\sum x_i^2 - 2\sum x_i + 4 = 46 - 24 + 4 = 26$.
+
+== write e3
+title: A table of sums
+q: For the points $(x, y) = (1, 2), (2, 3), (3, 5), (4, 6)$, compute $\sum x_i$, $\sum y_i$, $\sum x_i^2$ and $\sum x_i y_i$.
+solution:
+- $\sum x_i = 1 + 2 + 3 + 4 = 10$.
+- $\sum y_i = 2 + 3 + 5 + 6 = 16$.
+- $\sum x_i^2 = 1 + 4 + 9 + 16 = 30$.
+- $\sum x_i y_i = 2 + 6 + 15 + 24 = 47$.
+
+== number e4
+q: Same points. Compute $\sum x_i y_i - \frac{\left(\sum x_i\right)\left(\sum y_i\right)}{4}$.
+answer: 7
+why: $47 - \frac{10 \times 16}{4} = 47 - 40 = 7$. This number is $S_{xy}$, used for the slope of the regression line.
+
+== number e5
+q: Same points. Compute $\sum x_i^2 - \frac{\left(\sum x_i\right)^2}{4}$.
+answer: 5
+why: $30 - \frac{100}{4} = 5$. This is $S_{xx}$.
+
+== write e6
+title: Proof
+q: Show that $\sum_{i=1}^{n} (x_i - \bar{x}) = 0$, where $\bar{x} = \frac{1}{n}\sum x_i$.
+solution:
+- Split: $\sum (x_i - \bar{x}) = \sum x_i - \sum \bar{x}$.
+- $\bar{x}$ is a constant added $n$ times: $\sum \bar{x} = n\bar{x}$.
+- And $\sum x_i = n\bar{x}$ by definition of the mean.
+- So the sum is $n\bar{x} - n\bar{x} = 0$.
+
+== write e7
+q: Expand $\sum_{i=1}^{n} (y_i - a)^2$ as a polynomial in $a$.
+solution:
+- $(y_i - a)^2 = y_i^2 - 2ay_i + a^2$.
+- Sum: $\sum y_i^2 - 2a\sum y_i + \sum a^2$.
+- $= \sum y_i^2 - 2a\sum y_i + na^2$.
+
+== choice e8
+q: Which expression is equal to $\sum_{i=1}^{n} (x_i + 1)^2$?
+- [ ] $\sum x_i^2 + 1$
+- [ ] $\sum x_i^2 + n$
+- [x] $\sum x_i^2 + 2\sum x_i + n$
+- [ ] $\left(\sum x_i\right)^2 + 2\sum x_i + n$
+why: $(x_i + 1)^2 = x_i^2 + 2x_i + 1$, and the $1$ is added $n$ times.
+
+== number e9
+title: Gauss
+q: $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$. Compute $\sum_{i=1}^{100} i$.
+answer: 5050
+why: $\frac{100 \times 101}{2} = 5050$.
+
+== choice e10
+q: With $x = (1, 2)$ and $y = (3, 4)$, compare $\sum x_i y_i$ and $\left(\sum x_i\right)\left(\sum y_i\right)$.
+- [x] $11$ and $21$: they are different
+- [ ] Both are $11$
+- [ ] Both are $21$
+- [ ] $21$ and $11$
+why: $1 \times 3 + 2 \times 4 = 11$, while $3 \times 7 = 21$.

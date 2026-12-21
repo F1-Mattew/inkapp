@@ -2,6 +2,8 @@ id: square-of-a-block
 title: The square of a block
 summary: (u²)′ = 2·u·u′, the rule behind least squares
 minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-functions
 
 == read
 title: Rule 4: the square of a block

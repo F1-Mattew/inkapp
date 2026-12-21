@@ -2,6 +2,8 @@ id: equations
 title: Résoudre des équations simples
 summary: Trouver l'inconnue qui rend l'égalité vraie
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/equations
 
 == read
 title: La règle de la balance

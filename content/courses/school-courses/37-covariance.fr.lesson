@@ -1,0 +1,67 @@
+id: covariance
+title: Cours : deux variables, covariance et corrélation
+summary: Nuage de points, point moyen, cov(x, y), r
+minutes: 15
+
+== read
+title: Séries à deux variables
+On mesure deux grandeurs sur chaque individu : les couples $(x_i, y_i)$. Sur un graphique ils forment un **nuage de points**. Le point $G(\bar{x}, \bar{y})$ est le **point moyen**.
+figure:
+  axes 0 6 0 10
+  xlabel publicité x
+  ylabel ventes y
+  points 1 3, 2 5, 3 6, 4 8, 5 8
+  point 3 6 G
+  vline 3
+  hline 6
+
+== number
+q: Pour les points $(1, 3), (2, 5), (3, 6), (4, 8), (5, 8)$, combien vaut $\bar{y}$ ?
+answer: 6
+why: $\frac{3 + 5 + 6 + 8 + 8}{5} = 6$. Donc $G = (3, 6)$.
+
+== read
+title: Covariance
+$$\Cov(x, y) = \frac{1}{n}\sum (x_i - \bar{x})(y_i - \bar{y}) = \frac{1}{n}\sum x_i y_i - \bar{x}\,\bar{y}$$
+- $\Cov > 0$ : quand $x$ est au-dessus de sa moyenne, $y$ a tendance à l'être aussi : ils varient ensemble.
+- $\Cov < 0$ : quand l'un est grand, l'autre a tendance à être petit.
+
+Le cours de régression utilise $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y}) = n\Cov(x, y)$.
+
+== steps
+title: Méthode : $x = 1, 2, 3$ et $y = 2, 4, 9$
+- Moyennes : $\bar{x} = 2$ et $\bar{y} = 5$.
+- Écarts de $x$ : $-1, 0, 1$. Écarts de $y$ : $-3, -1, 4$.
+- Produits : $3, 0, 4$ ; somme $S_{xy} = 7$.
+- $\Cov(x, y) = \frac{7}{3} \approx 2.33$.
+
+== read
+title: Corrélation
+$$r = \frac{\Cov(x, y)}{\sigma_x \sigma_y}$$
+$r$ est toujours entre $-1$ et $1$, et n'a pas d'unité.
+- $r$ proche de $1$ : les points sont proches d'une droite croissante.
+- $r$ proche de $-1$ : proches d'une droite décroissante.
+- $r$ proche de $0$ : pas de tendance en ligne droite.
+
+== choice
+q: $r = -0.95$. Les points...
+- [ ] sont éparpillés sans tendance
+- [x] sont proches d'une droite décroissante
+- [ ] sont proches d'une droite croissante
+- [ ] sont sur une droite horizontale
+why: Proche de $-1$ : une forte tendance en ligne droite décroissante.
+
+== read
+title: Deux mises en garde
+- Corrélation n'est pas causalité : les ventes de glaces et les noyades augmentent toutes deux l'été, à cause de la chaleur.
+- $r = 0$ ne veut pas dire « aucun lien » : pour $x = -1, 0, 1$ et $y = x^2$, $r = 0$ mais $y$ dépend exactement de $x$. $r$ ne mesure que les liens en ligne droite.
+
+== read
+title: Variance d'une somme
+Pour des variables aléatoires : $V(X + Y) = V(X) + V(Y) + 2\Cov(X, Y)$. C'est encore $(a + b)^2 = a^2 + b^2 + 2ab$. Si $X$ et $Y$ sont indépendantes, $\Cov(X, Y) = 0$.
+
+== read
+title: Pour aller plus loin
+La série 1 calcule des moyennes, des covariances et des corrélations. La série 2 fait des calculs complets et les interprète.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques* (statistiques à deux variables).

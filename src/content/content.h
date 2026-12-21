@@ -77,6 +77,7 @@ typedef struct {
 	char   **hints;
 	int      nhints;
 	char    *why;       /* shown after answering */
+	char    *see;       /* "course-id/lesson-id": the full course to fall back on (NULL: the lesson's) */
 } Item;
 
 typedef struct Lesson {
@@ -85,6 +86,7 @@ typedef struct Lesson {
 	char *summary;
 	int   minutes;
 	char *path;
+	char *see;     /* "course-id/lesson-id": the full course that covers this lesson in depth */
 	Item *items;
 	int   nitems;
 	struct Lesson *tr[LANG_COUNT]; /* translations, same items in the same order (NULL: none) */
@@ -129,6 +131,10 @@ bool course_load(Course *out, const char *dir, ContentErrors *errs);
 /* Load every course found in sub-folders of root. */
 bool library_load(Library *lib, const char *root, ContentErrors *errs);
 void library_free(Library *lib);
+/* Find the lesson a "course-id/lesson-id" reference names. */
+bool library_find(const Library *lib, const char *ref, int *course, int *lesson);
+/* The full-course reference for an item: its own, or else its lesson's (NULL: none). */
+const char *item_see(const Lesson *l, const Item *it);
 void course_free(Course *c);
 void lesson_free(Lesson *l);
 

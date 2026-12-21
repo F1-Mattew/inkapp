@@ -1,0 +1,54 @@
+id: derivative-number
+title: Cours : nombre dérivé et tangente
+summary: Taux de variation, f′(a) comme limite, équation de la tangente
+minutes: 15
+
+== read
+title: Taux de variation
+Entre $a$ et $a + h$, le **taux de variation** de $f$ est
+$$\frac{f(a + h) - f(a)}{h}$$
+C'est la pente de la droite passant par les points de la courbe d'abscisses $a$ et $a + h$ (une *sécante*).
+
+== steps
+title: Méthode : $f(x) = x^2$ près de $a = 3$
+- $f(3 + h) = 9 + 6h + h^2$ et $f(3) = 9$.
+- Taux de variation : $\frac{6h + h^2}{h} = 6 + h$.
+- Quand $h$ se rapproche de $0$, $6 + h$ se rapproche de $6$.
+- Donc le nombre dérivé de $f$ en $3$ est $f'(3) = 6$.
+
+== read
+title: Définition
+Quand le taux de variation se rapproche d'un nombre $L$ lorsque $h$ tend vers $0$, $f$ est **dérivable** en $a$ et $f'(a) = L$ :
+$$f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$$
+$f'(a)$ est la pente de la **tangente** à la courbe au point d'abscisse $a$.
+
+== read
+title: La tangente
+figure:
+  axes 0 5 0 6
+  xlabel x
+  ylabel y
+  curve (x-2)^2 + 1
+  tangent (x-2)^2 + 1 at 3
+La tangente en $A(a, f(a))$ est la droite passant par $A$ de pente $f'(a)$. Son équation est
+$$y = f'(a)(x - a) + f(a)$$
+
+== steps
+title: Méthode : tangente à $f(x) = x^2$ en $a = 3$
+- $f(3) = 9$ et $f'(3) = 6$ (calculé plus haut).
+- $y = 6(x - 3) + 9$.
+- $y = 6x - 9$.
+
+== choice
+q: Au point le plus bas d'une courbe lisse en forme de bol, la tangente est...
+- [ ] montante, donc $f'(a) > 0$
+- [ ] descendante, donc $f'(a) < 0$
+- [x] horizontale, donc $f'(a) = 0$
+- [ ] verticale
+why: En bas, la courbe arrête de descendre et commence à monter : la tangente est plate.
+
+== read
+title: Pour aller plus loin
+La série 1 calcule des taux de variation et lit des pentes de tangentes sur des graphiques. La série 2 calcule des nombres dérivés avec la définition et écrit des tangentes.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Fonctions, suites › Dérivation*.
