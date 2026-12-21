@@ -1,68 +1,86 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapters A4 "Puissances" and D3 (§1 "Racines carrées")
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Changes: selected extracts, shortened and turned into cards; translated from French.
 id: powers
 title: Lesson: powers and square roots
-summary: aⁿ, the rules for powers, and √
+summary: Positive and negative exponents, powers of 10, square root
 minutes: 12
 
 == read
-title: Definition
-For a number $a$ and a whole number $n \ge 1$:
+title: Positive exponents
+For every positive whole number $n$ and every signed number $a$:
 $$a^n = a \times a \times \dots \times a \quad (n \text{ factors})$$
-By convention $a^1 = a$ and $a^0 = 1$ (for $a \ne 0$). The power $a^2$ is called "$a$ squared".
-
-== number
-q: Compute $2^5$.
-answer: 32
-why: $2 \times 2 \times 2 \times 2 \times 2 = 32$.
-
-== read
-title: Careful with the minus sign
-$(-3)^2 = (-3) \times (-3) = 9$, but $-3^2 = -(3 \times 3) = -9$: the power applies only to what it touches.
-
-An **even** power of a negative number is positive, an **odd** power is negative. In particular, a square is never negative.
-
-== choice
-q: What is $(-2)^3$?
-- [ ] $8$
-- [x] $-8$
-- [ ] $-6$
-- [ ] $6$
-why: $(-2) \times (-2) \times (-2) = 4 \times (-2) = -8$. Odd power of a negative number: negative.
-
-== read
-title: Rules for powers
-For $a, b \ne 0$ and whole numbers $m, n$:
-- $a^m \times a^n = a^{m+n}$
-- $\frac{a^m}{a^n} = a^{m-n}$
-- $(a^m)^n = a^{m \times n}$
-- $(ab)^n = a^n b^n$
+$a^n$ reads "$a$ to the power $n$"; $n$ is the **exponent**. By convention $a^0 = 1$ and $a^1 = a$. $a^2$ is "$a$ squared", $a^3$ "$a$ cubed".
 
 == steps
-title: Method: simplify $(2x^3)^2 \times x$
-- $(2x^3)^2 = 2^2 \times (x^3)^2 = 4x^6$.
-- $4x^6 \times x = 4x^{6+1}$.
-- $= 4x^7$.
+title: Method: $7^2 \times 7^3$
+- Write the factors: $(7 \times 7) \times (7 \times 7 \times 7)$.
+- Count them: there are $5$.
+- So $7^2 \times 7^3 = 7^5$.
+
+== number pos
+q: Give the decimal value of $5^4$.
+answer: 625
+why: $5 \times 5 \times 5 \times 5 = 625$.
 
 == read
-title: Square roots
-For $a \ge 0$, $\sqrt{a}$ is the **positive** number whose square is $a$. So $\sqrt{25} = 5$ and $(\sqrt{a})^2 = a$.
-- $\sqrt{ab} = \sqrt{a}\sqrt{b}$ and $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$.
-- But $\sqrt{a + b} \ne \sqrt{a} + \sqrt{b}$ in general.
-
-== number
-q: Compute $\sqrt{49} + \sqrt{9}$.
-answer: 10
-why: $7 + 3 = 10$.
-
-== choice
-q: What is $\sqrt{9 + 16}$?
-- [ ] $7$
-- [x] $5$
-- [ ] $25$
-- [ ] $12.5$
-why: Add first: $\sqrt{25} = 5$. Taking the roots separately would give $3 + 4 = 7$, which is wrong.
+title: Negative exponents
+For $a$ not zero, $a^{-n}$ is the **reciprocal** of $a^n$:
+$$a^{-n} = \frac{1}{a^n} \quad\text{and in particular}\quad a^{-1} = \frac{1}{a}$$
+Example: $10^{-3} = \frac{1}{10^3} = 0.001$.
 
 == read
-title: Go further
-Set 1 practises each rule, set 2 combines them and adds the squared errors used in regression.
+title: The sign of a power
+- If $a$ is positive, $a^n$ is positive.
+- If $a$ is negative, $a^n$ is positive when $n$ is **even**, negative when $n$ is **odd**.
 
-In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Règles de calcul › Puissances* and *› Racines*.
+Careful: $(-3)^4 = 81$ is positive, but $-3^4 = -81$: it is the opposite of the power of $3$.
+
+== choice sign
+q: Which number is negative?
+- [ ] $(-3)^4$
+- [x] $-3^4$
+- [ ] $(-2)^6$
+why: $-3^4$ is the opposite of $3^4 = 81$. The other two have an even exponent.
+
+== read
+title: Chains of operations
+A power is computed **before** multiplications: brackets, then exponents, then $\times$ and $\div$, then $+$ and $-$.
+$$1 + 5 \times 2^4 = 1 + 5 \times 16 = 81$$
+
+== read
+title: Powers of 10
+$10^n$ is $1$ followed by $n$ zeros, $10^{-n}$ is $0.0\dots01$ with $n$ zeros in all. $10^0 = 1$.
+
+For whole numbers $m$ and $p$ (positive or negative):
+$$10^m \times 10^p = 10^{m+p} \qquad \frac{10^m}{10^p} = 10^{m-p} \qquad (10^m)^p = 10^{m \times p}$$
+Careful: there is **no** rule for addition or subtraction: $10^3 + 10^2 = 1\,100$.
+
+== number tens
+q: Write $10^{-3} \times 10^{-7}$ as $10^n$. What is $n$?
+answer: -10
+why: $10^{-3 + (-7)} = 10^{-10}$.
+
+== read
+title: Scientific notation
+Every non-zero decimal number can be written $a \times 10^n$, where $a$ has **a single non-zero digit** before the decimal point and $n$ is a whole number.
+$$6\,430 = 6.43 \times 10^3$$
+
+== read
+title: Square root
+The **square root** of $a$ (positive) is the **positive** number whose square is $a$. It is written $\sqrt{a}$.
+
+$5^2 = 25$ and $(-5)^2 = 25$, but $\sqrt{25} = 5$, the positive one.
+
+For every $a \ge 0$: $(\sqrt{a})^2 = a$ and $\sqrt{a^2} = a$.
+
+A **perfect square** is the square of a whole number: $1, 4, 9, 16, 25, 36, 49, 64, 81, 100, \dots$
+
+== number root
+q: Compute $\sqrt{2} \times \sqrt{2}$.
+answer: 2
+why: $\sqrt{2} \times \sqrt{2} = (\sqrt{2})^2 = 2$.
+
+== read
+title: Source
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapters A4 and D3, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

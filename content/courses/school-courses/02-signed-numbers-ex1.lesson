@@ -1,79 +1,90 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A2, exercises
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Selected exercises turned into cards, translated.
 id: signed-numbers-ex1
 title: Exercises 1: signed numbers
-summary: Direct application of each rule
+summary: One rule at a time
 minutes: 10
 
-== number e1
-title: Adding
-q: Compute $(-8) + 5$.
-answer: -3
-why: Different signs: $8 - 5 = 3$, with the sign of $-8$.
+== choice e1
+title: Comparing
+q: Compare $-125.64$ and $-125.064$.
+- [x] $-125.64 < -125.064$
+- [ ] $-125.64 > -125.064$
+- [ ] They are equal
+why: Two negatives: the smaller is the one further from zero, and $125.64 > 125.064$.
 
-== number e2
-title: Subtracting
-q: Compute $-4 - 9$.
-answer: -13
-why: $-4 - 9 = -4 + (-9)$: same signs, so $-13$.
+== choice e2
+title: Ordering
+q: Which is the increasing order?
+- [ ] $-2.1 < -20.1 < -22.1 < 2.01 < 2.1 < 2.21$
+- [x] $-22.1 < -20.1 < -2.1 < 2.01 < 2.1 < 2.21$
+- [ ] $2.01 < 2.1 < 2.21 < -2.1 < -20.1 < -22.1$
+why: Negatives first, from the furthest from zero to the closest, then the positives.
 
 == number e3
-title: Subtracting a negative
-q: Compute $6 - (-7)$.
-answer: 13
-why: Subtracting $-7$ is adding $7$: $6 + 7 = 13$.
+title: Adding
+q: Compute $(-8) + (-14)$.
+answer: -22
+why: Same sign: keep $-$ and add $8 + 14 = 22$.
 
 == number e4
-title: Multiplying
-q: Compute $(-3) \times 7$.
-answer: -21
-why: Different signs give a negative result.
+title: Adding
+q: Compute $(+40) + (-60)$.
+answer: -20
+why: Opposite signs: $60 - 40 = 20$, with the sign of $-60$.
 
 == number e5
-title: Dividing
-q: Compute $(-36) \div (-4)$.
-answer: 9
-why: Same signs give a positive result: $36 \div 4 = 9$.
+title: Left to right
+q: Compute $(-9) + (-14) + (+25) + (-3)$.
+answer: -1
+why: $(-9) + (-14) = -23$, then $-23 + 25 = 2$, then $2 + (-3) = -1$.
 
-== choice e6
-title: The sign of a product
-q: What is the sign of $(-1) \times (-2) \times (-3) \times (-4) \times (-5)$?
-- [ ] Positive
-- [x] Negative
-- [ ] It is zero
-why: Five negative factors: an odd number, so the product is negative ($-120$).
+== number e6
+title: Subtracting
+q: Compute $(-10) - (-7)$.
+answer: -3
+hint: Subtracting $-7$ means adding $+7$.
+why: $(-10) + (+7) = -3$.
 
 == number e7
-title: Order of operations
-q: Compute $2 + 3 \times 4$.
-answer: 14
-why: Multiplication first: $3 \times 4 = 12$, then $2 + 12 = 14$.
+title: Subtracting
+q: Compute $(+8) - (-1)$.
+answer: 9
+why: $(+8) + (+1) = 9$.
 
 == number e8
-title: Order of operations
-q: Compute $(2 + 3) \times 4$.
-answer: 20
-why: Parentheses first: $5 \times 4 = 20$. Compare with the previous exercise.
+title: The missing number
+q: Fill in: $(-10) + \dots = 25$.
+answer: 35
+why: $25 - (-10) = 35$, and $(-10) + 35 = 25$.
 
 == number e9
-title: From left to right
-q: Compute $20 - 12 \div 4 \times 2$.
-answer: 14
-hint: $\div$ and $\times$ are done from left to right: first $12 \div 4$.
-why: $12 \div 4 = 3$, then $3 \times 2 = 6$, and $20 - 6 = 14$.
+title: Multiplying
+q: Compute $(-1.5) \times (+20)$.
+answer: -30
+why: $1.5 \times 20 = 30$, opposite signs: $-30$.
 
 == number e10
-title: Mixed signs
-q: Compute $-5 + 3 \times (-2)$.
-answer: -11
-why: $3 \times (-2) = -6$, then $-5 - 6 = -11$.
+title: One product hides another
+q: Knowing that $11.2 \times 2.5 = 28$, compute $-11.2 \times (-2.5)$.
+answer: 28
+why: Two negative factors: the product is positive, $28$.
 
-== number e11
-title: Mixed signs
-q: Compute $4 \times (-3) - (-10)$.
-answer: -2
-why: $4 \times (-3) = -12$, then $-12 + 10 = -2$.
+== choice e11
+title: Sign of a product
+q: What is the sign of $A = 5.4 \times (-3.2) \times (+4) \times (-5.1)$?
+- [x] Positive
+- [ ] Negative
+why: Two negative factors: an even number, so $A$ is positive.
 
 == number e12
-title: Mixed signs
-q: Compute $(-15) \div 3 - 4 \times (-2)$.
-answer: 3
-why: $(-15) \div 3 = -5$ and $4 \times (-2) = -8$, so $-5 - (-8) = 3$.
+title: Dividing
+q: Compute $(-54) \div (-6)$.
+answer: 9
+why: $54 \div 6 = 9$, same sign: positive.
+
+== number e13
+title: Dividing
+q: Compute $(-100) \div (+25)$.
+answer: -4
+why: $100 \div 25 = 4$, opposite signs: $-4$.

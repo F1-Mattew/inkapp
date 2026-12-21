@@ -1,74 +1,91 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A2, exercises
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Selected exercises turned into cards, translated.
 id: signed-numbers-ex2
 title: Exercises 2: signed numbers
-summary: Practice: longer calculations and letters
+summary: The rules mixed, with the order of operations
 minutes: 12
 
 == number e1
-q: Compute $3 - 2 \times (5 - 9)$.
-answer: 11
-why: $5 - 9 = -4$, $2 \times (-4) = -8$, and $3 - (-8) = 11$.
+title: Short notation
+q: Compute from left to right: $D = 18 - 8 + 4 - 14$.
+answer: 0
+why: $18 - 8 = 10$, $10 + 4 = 14$, $14 - 14 = 0$.
 
 == number e2
-q: Compute $(-2) \times (3 - 8) + 4 \times (-1)$.
-answer: 6
-why: $(-2) \times (-5) = 10$ and $4 \times (-1) = -4$, so $10 - 4 = 6$.
+title: Grouping
+q: Compute cleverly: $L = -8 + 4 + 18 - 2 + 12 + 6$.
+answer: 30
+hint: Group the positives, then the negatives.
+why: Positives: $4 + 18 + 12 + 6 = 40$. Negatives: $-8 - 2 = -10$. So $L = 30$.
 
 == number e3
-q: Compute $\frac{-12 + 4}{-2}$.
-answer: 4
-hint: A fraction bar works like parentheses around the top and around the bottom.
-why: The top is $-8$, and $-8 \div (-2) = 4$.
+title: Grouping
+q: Compute $A = (+17) + (-5) + (+4) + (+5) + (-3)$.
+answer: 18
+why: Positives: $17 + 4 + 5 = 26$; negatives: $-5 - 3 = -8$; $26 - 8 = 18$.
 
 == number e4
-q: Compute $7 - (2 - (5 - 9))$.
-answer: 1
-hint: Start with the innermost parentheses: $5 - 9$.
-why: $5 - 9 = -4$, then $2 - (-4) = 6$, then $7 - 6 = 1$.
+title: With brackets
+q: Compute $R = (-3 + 9) - (4 - 11) - (-5 - 6)$.
+answer: 24
+why: $(-3 + 9) = 6$, $(4 - 11) = -7$, $(-5 - 6) = -11$. So $R = 6 + 7 + 11 = 24$.
 
 == number e5
-q: Compute $2 \times (-3) \times (-5) \div (-6)$.
-answer: -5
-why: $2 \times (-3) = -6$, $-6 \times (-5) = 30$, $30 \div (-6) = -5$.
+title: Square brackets
+q: Compute $T = -3 - [4 - (3 - 9)]$.
+answer: -13
+hint: Start with the innermost brackets: $3 - 9 = -6$.
+why: $4 - (-6) = 10$, then $-3 - 10 = -13$.
 
 == number e6
-title: Temperature
-q: At 6 am it is $-7$ °C. The temperature rises by $12$ degrees, then falls by $9$ degrees. What is the final temperature?
-answer: -4
-why: $-7 + 12 - 9 = -4$ °C.
+title: Four operations
+q: Compute $A = 7 + (-6) \times (-6)$.
+answer: 43
+why: Multiplication first: $(-6) \times (-6) = 36$, then $7 + 36 = 43$.
 
-== choice e7
-q: Which expression is equal to $3 - (x - 4)$?
-- [ ] $-1 - x$
-- [x] $7 - x$
-- [ ] $7 + x$
-- [ ] $-1 + x$
-why: $3 - x + 4 = 7 - x$.
+== number e7
+title: Four operations
+q: Compute $B = 13 - (+3) \times (-4) - 8$.
+answer: 17
+why: $(+3) \times (-4) = -12$, so $B = 13 + 12 - 8 = 17$.
 
-== choice e8
-q: Which expression is equal to $-a + b$?
-- [ ] $-(a + b)$
-- [x] $-(a - b)$
-- [ ] $a - b$
-- [ ] $-(b - a)$
-why: $-(a - b) = -a + b$. Careful: $-(b - a) = -b + a$, the opposite.
+== number e8
+title: Four operations
+q: Compute $C = -30 \div (-9 + 15)$.
+answer: -5
+why: Brackets first: $-9 + 15 = 6$, then $-30 \div 6 = -5$.
 
-== write e9
-q: Simplify $5 - 2(4 - x)$.
-solution:
-- Distribute $-2$ to both terms: $-2 \times 4 = -8$ and $-2 \times (-x) = +2x$.
-- $5 - 8 + 2x$
-- $= -3 + 2x$.
+== number e9
+title: Four operations
+q: Compute $E = -3 \times 6 \times (-2 + 8)$.
+answer: -108
+why: $-2 + 8 = 6$, then $-3 \times 6 \times 6 = -108$.
 
-== write e10
-q: Simplify $-(3a - 2) + 2(a + 1)$.
-solution:
-- $-(3a - 2) = -3a + 2$.
-- $2(a + 1) = 2a + 2$.
-- Add: $-3a + 2a + 2 + 2 = -a + 4$.
+== number e10
+title: Four operations
+q: Compute $A = -22 + (13 - 5) \times (-5)$.
+answer: -62
+why: $(13 - 5) = 8$, $8 \times (-5) = -40$, then $-22 - 40 = -62$.
 
-== write e11
-q: Add parentheses to $8 - 2 \times 3 + 1$ so that the result is $24$.
-hint: $24 = 6 \times 4$.
-solution:
-- We want $6 \times 4$: $6 = 8 - 2$ and $4 = 3 + 1$.
-- $(8 - 2) \times (3 + 1) = 6 \times 4 = 24$.
+== number e11
+title: Four operations
+q: Compute $B = (-2) \times (-8) + 2 \times (-20) \div 4$.
+answer: 6
+why: $(-2) \times (-8) = 16$; $2 \times (-20) = -40$, then $-40 \div 4 = -10$; $16 - 10 = 6$.
+
+== choice e12
+title: The right operation
+q: Which operation replaces $\square$ in $(-3) \square (-2) = +6$?
+- [ ] $+$
+- [ ] $-$
+- [x] $\times$
+- [ ] $\div$
+why: $(-3) \times (-2) = +6$. With $+$ you get $-5$, with $-$ you get $-1$.
+
+== choice e13
+title: Two numbers
+q: Two non-zero numbers have a positive product and a negative sum. What can you say?
+- [ ] One is positive, the other negative
+- [x] Both are negative
+- [ ] Both are positive
+why: Positive product: same sign. Negative sum: that sign is $-$. For example $-2$ and $-3$.

@@ -1,71 +1,82 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A8, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: equations-ex1
 title: Exercices 1 : équations
-summary: Application directe : une étape, deux étapes, produit nul
-minutes: 12
+summary: Une étape, puis deux
+minutes: 10
 
 == number e1
-q: Résous $x + 8 = 3$.
-answer: -5
-why: On soustrait $8$ : $x = 3 - 8 = -5$.
+title: Type $x + a = b$
+q: Résous $y + 11 = 10$.
+answer: -1
+why: $y = 10 - 11 = -1$.
 
 == number e2
-q: Résous $7x = -21$.
-answer: -3
-why: On divise par $7$ : $x = -3$.
+title: Type $x + a = b$
+q: Résous $x - 5.3 = -3.2$.
+answer: 2.1
+why: $x = -3.2 + 5.3 = 2.1$.
 
 == number e3
-q: Résous $3x - 4 = 11$.
-answer: 5
-why: $3x = 15$, donc $x = 5$.
+title: Type $ax = b$
+q: Résous $4z = -7$.
+answer: -7/4
+why: $z = \frac{-7}{4} = -1.75$.
 
 == number e4
-q: Résous $2x + 5 = 6x - 7$.
-answer: 3
-hint: Regroupe les termes en $x$ du côté où il y en a le plus.
-why: $5 + 7 = 6x - 2x$, donc $12 = 4x$ et $x = 3$.
+title: Type $ax = b$
+q: Résous $-y = -7.2$.
+answer: 7.2
+why: On multiplie par $-1$ : $y = 7.2$.
 
 == number e5
-q: Résous $10 - 3x = 1$.
-answer: 3
-why: $-3x = -9$, donc $x = 3$.
+title: Type $ax + b = c$
+q: Résous $3z - 10 = 11$.
+answer: 7
+why: $3z = 21$, donc $z = 7$.
 
 == number e6
-q: Résous $\frac{x}{4} = 2.5$.
-answer: 10
-why: On multiplie par $4$ : $x = 10$.
+title: Type $ax + b = c$
+q: Résous $7 - 3x = -22$.
+answer: 29/3
+why: $-3x = -29$, donc $x = \frac{29}{3}$.
 
 == number e7
-q: Résous $2(x - 3) = 8$.
-answer: 7
-why: On divise par $2$ : $x - 3 = 4$, donc $x = 7$.
+title: Type $ax + b = 0$
+q: Résous $2 - 3x = 0$.
+answer: 2/3
+why: $-3x = -2$, donc $x = \frac{2}{3}$.
 
 == number e8
-q: Résous $5(x + 1) = 3(x + 3)$.
-answer: 2
-why: $5x + 5 = 3x + 9$, donc $2x = 4$ et $x = 2$.
+title: Type $ax + b = cx + d$
+q: Résous $11x + 3 = 8x + 7$.
+answer: 4/3
+why: $3x = 4$, donc $x = \frac{4}{3}$.
 
 == number e9
-q: Résous $\frac{x + 3}{2} = x - 1$.
-answer: 5
-why: On multiplie par $2$ : $x + 3 = 2x - 2$, donc $x = 5$.
+title: Type $ax + b = cx + d$
+q: Résous $5 + 6x = -x - 9$.
+answer: -2
+why: $7x = -14$, donc $x = -2$.
 
-== choice e10
-q: Quelles sont les solutions de $(x - 4)(x + 1) = 0$ ?
-- [ ] $-4$ et $1$
-- [x] $4$ et $-1$
-- [ ] Seulement $4$
-- [ ] $4$ et $1$
-why: $x - 4 = 0$ donne $4$, et $x + 1 = 0$ donne $-1$.
+== number e10
+title: Méli-mélo
+q: Résous $7 - x = 28$.
+answer: -21
+why: $-x = 21$, donc $x = -21$.
 
-== number e11
-q: Résous $-6(5 - 2a) = 0$.
-answer: 2.5
-why: $-6 \ne 0$, donc $5 - 2a = 0$ et $a = 2.5$.
+== choice e11
+title: Solutions particulières
+q: Combien de solutions a l'équation $6x = 6x + 1$ ?
+- [x] Aucune
+- [ ] Une seule
+- [ ] Une infinité
+why: En soustrayant $6x$, on obtient $0 = 1$, ce qui est toujours faux.
 
 == choice e12
-q: Isole $a$ dans $y = a + bx$.
-- [x] $a = y - bx$
-- [ ] $a = y + bx$
-- [ ] $a = \frac{y}{bx}$
-- [ ] $a = bx - y$
-why: On soustrait $bx$ aux deux membres.
+title: Solutions particulières
+q: Combien de solutions a l'équation $0y = 0$ ?
+- [ ] Aucune
+- [ ] Une seule
+- [x] Une infinité
+why: Pour tout nombre $y$, $0 \times y = 0$ : tous les nombres sont solutions.

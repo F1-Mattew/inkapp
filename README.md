@@ -10,7 +10,7 @@ A maths exercise book for Kobo e-readers, written in native C. Short lessons, in
 
 The first course, **From Zero to Linear Regression**, starts with sign rules and goes step by step through squares, Σ notation, derivatives, least squares, variance and covariance, up to a full regression done by hand. It has 19 lessons and 180 cards and exercises.
 
-The second course, **Full courses: lessons and exercises**, takes each topic of the first one from the start, in a school format: a lesson (definitions, rules, worked methods), then two sets of exercises (direct application, then practice and problems). It has 14 chapters, 42 lessons and about 420 cards. When an exercise of the regression course is too hard, the **Course** button (and a button shown after a mistake) opens the chapter on that topic, with a button to come back to the exact card.
+The second course, **Full courses: lessons and exercises**, takes each topic of the first one from the start, in a school format: a lesson (definitions, rules, worked methods), then two sets of exercises (direct application, then practice and problems). It has 14 chapters and 42 lessons; 11 chapters are adapted from the free textbooks of the French maths teachers' association [Sésamath](https://manuel.sesamath.net) (CC BY-SA). When an exercise of the regression course is too hard, the **Course** button (and a button shown after a mistake) opens the chapter on that topic, with a button to come back to the exact card.
 
 ## What it does
 
@@ -83,4 +83,4 @@ Contributions are welcome, especially new courses. Read [CONTRIBUTING.md](CONTRI
 
 ## License
 
-GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [assets/fonts/LICENSES.md](assets/fonts/LICENSES.md).
+GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [assets/fonts/LICENSES.md](assets/fonts/LICENSES.md). The full courses in `content/courses/school-courses/` are under CC BY-SA 2.0 France, like the Sésamath textbooks they are adapted from: see [their LICENSE.md](content/courses/school-courses/LICENSE.md).

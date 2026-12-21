@@ -1,69 +1,101 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A2 "Nombres relatifs"
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Changes: selected extracts, shortened and turned into cards; translated from French.
 id: signed-numbers
-title: Lesson: signed numbers and order of operations
-summary: Adding, multiplying and the order of operations
-minutes: 10
+title: Lesson: signed numbers
+summary: Compare, add, subtract, multiply, divide
+minutes: 12
 
 == read
-title: Adding signed numbers
-- **Same signs:** add the distances to zero and keep the sign. $(-3) + (-5) = -8$.
-- **Different signs:** subtract the distances and keep the sign of the number farther from zero. $(-7) + 3 = -4$.
+title: Definitions
+A **signed number** is a positive or negative number. It can carry a $+$ or $-$ sign.
 
-To **subtract**, add the opposite: $a - b = a + (-b)$. So $4 - (-6) = 4 + 6 = 10$.
+The number without its sign is its **distance to zero**. The distance to zero of $-2.7$ is $2.7$.
 
-== choice
-q: What is $(-9) + 4$?
-- [ ] $-13$
-- [x] $-5$
-- [ ] $5$
-- [ ] $13$
-why: Different signs: $9 - 4 = 5$, and $-9$ is farther from zero, so the result is $-5$.
+Two numbers with the same distance to zero but opposite signs are **opposites**: the opposite of $-2.7$ is $+2.7$.
+
+== read
+title: Comparing
+- A negative number is less than a positive number.
+- Two positive numbers are in the order of their distances to zero.
+- Two negative numbers are in the **reverse order** of their distances to zero.
+
+So $-2 > -6$, $+2 < +6$ and $-2 < +6$.
+
+== choice compare
+q: Which number is the largest?
+- [ ] $-5.6$
+- [x] $-5.06$
+- [ ] $-5.61$
+why: They are all negative: the largest is the one with the smallest distance to zero, $5.06$.
+
+== read
+title: Adding
+- **Same sign:** keep the common sign and add the distances to zero. $(-2) + (-3) = -(2 + 3) = -5$.
+- **Opposite signs:** take the sign of the one further from zero, and subtract the smaller distance from the larger. $(+6) + (-9) = -(9 - 6) = -3$.
+
+The sum of two opposite numbers is $0$.
+
+== number add
+q: Compute $(-5) + (+7)$.
+answer: 2
+why: Opposite signs: $7 - 5 = 2$, with the sign of $+7$.
+
+== read
+title: Subtracting
+**Rule.** Subtracting a signed number means **adding its opposite**.
+$$(-2) - (-3) = (-2) + (+3) = +1$$
+For a chain of additions and subtractions, turn the subtractions into additions, then compute from left to right or group the numbers with the same sign.
+
+== steps
+title: Method: $E = (-15) - (+14) + (-15) - (-20)$
+- The subtractions become additions: $E = (-15) + (-14) + (-15) + (+20)$.
+- Group the negatives: $(-15) + (-14) + (-15) = -44$.
+- Finish: $E = (-44) + (+20) = -24$.
+
+== number sub
+q: Compute $D = (+4) + (-5) - (-8)$.
+answer: 7
+hint: $-(-8)$ becomes $+(+8)$.
+why: $D = (+4) + (-5) + (+8) = (-1) + (+8) = +7$.
+
+== read
+title: Short notation
+In a chain of additions, drop the brackets and the $+$ signs of addition: write only the numbers with their signs.
+$$(+4) + (-11) - (+3) = 4 - 11 - 3 = -10$$
+Careful: a $-$ that looks like a subtraction is really the addition of a negative number.
 
 == read
 title: Multiplying and dividing
-**Rule.** Same signs give a positive result, different signs give a negative result. The same rule holds for division.
+Multiply (or divide) the distances to zero, then apply the **rule of signs**:
+- the product of two numbers with the **same sign** is positive;
+- the product of two numbers with **opposite signs** is negative.
 
-With several factors, count the negative ones: an **even** number gives $+$, an **odd** number gives $-$.
+A product of several factors is positive if it has an **even** number of negative factors, negative if that number is **odd**.
 
-== number
-q: Compute $(-2) \times (-3) \times (-5)$.
-answer: -30
-hint: Three negative factors: odd, so the result is negative.
-why: $2 \times 3 \times 5 = 30$, and three minus signs give a negative result: $-30$.
+== choice sign
+q: What is the sign of $H = -6 \times 7 \times (-8) \times (-9)$?
+- [ ] Positive
+- [x] Negative
+why: Three negative factors: $3$ is odd, so $H$ is negative.
 
-== read
-title: Order of operations
-- Parentheses first, from the innermost.
-- Then powers.
-- Then $\times$ and $\div$, from left to right.
-- Finally $+$ and $-$, from left to right.
-
-== steps
-title: Method: $5 - 3 \times (2 - 6) \div 2$
-- Parentheses: $2 - 6 = -4$.
-- Then $\times$ and $\div$ from left to right: $3 \times (-4) = -12$, then $-12 \div 2 = -6$.
-- Finally: $5 - (-6) = 5 + 6 = 11$.
-
-== number
-q: Compute $8 - 2 \times (3 - 7)$.
-answer: 16
-hint: Start with the parentheses: $3 - 7 = -4$.
-why: $2 \times (-4) = -8$, and $8 - (-8) = 16$.
+== number div
+q: Compute $K = 65 \div (-5)$.
+answer: -13
+why: $65 \div 5 = 13$, and the signs are opposite: $K = -13$.
 
 == read
-title: A minus sign before parentheses
-A minus sign before parentheses changes the sign of **every** term inside:
-$$-(a - b + c) = -a + b - c$$
+title: The four operations
+Follow the order of operations: brackets first, then multiplications and divisions, then additions and subtractions. Find the sign of each product before computing.
+$$G = 5 - (-2) \times 5 = 5 + 10 = 15$$
 
-== choice
-q: Which expression is equal to $7 - (2x - 5)$?
-- [ ] $2 - 2x$
-- [x] $12 - 2x$
-- [ ] $12 + 2x$
-- [ ] $2 + 2x$
-why: $7 - 2x + 5 = 12 - 2x$. The $-5$ becomes $+5$.
+== number mixed
+q: Compute $F = -2 \times (-3) + 5$.
+answer: 11
+why: $-2 \times (-3) = 6$, then $6 + 5 = 11$.
 
 == read
-title: Go further
-This chapter has two sets of exercises: set 1 applies each rule directly, set 2 mixes them.
+title: Source
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A2, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.
 
-In French, Yvan Monka's site **maths-et-tiques.fr** has lessons, videos and many more exercises on this topic: *Cours par thème › Règles de calcul › Relatifs*.
+Two sets of exercises follow, taken from the same textbook: set 1 applies each rule, set 2 mixes them.

@@ -1,3 +1,5 @@
+# Écrit pour cette application : les manuels libres Sésamath ne traitent pas ce thème.
+# Même licence que le reste du cours (CC BY-SA), voir LICENSE.md.
 id: least-squares-ex1
 title: Exercices 1 : moindres carrés
 summary: Application directe : résidus, b₁, b₀, R², prévisions

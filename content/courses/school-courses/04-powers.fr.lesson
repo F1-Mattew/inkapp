@@ -1,68 +1,86 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitres A4 « Puissances » et D3 (§1 « Racines carrées »)
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: powers
 title: Cours : puissances et racines carrées
-summary: aⁿ, les règles de calcul et √
+summary: Exposants positifs et négatifs, puissances de 10, racine carrée
 minutes: 12
 
 == read
-title: Définition
-Pour un nombre $a$ et un entier $n \ge 1$ :
+title: Puissance d'exposant positif
+Pour tout entier $n$ positif non nul et tout nombre relatif $a$ :
 $$a^n = a \times a \times \dots \times a \quad (n \text{ facteurs})$$
-Par convention $a^1 = a$ et $a^0 = 1$ (pour $a \ne 0$). La puissance $a^2$ se lit « $a$ au carré ».
-
-== number
-q: Calcule $2^5$.
-answer: 32
-why: $2 \times 2 \times 2 \times 2 \times 2 = 32$.
-
-== read
-title: Attention au signe moins
-$(-3)^2 = (-3) \times (-3) = 9$, mais $-3^2 = -(3 \times 3) = -9$ : la puissance ne porte que sur ce qu'elle touche.
-
-Une puissance **paire** d'un nombre négatif est positive, une puissance **impaire** est négative. En particulier, un carré n'est jamais négatif.
-
-== choice
-q: Combien fait $(-2)^3$ ?
-- [ ] $8$
-- [x] $-8$
-- [ ] $-6$
-- [ ] $6$
-why: $(-2) \times (-2) \times (-2) = 4 \times (-2) = -8$. Puissance impaire d'un négatif : négatif.
-
-== read
-title: Règles de calcul
-Pour $a, b \ne 0$ et des entiers $m, n$ :
-- $a^m \times a^n = a^{m+n}$
-- $\frac{a^m}{a^n} = a^{m-n}$
-- $(a^m)^n = a^{m \times n}$
-- $(ab)^n = a^n b^n$
+$a^n$ se lit « $a$ exposant $n$ » ; $n$ est l'**exposant**. Par convention $a^0 = 1$ et $a^1 = a$. $a^2$ se lit « $a$ au carré », $a^3$ « $a$ au cube ».
 
 == steps
-title: Méthode : simplifier $(2x^3)^2 \times x$
-- $(2x^3)^2 = 2^2 \times (x^3)^2 = 4x^6$.
-- $4x^6 \times x = 4x^{6+1}$.
-- $= 4x^7$.
+title: Méthode : $7^2 \times 7^3$
+- On écrit les facteurs : $(7 \times 7) \times (7 \times 7 \times 7)$.
+- On les compte : il y en a $5$.
+- Donc $7^2 \times 7^3 = 7^5$.
+
+== number pos
+q: Donne l'écriture décimale de $5^4$.
+answer: 625
+why: $5 \times 5 \times 5 \times 5 = 625$.
 
 == read
-title: Racines carrées
-Pour $a \ge 0$, $\sqrt{a}$ est le nombre **positif** dont le carré vaut $a$. Ainsi $\sqrt{25} = 5$ et $(\sqrt{a})^2 = a$.
-- $\sqrt{ab} = \sqrt{a}\sqrt{b}$ et $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$.
-- Mais en général $\sqrt{a + b} \ne \sqrt{a} + \sqrt{b}$.
-
-== number
-q: Calcule $\sqrt{49} + \sqrt{9}$.
-answer: 10
-why: $7 + 3 = 10$.
-
-== choice
-q: Combien fait $\sqrt{9 + 16}$ ?
-- [ ] $7$
-- [x] $5$
-- [ ] $25$
-- [ ] $12.5$
-why: On additionne d'abord : $\sqrt{25} = 5$. Prendre les racines séparément donnerait $3 + 4 = 7$, ce qui est faux.
+title: Puissance d'exposant négatif
+Pour $a$ non nul, $a^{-n}$ est l'**inverse** de $a^n$ :
+$$a^{-n} = \frac{1}{a^n} \quad\text{et en particulier}\quad a^{-1} = \frac{1}{a}$$
+Exemple : $10^{-3} = \frac{1}{10^3} = 0.001$.
 
 == read
-title: Pour aller plus loin
-La série 1 entraîne chaque règle, la série 2 les combine et ajoute les erreurs au carré utilisées en régression.
+title: Le signe d'une puissance
+- Si $a$ est positif, $a^n$ est positif.
+- Si $a$ est négatif, $a^n$ est positif quand $n$ est **pair**, négatif quand $n$ est **impair**.
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Règles de calcul › Puissances* et *› Racines*.
+Attention : $(-3)^4 = 81$ est positif, mais $-3^4 = -81$ : c'est l'opposé de la puissance de $3$.
+
+== choice sign
+q: Quel nombre est négatif ?
+- [ ] $(-3)^4$
+- [x] $-3^4$
+- [ ] $(-2)^6$
+why: $-3^4$ est l'opposé de $3^4 = 81$. Les deux autres ont un exposant pair.
+
+== read
+title: Enchaîner des calculs
+La puissance se calcule **avant** les multiplications : parenthèses, puis exposants, puis $\times$ et $\div$, enfin $+$ et $-$.
+$$1 + 5 \times 2^4 = 1 + 5 \times 16 = 81$$
+
+== read
+title: Puissances de 10
+$10^n$ s'écrit $1$ suivi de $n$ zéros, $10^{-n}$ s'écrit $0.0\dots01$ avec $n$ zéros en tout. $10^0 = 1$.
+
+Pour $m$ et $p$ entiers relatifs :
+$$10^m \times 10^p = 10^{m+p} \qquad \frac{10^m}{10^p} = 10^{m-p} \qquad (10^m)^p = 10^{m \times p}$$
+Attention : il n'y a **pas** de règle pour l'addition ou la soustraction : $10^3 + 10^2 = 1\,100$.
+
+== number tens
+q: Écris $10^{-3} \times 10^{-7}$ sous la forme $10^n$. Quel est $n$ ?
+answer: -10
+why: $10^{-3 + (-7)} = 10^{-10}$.
+
+== read
+title: Notation scientifique
+Tout nombre décimal non nul s'écrit $a \times 10^n$, où $a$ a **un seul chiffre non nul** avant la virgule et $n$ est un entier relatif.
+$$6\,430 = 6.43 \times 10^3$$
+
+== read
+title: Racine carrée
+La **racine carrée** de $a$ (positif) est le nombre **positif** qui, élevé au carré, donne $a$. On la note $\sqrt{a}$.
+
+$5^2 = 25$ et $(-5)^2 = 25$, mais $\sqrt{25} = 5$, le nombre positif.
+
+Pour tout $a \ge 0$ : $(\sqrt{a})^2 = a$ et $\sqrt{a^2} = a$.
+
+Un **carré parfait** est le carré d'un entier : $1, 4, 9, 16, 25, 36, 49, 64, 81, 100, \dots$
+
+== number root
+q: Calcule $\sqrt{2} \times \sqrt{2}$.
+answer: 2
+why: $\sqrt{2} \times \sqrt{2} = (\sqrt{2})^2 = 2$.
+
+== read
+title: Source
+Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitres A4 et D3, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.

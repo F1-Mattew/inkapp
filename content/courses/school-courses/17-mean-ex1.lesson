@@ -1,61 +1,69 @@
+# Adapted from Sésamath, Manuel 2de (2014), chapter SP1, and Manuel Cycle 4 (2016), chapter B2, exercises
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Selected exercises turned into cards, translated.
 id: mean-ex1
 title: Exercises 1: the mean
-summary: Direct application: means and weighted means
+summary: Compute a mean, simple or weighted
 minutes: 10
 
 == number e1
-q: Compute the mean of $4, 7, 10$.
-answer: 7
-why: $\frac{21}{3} = 7$.
+title: Simple mean
+q: Compute the mean of $12$, $7$, $10$, $13.5$, $10.5$, $8.5$, $13$ and $4.5$.
+answer: 9.875
+why: Sum: $79$, divided by $8$: $9.875$.
 
 == number e2
-q: Compute the mean of $2, 3, 3, 5, 7, 10$.
-answer: 5
-why: $\frac{30}{6} = 5$.
+title: Deviations from the mean
+q: With a mean of $10$, a teacher writes the deviation "$+7$" for a mark of $17$. What do they write for a mark of $4.5$?
+answer: -5.5
+why: $4.5 - 10 = -5.5$.
 
 == number e3
-q: Compute the mean of $-2, 4, 1, -3$.
-answer: 0
-why: $\frac{0}{4} = 0$.
+title: Table of counts
+q: Values $2, 3, 4, 5, 6, 7, 8$ with counts $5, 6, 0, 12, 10, 4, 3$. What is the total count?
+answer: 40
+why: $5 + 6 + 0 + 12 + 10 + 4 + 3 = 40$.
 
 == number e4
-title: Frequencies
-q: The value $1$ appears $5$ times, $2$ appears $3$ times and $3$ appears $2$ times. Compute the mean.
-answer: 1.7
-why: $\frac{5 \times 1 + 3 \times 2 + 2 \times 3}{10} = \frac{17}{10} = 1.7$.
+title: Table of counts
+q: Same series: compute the mean.
+answer: 5
+why: $\frac{2 \times 5 + 3 \times 6 + 5 \times 12 + 6 \times 10 + 7 \times 4 + 8 \times 3}{40} = \frac{200}{40} = 5$.
 
 == number e5
-title: Weights
-q: A grade of $12$ with weight $2$ and a grade of $15$ with weight $3$. What is the weighted mean?
-answer: 13.8
-why: $\frac{24 + 45}{5} = \frac{69}{5} = 13.8$.
+title: Frequency
+q: In a series of $25$ pupils, $3$ read $2$ books. What is the frequency of the value $2$ (as a decimal)?
+answer: 0.12
+why: $\frac{3}{25} = 0.12$.
 
-== number e6
-title: Frequencies
-q: Number of children per family: $0$ (4 families), $1$ (6), $2$ (8), $3$ (2). Compute the mean.
-answer: 1.4
-why: $\frac{0 + 6 + 16 + 6}{20} = \frac{28}{20} = 1.4$.
+== choice e6
+title: Frequencies add up to 1
+q: The frequencies of a series are $0.2$, $0.35$, $a$ and $0.15$. What is $a$?
+- [ ] $0.2$
+- [x] $0.3$
+- [ ] $0.7$
+why: The frequencies add up to $1$: $a = 1 - 0.7 = 0.3$.
 
 == number e7
-q: The mean of $3, 5, 6, 8, 8$ is $6$. What is the mean of $30, 50, 60, 80, 80$?
-answer: 60
-why: Every value is multiplied by $10$, so the mean is too.
+title: With frequencies
+q: A series takes the values $10$, $20$ and $30$ with frequencies $0.5$, $0.3$ and $0.2$. Compute its mean.
+answer: 17
+why: $0.5 \times 10 + 0.3 \times 20 + 0.2 \times 30 = 5 + 6 + 6 = 17$.
 
-== choice e8
-q: We add $2$ to every value of a list. The mean...
-- [ ] does not change
-- [x] increases by $2$
-- [ ] is multiplied by $2$
-- [ ] increases by $2n$
-why: The total increases by $2n$, and dividing by $n$ gives $+2$.
+== number e8
+title: Centre of a class
+q: What is the centre of the class $[150 ; 160[$?
+answer: 155
+why: $\frac{150 + 160}{2} = 155$.
 
 == number e9
-title: Deviations
-q: The values $2, 4, 9$ have mean $5$. What is the deviation of $9$ from the mean?
-answer: 4
-why: $9 - 5 = 4$.
+title: Grouped data
+q: Spending in the sales: classes $[10;30[$, $[30;50[$, $[50;70[$, $[70;90[$, $[90;110[$, $[110;130]$, frequencies $15$, $25$, $10$, $20$, $10$, $20\,\%$. Estimate the mean spending, in euros.
+answer: 69
+hint: Use the centres: $20, 40, 60, 80, 100, 120$.
+why: $0.15 \times 20 + 0.25 \times 40 + 0.1 \times 60 + 0.2 \times 80 + 0.1 \times 100 + 0.2 \times 120 = 69$ €.
 
 == number e10
-q: Same values. What is the sum of the three deviations from the mean?
-answer: 0
-why: $-3 - 1 + 4 = 0$, as always.
+title: Finding a value
+q: A pupil's marks are $12$, $15$ and $x$. The mean is $13$. What is $x$?
+answer: 12
+why: The sum must be $3 \times 13 = 39$, so $x = 39 - 27 = 12$.

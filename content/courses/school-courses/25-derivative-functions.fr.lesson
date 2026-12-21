@@ -1,60 +1,81 @@
+# D'après Sésamath, Manuel 1re S (2015, Magnard/Sésamath, manuel libre), chapitre A3 « Dérivation » (§2 et §3)
+# https://manuel.sesamath.net (licence libre ; contenus Sésamath sous CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: derivative-functions
 title: Cours : fonctions dérivées
-summary: Le tableau des dérivées et les règles de calcul
-minutes: 15
+summary: Dérivées usuelles, somme, produit, inverse, quotient
+minutes: 14
+
+== read
+title: Fonction dérivée
+Si $f'(a)$ existe pour tout $a$ d'un intervalle $I$, on dit que $f$ est **dérivable sur $I$**. On définit alors la **fonction dérivée** $f' : x \mapsto f'(x)$.
 
 == read
 title: Dérivées des fonctions usuelles
-La fonction $f'$, qui donne $f'(x)$ pour chaque $x$, est la **fonction dérivée** de $f$.
-- $(c)' = 0$ pour une constante $c$
-- $(x)' = 1$ et $(x^2)' = 2x$
-- $(x^n)' = nx^{n-1}$
-- $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$ et $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$
-
-== number
-q: $f(x) = x^3$. Calcule $f'(2)$.
-answer: 12
-why: $f'(x) = 3x^2$, donc $f'(2) = 12$.
-
-== read
-title: Sommes et facteurs constants
-$$(u + v)' = u' + v' \qquad (ku)' = ku'$$
-On dérive donc un polynôme terme à terme.
+- $f(x) = mx + p$ : $f'(x) = m$
+- $f(x) = p$ (constante) : $f'(x) = 0$
+- $f(x) = x^2$ : $f'(x) = 2x$
+- $f(x) = x^n$ ($n$ entier naturel) : $f'(x) = nx^{n-1}$
+- $f(x) = \frac{1}{x}$ ($x \ne 0$) : $f'(x) = -\frac{1}{x^2}$
+- $f(x) = \sqrt{x}$ ($x > 0$) : $f'(x) = \frac{1}{2\sqrt{x}}$
 
 == steps
-title: Méthode : $f(x) = 4x^3 - 5x^2 + 2x - 7$
-- $(4x^3)' = 4 \times 3x^2 = 12x^2$.
-- $(-5x^2)' = -10x$ et $(2x)' = 2$.
-- $(-7)' = 0$.
-- $f'(x) = 12x^2 - 10x + 2$.
+title: Preuve : $f(x) = x^2$
+- Pour $h \ne 0$ : $\frac{(x + h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h$.
+- Quand $h \to 0$, $2x + h \to 2x$.
+- Donc $f'(x) = 2x$.
+
+== number usual
+q: $f(x) = x^5$. Calcule $f'(1)$.
+answer: 5
+why: $f'(x) = 5x^4$, donc $f'(1) = 5$.
 
 == read
-title: Produits et carré d'un bloc
-- Produit : $(uv)' = u'v + uv'$.
-- Carré d'un bloc : $(u^2)' = 2u \cdot u'$. N'oublie pas le facteur $u'$.
-- En particulier $\left((ax + b)^2\right)' = 2a(ax + b)$.
+title: Somme, produit par un réel, produit
+Si $u$ et $v$ sont dérivables sur $I$ et $k$ est un réel :
+- $(u + v)' = u' + v'$
+- $(ku)' = ku'$
+- $(uv)' = u'v + uv'$
+
+Exemple : $(8x^5)' = 8 \times 5x^4 = 40x^4$.
+
+== choice sum
+q: $f(x) = 7x^3 - 2x^2 + 5$. Que vaut $f'(x)$ ?
+- [ ] $21x^2 - 4x + 5$
+- [x] $21x^2 - 4x$
+- [ ] $7x^2 - 2x$
+why: $(7x^3)' = 21x^2$, $(-2x^2)' = -4x$ et la dérivée de la constante $5$ est $0$.
 
 == steps
-title: Méthode : $f(x) = (3 - 2x)^2$
-- $u = 3 - 2x$, donc $u' = -2$.
-- $f'(x) = 2(3 - 2x) \times (-2) = -4(3 - 2x)$.
-- $f'(x) = 8x - 12$.
-- Vérification en développant : $f(x) = 9 - 12x + 4x^2$, donc $f'(x) = -12 + 8x$.
-
-== choice
-q: Quelle est la dérivée de $(5x + 1)^2$ ?
-- [ ] $2(5x + 1)$
-- [x] $10(5x + 1)$
-- [ ] $25x$
-- [ ] $5(5x + 1)$
-why: $2u \cdot u'$ avec $u = 5x + 1$ et $u' = 5$ : $10(5x + 1)$.
+title: Méthode : $g(x) = x\sqrt{x}$, un produit
+- $u(x) = x$, $u'(x) = 1$ ; $v(x) = \sqrt{x}$, $v'(x) = \frac{1}{2\sqrt{x}}$.
+- $g'(x) = 1 \times \sqrt{x} + x \times \frac{1}{2\sqrt{x}}$.
+- $g'(x) = \sqrt{x} + \frac{\sqrt{x}}{2} = \frac{3\sqrt{x}}{2}$.
 
 == read
-title: Une autre lettre
-La variable ne s'appelle pas toujours $x$. Dans $g(a) = (y_i - a)^2$, la variable est $a$ et $y_i$ est un nombre fixé : $g'(a) = 2(y_i - a) \times (-1) = -2(y_i - a)$.
+title: Le carré d'une fonction
+Avec $u = v$, la formule du produit donne :
+$$(u^2)' = u'u + uu' = 2uu'$$
+Exemple : $f(x) = (3x - 1)^2$, avec $u(x) = 3x - 1$ et $u' = 3$ : $f'(x) = 2 \times 3 \times (3x - 1) = 6(3x - 1)$.
 
 == read
-title: Pour aller plus loin
-La série 1 entraîne le tableau et les règles. La série 2 propose des produits, des tangentes, et les sommes de carrés du cours de régression.
+title: Inverse et quotient
+Si $u$ et $v$ sont dérivables sur $I$ et $v$ ne s'annule pas sur $I$ :
+$$\left(\frac{1}{v}\right)' = -\frac{v'}{v^2} \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Fonctions, suites › Dérivation*.
+== steps
+title: Méthode : $i(x) = \frac{x - 3}{2x + 4}$
+- $u(x) = x - 3$, $u' = 1$ ; $v(x) = 2x + 4$, $v' = 2$ ; $v$ s'annule en $-2$.
+- $i'(x) = \frac{1 \times (2x + 4) - (x - 3) \times 2}{(2x + 4)^2}$.
+- $i'(x) = \frac{10}{(2x + 4)^2}$ pour $x \ne -2$.
+
+== choice inv
+q: $h(x) = \frac{1}{x^2 + 1}$. Que vaut $h'(x)$ ?
+- [ ] $\frac{1}{2x}$
+- [x] $-\frac{2x}{(x^2 + 1)^2}$
+- [ ] $-\frac{1}{(x^2 + 1)^2}$
+why: Forme $\frac{1}{v}$ avec $v' = 2x$ : $-\frac{v'}{v^2}$.
+
+== read
+title: Source
+Ce cours est adapté du **Manuel Sésamath 1re S** (2015), chapitre A3, manuel libre écrit par des professeurs de mathématiques avec l'association Sésamath, manuel.sesamath.net.

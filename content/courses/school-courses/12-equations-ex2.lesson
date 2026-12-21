@@ -1,73 +1,76 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A8, exercises
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Selected exercises turned into cards, translated.
 id: equations-ex2
 title: Exercises 2: equations
-summary: Practice: longer equations, problems, a first system
-minutes: 15
+summary: Brackets, products, inequalities and problems
+minutes: 12
 
-== write e1
-q: Solve $3(2x - 1) - 2(x + 4) = 5$.
-solution:
-- Expand: $6x - 3 - 2x - 8 = 5$.
-- Simplify: $4x - 11 = 5$.
-- $4x = 16$, so $x = 4$.
+== number e1
+title: With brackets
+q: Solve $4(x + 5) = 10x + 3$.
+answer: 17/6
+why: $4x + 20 = 10x + 3$, so $17 = 6x$ and $x = \frac{17}{6}$.
 
-== write e2
-q: Solve $\frac{x}{2} + \frac{x}{3} = 10$.
-hint: Multiply both sides by $6$.
-solution:
-- Multiply by $6$: $3x + 2x = 60$.
-- $5x = 60$, so $x = 12$.
+== number e2
+title: With brackets
+q: Solve $3(x - 2) = 6(x + 4)$.
+answer: -10
+why: $3x - 6 = 6x + 24$, so $-30 = 3x$ and $x = -10$.
 
-== write e3
-q: Solve $(2x - 5)(x + 3) = 0$.
-solution:
-- Either $2x - 5 = 0$, so $x = \frac{5}{2}$.
-- Or $x + 3 = 0$, so $x = -3$.
+== number e3
+title: With brackets
+q: Solve $7x - (5x + 3) = 5(x - 3) + 2$.
+answer: 10/3
+hint: The minus sign before the bracket changes the signs: $7x - 5x - 3$.
+why: $2x - 3 = 5x - 13$, so $10 = 3x$ and $x = \frac{10}{3}$.
 
-== write e4
-q: Solve $x^2 = 3x$.
-hint: Do not divide by $x$: you would lose a solution. Bring everything to one side and factorise.
-solution:
-- $x^2 - 3x = 0$.
-- $x(x - 3) = 0$.
-- $x = 0$ or $x = 3$.
+== number e4
+title: With brackets
+q: Solve $7(n + 2) - 3 = 25 - (3n + 4)$.
+answer: 1
+why: $7n + 11 = 21 - 3n$, so $10n = 10$ and $n = 1$.
 
-== write e5
-q: Solve $x^2 - 49 = 0$.
-solution:
-- $(x - 7)(x + 7) = 0$.
-- $x = 7$ or $x = -7$.
+== choice e5
+title: Product equation
+q: What are the solutions of $(11 - 8x)(3x + 7) = 0$?
+- [x] $\frac{11}{8}$ and $-\frac{7}{3}$
+- [ ] $-\frac{11}{8}$ and $\frac{7}{3}$
+- [ ] $11$ and $-7$
+why: $11 - 8x = 0$ gives $x = \frac{11}{8}$; $3x + 7 = 0$ gives $x = -\frac{7}{3}$.
 
 == choice e6
-q: Solve $\bar{y} = b_0 + b_1 \bar{x}$ for $b_1$ (with $\bar{x} \ne 0$).
-- [x] $b_1 = \frac{\bar{y} - b_0}{\bar{x}}$
-- [ ] $b_1 = \bar{y} - b_0 - \bar{x}$
-- [ ] $b_1 = \frac{\bar{y}}{\bar{x}} - b_0$
-- [ ] $b_1 = \frac{\bar{x}}{\bar{y} - b_0}$
-why: Subtract $b_0$, then divide by $\bar{x}$.
+title: Product equation
+q: How many solutions does $(7 - x)(x - 7) = 0$ have?
+- [x] Only one: $7$
+- [ ] Two: $7$ and $-7$
+- [ ] None
+why: Both factors are zero for the same value, $x = 7$.
 
-== number e7
-title: Problem
-q: A delivery costs a fixed $30$ euros plus $4$ euros per item. The bill is $110$ euros. How many items?
-answer: 20
-why: $30 + 4x = 110$, so $4x = 80$ and $x = 20$.
+== choice e7
+title: Inequality
+q: Solve $7x - 3 > 2x - 1$.
+- [x] $x > \frac{2}{5}$
+- [ ] $x < \frac{2}{5}$
+- [ ] $x > \frac{4}{9}$
+why: $5x - 3 > -1$, so $5x > 2$ and $x > \frac{2}{5}$ (dividing by $5$, positive).
 
-== number e8
-title: Problem
-q: Three consecutive whole numbers add up to $72$. What is the smallest?
-answer: 23
-why: $n + (n + 1) + (n + 2) = 72$, so $3n + 3 = 72$ and $n = 23$.
+== choice e8
+title: Inequality
+q: Solve $-2x + 5 \le 11$.
+- [ ] $x \le -3$
+- [x] $x \ge -3$
+- [ ] $x \ge 3$
+why: $-2x \le 6$. Dividing by $-2$, negative: the direction changes, $x \ge -3$.
 
 == number e9
-q: Solve $-2(10 - 3b) + 4b = 0$.
-answer: 2
-why: $-20 + 6b + 4b = 0$, so $10b = 20$ and $b = 2$.
+title: Problem
+q: Three consecutive whole numbers add up to $171$. What is the smallest?
+answer: 56
+hint: Call the smallest $n$: the others are $n + 1$ and $n + 2$.
+why: $3n + 3 = 171$, so $n = 56$. Check: $56 + 57 + 58 = 171$.
 
-== write e10
-title: A first system
-q: Find $b_0$ and $b_1$ such that $b_0 + 2b_1 = 5$ and $b_0 + 4b_1 = 9$.
-hint: Subtract the first equation from the second: $b_0$ disappears.
-solution:
-- Subtract: $(b_0 + 4b_1) - (b_0 + 2b_1) = 9 - 5$, so $2b_1 = 4$.
-- $b_1 = 2$.
-- In the first equation: $b_0 + 4 = 5$, so $b_0 = 1$.
-- Check in the second: $1 + 8 = 9$.
+== number e10
+title: Problem
+q: A rectangle has a perimeter of $50$ cm, and its length is $7$ cm more than its width. What is its width, in cm?
+answer: 9
+why: $2(\ell + \ell + 7) = 50$, so $4\ell + 14 = 50$ and $\ell = 9$. The length is $16$ cm.

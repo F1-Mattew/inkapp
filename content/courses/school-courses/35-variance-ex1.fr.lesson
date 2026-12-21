@@ -1,59 +1,66 @@
+# D'après Sésamath, Manuel 1re S (2015), chapitres SP1 et SP2, exercices
+# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
 id: variance-ex1
-title: Exercices 1 : variance
-summary: Application directe : variances et écarts-types
+title: Exercices 1 : variance et écart-type
+summary: Calculer une variance, un écart-type
 minutes: 12
 
 == number e1
-q: Calcule la variance de $1, 3$.
-answer: 1
-why: Moyenne $2$, écarts $-1, 1$, carrés $1, 1$ : $V = \frac{2}{2} = 1$.
+title: Série
+q: Calcule la moyenne de $11 ; 9 ; 10 ; 12 ; 8$.
+answer: 10
+why: $\frac{50}{5} = 10$.
 
 == number e2
-q: Calcule la variance de $5, 5, 5$.
-answer: 0
-why: Toutes les valeurs valent la moyenne : aucune dispersion.
+title: Série
+q: Calcule sa variance.
+answer: 2
+why: Écarts $1, -1, 0, 2, -2$ ; carrés $1 + 1 + 0 + 4 + 4 = 10$ ; $\frac{10}{5} = 2$.
 
 == number e3
-q: Calcule la variance de $2, 4, 6, 8$.
-answer: 5
-why: Moyenne $5$, écarts $-3, -1, 1, 3$, carrés $9 + 1 + 1 + 9 = 20$, donc $V = 5$.
+title: Série
+q: Donne son écart-type, arrondi au centième.
+answer: 1.41
+tolerance: 0.005
+why: $\sigma = \sqrt{2} \approx 1.41$.
+
+== read
+title: Tableau d'effectifs
+Valeurs $0, 1, 2, 3$ avec les effectifs $4, 18, 6, 4$ (total $32$).
 
 == number e4
-q: Mêmes données. Calcule l'écart-type (deux décimales).
-answer: sqrt(5)
-tolerance: 0.01
-why: $\sigma = \sqrt{5} \approx 2.24$.
+title: Tableau d'effectifs
+q: Calcule la moyenne.
+answer: 1.3125
+why: $\frac{0 + 18 + 12 + 12}{32} = \frac{42}{32} = 1.3125$.
 
 == number e5
-q: Calcule l'écart-type de $0, 10$.
-answer: 5
-why: Moyenne $5$, écarts $\pm 5$, $V = 25$, $\sigma = 5$.
+title: Tableau d'effectifs
+q: Calcule la variance, arrondie au millième.
+answer: 0.715
+tolerance: 0.001
+why: $\frac{4(0 - 1.3125)^2 + 18(1 - 1.3125)^2 + 6(2 - 1.3125)^2 + 4(3 - 1.3125)^2}{32} = \frac{22.875}{32} \approx 0.715$.
 
 == number e6
-title: Effectifs
-q: La valeur $1$ apparaît deux fois et la valeur $3$ deux fois. Calcule la variance.
-answer: 1
-why: Moyenne $2$, chaque carré d'écart vaut $1$, donc $V = 1$.
+title: Écart-type
+q: Une série a une variance de $6.25$. Quel est son écart-type ?
+answer: 2.5
+why: $\sqrt{6.25} = 2.5$.
 
 == number e7
-q: $V(X) = 4$. Calcule $V(X + 10)$.
-answer: 4
-why: Décaler ne change pas la dispersion.
+title: Variable aléatoire
+q: $X$ vaut $0$ ou $1$ avec $P(X = 1) = 0.3$. Calcule $V(X)$.
+answer: 0.21
+why: $E(X) = 0.3$ et $\sum p_i x_i^2 = 0.3$, donc $V = 0.3 - 0.09 = 0.21$.
 
 == number e8
-q: $V(X) = 4$. Calcule $\sigma(3X)$.
-answer: 6
-why: $\sigma(X) = 2$, et $\sigma(3X) = 3 \times 2 = 6$.
+title: Variable aléatoire
+q: Clients à la caisse : $0, 1, 2, 3$ avec les probabilités $0.2$ ; $0.3$ ; $0.4$ ; $0.1$, et $E(X) = 1.4$. Calcule $V(X)$.
+answer: 0.84
+why: $\sum p_i x_i^2 = 0.3 + 1.6 + 0.9 = 2.8$, et $2.8 - 1.4^2 = 0.84$.
 
 == number e9
-q: $E(X) = 2$ et $E(X^2) = 7$. Calcule $V(X)$.
-answer: 3
-why: $V(X) = E(X^2) - E(X)^2 = 7 - 4 = 3$.
-
-== choice e10
-q: La série A est $9, 10, 11$ et la série B est $0, 10, 20$. Quelle affirmation est vraie ?
-- [ ] Même moyenne et même variance
-- [x] Même moyenne, mais B est beaucoup plus dispersée
-- [ ] A a la plus grande variance
-- [ ] Moyennes différentes
-why: Les deux ont pour moyenne $10$. $V_A = \frac{2}{3}$ et $V_B = \frac{200}{3}$.
+title: Transformation affine
+q: $V(X) = 0.84$. Que vaut $V(10X + 3)$ ?
+answer: 84
+why: $10^2 \times 0.84 = 84$.

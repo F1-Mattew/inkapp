@@ -1,68 +1,64 @@
+# D'après Sésamath, Manuel 1re S (2015), chapitre SP2, exercices
+# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
 id: expectation-ex2
-title: Exercices 2 : espérance
-summary: Entraînement : jeux, équité, moyennes
-minutes: 15
+title: Exercices 2 : jeux et espérance
+summary: Construire la loi, puis décider
+minutes: 12
 
-== write e1
-title: L'urne
-q: Une urne contient $3$ boules rouges et $2$ boules bleues. On en tire une : rouge fait gagner $2$ euros, bleue fait perdre $4$ euros. Donne la loi du gain $X$ et calcule $E(X)$.
-solution:
-- $P(X = 2) = \frac{3}{5} = 0.6$ et $P(X = -4) = \frac{2}{5} = 0.4$.
-- $E(X) = 0.6 \times 2 + 0.4 \times (-4)$.
-- $= 1.2 - 1.6 = -0.4$ euro.
+== read
+title: Un jeu
+La loi du gain $X$ (en euros) d'un jeu est :
+- $X = -4$ : $\frac{1}{16}$ ; $X = -3$ : $\frac{3}{16}$ ; $X = 0$ : $\frac{1}{2}$
+- $X = 2$ : $\frac{3}{16}$ ; $X = 5$ : $\frac{1}{16}$
 
-== number e2
-q: Même urne. Combien une boule bleue devrait-elle faire perdre pour que le jeu soit équitable ?
-answer: 3
-why: $0.6 \times 2 - 0.4L = 0$ donne $L = \frac{1.2}{0.4} = 3$ euros.
+== number e1
+title: Un jeu
+q: Calcule $E(X)$.
+answer: -0.125
+why: $\frac{-4 - 9 + 0 + 6 + 5}{16} = -\frac{2}{16} = -0.125$.
 
-== write e3
-title: Deux pièces
-q: On lance deux pièces équilibrées. $X$ est le nombre de piles. Donne la loi de $X$ et calcule $E(X)$.
-solution:
-- Quatre issues équiprobables : PP, PF, FP, FF.
-- $P(X = 0) = 0.25$, $P(X = 1) = 0.5$, $P(X = 2) = 0.25$.
-- $E(X) = 0 + 0.5 + 0.5 = 1$.
+== choice e2
+title: Un jeu
+q: Ce jeu est-il équitable ?
+- [ ] Oui
+- [ ] Non, il est favorable au joueur
+- [x] Non, il est défavorable au joueur
+why: $E(X) < 0$ : le joueur perd en moyenne $0.125$ € par partie.
+
+== number e3
+title: Un jeu
+q: Quel gain faudrait-il mettre à la place de $5$ € pour que le jeu soit équitable ?
+answer: 7
+why: Il faut ajouter $0.125 \times 16 = 2$ au numérateur : $5 + 2 = 7$ €.
+
+== read
+title: Deux dés
+On lance deux dés équilibrés et on note $S$ la somme. $S$ va de $2$ à $12$ ; par exemple $P(S = 7) = \frac{6}{36}$ et $P(S = 2) = \frac{1}{36}$.
 
 == number e4
-q: Même $X$. Calcule $E(2X - 3)$.
-answer: -1
-why: $2 \times 1 - 3 = -1$.
+title: Deux dés
+q: Calcule $P(S = 4)$ (en fraction ou en décimal).
+answer: 3/36
+why: $(1;3)$, $(2;2)$, $(3;1)$ : $3$ issues sur $36$.
 
 == number e5
-title: Assurance
-q: Un contrat rembourse $1000$ euros avec la probabilité $0.01$, $200$ euros avec la probabilité $0.05$, et rien sinon. Quel est le remboursement espéré ?
-answer: 20
-why: $10 + 10 = 20$ euros. L'assureur doit demander plus de $20$ euros pour gagner de l'argent en moyenne.
-
-== number e6
 title: Deux dés
-q: On lance deux dés équilibrés. Quelle est l'espérance de la somme ?
+q: Quelle est l'espérance de $S$ ?
 answer: 7
-why: $E(X + Y) = E(X) + E(Y) = 3.5 + 3.5 = 7$, sans écrire toute la loi.
+hint: La loi est symétrique autour d'une valeur.
+why: La loi est symétrique autour de $7$, donc $E(S) = 7$ (c'est aussi $3.5 + 3.5$).
+
+== write e6
+title: Construire la loi
+q: On lance une pièce deux fois. On gagne $3$ € par « pile » et on perd $2$ € par « face ». Donne la loi du gain $X$ et son espérance.
+solution:
+- Issues équiprobables : PP, PF, FP, FF.
+- PP : $X = 6$ ; PF ou FP : $X = 1$ ; FF : $X = -4$.
+- $P(X = 6) = \frac{1}{4}$, $P(X = 1) = \frac{1}{2}$, $P(X = -4) = \frac{1}{4}$.
+- $E(X) = \frac{6}{4} + \frac{1}{2} - \frac{4}{4} = 1$ €.
 
 == number e7
-title: Une moyenne
-q: $X_1$, $X_2$, $X_3$ ont chacune pour espérance $6$. Calcule $E\left(\frac{X_1 + X_2 + X_3}{3}\right)$.
-answer: 6
-why: $\frac{1}{3}(6 + 6 + 6) = 6$. La moyenne de mesures a la même espérance que chaque mesure.
-
-== choice e8
-q: $X_1$ et $X_2$ ont la même espérance $\mu$. Quelle estimation de $\mu$ est sans biais (son espérance vaut $\mu$) ?
-- [x] $\frac{X_1 + X_2}{2}$
-- [ ] $X_1 + X_2$
-- [ ] $\frac{X_1 + X_2}{3}$
-- [ ] $\frac{X_1}{2}$
-why: $E\left(\frac{X_1 + X_2}{2}\right) = \frac{\mu + \mu}{2} = \mu$. Les autres donnent $2\mu$, $\frac{2\mu}{3}$ et $\frac{\mu}{2}$.
-
-== write e9
-q: $X$ prend les valeurs $-1$ et $1$ avec la probabilité $0.5$ chacune, et $Y = X^2$. Calcule $E(X)$, $E(Y)$, et vérifie que $E(Y) \ne E(X)^2$.
-solution:
-- $E(X) = -0.5 + 0.5 = 0$.
-- $Y$ vaut toujours $1$, donc $E(Y) = 1$.
-- $E(X)^2 = 0 \ne 1$. L'espérance d'un carré n'est pas le carré de l'espérance : l'écart est la variance (chapitre suivant).
-
-== number e10
-q: Un jeu coûte $c$ euros. On gagne $10$ euros avec la probabilité $0.3$, sinon rien. Pour quel prix $c$ est-il équitable ?
-answer: 3
-why: $0.3 \times 10 - c = 0$ donne $c = 3$.
+title: Mise équitable
+q: Un jeu rapporte $10$ € avec la probabilité $0.2$, et rien sinon. Quelle mise rend le jeu équitable, en euros ?
+answer: 2
+why: Gain moyen sans mise : $10 \times 0.2 = 2$ €. Avec une mise $m$ : $E = 2 - m = 0$ pour $m = 2$.

@@ -1,3 +1,5 @@
+# Written for this app: the free Sésamath textbooks do not cover this topic.
+# Same licence as the rest of this course (CC BY-SA), see LICENSE.md.
 id: covariance
 title: Lesson: two variables, covariance and correlation
 summary: Scatter plot, mean point, cov(x, y), r

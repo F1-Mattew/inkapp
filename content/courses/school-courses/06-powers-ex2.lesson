@@ -1,71 +1,85 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapters A4 and D3, exercises
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Selected exercises turned into cards, translated.
 id: powers-ex2
 title: Exercises 2: powers and roots
-summary: Practice: combining rules, squared errors
+summary: Chains of operations
 minutes: 12
 
-== write e1
-q: Simplify $(2a^2)^3$.
-solution:
-- $(2a^2)^3 = 2^3 \times (a^2)^3$.
-- $= 8a^6$.
+== number e1
+title: Without a calculator
+q: Compute $A = 3 \times 2^4 + 5 \times 4^3$.
+answer: 368
+why: $2^4 = 16$ and $4^3 = 64$, so $A = 48 + 320 = 368$.
 
-== write e2
-q: Simplify $\frac{x^5 \times x^2}{x^3}$.
-solution:
-- Top: $x^5 \times x^2 = x^7$.
-- $\frac{x^7}{x^3} = x^{7-3} = x^4$.
+== number e2
+title: Without a calculator
+q: Compute $B = 1 + 10 + 10^2 + 10^3 + 10^4 + 10^5$.
+answer: 111111
+why: $1 + 10 + 100 + 1\,000 + 10\,000 + 100\,000 = 111\,111$.
 
 == number e3
-q: Compute $\sqrt{4 \times 81}$ without multiplying first.
-answer: 18
-why: $\sqrt{4} \times \sqrt{81} = 2 \times 9 = 18$.
+title: Without a calculator
+q: Compute $C = 1 - 3^2 \times (-5)^2$.
+answer: -224
+hint: Powers first: $3^2 = 9$ and $(-5)^2 = 25$.
+why: $9 \times 25 = 225$, then $1 - 225 = -224$.
 
 == number e4
-q: Compute $\sqrt{50} \times \sqrt{2}$.
-answer: 10
-why: $\sqrt{50 \times 2} = \sqrt{100} = 10$.
+title: A single power
+q: Write $4^3 \times 4^{-5}$ as $4^n$. What is $n$?
+answer: -2
+why: $4^{3 + (-5)} = 4^{-2}$.
 
-== choice e5
-q: For which numbers $x$ is $x^2 = 9$?
-- [ ] Only $x = 3$
-- [x] $x = 3$ and $x = -3$
-- [ ] Only $x = -3$
-- [ ] $x = 4.5$
-why: $3^2 = 9$ and $(-3)^2 = 9$. The square root gives only the positive one.
+== number e5
+title: Quotient of powers of 10
+q: Write $\frac{10^1}{10^{-3}}$ as $10^n$. What is $n$?
+answer: 4
+why: $10^{1 - (-3)} = 10^{1 + 3} = 10^4$.
 
 == number e6
-title: Squared errors
-q: A line makes the errors $2, -3, 1, -1$ on four points. Compute the sum of the squared errors.
-answer: 15
-why: $4 + 9 + 1 + 1 = 15$. Squaring removes the signs, so errors cannot cancel.
+title: Power of a power
+q: Write $(10^{-3})^{-7}$ as $10^n$. What is $n$?
+answer: 21
+why: $10^{(-3) \times (-7)} = 10^{21}$.
 
 == number e7
-title: Typical error
-q: Errors $2, -2, 4, -4$. Compute $\sqrt{\frac{\text{sum of squares}}{4}}$ (two decimals).
-answer: sqrt(10)
-tolerance: 0.01
-hint: The sum of squares is $4 + 4 + 16 + 16$.
-why: $\frac{40}{4} = 10$ and $\sqrt{10} \approx 3.16$.
+title: No rule for addition
+q: Give the decimal value of $G = 10^{-2} - 10^{-3}$.
+answer: 0.009
+why: $0.01 - 0.001 = 0.009$.
 
 == number e8
-q: A square has side $2.5$ cm. What is its area in cm²?
-answer: 6.25
-why: $2.5^2 = 6.25$.
+title: Compute cleverly
+q: Compute $D = 2^6 \times 5^6$.
+answer: 1000000
+hint: $2^6 \times 5^6 = (2 \times 5)^6$.
+why: $(2 \times 5)^6 = 10^6 = 1\,000\,000$.
 
 == number e9
-q: A square has area $1.44$ m². What is its side in m?
-answer: 1.2
-why: $\sqrt{1.44} = 1.2$, because $1.2^2 = 1.44$.
+title: Scientific notation
+q: $A = 6\,430 = a \times 10^n$ in scientific notation. What is $a$?
+answer: 6.43
+why: $a$ must have a single non-zero digit before the decimal point: $6.43 \times 10^3$.
 
-== write e10
-q: Show that $(-a)^2 = a^2$ for every number $a$.
-solution:
-- $(-a)^2 = (-a) \times (-a)$.
-- Two factors with the same sign: the product is $a \times a$.
-- So $(-a)^2 = a^2$.
+== choice e10
+title: Comparing
+q: Compare $C = 12.4 \times 10^3$ and $D = 3.1 \times 10^4$.
+- [x] $C < D$
+- [ ] $C > D$
+- [ ] $C = D$
+why: $C = 12\,400$ and $D = 31\,000$. Careful, $C$ is not in scientific notation: $C = 1.24 \times 10^4$.
 
-== write e11
-q: Write $\frac{2^{10}}{2^7}$ as a whole number, then $10^3 \times 10^2$.
-solution:
-- $\frac{2^{10}}{2^7} = 2^{10-7} = 2^3 = 8$.
-- $10^3 \times 10^2 = 10^{3+2} = 10^5 = 100\,000$.
+== number e11
+title: Pythagoras
+q: $NIV$ has a right angle at $V$, with $VI = 4$ and $VN = 5$. Compute $NI$, rounded to one decimal place.
+answer: 6.4
+tolerance: 0.05
+why: $NI^2 = 5^2 + 4^2 = 41$, so $NI = \sqrt{41} \approx 6.4$.
+
+== choice e12
+title: Square root
+q: Which numbers have $25$ as their square?
+- [ ] Only $5$
+- [x] $5$ and $-5$
+- [ ] Only $\sqrt{25}$
+why: $5^2 = 25$ and $(-5)^2 = 25$. But $\sqrt{25}$ means only the positive one, $5$.
