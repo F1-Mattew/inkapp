@@ -54,7 +54,10 @@ typedef struct {
 	const char *eraser_title, *erase_stroke, *erase_precise, *clear_page;
 	const char *delete_, *done, *convert, *to_formula, *to_text;
 	const char *language;      /* this language's own name: "English", "Français" */
-	const char *translate_to;  /* short label of the button that shows this language: "EN", "FR" */
+	const char *translate_to;
+	const char *full_course;   /* top-bar button that opens the full course on this topic */
+	const char *too_hard;      /* shown after a miss: open the full course */
+	const char *back_to;       /* "Back to: %s" (the lesson you came from) */  /* short label of the button that shows this language: "EN", "FR" */
 } Strings;
 
 extern const Strings  STRINGS[LANG_COUNT];

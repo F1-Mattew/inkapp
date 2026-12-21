@@ -2,6 +2,8 @@ id: expectation
 title: L'espérance
 summary: La moyenne qu'on obtiendrait à long terme
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/expectation
 
 == read
 title: Pourquoi le hasard compte

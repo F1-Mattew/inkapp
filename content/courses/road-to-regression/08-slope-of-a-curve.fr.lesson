@@ -2,6 +2,8 @@ id: slope-of-a-curve
 title: La dérivée est une pente
 summary: Ce que veut dire f′, en images
 minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-number
 
 == read
 title: Pourquoi on a besoin des dérivées

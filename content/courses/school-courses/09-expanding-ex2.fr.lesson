@@ -1,0 +1,83 @@
+id: expanding-ex2
+title: Exercices 2 : développer et factoriser
+summary: Entraînement : expressions plus longues et démonstrations
+minutes: 15
+
+== write e1
+q: Développe et réduis $A = (x + 2)^2 - (x - 1)(x + 3)$.
+hint: Mets le deuxième produit entre parenthèses avant de le soustraire.
+solution:
+- $(x + 2)^2 = x^2 + 4x + 4$.
+- $(x - 1)(x + 3) = x^2 + 3x - x - 3 = x^2 + 2x - 3$.
+- $A = x^2 + 4x + 4 - (x^2 + 2x - 3) = x^2 + 4x + 4 - x^2 - 2x + 3$.
+- $A = 2x + 7$.
+
+== write e2
+q: Développe $(5 - 2a)^2$.
+solution:
+- $(A - B)^2$ avec $A = 5$ et $B = 2a$.
+- $25 - 2 \cdot 5 \cdot 2a + (2a)^2$
+- $= 25 - 20a + 4a^2$.
+
+== write e3
+title: Une erreur au carré
+q: Développe $(y - bx)^2$, où $b$ est l'inconnue.
+solution:
+- $(A - B)^2$ avec $A = y$ et $B = bx$.
+- $y^2 - 2 \cdot y \cdot bx + (bx)^2$
+- $= y^2 - 2bxy + b^2x^2$.
+
+== number e4
+q: Développe $(x + 3)^2 - x^2$, puis donne sa valeur pour $x = 10$.
+answer: 69
+why: $(x + 3)^2 - x^2 = 6x + 9$, donc $60 + 9 = 69$. Vérification : $13^2 - 10^2 = 169 - 100 = 69$.
+
+== write e5
+q: Factorise $3x^2 - 12x$.
+solution:
+- $3x^2 = 3x \times x$ et $12x = 3x \times 4$.
+- $3x^2 - 12x = 3x(x - 4)$.
+
+== write e6
+q: Factorise $9x^2 - 4$.
+solution:
+- $9x^2 = (3x)^2$ et $4 = 2^2$.
+- $9x^2 - 4 = (3x - 2)(3x + 2)$.
+
+== write e7
+q: Factorise $x^2 - 10x + 25$.
+solution:
+- $x^2 - 2 \cdot x \cdot 5 + 5^2$.
+- $= (x - 5)^2$.
+
+== write e8
+q: Factorise $(x + 1)(2x - 3) + (x + 1)(x + 5)$.
+hint: Le facteur commun est une parenthèse entière.
+solution:
+- Le facteur commun est $(x + 1)$.
+- $(x + 1)\left((2x - 3) + (x + 5)\right)$
+- $= (x + 1)(3x + 2)$.
+
+== choice e9
+q: Quelle expression est toujours égale à $(a - b)^2$ ?
+- [x] $(b - a)^2$
+- [ ] $a^2 - b^2$
+- [ ] $a^2 - 2ab - b^2$
+- [ ] $(a + b)^2$
+why: $b - a = -(a - b)$, et un carré efface le signe. Donc $(b - a)^2 = (a - b)^2$.
+
+== write e10
+title: Démonstration
+q: Montre que $(a + b)^2 - (a - b)^2 = 4ab$.
+solution:
+- $(a + b)^2 = a^2 + 2ab + b^2$.
+- $(a - b)^2 = a^2 - 2ab + b^2$.
+- Différence : $a^2 + 2ab + b^2 - a^2 + 2ab - b^2 = 4ab$.
+
+== write e11
+title: Aires
+q: Un rectangle a pour côtés $x + 3$ et $x - 3$ (avec $x > 3$). Montre que son aire est inférieure de $9$ à celle d'un carré de côté $x$.
+solution:
+- Aire du rectangle : $(x + 3)(x - 3) = x^2 - 9$.
+- Aire du carré : $x^2$.
+- La différence vaut $x^2 - (x^2 - 9) = 9$.

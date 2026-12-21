@@ -2,6 +2,8 @@ id: residuals
 title: Residuals: the errors of a line
 summary: Why we add up squared errors
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: No line goes through every point

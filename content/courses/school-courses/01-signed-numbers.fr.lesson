@@ -1,0 +1,69 @@
+id: signed-numbers
+title: Cours : nombres relatifs et priorités
+summary: Additionner, multiplier et l'ordre des opérations
+minutes: 10
+
+== read
+title: Additionner des nombres relatifs
+- **Même signe :** on additionne les distances à zéro et on garde le signe. $(-3) + (-5) = -8$.
+- **Signes contraires :** on soustrait les distances et on garde le signe du nombre le plus éloigné de zéro. $(-7) + 3 = -4$.
+
+Pour **soustraire**, on ajoute l'opposé : $a - b = a + (-b)$. Ainsi $4 - (-6) = 4 + 6 = 10$.
+
+== choice
+q: Combien fait $(-9) + 4$ ?
+- [ ] $-13$
+- [x] $-5$
+- [ ] $5$
+- [ ] $13$
+why: Signes contraires : $9 - 4 = 5$, et $-9$ est plus loin de zéro, donc le résultat est $-5$.
+
+== read
+title: Multiplier et diviser
+**Règle.** Deux nombres de même signe donnent un résultat positif, deux nombres de signes contraires un résultat négatif. La règle est la même pour la division.
+
+Avec plusieurs facteurs, on compte les facteurs négatifs : un nombre **pair** donne $+$, un nombre **impair** donne $-$.
+
+== number
+q: Calcule $(-2) \times (-3) \times (-5)$.
+answer: -30
+hint: Trois facteurs négatifs : c'est impair, donc le résultat est négatif.
+why: $2 \times 3 \times 5 = 30$, et trois signes moins donnent un résultat négatif : $-30$.
+
+== read
+title: Les priorités opératoires
+- D'abord les parenthèses, en commençant par les plus intérieures.
+- Puis les puissances.
+- Puis $\times$ et $\div$, de gauche à droite.
+- Enfin $+$ et $-$, de gauche à droite.
+
+== steps
+title: Méthode : $5 - 3 \times (2 - 6) \div 2$
+- Parenthèses : $2 - 6 = -4$.
+- Puis $\times$ et $\div$ de gauche à droite : $3 \times (-4) = -12$, puis $-12 \div 2 = -6$.
+- Enfin : $5 - (-6) = 5 + 6 = 11$.
+
+== number
+q: Calcule $8 - 2 \times (3 - 7)$.
+answer: 16
+hint: Commence par la parenthèse : $3 - 7 = -4$.
+why: $2 \times (-4) = -8$, et $8 - (-8) = 16$.
+
+== read
+title: Un signe moins devant des parenthèses
+Un signe moins devant des parenthèses change le signe de **chaque** terme à l'intérieur :
+$$-(a - b + c) = -a + b - c$$
+
+== choice
+q: Quelle expression est égale à $7 - (2x - 5)$ ?
+- [ ] $2 - 2x$
+- [x] $12 - 2x$
+- [ ] $12 + 2x$
+- [ ] $2 + 2x$
+why: $7 - 2x + 5 = 12 - 2x$. Le $-5$ devient $+5$.
+
+== read
+title: Pour aller plus loin
+Ce chapitre a deux séries d'exercices : la série 1 applique chaque règle directement, la série 2 les mélange.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr**, tu trouveras des cours, des vidéos et beaucoup d'autres exercices sur ce thème : *Cours par thème › Règles de calcul › Relatifs*.

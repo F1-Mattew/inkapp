@@ -1,0 +1,71 @@
+id: expanding
+title: Cours : développer et factoriser
+summary: Distributivité, identités remarquables, facteur commun
+minutes: 14
+
+== read
+title: La distributivité
+Pour développer, on multiplie le facteur par **chaque** terme de la parenthèse :
+$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
+Exemple : $-2(x - 5) = -2x + 10$.
+
+== choice
+q: Développe $-3(2x - 5)$.
+- [ ] $-6x - 15$
+- [x] $-6x + 15$
+- [ ] $6x - 15$
+- [ ] $-6x - 5$
+why: $-3 \times 2x = -6x$ et $-3 \times (-5) = +15$.
+
+== read
+title: La double distributivité
+Chaque terme de la première parenthèse multiplie chaque terme de la seconde :
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+
+== steps
+title: Méthode : développer $(2x - 1)(x + 4)$
+- $2x \times x = 2x^2$ et $2x \times 4 = 8x$.
+- $-1 \times x = -x$ et $-1 \times 4 = -4$.
+- $2x^2 + 8x - x - 4 = 2x^2 + 7x - 4$.
+
+== read
+title: Les identités remarquables
+$$(a + b)^2 = a^2 + 2ab + b^2$$
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+$$(a + b)(a - b) = a^2 - b^2$$
+C'est la double distributivité faite une fois pour toutes. N'oublie pas le terme du milieu $2ab$.
+
+== choice
+q: Développe $(x - 5)^2$.
+- [ ] $x^2 - 25$
+- [ ] $x^2 + 25$
+- [x] $x^2 - 10x + 25$
+- [ ] $x^2 - 5x + 25$
+why: $a = x$, $b = 5$ : $x^2 - 2 \cdot x \cdot 5 + 25$.
+
+== read
+title: Factoriser
+Factoriser, c'est développer à l'envers : on écrit une somme sous forme de produit.
+- Facteur commun : $ka + kb = k(a + b)$.
+- Identités lues de droite à gauche : $a^2 - b^2 = (a - b)(a + b)$, $a^2 + 2ab + b^2 = (a + b)^2$.
+
+== steps
+title: Méthode : factoriser $6x^2 + 9x$, puis $x^2 - 16$
+- $6x^2 = 3x \times 2x$ et $9x = 3x \times 3$ : le facteur commun est $3x$.
+- $6x^2 + 9x = 3x(2x + 3)$.
+- $x^2 - 16 = x^2 - 4^2$ : une différence de deux carrés.
+- $x^2 - 16 = (x - 4)(x + 4)$.
+
+== write
+q: Factorise $x^2 + 6x + 9$.
+hint: $9 = 3^2$ et $6x = 2 \times x \times 3$.
+solution:
+- $x^2 + 6x + 9 = x^2 + 2 \cdot x \cdot 3 + 3^2$.
+- C'est $a^2 + 2ab + b^2$ avec $a = x$, $b = 3$.
+- Donc $x^2 + 6x + 9 = (x + 3)^2$.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne chaque règle. La série 2 mélange développement et factorisation, avec les expressions rencontrées en régression.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Calcul algébrique › Développement* et *› Factorisation*.

@@ -2,6 +2,8 @@ id: least-squares
 title: The least-squares line
 summary: Deriving the formulas for b₀ and b₁
 minutes: 10
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
 
 == read
 title: The plan

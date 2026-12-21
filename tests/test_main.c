@@ -123,6 +123,20 @@ static const char *LESSON = "id: demo\n"
                             "solution:\n"
                             "- done\n";
 
+static void test_see(void)
+{
+	const char *src = "id: s\ntitle: T\nsee: c/full\n\n== number\nq: a?\nanswer: 1\n\n== number\nsee: c/other\nq: b?\nanswer: 2\n";
+	Lesson        L;
+	ContentErrors errs = { 0 };
+	CHECK(lesson_parse(&L, src, "see.lesson", &errs) && errs.n == 0);
+	CHECK(L.see && !strcmp(L.see, "c/full"));
+	CHECK(!strcmp(item_see(&L, &L.items[0]), "c/full"));  /* the lesson's */
+	CHECK(!strcmp(item_see(&L, &L.items[1]), "c/other")); /* the item's own */
+	CHECK(L.items[1].text && !strcmp(L.items[1].text, "b?"));
+	lesson_free(&L);
+	content_errors_free(&errs);
+}
+
 static void test_lesson_parse(void)
 {
 	Lesson        L;
@@ -593,6 +607,20 @@ static void test_real_content(void)
 	for (int i = 0; i < errs.n; i++) fprintf(stderr, "  %s\n", errs.msgs[i]);
 	CHECK(errs.n == 0);
 	CHECK(lib.ncourses >= 1);
+	/* "see:" links: every regression lesson falls back on a full course lesson */
+	int ci, li, rc = -1, sc = -1;
+	for (int i = 0; i < lib.ncourses; i++) {
+		if (!strcmp(lib.courses[i].id, "road-to-regression")) rc = i;
+		if (!strcmp(lib.courses[i].id, "school-courses")) sc = i;
+	}
+	CHECK(rc >= 0 && sc >= 0);
+	for (int i = 0; rc >= 0 && i < lib.courses[rc].nlessons; i++) {
+		const Lesson *L = &lib.courses[rc].lessons[i];
+		CHECK(L->see && library_find(&lib, L->see, &ci, &li) && ci == sc);
+	}
+	CHECK(library_find(&lib, "school-courses/mean", &ci, &li) && ci == sc && !strcmp(lib.courses[ci].lessons[li].id, "mean"));
+	CHECK(!library_find(&lib, "school-courses/nope", &ci, &li));
+	CHECK(!library_find(&lib, "mean", &ci, &li));
 	library_free(&lib);
 	content_errors_free(&errs);
 }
@@ -760,6 +788,7 @@ int main(void)
 	test_expr();
 	test_math_parse();
 	test_lesson_parse();
+	test_see();
 	test_progress();
 	test_ink();
 	test_shapes();

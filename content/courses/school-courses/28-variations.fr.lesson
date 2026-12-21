@@ -1,0 +1,59 @@
+id: variations
+title: Cours : variations, minimum et maximum
+summary: Le signe de f′ donne les variations ; trouver un optimum
+minutes: 14
+
+== read
+title: Signe de la dérivée et variations
+**Théorème.** Sur un intervalle :
+- si $f'(x) > 0$, $f$ est croissante ;
+- si $f'(x) < 0$, $f$ est décroissante ;
+- si $f'(x) = 0$ partout, $f$ est constante.
+
+Pour étudier une fonction, on étudie donc le **signe** de sa dérivée.
+
+== steps
+title: Méthode : $f(x) = x^2 - 6x + 5$
+- $f'(x) = 2x - 6$, qui s'annule pour $x = 3$.
+- Pour $x < 3$, $f'(x) < 0$ : $f$ décroît. Pour $x > 3$, $f'(x) > 0$ : $f$ croît.
+- Donc $f$ a un minimum en $x = 3$ : $f(3) = 9 - 18 + 5 = -4$.
+- Tableau de variations : décroissante, puis $-4$ en $x = 3$, puis croissante.
+
+== choice
+q: Quelle est la valeur minimale de $f(x) = x^2 - 6x + 5$ ?
+- [ ] $3$
+- [x] $-4$
+- [ ] $5$
+- [ ] $0$
+why: Le minimum est atteint en $x = 3$, et il vaut $f(3) = -4$.
+
+== read
+title: Extremum
+Si $f'$ s'annule en $a$ **en changeant de signe**, $f$ a un extremum en $a$ : un minimum si $f'$ passe de $-$ à $+$, un maximum si elle passe de $+$ à $-$.
+
+== choice
+q: $f(x) = x^3$ vérifie $f'(0) = 0$. A-t-elle un extremum en $0$ ?
+- [ ] Oui, un minimum
+- [ ] Oui, un maximum
+- [x] Non : $f'(x) = 3x^2$ ne change pas de signe
+- [ ] On ne peut pas savoir
+why: $3x^2 \ge 0$ des deux côtés de $0$ : $x^3$ ne cesse de croître. $f'(a) = 0$ seul ne suffit pas.
+
+== read
+title: Optimisation
+Pour trouver la meilleure valeur d'une grandeur :
+- on l'écrit comme fonction d'une seule variable ;
+- on dérive, et on étudie le signe de la dérivée ;
+- on conclut avec le tableau de variations.
+
+== steps
+title: Méthode : quel $a$ minimise $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$ ?
+- $S'(a) = -2(2 - a) - 2(6 - a) - 2(7 - a) = 6a - 30$.
+- $S'(a) < 0$ pour $a < 5$ et $S'(a) > 0$ pour $a > 5$.
+- Le minimum est en $a = 5$, la moyenne de $2, 6, 7$.
+
+== read
+title: Pour aller plus loin
+La série 1 lit les variations à partir de la dérivée. La série 2 résout des problèmes d'optimisation, dont les problèmes de moindres carrés du cours de régression.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Fonctions, suites › Dérivation* (applications de la dérivation).

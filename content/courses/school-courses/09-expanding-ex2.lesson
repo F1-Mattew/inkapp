@@ -1,0 +1,83 @@
+id: expanding-ex2
+title: Exercises 2: expanding and factorising
+summary: Practice: longer expressions and proofs
+minutes: 15
+
+== write e1
+q: Expand and simplify $A = (x + 2)^2 - (x - 1)(x + 3)$.
+hint: Put the second product in parentheses before subtracting it.
+solution:
+- $(x + 2)^2 = x^2 + 4x + 4$.
+- $(x - 1)(x + 3) = x^2 + 3x - x - 3 = x^2 + 2x - 3$.
+- $A = x^2 + 4x + 4 - (x^2 + 2x - 3) = x^2 + 4x + 4 - x^2 - 2x + 3$.
+- $A = 2x + 7$.
+
+== write e2
+q: Expand $(5 - 2a)^2$.
+solution:
+- $(A - B)^2$ with $A = 5$ and $B = 2a$.
+- $25 - 2 \cdot 5 \cdot 2a + (2a)^2$
+- $= 25 - 20a + 4a^2$.
+
+== write e3
+title: A squared error
+q: Expand $(y - bx)^2$, where $b$ is the unknown.
+solution:
+- $(A - B)^2$ with $A = y$ and $B = bx$.
+- $y^2 - 2 \cdot y \cdot bx + (bx)^2$
+- $= y^2 - 2bxy + b^2x^2$.
+
+== number e4
+q: Expand $(x + 3)^2 - x^2$, then give its value for $x = 10$.
+answer: 69
+why: $(x + 3)^2 - x^2 = 6x + 9$, so $60 + 9 = 69$. Check: $13^2 - 10^2 = 169 - 100 = 69$.
+
+== write e5
+q: Factorise $3x^2 - 12x$.
+solution:
+- $3x^2 = 3x \times x$ and $12x = 3x \times 4$.
+- $3x^2 - 12x = 3x(x - 4)$.
+
+== write e6
+q: Factorise $9x^2 - 4$.
+solution:
+- $9x^2 = (3x)^2$ and $4 = 2^2$.
+- $9x^2 - 4 = (3x - 2)(3x + 2)$.
+
+== write e7
+q: Factorise $x^2 - 10x + 25$.
+solution:
+- $x^2 - 2 \cdot x \cdot 5 + 5^2$.
+- $= (x - 5)^2$.
+
+== write e8
+q: Factorise $(x + 1)(2x - 3) + (x + 1)(x + 5)$.
+hint: The common factor is a whole bracket.
+solution:
+- The common factor is $(x + 1)$.
+- $(x + 1)\left((2x - 3) + (x + 5)\right)$
+- $= (x + 1)(3x + 2)$.
+
+== choice e9
+q: Which expression is always equal to $(a - b)^2$?
+- [x] $(b - a)^2$
+- [ ] $a^2 - b^2$
+- [ ] $a^2 - 2ab - b^2$
+- [ ] $(a + b)^2$
+why: $b - a = -(a - b)$, and a square removes the sign. So $(b - a)^2 = (a - b)^2$.
+
+== write e10
+title: Proof
+q: Show that $(a + b)^2 - (a - b)^2 = 4ab$.
+solution:
+- $(a + b)^2 = a^2 + 2ab + b^2$.
+- $(a - b)^2 = a^2 - 2ab + b^2$.
+- Difference: $a^2 + 2ab + b^2 - a^2 + 2ab - b^2 = 4ab$.
+
+== write e11
+title: Areas
+q: A rectangle has sides $x + 3$ and $x - 3$ (with $x > 3$). Show that its area is $9$ less than that of a square with side $x$.
+solution:
+- Area of the rectangle: $(x + 3)(x - 3) = x^2 - 9$.
+- Area of the square: $x^2$.
+- The difference is $x^2 - (x^2 - 9) = 9$.

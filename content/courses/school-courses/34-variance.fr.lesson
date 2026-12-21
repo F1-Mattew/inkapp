@@ -1,0 +1,49 @@
+id: variance
+title: Cours : variance et écart-type
+summary: Mesurer la dispersion, pour des données et des variables aléatoires
+minutes: 15
+
+== read
+title: Variance d'une série
+La **variance** est la moyenne des carrés des écarts à la moyenne, et l'**écart-type** est sa racine carrée :
+$$V = \frac{1}{n}\sum_{i=1}^{n} (x_i - \bar{x})^2 \qquad \sigma = \sqrt{V}$$
+Plus ils sont grands, plus les données sont dispersées. $\sigma$ a la même unité que les données. ($V$ s'écrit aussi $\Var$.)
+
+== steps
+title: Méthode : la série $2, 4, 4, 6$
+- Moyenne : $\bar{x} = \frac{16}{4} = 4$.
+- Écarts : $-2, 0, 0, 2$ ; carrés : $4, 0, 0, 4$.
+- $V = \frac{8}{4} = 2$.
+- $\sigma = \sqrt{2} \approx 1.41$.
+
+== read
+title: Une formule plus rapide
+$$V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$$
+« La moyenne des carrés moins le carré de la moyenne. »
+
+== number
+q: Calcule la variance de $1, 3, 5$ avec cette formule (deux décimales).
+answer: 8/3
+tolerance: 0.01
+why: $\frac{1 + 9 + 25}{3} - 3^2 = \frac{35}{3} - 9 = \frac{8}{3} \approx 2.67$.
+
+== read
+title: Variance d'une variable aléatoire
+$$V(X) = E\left((X - E(X))^2\right) = \sum p_i (x_i - E(X))^2 = E(X^2) - E(X)^2$$
+et $\sigma(X) = \sqrt{V(X)}$.
+
+== read
+title: Translation et changement d'échelle
+$$V(aX + b) = a^2 V(X) \qquad \sigma(aX + b) = |a|\,\sigma(X)$$
+Ajouter $b$ déplace les valeurs sans les écarter. Multiplier par $a$ multiplie les écarts par $a$, donc leurs carrés par $a^2$.
+
+== number
+q: $V(X) = 3$. Calcule $V(-2X + 7)$.
+answer: 12
+why: $(-2)^2 \times 3 = 12$. Le $+7$ ne change pas la dispersion.
+
+== read
+title: Pour aller plus loin
+La série 1 calcule des variances et des écarts-types. La série 2 applique les formules à des lois, des changements d'unité et des moyennes.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques* (séries) et *› Probabilités* (variables aléatoires).

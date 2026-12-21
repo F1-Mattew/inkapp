@@ -1,0 +1,69 @@
+id: lines
+title: Lesson: linear functions and straight lines
+summary: f(x) = ax + b, slope, intercept, line through two points
+minutes: 14
+
+== read
+title: Definition
+A **linear function** (also called affine) is a function of the form $f(x) = ax + b$. Its graph is a straight line with equation $y = ax + b$:
+- $a$ is the **slope**: when $x$ increases by $1$, $y$ changes by $a$;
+- $b$ is the **intercept**: the value of $y$ when $x = 0$.
+
+In the regression course the same line is written $y = b_0 + b_1 x$: $b_1$ is the slope and $b_0$ the intercept.
+
+== number
+q: $f(x) = 3x - 2$. Compute $f(4)$.
+answer: 10
+why: $3 \times 4 - 2 = 10$.
+
+== read
+title: Reading a graph
+figure:
+  axes -1 5 -1 5
+  xlabel x
+  ylabel y
+  line 1 0.5
+  point 0 1
+  point 2 2
+  point 4 3
+The line $y = 0.5x + 1$ crosses the $y$-axis at $1$, and goes up by $0.5$ each time $x$ increases by $1$. If $a > 0$ the line goes up, if $a < 0$ it goes down, if $a = 0$ it is horizontal.
+
+== choice
+q: The line $y = 7 - 2x$...
+- [ ] goes up, with intercept $-2$
+- [x] goes down, with intercept $7$
+- [ ] goes down, with intercept $-2$
+- [ ] goes up, with intercept $7$
+why: The slope is $-2 < 0$ and the intercept is $7$.
+
+== read
+title: The slope from two points
+For two points $A(x_A, y_A)$ and $B(x_B, y_B)$ with $x_A \ne x_B$:
+$$a = \frac{y_B - y_A}{x_B - x_A}$$
+Then $b$ is found by writing that $A$ is on the line: $b = y_A - a x_A$.
+
+== steps
+title: Method: the line through $A(1, 2)$ and $B(3, 8)$
+- Slope: $a = \frac{8 - 2}{3 - 1} = \frac{6}{2} = 3$.
+- $A$ is on the line: $2 = 3 \times 1 + b$, so $b = -1$.
+- Equation: $y = 3x - 1$.
+- Check with $B$: $3 \times 3 - 1 = 8$.
+
+== read
+title: Points on a line, parallel lines
+- A point $(x_0, y_0)$ is on the line when $y_0 = a x_0 + b$.
+- Two lines are parallel when they have the same slope.
+
+== choice
+q: Which point is on the line $y = 2x - 3$?
+- [ ] $(0, 3)$
+- [ ] $(1, 1)$
+- [x] $(4, 5)$
+- [ ] $(2, 2)$
+why: $2 \times 4 - 3 = 5$. For the others: $-3 \ne 3$, $-1 \ne 1$, $1 \ne 2$.
+
+== read
+title: Go further
+Set 1 practises reading and computing. Set 2 finds equations, intersections, and interprets a regression line.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Fonctions, suites › Fonctions* (linear functions) and *› Vecteurs, repérage › Repérage* (equations of lines).

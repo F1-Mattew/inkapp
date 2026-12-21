@@ -1,0 +1,79 @@
+id: signed-numbers-ex1
+title: Exercices 1 : nombres relatifs
+summary: Application directe de chaque règle
+minutes: 10
+
+== number e1
+title: Additionner
+q: Calcule $(-8) + 5$.
+answer: -3
+why: Signes contraires : $8 - 5 = 3$, avec le signe de $-8$.
+
+== number e2
+title: Soustraire
+q: Calcule $-4 - 9$.
+answer: -13
+why: $-4 - 9 = -4 + (-9)$ : même signe, donc $-13$.
+
+== number e3
+title: Soustraire un négatif
+q: Calcule $6 - (-7)$.
+answer: 13
+why: Soustraire $-7$, c'est ajouter $7$ : $6 + 7 = 13$.
+
+== number e4
+title: Multiplier
+q: Calcule $(-3) \times 7$.
+answer: -21
+why: Signes contraires : le résultat est négatif.
+
+== number e5
+title: Diviser
+q: Calcule $(-36) \div (-4)$.
+answer: 9
+why: Même signe : le résultat est positif, $36 \div 4 = 9$.
+
+== choice e6
+title: Le signe d'un produit
+q: Quel est le signe de $(-1) \times (-2) \times (-3) \times (-4) \times (-5)$ ?
+- [ ] Positif
+- [x] Négatif
+- [ ] Il est nul
+why: Cinq facteurs négatifs : c'est impair, donc le produit est négatif ($-120$).
+
+== number e7
+title: Priorités
+q: Calcule $2 + 3 \times 4$.
+answer: 14
+why: La multiplication d'abord : $3 \times 4 = 12$, puis $2 + 12 = 14$.
+
+== number e8
+title: Priorités
+q: Calcule $(2 + 3) \times 4$.
+answer: 20
+why: Les parenthèses d'abord : $5 \times 4 = 20$. Compare avec l'exercice précédent.
+
+== number e9
+title: De gauche à droite
+q: Calcule $20 - 12 \div 4 \times 2$.
+answer: 14
+hint: $\div$ et $\times$ se font de gauche à droite : d'abord $12 \div 4$.
+why: $12 \div 4 = 3$, puis $3 \times 2 = 6$, et $20 - 6 = 14$.
+
+== number e10
+title: Signes mélangés
+q: Calcule $-5 + 3 \times (-2)$.
+answer: -11
+why: $3 \times (-2) = -6$, puis $-5 - 6 = -11$.
+
+== number e11
+title: Signes mélangés
+q: Calcule $4 \times (-3) - (-10)$.
+answer: -2
+why: $4 \times (-3) = -12$, puis $-12 + 10 = -2$.
+
+== number e12
+title: Signes mélangés
+q: Calcule $(-15) \div 3 - 4 \times (-2)$.
+answer: 3
+why: $(-15) \div 3 = -5$ et $4 \times (-2) = -8$, donc $-5 - (-8) = 3$.

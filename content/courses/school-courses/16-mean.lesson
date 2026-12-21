@@ -1,0 +1,52 @@
+id: mean
+title: Lesson: the mean
+summary: Mean, weighted mean, deviations from the mean
+minutes: 12
+
+== read
+title: Definition
+The **mean** of $n$ values $x_1, \dots, x_n$ is their sum divided by $n$:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
+It is the value each one would have if the total were shared equally.
+
+== number
+q: Compute the mean of $12, 15, 9, 14$.
+answer: 12.5
+why: $\frac{50}{4} = 12.5$.
+
+== read
+title: Weighted mean
+When the value $x_i$ appears $n_i$ times (its **frequency**, or its weight):
+$$\bar{x} = \frac{\sum n_i x_i}{\sum n_i}$$
+
+== steps
+title: Method: grades $8$ (twice), $12$ (5 times), $15$ (3 times)
+- Weighted sum: $2 \times 8 + 5 \times 12 + 3 \times 15 = 16 + 60 + 45 = 121$.
+- Total of the weights: $2 + 5 + 3 = 10$.
+- Mean: $\frac{121}{10} = 12.1$.
+
+== read
+title: Properties
+- Adding $c$ to every value adds $c$ to the mean.
+- Multiplying every value by $k$ multiplies the mean by $k$.
+- The **deviations** $x_i - \bar{x}$ always add up to zero: $\sum (x_i - \bar{x}) = 0$.
+
+== number
+q: The mean of $3, 5, 6, 8, 8$ is $6$. What is the mean of $13, 15, 16, 18, 18$?
+answer: 16
+why: Each value went up by $10$, so the mean goes up by $10$.
+
+== read
+title: Measuring the gaps
+Since deviations cancel out, we square them before adding: $\sum (x_i - \bar{x})^2$. This sum is the starting point of the variance (chapter 12) and of least squares (chapter 14).
+
+== number
+q: For $3, 5, 6, 8, 8$ (mean $6$), compute $\sum (x_i - 6)^2$.
+answer: 18
+why: Deviations $-3, -1, 0, 2, 2$; squares $9 + 1 + 0 + 4 + 4 = 18$.
+
+== read
+title: Go further
+Set 1 practises means and weighted means. Set 2 has problems: a missing value, merging two groups, proofs.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Gestion de données › Statistiques*.

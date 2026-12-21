@@ -2,6 +2,8 @@ id: mean
 title: The mean and the deviations
 summary: x̄, and why deviations always add up to zero
 minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/mean
 
 == read
 title: The mean
@@ -37,6 +39,7 @@ $$\sum_{i=1}^{n} (x_i - \bar{x}) = 0$$
 The mean is the balance point: what sticks out above exactly compensates what sticks out below.
 
 == write
+see: school-courses/sigma
 q: Prove that $\sum (x_i - \bar{x}) = 0$ using the rules of the $\Sigma$ sign.
 hint: Split the sum, and remember that $\bar{x}$ is a constant.
 hint: $\sum_{i=1}^{n} \bar{x} = n \bar{x}$, and $\sum x_i = n \bar{x}$ by definition of the mean.

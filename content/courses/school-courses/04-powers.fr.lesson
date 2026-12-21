@@ -1,0 +1,68 @@
+id: powers
+title: Cours : puissances et racines carrées
+summary: aⁿ, les règles de calcul et √
+minutes: 12
+
+== read
+title: Définition
+Pour un nombre $a$ et un entier $n \ge 1$ :
+$$a^n = a \times a \times \dots \times a \quad (n \text{ facteurs})$$
+Par convention $a^1 = a$ et $a^0 = 1$ (pour $a \ne 0$). La puissance $a^2$ se lit « $a$ au carré ».
+
+== number
+q: Calcule $2^5$.
+answer: 32
+why: $2 \times 2 \times 2 \times 2 \times 2 = 32$.
+
+== read
+title: Attention au signe moins
+$(-3)^2 = (-3) \times (-3) = 9$, mais $-3^2 = -(3 \times 3) = -9$ : la puissance ne porte que sur ce qu'elle touche.
+
+Une puissance **paire** d'un nombre négatif est positive, une puissance **impaire** est négative. En particulier, un carré n'est jamais négatif.
+
+== choice
+q: Combien fait $(-2)^3$ ?
+- [ ] $8$
+- [x] $-8$
+- [ ] $-6$
+- [ ] $6$
+why: $(-2) \times (-2) \times (-2) = 4 \times (-2) = -8$. Puissance impaire d'un négatif : négatif.
+
+== read
+title: Règles de calcul
+Pour $a, b \ne 0$ et des entiers $m, n$ :
+- $a^m \times a^n = a^{m+n}$
+- $\frac{a^m}{a^n} = a^{m-n}$
+- $(a^m)^n = a^{m \times n}$
+- $(ab)^n = a^n b^n$
+
+== steps
+title: Méthode : simplifier $(2x^3)^2 \times x$
+- $(2x^3)^2 = 2^2 \times (x^3)^2 = 4x^6$.
+- $4x^6 \times x = 4x^{6+1}$.
+- $= 4x^7$.
+
+== read
+title: Racines carrées
+Pour $a \ge 0$, $\sqrt{a}$ est le nombre **positif** dont le carré vaut $a$. Ainsi $\sqrt{25} = 5$ et $(\sqrt{a})^2 = a$.
+- $\sqrt{ab} = \sqrt{a}\sqrt{b}$ et $\sqrt{\frac{a}{b}} = \frac{\sqrt{a}}{\sqrt{b}}$.
+- Mais en général $\sqrt{a + b} \ne \sqrt{a} + \sqrt{b}$.
+
+== number
+q: Calcule $\sqrt{49} + \sqrt{9}$.
+answer: 10
+why: $7 + 3 = 10$.
+
+== choice
+q: Combien fait $\sqrt{9 + 16}$ ?
+- [ ] $7$
+- [x] $5$
+- [ ] $25$
+- [ ] $12.5$
+why: On additionne d'abord : $\sqrt{25} = 5$. Prendre les racines séparément donnerait $3 + 4 = 7$, ce qui est faux.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne chaque règle, la série 2 les combine et ajoute les erreurs au carré utilisées en régression.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Règles de calcul › Puissances* et *› Racines*.

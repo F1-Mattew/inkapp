@@ -1,0 +1,71 @@
+id: least-squares-ex2
+title: Exercices 2 : moindres carrés
+summary: Entraînement : une régression complète à la main
+minutes: 18
+
+== number e1
+title: Les données
+q: Données : $x = 2, 4, 6, 8$ et $y = 3, 7, 8, 12$. Calcule $\bar{x}$.
+answer: 5
+why: $\frac{20}{4} = 5$.
+
+== number e2
+q: Mêmes données. Calcule $\bar{y}$.
+answer: 7.5
+why: $\frac{30}{4} = 7.5$.
+
+== number e3
+q: Calcule $S_{xx} = \sum (x_i - \bar{x})^2$.
+answer: 20
+why: Écarts $-3, -1, 1, 3$ ; carrés $9 + 1 + 1 + 9 = 20$.
+
+== number e4
+q: Calcule $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$.
+answer: 28
+hint: Écarts de $y$ : $-4.5, -0.5, 0.5, 4.5$.
+why: $13.5 + 0.5 + 0.5 + 13.5 = 28$.
+
+== number e5
+q: Calcule la pente $b_1$.
+answer: 1.4
+why: $\frac{28}{20} = 1.4$.
+
+== number e6
+q: Calcule l'ordonnée à l'origine $b_0$.
+answer: 0.5
+why: $7.5 - 1.4 \times 5 = 7.5 - 7 = 0.5$. La droite est $\hat{y} = 0.5 + 1.4x$.
+
+== write e7
+q: Avec $\hat{y} = 0.5 + 1.4x$, calcule les quatre résidus, vérifie que leur somme est nulle, et calcule $SSE$.
+solution:
+- Prévisions : $3.3, 6.1, 8.9, 11.7$.
+- Résidus : $3 - 3.3 = -0.3$, $0.9$, $-0.9$, $0.3$. Somme : $0$.
+- $SSE = 0.09 + 0.81 + 0.81 + 0.09 = 1.8$.
+
+== number e8
+q: $SST = \sum (y_i - \bar{y})^2 = 41$. Calcule $R^2$ (deux décimales).
+answer: 1 - 1.8/41
+tolerance: 0.01
+why: $1 - \frac{1.8}{41} \approx 0.96$ : la droite explique environ $96$ pour cent de la variation.
+
+== number e9
+q: Prévois $y$ pour $x = 7$.
+answer: 10.3
+why: $0.5 + 1.4 \times 7 = 10.3$.
+
+== choice e10
+q: À quelle prévision faut-il faire le moins confiance ?
+- [ ] $x = 3$
+- [ ] $x = 7$
+- [x] $x = 50$
+- [ ] $x = 5$
+why: Les données vont de $x = 2$ à $x = 8$. En $x = 50$ on extrapole loin en dehors : rien ne dit que la tendance continue.
+
+== write e11
+title: Démonstration
+q: Montre que les résidus de la droite des moindres carrés ont toujours une somme nulle.
+hint: Utilise $b_0 = \bar{y} - b_1\bar{x}$.
+solution:
+- $\sum e_i = \sum (y_i - b_0 - b_1 x_i) = n\bar{y} - nb_0 - b_1 n\bar{x}$.
+- $= n(\bar{y} - b_0 - b_1\bar{x})$.
+- Et $b_0 = \bar{y} - b_1\bar{x}$, donc la parenthèse est nulle.

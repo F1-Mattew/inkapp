@@ -1,0 +1,59 @@
+id: expectation-ex1
+title: Exercices 1 : espérance
+summary: Application directe : lois et E(X)
+minutes: 12
+
+== number e1
+q: $X$ est le résultat d'un dé équilibré à six faces. Calcule $E(X)$.
+answer: 3.5
+why: $\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3.5$.
+
+== number e2
+q: $X$ prend les valeurs $0$, $1$, $2$ avec les probabilités $0.5$, $0.3$, $0.2$. Calcule $E(X)$.
+answer: 0.7
+why: $0 + 0.3 + 0.4 = 0.7$.
+
+== number e3
+q: $X$ prend les valeurs $1$, $2$, $3$ avec les probabilités $0.1$, $0.6$ et $p$. Trouve $p$.
+answer: 0.3
+why: $1 - 0.1 - 0.6 = 0.3$.
+
+== number e4
+q: Même $X$. Calcule $E(X)$.
+answer: 2.2
+why: $0.1 + 1.2 + 0.9 = 2.2$.
+
+== number e5
+title: Pile ou face
+q: Pile : tu gagnes $5$ euros. Face : tu perds $3$ euros. La pièce est équilibrée. Quel est le gain espéré ?
+answer: 1
+why: $0.5 \times 5 + 0.5 \times (-3) = 2.5 - 1.5 = 1$.
+
+== choice e6
+q: Un jeu est équitable quand...
+- [ ] on gagne une fois sur deux
+- [x] le gain espéré vaut $0$
+- [ ] on ne peut jamais perdre
+- [ ] toutes les issues ont la même probabilité
+why: Équitable : en moyenne, personne ne gagne ni ne perd d'argent.
+
+== number e7
+q: $E(X) = 2$. Calcule $E(5X + 1)$.
+answer: 11
+why: $5 \times 2 + 1 = 11$.
+
+== number e8
+q: $E(X) = 3$ et $E(Y) = -1$. Calcule $E(X + Y)$.
+answer: 2
+why: $3 + (-1) = 2$.
+
+== number e9
+q: $E(X) = 7$. Calcule $E(X - 7)$.
+answer: 0
+why: $7 - 7 = 0$. Centrer une variable (lui retrancher sa moyenne) donne une espérance nulle.
+
+== number e10
+title: Loterie
+q: Un ticket coûte $2$ euros. Il fait gagner $50$ euros avec la probabilité $0.02$, sinon rien. Quel est le gain net espéré ?
+answer: -1
+why: $0.02 \times 50 - 2 = 1 - 2 = -1$ euro : en moyenne on perd $1$ euro par ticket.

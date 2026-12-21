@@ -1,0 +1,71 @@
+id: lines-ex2
+title: Exercises 2: straight lines
+summary: Practice: equations, intersections, the regression line
+minutes: 15
+
+== write e1
+q: Find the equation of the line through $A(2, 3)$ and $B(6, 11)$.
+solution:
+- Slope: $a = \frac{11 - 3}{6 - 2} = \frac{8}{4} = 2$.
+- $A$ is on it: $3 = 2 \times 2 + b$, so $b = -1$.
+- $y = 2x - 1$. Check with $B$: $12 - 1 = 11$.
+
+== write e2
+q: Find the equation of the line through $(-2, 7)$ and $(4, -5)$.
+solution:
+- Slope: $a = \frac{-5 - 7}{4 - (-2)} = \frac{-12}{6} = -2$.
+- $7 = -2 \times (-2) + b = 4 + b$, so $b = 3$.
+- $y = -2x + 3$.
+
+== number e3
+title: Intersection
+q: The lines $y = 2x + 1$ and $y = -x + 7$ cross at one point. What is its $x$?
+answer: 2
+why: $2x + 1 = -x + 7$, so $3x = 6$ and $x = 2$ (then $y = 5$).
+
+== write e4
+title: Taxi
+q: A taxi costs $4$ euros plus $1.5$ euros per km. Write the cost $C(d)$ for $d$ km, compute $C(12)$, and find the distance for a cost of $31$ euros.
+solution:
+- $C(d) = 1.5d + 4$.
+- $C(12) = 18 + 4 = 22$ euros.
+- $1.5d + 4 = 31$, so $1.5d = 27$ and $d = 18$ km.
+
+== write e5
+q: Show that $A(1, 1)$, $B(3, 5)$ and $C(5, 9)$ are on the same line.
+solution:
+- Slope of $(AB)$: $\frac{5 - 1}{3 - 1} = 2$.
+- Slope of $(BC)$: $\frac{9 - 5}{5 - 3} = 2$.
+- Same slope and a common point $B$: the three points are on one line.
+
+== choice e6
+q: What is the slope of the line $y = 5$?
+- [x] $0$: the line is horizontal
+- [ ] $5$
+- [ ] It has no slope: the line is vertical
+- [ ] $1$
+why: $y = 0 \times x + 5$: $y$ does not change when $x$ changes.
+
+== number e7
+title: The shop
+q: A shop's regression line is $\hat{y} = 2.1 + 1.3x$ ($x$: advertising, $y$: sales, in thousands). Predict the sales for $x = 4$.
+answer: 7.3
+why: $2.1 + 1.3 \times 4 = 2.1 + 5.2 = 7.3$.
+
+== choice e8
+q: Same line. What does the slope $1.3$ mean?
+- [ ] Sales are $1.3$ thousand when there is no advertising
+- [x] Each extra thousand of advertising goes with about $1.3$ thousand more sales
+- [ ] Sales are $1.3$ times the advertising
+- [ ] Advertising goes up by $1.3$ when sales go up by $1$
+why: The slope is the change in $y$ when $x$ increases by $1$.
+
+== number e9
+q: A line has slope $1.3$ and goes through the point $(3, 6)$. What is its intercept?
+answer: 2.1
+why: $6 = 1.3 \times 3 + b$, so $b = 6 - 3.9 = 2.1$. The regression line always goes through the point $(\bar{x}, \bar{y})$.
+
+== number e10
+q: Line $d_1$: $y = 0.5x + 2$. Line $d_2$ goes through $(0, -1)$ and $(4, 1)$. Are they parallel? Give the slope of $d_2$.
+answer: 0.5
+why: $\frac{1 - (-1)}{4 - 0} = 0.5$: same slope, so they are parallel (with different intercepts).

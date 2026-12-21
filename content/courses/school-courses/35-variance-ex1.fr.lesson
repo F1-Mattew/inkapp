@@ -1,0 +1,59 @@
+id: variance-ex1
+title: Exercices 1 : variance
+summary: Application directe : variances et écarts-types
+minutes: 12
+
+== number e1
+q: Calcule la variance de $1, 3$.
+answer: 1
+why: Moyenne $2$, écarts $-1, 1$, carrés $1, 1$ : $V = \frac{2}{2} = 1$.
+
+== number e2
+q: Calcule la variance de $5, 5, 5$.
+answer: 0
+why: Toutes les valeurs valent la moyenne : aucune dispersion.
+
+== number e3
+q: Calcule la variance de $2, 4, 6, 8$.
+answer: 5
+why: Moyenne $5$, écarts $-3, -1, 1, 3$, carrés $9 + 1 + 1 + 9 = 20$, donc $V = 5$.
+
+== number e4
+q: Mêmes données. Calcule l'écart-type (deux décimales).
+answer: sqrt(5)
+tolerance: 0.01
+why: $\sigma = \sqrt{5} \approx 2.24$.
+
+== number e5
+q: Calcule l'écart-type de $0, 10$.
+answer: 5
+why: Moyenne $5$, écarts $\pm 5$, $V = 25$, $\sigma = 5$.
+
+== number e6
+title: Effectifs
+q: La valeur $1$ apparaît deux fois et la valeur $3$ deux fois. Calcule la variance.
+answer: 1
+why: Moyenne $2$, chaque carré d'écart vaut $1$, donc $V = 1$.
+
+== number e7
+q: $V(X) = 4$. Calcule $V(X + 10)$.
+answer: 4
+why: Décaler ne change pas la dispersion.
+
+== number e8
+q: $V(X) = 4$. Calcule $\sigma(3X)$.
+answer: 6
+why: $\sigma(X) = 2$, et $\sigma(3X) = 3 \times 2 = 6$.
+
+== number e9
+q: $E(X) = 2$ et $E(X^2) = 7$. Calcule $V(X)$.
+answer: 3
+why: $V(X) = E(X^2) - E(X)^2 = 7 - 4 = 3$.
+
+== choice e10
+q: La série A est $9, 10, 11$ et la série B est $0, 10, 20$. Quelle affirmation est vraie ?
+- [ ] Même moyenne et même variance
+- [x] Même moyenne, mais B est beaucoup plus dispersée
+- [ ] A a la plus grande variance
+- [ ] Moyennes différentes
+why: Les deux ont pour moyenne $10$. $V_A = \frac{2}{3}$ et $V_B = \frac{200}{3}$.

@@ -1,0 +1,74 @@
+id: covariance-ex2
+title: Exercices 2 : covariance et corrélation
+summary: Entraînement : calculs complets et interprétation
+minutes: 16
+
+== write e1
+q: Pour $x = 2, 4, 6$ et $y = 1, 5, 6$, calcule $\bar{x}$, $\bar{y}$, $S_{xy}$ et $\Cov(x, y)$.
+solution:
+- $\bar{x} = 4$ et $\bar{y} = 4$.
+- Écarts de $x$ : $-2, 0, 2$. Écarts de $y$ : $-3, 1, 2$.
+- $S_{xy} = 6 + 0 + 4 = 10$.
+- $\Cov(x, y) = \frac{10}{3} \approx 3.33$.
+
+== write e2
+q: Mêmes données. Calcule $r$, avec $r = \frac{S_{xy}}{\sqrt{S_{xx} S_{yy}}}$ où $S_{xx} = \sum (x_i - \bar{x})^2$ et $S_{yy} = \sum (y_i - \bar{y})^2$.
+solution:
+- $S_{xx} = 4 + 0 + 4 = 8$.
+- $S_{yy} = 9 + 1 + 4 = 14$.
+- $r = \frac{10}{\sqrt{8 \times 14}} = \frac{10}{\sqrt{112}} \approx 0.945$.
+
+== number e3
+q: Donne cette valeur de $r$ (deux décimales).
+answer: 10/sqrt(112)
+tolerance: 0.01
+why: $\frac{10}{10.58} \approx 0.94$ ou $0.95$ : une forte tendance croissante.
+
+== number e4
+q: Pour $x = 1, 2, 3$ et $y = 2x + 1$ (donc $y = 3, 5, 7$), calcule $\Cov(x, y)$ (deux décimales).
+answer: 4/3
+tolerance: 0.01
+why: Écarts $-1, 0, 1$ et $-2, 0, 2$ : la somme des produits vaut $4$, et $\frac{4}{3} \approx 1.33$.
+
+== choice e5
+q: Mêmes données, $y = 2x + 1$ exactement. Combien vaut $r$ ?
+- [x] $1$
+- [ ] $2$
+- [ ] $0.5$
+- [ ] $-1$
+why: Les points sont exactement sur une droite croissante.
+
+== choice e6
+q: Si $y = -3x + 5$ exactement, combien vaut $r$ ?
+- [ ] $-3$
+- [x] $-1$
+- [ ] $0$
+- [ ] $1$
+why: Exactement sur une droite décroissante : $r = -1$. La valeur de la pente ne compte pas.
+
+== choice e7
+q: Pour $x = -1, 0, 1$ et $y = x^2$, $r = 0$. Quelle est la bonne conclusion ?
+- [ ] $x$ et $y$ n'ont aucun lien
+- [x] Il n'y a pas de lien en ligne droite, mais $y$ dépend exactement de $x$
+- [ ] Le calcul doit être faux
+- [ ] $y$ est constant
+why: $r$ ne détecte que les tendances en ligne droite. Les points forment une courbe.
+
+== choice e8
+q: Dans beaucoup de villes, le nombre de médecins et le nombre de décès sont fortement corrélés. Quelle est la meilleure explication ?
+- [ ] Les médecins causent des décès
+- [x] Les deux augmentent avec la taille de la ville
+- [ ] Les décès attirent les médecins
+- [ ] Ce doit être une coïncidence
+why: Une troisième grandeur, la population, fait varier les deux. Corrélation n'est pas causalité.
+
+== number e9
+q: $\Cov(x, y) = 2$. Calcule $\Cov(3x, y)$.
+answer: 6
+why: Multiplier $x$ par $3$ multiplie ses écarts par $3$, donc la covariance aussi.
+
+== number e10
+title: Variance d'une somme
+q: $V(X) = 4$, $V(Y) = 9$ et $\Cov(X, Y) = 1$. Calcule $V(X + Y)$.
+answer: 15
+why: $4 + 9 + 2 \times 1 = 15$.

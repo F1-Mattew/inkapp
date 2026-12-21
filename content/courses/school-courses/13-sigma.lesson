@@ -1,0 +1,56 @@
+id: sigma
+title: Lesson: the sum sign Σ
+summary: Reading and computing sums written with Σ
+minutes: 12
+
+== read
+title: Notation
+$$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
+Read "the sum of the $x_i$ for $i$ from $1$ to $n$". The letter $i$ is the **index**: it takes the values $1, 2, \dots, n$ in turn.
+
+== number
+q: Compute $\sum_{i=1}^{4} i$.
+answer: 10
+why: $1 + 2 + 3 + 4 = 10$.
+
+== read
+title: The sum of an expression
+The index can appear in a calculation. Compute the expression for each value of the index, then add:
+$$\sum_{i=1}^{3} (2i + 1) = 3 + 5 + 7 = 15$$
+
+== number
+q: Compute $\sum_{i=1}^{3} i^2$.
+answer: 14
+why: $1 + 4 + 9 = 14$.
+
+== read
+title: Rules
+- $\sum (x_i + y_i) = \sum x_i + \sum y_i$
+- $\sum c\,x_i = c \sum x_i$ (a constant factor comes out)
+- $\sum_{i=1}^{n} c = nc$ (adding $c$, $n$ times)
+
+== steps
+title: Method: $\sum_{i=1}^{4} (3x_i - 2)$ knowing $\sum x_i = 10$
+- Split: $\sum 3x_i - \sum 2$.
+- Constant factor out: $3 \sum x_i = 3 \times 10 = 30$.
+- Constant added $4$ times: $\sum_{i=1}^{4} 2 = 8$.
+- Result: $30 - 8 = 22$.
+
+== read
+title: Two traps
+- $\sum x_i^2$ (square, then add) is **not** $\left(\sum x_i\right)^2$ (add, then square).
+- $\sum x_i y_i$ is **not** $\sum x_i \times \sum y_i$.
+
+== choice
+q: With $x_1 = 1$, $x_2 = 2$, $x_3 = 3$: what are $\sum x_i^2$ and $\left(\sum x_i\right)^2$?
+- [ ] Both $14$
+- [x] $14$ and $36$
+- [ ] $36$ and $14$
+- [ ] Both $36$
+why: $1 + 4 + 9 = 14$, while $(1 + 2 + 3)^2 = 36$.
+
+== read
+title: Go further
+Set 1 practises reading and computing sums. Set 2 uses the rules on the sums of statistics: $\sum x_i y_i$, $\sum (x_i - \bar{x})$ and others.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**, the Σ sign is used in the chapters *Cours par thème › Fonctions, suites › Suites* and *› Gestion de données › Statistiques*.

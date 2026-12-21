@@ -1,0 +1,65 @@
+id: least-squares
+title: Lesson: the least-squares line and prediction
+summary: Residuals, the formulas for b₁ and b₀, R², predicting
+minutes: 16
+
+== read
+title: Fitting a line
+When a scatter plot looks like a line, we look for a line $\hat{y} = b_0 + b_1 x$ that passes as close as possible to the points. For each point, the **residual** is the vertical gap
+$$e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i)$$
+
+== number
+q: The line is $\hat{y} = 2 + 0.5x$. What is the residual of the point $(4, 5)$?
+answer: 1
+why: $\hat{y} = 2 + 2 = 4$, and $e = 5 - 4 = 1$: the point is $1$ above the line.
+
+== read
+title: The least-squares line
+The **least-squares line** is the one that makes the sum of squared residuals $\sum e_i^2$ as small as possible. Its coefficients are
+$$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\Cov(x, y)}{V(x)} \qquad b_0 = \bar{y} - b_1 \bar{x}$$
+with $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$ and $S_{xx} = \sum (x_i - \bar{x})^2$. The line always goes through the mean point $G(\bar{x}, \bar{y})$.
+
+== steps
+title: Method: $x = 1, 2, 3, 4$ and $y = 2, 3, 5, 6$
+- Means: $\bar{x} = 2.5$ and $\bar{y} = 4$.
+- Deviations of $x$: $-1.5, -0.5, 0.5, 1.5$. Deviations of $y$: $-2, -1, 1, 2$.
+- $S_{xy} = 3 + 0.5 + 0.5 + 3 = 7$ and $S_{xx} = 2.25 + 0.25 + 0.25 + 2.25 = 5$.
+- $b_1 = \frac{7}{5} = 1.4$ and $b_0 = 4 - 1.4 \times 2.5 = 0.5$.
+- The line is $\hat{y} = 0.5 + 1.4x$.
+
+== read
+title: The line and its residuals
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  points 1 2, 2 3, 3 5, 4 6
+  line 0.5 1.4
+  residuals 0.5 1.4
+  point 2.5 4 G
+The residuals are small, and they add up to $0$.
+
+== read
+title: Quality of the fit: R²
+$$R^2 = 1 - \frac{SSE}{SST} \quad \text{with } SSE = \sum e_i^2 \text{ and } SST = \sum (y_i - \bar{y})^2$$
+$R^2$ is the share of the variation of $y$ explained by the line, between $0$ and $1$. For a line, $R^2 = r^2$.
+
+== number
+q: Here $SSE = 0.2$ and $SST = 10$. Compute $R^2$.
+answer: 0.98
+why: $1 - \frac{0.2}{10} = 0.98$: the line explains $98$ percent of the variation of $y$.
+
+== read
+title: Predicting
+To predict $y$ for a new $x$, compute $\hat{y} = b_0 + b_1 x$. It is reliable only for $x$ inside the range of the data: far outside (**extrapolation**), nothing says the trend continues.
+
+== number
+q: With $\hat{y} = 0.5 + 1.4x$, predict $y$ for $x = 3.5$.
+answer: 5.4
+why: $0.5 + 1.4 \times 3.5 = 0.5 + 4.9 = 5.4$. Here $x = 3.5$ is inside the data range: a safe prediction.
+
+== read
+title: Go further
+Set 1 practises each formula. Set 2 does a full regression by hand, from the table to the prediction.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Gestion de données › Statistiques* (two-variable statistics, linear fit).

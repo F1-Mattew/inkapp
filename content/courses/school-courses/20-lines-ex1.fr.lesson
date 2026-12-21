@@ -1,0 +1,70 @@
+id: lines-ex1
+title: Exercices 1 : droites
+summary: Application directe : images, pentes, ordonnées à l'origine
+minutes: 12
+
+== number e1
+q: $f(x) = 2x + 5$. Calcule $f(-3)$.
+answer: -1
+why: $2 \times (-3) + 5 = -6 + 5 = -1$.
+
+== number e2
+q: $f(x) = -x + 4$. Calcule $f(0)$.
+answer: 4
+why: En $x = 0$ on obtient l'ordonnée à l'origine, $4$.
+
+== choice e3
+q: Quels sont la pente et l'ordonnée à l'origine de $y = 7 - 2x$ ?
+- [ ] Pente $7$, ordonnée à l'origine $-2$
+- [x] Pente $-2$, ordonnée à l'origine $7$
+- [ ] Pente $2$, ordonnée à l'origine $7$
+- [ ] Pente $-2$, ordonnée à l'origine $-7$
+why: $y = -2x + 7$ : le nombre devant $x$ est la pente.
+
+== number e4
+q: Quelle est la pente de la droite passant par $(0, 1)$ et $(2, 7)$ ?
+answer: 3
+why: $\frac{7 - 1}{2 - 0} = 3$.
+
+== number e5
+q: Quelle est la pente de la droite passant par $(-1, 4)$ et $(3, -4)$ ?
+answer: -2
+why: $\frac{-4 - 4}{3 - (-1)} = \frac{-8}{4} = -2$.
+
+== number e6
+q: Une droite a pour pente $3$ et passe par $(2, 5)$. Quelle est son ordonnée à l'origine ?
+answer: -1
+why: $5 = 3 \times 2 + b$, donc $b = -1$.
+
+== choice e7
+q: La fonction $f(x) = -0.5x + 3$ est...
+- [ ] croissante
+- [x] décroissante
+- [ ] constante
+why: Sa pente $-0.5$ est négative.
+
+== number e8
+q: Pour quel $x$ a-t-on $4x - 10 = 0$ ?
+answer: 2.5
+why: $4x = 10$, donc $x = 2.5$. C'est là que la droite coupe l'axe des abscisses.
+
+== number e9
+title: Lire un graphique
+q: Lis la pente de la droite.
+figure:
+  height 340
+  axes -1 4 -1 8
+  xlabel x
+  ylabel y
+  line 1 2
+  point 0 1
+  point 2 5
+answer: 2
+hint: De $(0, 1)$ à $(2, 5)$ : de combien varie $y$ quand $x$ varie de $2$ ?
+why: $\frac{5 - 1}{2 - 0} = 2$.
+
+== number e10
+title: Droite parallèle
+q: Une droite est parallèle à $y = 4x + 1$ et passe par $(1, 0)$. Quelle est son ordonnée à l'origine ?
+answer: -4
+why: Même pente $4$ : $0 = 4 \times 1 + b$, donc $b = -4$.

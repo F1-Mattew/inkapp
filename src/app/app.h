@@ -25,7 +25,7 @@ enum {
 	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
 	ID_SEL_DONE, ID_SEL_CONVERT, ID_SEL_TEXT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
-	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE,
+	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE, ID_SEE_COURSE, ID_BACK_TO_LESSON,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
@@ -140,6 +140,9 @@ typedef struct App {
 	ScreenId     screen;
 	int          course;      /* selected course index */
 	int          list_page;   /* page in long lists */
+	/* the lesson left for a full course ("Course" button): the course screen offers to go back to it */
+	bool         has_back;
+	int          back_course, back_lesson;
 	Run          run;
 	int          nav_count;   /* screen changes since the last full refresh */
 	bool         want_full;

@@ -2,6 +2,8 @@ id: covariance
 title: Covariance et corrélation
 summary: Mesurer si x et y bougent ensemble
 minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/covariance
 
 == read
 title: Bouger ensemble

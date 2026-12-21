@@ -59,6 +59,20 @@ why: Same signs give a positive result.
 
 Lines starting with `#` are comments.
 
+### Linking to a full course
+
+A lesson can name the lesson of another course that covers its topic in depth:
+
+```
+id: signs
+title: Plus, minus and order of operations
+see: school-courses/signed-numbers     # course-id/lesson-id
+```
+
+In the app, a **Course** button then appears at the top of every card of that lesson, and a **Too hard? Full course** button appears after a missed exercise. Both open the course screen on that lesson. The course screen shows **Back to: ...**, which returns to the exact card that was left.
+
+An item can point somewhere more precise than its lesson with its own `see:` line, right after `== kind`. `make check` reports a `see:` that names no existing lesson. A translation must have the same `see:` lines as the English file.
+
 ### Item kinds
 
 | Kind | What the learner does | Required fields |
@@ -81,6 +95,7 @@ Lines starting with `#` are comments.
 | `tolerance:` | For `number`: the accepted error. The default is 0.5% of the answer (at least 0.005). |
 | `solution:` | Followed by `- step` lines. For `choice` and `number`, the steps are shown after a wrong final answer. |
 | `figure:` | A plot. See below. |
+| `see:` | The full course for this item, if it differs from the lesson's (see "Linking to a full course"). |
 
 To give an item a stable id (so that saved progress survives reordering), write it after the kind: `== choice sign-of-product`. Otherwise items are numbered 1, 2, 3, ...
 

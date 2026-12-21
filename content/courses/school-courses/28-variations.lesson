@@ -1,0 +1,59 @@
+id: variations
+title: Lesson: variations, minimum and maximum
+summary: The sign of f′ gives the variations; finding an optimum
+minutes: 14
+
+== read
+title: Sign of the derivative and variations
+**Theorem.** On an interval:
+- if $f'(x) > 0$, $f$ is increasing;
+- if $f'(x) < 0$, $f$ is decreasing;
+- if $f'(x) = 0$ everywhere, $f$ is constant.
+
+So to study a function, we study the **sign** of its derivative.
+
+== steps
+title: Method: $f(x) = x^2 - 6x + 5$
+- $f'(x) = 2x - 6$, which is zero for $x = 3$.
+- For $x < 3$, $f'(x) < 0$: $f$ decreases. For $x > 3$, $f'(x) > 0$: $f$ increases.
+- So $f$ has a minimum at $x = 3$: $f(3) = 9 - 18 + 5 = -4$.
+- Variation table: decreasing, then $-4$ at $x = 3$, then increasing.
+
+== choice
+q: What is the minimum value of $f(x) = x^2 - 6x + 5$?
+- [ ] $3$
+- [x] $-4$
+- [ ] $5$
+- [ ] $0$
+why: The minimum is reached at $x = 3$, and its value is $f(3) = -4$.
+
+== read
+title: Extremum
+If $f'$ is zero at $a$ **and changes sign** there, $f$ has an extremum at $a$: a minimum if $f'$ goes from $-$ to $+$, a maximum if it goes from $+$ to $-$.
+
+== choice
+q: $f(x) = x^3$ has $f'(0) = 0$. Does it have an extremum at $0$?
+- [ ] Yes, a minimum
+- [ ] Yes, a maximum
+- [x] No: $f'(x) = 3x^2$ does not change sign
+- [ ] We cannot know
+why: $3x^2 \ge 0$ on both sides of $0$: $x^3$ keeps increasing. $f'(a) = 0$ alone is not enough.
+
+== read
+title: Optimisation
+To find the best value of a quantity:
+- write it as a function of one variable;
+- differentiate, and study the sign of the derivative;
+- conclude with the variation table.
+
+== steps
+title: Method: which $a$ minimises $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$?
+- $S'(a) = -2(2 - a) - 2(6 - a) - 2(7 - a) = 6a - 30$.
+- $S'(a) < 0$ for $a < 5$ and $S'(a) > 0$ for $a > 5$.
+- The minimum is at $a = 5$, the mean of $2, 6, 7$.
+
+== read
+title: Go further
+Set 1 reads variations from the derivative. Set 2 solves optimisation problems, including the least-squares problems of the regression course.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Fonctions, suites › Dérivation* (applications of the derivative).

@@ -2,6 +2,8 @@ id: finding-a-minimum
 title: La moyenne est la meilleure constante
 summary: Ta première vraie minimisation
 minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/variations
 
 == read
 title: La question
@@ -48,6 +50,7 @@ $$\frac{\partial S}{\partial b_0} \qquad \frac{\partial S}{\partial b_1}$$
 Au minimum, **les deux** sont nulles. Rien de nouveau à apprendre : les mêmes quatre règles.
 
 == write
+see: school-courses/derivative-functions
 q: Soit $S(b_0) = \sum (y_i - b_0 - b_1 x_i)^2$, avec $b_1$ considéré comme fixé. Calcule $\frac{\partial S}{\partial b_0}$, annule-la et résous en $b_0$.
 hint: Le bloc est $u = y_i - b_0 - b_1 x_i$, et par rapport à $b_0$, $u' = -1$.
 hint: Tu auras besoin de $\sum y_i = n \bar{y}$ et $\sum x_i = n \bar{x}$.

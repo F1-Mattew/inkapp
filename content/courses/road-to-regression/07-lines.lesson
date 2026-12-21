@@ -2,6 +2,8 @@ id: lines
 title: Straight lines
 summary: Intercept and slope of y = b₀ + b₁x
 minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/lines
 
 == read
 title: The equation of a line

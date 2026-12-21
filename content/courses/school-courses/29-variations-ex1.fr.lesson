@@ -1,0 +1,65 @@
+id: variations-ex1
+title: Exercices 1 : variations
+summary: Application directe : signe de f′, minimum, maximum
+minutes: 12
+
+== choice e1
+q: $f'(x) = 2x - 4$. Alors $f$...
+- [ ] croît puis décroît ; maximum en $2$
+- [x] décroît puis croît ; minimum en $2$
+- [ ] croît toujours
+- [ ] décroît puis croît ; minimum en $-4$
+why: $2x - 4 < 0$ pour $x < 2$ et $> 0$ pour $x > 2$.
+
+== number e2
+q: $f(x) = x^2 - 8x + 3$. En quel $x$ est le minimum ?
+answer: 4
+why: $f'(x) = 2x - 8$, nulle en $x = 4$, négative avant et positive après.
+
+== number e3
+q: Même fonction. Quelle est la valeur minimale ?
+answer: -13
+why: $f(4) = 16 - 32 + 3 = -13$.
+
+== number e4
+q: $f(x) = -x^2 + 6x$. Quelle est sa valeur maximale ?
+answer: 9
+why: $f'(x) = -2x + 6$, nulle en $3$, positive avant et négative après. $f(3) = -9 + 18 = 9$.
+
+== choice e5
+q: $f(x) = 5 - 2x$ sur tous les réels. $f$ est...
+- [ ] croissante
+- [x] décroissante
+- [ ] décroissante puis croissante
+why: $f'(x) = -2 < 0$ partout.
+
+== number e6
+q: $f(x) = 2x^2 + 4x + 1$. En quel $x$ est le minimum ?
+answer: -1
+why: $f'(x) = 4x + 4$, nulle en $x = -1$.
+
+== choice e7
+q: $f'(x) = (x - 1)(x - 3)$. Alors $f$ a...
+- [ ] un minimum en $1$ et un maximum en $3$
+- [x] un maximum en $1$ et un minimum en $3$
+- [ ] deux minimums
+- [ ] aucun extremum
+why: $f' > 0$ avant $1$, $< 0$ entre $1$ et $3$, $> 0$ après $3$.
+
+== number e8
+q: Quel $a$ minimise $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$ ?
+answer: 5
+why: La moyenne de $2, 6, 7$, comme dans le cours.
+
+== number e9
+q: Quelle est la valeur minimale $S(5)$ ?
+answer: 14
+why: $9 + 1 + 4 = 14$.
+
+== choice e10
+q: Une fonction $f$ avec $f(x) = (x - 2)^2 + 3$...
+- [x] a pour minimum $3$, atteint en $x = 2$
+- [ ] a pour minimum $2$, atteint en $x = 3$
+- [ ] a pour maximum $3$, atteint en $x = 2$
+- [ ] n'a pas de minimum
+why: Un carré n'est jamais négatif, donc $f(x) \ge 3$, et $f(2) = 3$. Avec la dérivée : $f'(x) = 2(x - 2)$.

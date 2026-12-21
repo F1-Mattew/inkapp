@@ -1,0 +1,56 @@
+id: sigma
+title: Cours : le symbole somme Σ
+summary: Lire et calculer des sommes écrites avec Σ
+minutes: 12
+
+== read
+title: Notation
+$$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
+On lit « somme des $x_i$ pour $i$ allant de $1$ à $n$ ». La lettre $i$ est l'**indice** : elle prend les valeurs $1, 2, \dots, n$ tour à tour.
+
+== number
+q: Calcule $\sum_{i=1}^{4} i$.
+answer: 10
+why: $1 + 2 + 3 + 4 = 10$.
+
+== read
+title: La somme d'une expression
+L'indice peut apparaître dans un calcul. On calcule l'expression pour chaque valeur de l'indice, puis on additionne :
+$$\sum_{i=1}^{3} (2i + 1) = 3 + 5 + 7 = 15$$
+
+== number
+q: Calcule $\sum_{i=1}^{3} i^2$.
+answer: 14
+why: $1 + 4 + 9 = 14$.
+
+== read
+title: Règles
+- $\sum (x_i + y_i) = \sum x_i + \sum y_i$
+- $\sum c\,x_i = c \sum x_i$ (un facteur constant sort)
+- $\sum_{i=1}^{n} c = nc$ (on ajoute $c$, $n$ fois)
+
+== steps
+title: Méthode : $\sum_{i=1}^{4} (3x_i - 2)$ sachant $\sum x_i = 10$
+- On sépare : $\sum 3x_i - \sum 2$.
+- Le facteur constant sort : $3 \sum x_i = 3 \times 10 = 30$.
+- La constante est ajoutée $4$ fois : $\sum_{i=1}^{4} 2 = 8$.
+- Résultat : $30 - 8 = 22$.
+
+== read
+title: Deux pièges
+- $\sum x_i^2$ (on élève au carré, puis on additionne) n'est **pas** $\left(\sum x_i\right)^2$ (on additionne, puis on élève au carré).
+- $\sum x_i y_i$ n'est **pas** $\sum x_i \times \sum y_i$.
+
+== choice
+q: Avec $x_1 = 1$, $x_2 = 2$, $x_3 = 3$ : que valent $\sum x_i^2$ et $\left(\sum x_i\right)^2$ ?
+- [ ] Les deux $14$
+- [x] $14$ et $36$
+- [ ] $36$ et $14$
+- [ ] Les deux $36$
+why: $1 + 4 + 9 = 14$, alors que $(1 + 2 + 3)^2 = 36$.
+
+== read
+title: Pour aller plus loin
+La série 1 entraîne la lecture et le calcul de sommes. La série 2 applique les règles aux sommes de la statistique : $\sum x_i y_i$, $\sum (x_i - \bar{x})$ et d'autres.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr**, le symbole Σ est utilisé dans les chapitres *Cours par thème › Fonctions, suites › Suites* et *› Gestion de données › Statistiques*.

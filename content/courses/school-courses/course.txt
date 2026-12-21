@@ -1,0 +1,77 @@
+# Full courses in a school format: for each topic of "Road to regression",
+# a lesson (definitions, rules, worked methods), then two sets of exercises
+# (1: direct application, 2: practice and problems). The regression lessons
+# point here with "see:" when an exercise is too hard.
+id: school-courses
+title: Full courses: lessons and exercises
+subtitle: Each topic of the regression course, from the start, with plenty of practice
+
+unit: 1. Signed numbers and order of operations
+lesson: 01-signed-numbers.lesson
+lesson: 02-signed-numbers-ex1.lesson
+lesson: 03-signed-numbers-ex2.lesson
+
+unit: 2. Powers and square roots
+lesson: 04-powers.lesson
+lesson: 05-powers-ex1.lesson
+lesson: 06-powers-ex2.lesson
+
+unit: 3. Expanding and factorising
+lesson: 07-expanding.lesson
+lesson: 08-expanding-ex1.lesson
+lesson: 09-expanding-ex2.lesson
+
+unit: 4. Equations
+lesson: 10-equations.lesson
+lesson: 11-equations-ex1.lesson
+lesson: 12-equations-ex2.lesson
+
+unit: 5. The sum sign Σ
+lesson: 13-sigma.lesson
+lesson: 14-sigma-ex1.lesson
+lesson: 15-sigma-ex2.lesson
+
+unit: 6. The mean
+lesson: 16-mean.lesson
+lesson: 17-mean-ex1.lesson
+lesson: 18-mean-ex2.lesson
+
+unit: 7. Linear functions and straight lines
+lesson: 19-lines.lesson
+lesson: 20-lines-ex1.lesson
+lesson: 21-lines-ex2.lesson
+
+unit: 8. The derivative at a point and the tangent
+lesson: 22-derivative-number.lesson
+lesson: 23-derivative-number-ex1.lesson
+lesson: 24-derivative-number-ex2.lesson
+
+unit: 9. Derivative functions
+lesson: 25-derivative-functions.lesson
+lesson: 26-derivative-functions-ex1.lesson
+lesson: 27-derivative-functions-ex2.lesson
+
+unit: 10. Variations, minimum and maximum
+lesson: 28-variations.lesson
+lesson: 29-variations-ex1.lesson
+lesson: 30-variations-ex2.lesson
+
+unit: 11. Random variables and expectation
+lesson: 31-expectation.lesson
+lesson: 32-expectation-ex1.lesson
+lesson: 33-expectation-ex2.lesson
+
+unit: 12. Variance and standard deviation
+lesson: 34-variance.lesson
+lesson: 35-variance-ex1.lesson
+lesson: 36-variance-ex2.lesson
+
+unit: 13. Two variables: covariance and correlation
+lesson: 37-covariance.lesson
+lesson: 38-covariance-ex1.lesson
+lesson: 39-covariance-ex2.lesson
+
+unit: 14. Least-squares line and prediction
+lesson: 40-least-squares.lesson
+lesson: 41-least-squares-ex1.lesson
+lesson: 42-least-squares-ex2.lesson
