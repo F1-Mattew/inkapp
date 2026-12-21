@@ -1,3 +1,5 @@
+# Written for this app: the free Sésamath textbooks do not cover this topic.
+# Same licence as the rest of this course (CC BY-SA), see LICENSE.md.
 id: least-squares
 title: Lesson: the least-squares line and prediction
 summary: Residuals, the formulas for b₁ and b₀, R², predicting

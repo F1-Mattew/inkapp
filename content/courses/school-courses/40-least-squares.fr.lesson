@@ -1,3 +1,5 @@
+# Écrit pour cette application : les manuels libres Sésamath ne traitent pas ce thème.
+# Même licence que le reste du cours (CC BY-SA), voir LICENSE.md.
 id: least-squares
 title: Cours : droite des moindres carrés et prévision
 summary: Résidus, formules de b₁ et b₀, R², prévoir

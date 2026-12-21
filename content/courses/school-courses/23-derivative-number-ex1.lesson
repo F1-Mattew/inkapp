@@ -1,71 +1,76 @@
+# Adapted from Sésamath, Manuel 1re S (2015), chapter A3, exercises
+# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
 id: derivative-number-ex1
-title: Exercises 1: derivative and tangent
-summary: Direct application: rates of change, reading slopes
+title: Exercises 1: derivative at a point
+summary: Compute a derivative from the definition
 minutes: 12
 
 == number e1
-q: $f(x) = x^2$. Compute the rate of change of $f$ between $1$ and $3$.
-answer: 4
-why: $\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$.
+title: Average rate of change
+q: $f(x) = 3x^2$. Compute the average rate of change of $f$ between $1$ and $2$.
+answer: 9
+why: $\frac{12 - 3}{2 - 1} = 9$.
 
-== number e2
-q: $f(x) = 3x + 1$. Compute the rate of change between $0$ and $5$.
-answer: 3
-why: $\frac{16 - 1}{5} = 3$. For a straight line, it is always the slope.
+== choice e2
+title: Rate of change
+q: $f(x) = -3x^2$. What is $\frac{f(2 + h) - f(2)}{h}$?
+- [x] $-3h - 12$
+- [ ] $-12$
+- [ ] $-3h^2 - 12h$
+why: $-3(4 + 4h + h^2) + 12 = -12h - 3h^2$, then divide by $h$.
 
-== write e3
-q: $f(x) = x^2$. Simplify $\frac{f(2 + h) - f(2)}{h}$ and deduce $f'(2)$.
-solution:
-- $f(2 + h) = 4 + 4h + h^2$.
-- $\frac{4 + 4h + h^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h$.
-- When $h$ tends to $0$: $f'(2) = 4$.
+== number e3
+title: Derivative
+q: $f(x) = -3x^2$. Give $f'(2)$.
+answer: -12
+why: $-3h - 12 \to -12$ as $h \to 0$.
 
 == number e4
-q: $f(x) = 5x - 2$. What is $f'(a)$, for any $a$?
-answer: 5
-why: The tangent to a line is the line itself: its slope is $5$ everywhere.
+title: Derivative
+q: $f(x) = -\frac{2}{x}$. Give $f'(1)$.
+answer: 2
+hint: $\frac{f(1 + h) - f(1)}{h} = \frac{2}{h + 1}$.
+why: $\frac{2}{h + 1} \to 2$ as $h \to 0$.
 
 == number e5
-title: Reading a graph
-q: The curve of $f(x) = x^2 - 4x + 5$ and its tangent at $x = 1$ are drawn. Read $f'(1)$.
-figure:
-  height 340
-  axes -1 5 0 8
-  xlabel x
-  ylabel y
-  curve x^2 - 4x + 5
-  tangent x^2 - 4x + 5 at 1
-answer: -2
-hint: The tangent goes through $(1, 2)$ and $(0, 4)$.
-why: The tangent goes down by $2$ when $x$ increases by $1$: $f'(1) = -2$.
+title: Derivative
+q: $f(x) = -x^2 + 7x$. Give $f'(2)$.
+answer: 3
+why: $\frac{-(2 + h)^2 + 7(2 + h) - 10}{h} = \frac{3h - h^2}{h} = 3 - h \to 3$.
 
 == number e6
-q: Same curve. At its lowest point, $x = 2$. What is $f'(2)$?
-answer: 0
-why: At the lowest point the tangent is horizontal.
+title: Derivative
+q: $f(x) = x^3$. Give $f'(4)$.
+answer: 48
+hint: $(4 + h)^3 = 64 + 48h + 12h^2 + h^3$.
+why: $\frac{48h + 12h^2 + h^3}{h} = 48 + 12h + h^2 \to 48$.
 
 == number e7
-q: $f(1) = 4$ and $f'(1) = 3$. The tangent at $1$ is $y = 3(x - 1) + 4$. What is its intercept?
-answer: 1
-why: $y = 3x - 3 + 4 = 3x + 1$.
+title: Derivative
+q: $f(x) = \frac{1}{x + 1}$. Give $f'(-2)$.
+answer: -1
+why: $\frac{\frac{1}{h - 1} + 1}{h} = \frac{1}{h - 1} \to -1$.
 
 == choice e8
-q: $f'(a) = 0$ means that at $a$...
-- [ ] the curve crosses the $x$-axis
-- [x] the tangent is horizontal
-- [ ] $f(a) = 0$
-- [ ] the curve stops
-why: $f'(a)$ is the slope of the tangent: zero slope means horizontal.
+title: Differentiable?
+q: $f(x) = \sqrt{x - 1}$. The rate of change at $1$ is $\frac{1}{\sqrt{h}}$ (for $h > 0$). What can you say?
+- [ ] $f'(1) = 0$
+- [ ] $f'(1) = 1$
+- [x] $f$ is not differentiable at $1$
+why: $\frac{1}{\sqrt{h}}$ grows without bound: it does not tend to any real number.
 
-== number e9
-q: For $f(x) = x^2$ we found $f'(3) = 6$ and $f'(2) = 4$. In general $f'(a) = 2a$. What is $f'(5)$?
-answer: 10
-why: $2 \times 5 = 10$.
+== choice e9
+title: A derivative or not?
+q: Which of these quantities is a derivative?
+- [ ] The average speed of a vehicle over a trip
+- [x] The instantaneous speed of a vehicle at a given place
+- [ ] The water level of a river at a given place
+why: Instantaneous speed is the limit of the average speed over a time interval that shrinks to $0$.
 
 == choice e10
-q: $f'(a) > 0$. Near $a$, the curve...
-- [x] goes up
-- [ ] goes down
-- [ ] is flat
-- [ ] is above the $x$-axis
-why: A positive slope means the curve goes up from left to right.
+title: Absolute value
+q: $f(x) = |x|$. Why is $f$ not differentiable at $0$?
+- [x] The rate is $1$ for $h > 0$ and $-1$ for $h < 0$
+- [ ] Because $f(0) = 0$
+- [ ] Because the curve goes through the origin
+why: $\frac{|h|}{h}$ does not tend to a single real number: the curve has a corner at $0$.

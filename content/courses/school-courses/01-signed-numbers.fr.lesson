@@ -1,69 +1,101 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A2 « Nombres relatifs »
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: signed-numbers
-title: Cours : nombres relatifs et priorités
-summary: Additionner, multiplier et l'ordre des opérations
-minutes: 10
+title: Cours : nombres relatifs
+summary: Comparer, additionner, soustraire, multiplier, diviser
+minutes: 12
 
 == read
-title: Additionner des nombres relatifs
-- **Même signe :** on additionne les distances à zéro et on garde le signe. $(-3) + (-5) = -8$.
-- **Signes contraires :** on soustrait les distances et on garde le signe du nombre le plus éloigné de zéro. $(-7) + 3 = -4$.
+title: Définitions
+Un **nombre relatif** est un nombre positif ou négatif. Il peut être précédé d'un signe $+$ ou $-$.
 
-Pour **soustraire**, on ajoute l'opposé : $a - b = a + (-b)$. Ainsi $4 - (-6) = 4 + 6 = 10$.
+Le nombre sans son signe s'appelle sa **distance à zéro**. La distance à zéro de $-2.7$ est $2.7$.
 
-== choice
-q: Combien fait $(-9) + 4$ ?
-- [ ] $-13$
-- [x] $-5$
-- [ ] $5$
-- [ ] $13$
-why: Signes contraires : $9 - 4 = 5$, et $-9$ est plus loin de zéro, donc le résultat est $-5$.
+Deux nombres qui ont la même distance à zéro mais des signes contraires sont **opposés** : l'opposé de $-2.7$ est $+2.7$.
+
+== read
+title: Comparer
+- Un nombre négatif est inférieur à un nombre positif.
+- Deux nombres positifs sont rangés dans l'ordre de leurs distances à zéro.
+- Deux nombres négatifs sont rangés dans l'**ordre inverse** de leurs distances à zéro.
+
+Ainsi $-2 > -6$, $+2 < +6$ et $-2 < +6$.
+
+== choice compare
+q: Quel est le plus grand nombre ?
+- [ ] $-5.6$
+- [x] $-5.06$
+- [ ] $-5.61$
+why: Ils sont tous négatifs : le plus grand est celui qui a la plus petite distance à zéro, $5.06$.
+
+== read
+title: Additionner
+- **Même signe :** on garde le signe commun et on additionne les distances à zéro. $(-2) + (-3) = -(2 + 3) = -5$.
+- **Signes contraires :** on prend le signe de celui qui a la plus grande distance à zéro, et on soustrait la plus petite distance à zéro de la plus grande. $(+6) + (-9) = -(9 - 6) = -3$.
+
+La somme de deux nombres opposés vaut $0$.
+
+== number add
+q: Calcule $(-5) + (+7)$.
+answer: 2
+why: Signes contraires : $7 - 5 = 2$, avec le signe de $+7$.
+
+== read
+title: Soustraire
+**Règle.** Soustraire un nombre relatif revient à **ajouter son opposé**.
+$$(-2) - (-3) = (-2) + (+3) = +1$$
+Pour une suite d'additions et de soustractions, on transforme les soustractions en additions, puis on calcule de gauche à droite ou en regroupant les nombres de même signe.
+
+== steps
+title: Méthode : $E = (-15) - (+14) + (-15) - (-20)$
+- Les soustractions deviennent des additions : $E = (-15) + (-14) + (-15) + (+20)$.
+- On regroupe les négatifs : $(-15) + (-14) + (-15) = -44$.
+- On termine : $E = (-44) + (+20) = -24$.
+
+== number sub
+q: Calcule $D = (+4) + (-5) - (-8)$.
+answer: 7
+hint: $-(-8)$ devient $+(+8)$.
+why: $D = (+4) + (-5) + (+8) = (-1) + (+8) = +7$.
+
+== read
+title: Écriture simplifiée
+Dans une suite d'additions, on omet les parenthèses et les signes $+$ de l'addition : on n'écrit que les nombres avec leurs signes.
+$$(+4) + (-11) - (+3) = 4 - 11 - 3 = -10$$
+Attention : le signe $-$ qui semble être une soustraction est en réalité l'addition d'un nombre négatif.
 
 == read
 title: Multiplier et diviser
-**Règle.** Deux nombres de même signe donnent un résultat positif, deux nombres de signes contraires un résultat négatif. La règle est la même pour la division.
+On multiplie (ou divise) les distances à zéro, puis on applique la **règle des signes** :
+- le produit de deux nombres de **même signe** est positif ;
+- le produit de deux nombres de **signes contraires** est négatif.
 
-Avec plusieurs facteurs, on compte les facteurs négatifs : un nombre **pair** donne $+$, un nombre **impair** donne $-$.
+Un produit de plusieurs facteurs est positif s'il a un nombre **pair** de facteurs négatifs, négatif si ce nombre est **impair**.
 
-== number
-q: Calcule $(-2) \times (-3) \times (-5)$.
-answer: -30
-hint: Trois facteurs négatifs : c'est impair, donc le résultat est négatif.
-why: $2 \times 3 \times 5 = 30$, et trois signes moins donnent un résultat négatif : $-30$.
+== choice sign
+q: Quel est le signe de $H = -6 \times 7 \times (-8) \times (-9)$ ?
+- [ ] Positif
+- [x] Négatif
+why: Trois facteurs négatifs : $3$ est impair, donc $H$ est négatif.
 
-== read
-title: Les priorités opératoires
-- D'abord les parenthèses, en commençant par les plus intérieures.
-- Puis les puissances.
-- Puis $\times$ et $\div$, de gauche à droite.
-- Enfin $+$ et $-$, de gauche à droite.
-
-== steps
-title: Méthode : $5 - 3 \times (2 - 6) \div 2$
-- Parenthèses : $2 - 6 = -4$.
-- Puis $\times$ et $\div$ de gauche à droite : $3 \times (-4) = -12$, puis $-12 \div 2 = -6$.
-- Enfin : $5 - (-6) = 5 + 6 = 11$.
-
-== number
-q: Calcule $8 - 2 \times (3 - 7)$.
-answer: 16
-hint: Commence par la parenthèse : $3 - 7 = -4$.
-why: $2 \times (-4) = -8$, et $8 - (-8) = 16$.
+== number div
+q: Calcule $K = 65 \div (-5)$.
+answer: -13
+why: $65 \div 5 = 13$, et les signes sont contraires : $K = -13$.
 
 == read
-title: Un signe moins devant des parenthèses
-Un signe moins devant des parenthèses change le signe de **chaque** terme à l'intérieur :
-$$-(a - b + c) = -a + b - c$$
+title: Les quatre opérations
+On respecte les priorités : d'abord les parenthèses, puis les multiplications et divisions, enfin les additions et soustractions. On détermine le signe des produits avant de calculer.
+$$G = 5 - (-2) \times 5 = 5 + 10 = 15$$
 
-== choice
-q: Quelle expression est égale à $7 - (2x - 5)$ ?
-- [ ] $2 - 2x$
-- [x] $12 - 2x$
-- [ ] $12 + 2x$
-- [ ] $2 + 2x$
-why: $7 - 2x + 5 = 12 - 2x$. Le $-5$ devient $+5$.
+== number mixed
+q: Calcule $F = -2 \times (-3) + 5$.
+answer: 11
+why: $-2 \times (-3) = 6$, puis $6 + 5 = 11$.
 
 == read
-title: Pour aller plus loin
-Ce chapitre a deux séries d'exercices : la série 1 applique chaque règle directement, la série 2 les mélange.
+title: Source
+Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A2, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr**, tu trouveras des cours, des vidéos et beaucoup d'autres exercices sur ce thème : *Cours par thème › Règles de calcul › Relatifs*.
+Deux séries d'exercices suivent, tirées du même manuel : la série 1 applique chaque règle, la série 2 les mélange.

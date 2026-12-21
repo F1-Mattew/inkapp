@@ -1,73 +1,76 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A8, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: equations-ex2
 title: Exercices 2 : équations
-summary: Entraînement : équations plus longues, problèmes, un premier système
-minutes: 15
+summary: Parenthèses, produits, inéquations et problèmes
+minutes: 12
 
-== write e1
-q: Résous $3(2x - 1) - 2(x + 4) = 5$.
-solution:
-- On développe : $6x - 3 - 2x - 8 = 5$.
-- On réduit : $4x - 11 = 5$.
-- $4x = 16$, donc $x = 4$.
+== number e1
+title: Avec des parenthèses
+q: Résous $4(x + 5) = 10x + 3$.
+answer: 17/6
+why: $4x + 20 = 10x + 3$, donc $17 = 6x$ et $x = \frac{17}{6}$.
 
-== write e2
-q: Résous $\frac{x}{2} + \frac{x}{3} = 10$.
-hint: Multiplie les deux membres par $6$.
-solution:
-- On multiplie par $6$ : $3x + 2x = 60$.
-- $5x = 60$, donc $x = 12$.
+== number e2
+title: Avec des parenthèses
+q: Résous $3(x - 2) = 6(x + 4)$.
+answer: -10
+why: $3x - 6 = 6x + 24$, donc $-30 = 3x$ et $x = -10$.
 
-== write e3
-q: Résous $(2x - 5)(x + 3) = 0$.
-solution:
-- Soit $2x - 5 = 0$, donc $x = \frac{5}{2}$.
-- Soit $x + 3 = 0$, donc $x = -3$.
+== number e3
+title: Avec des parenthèses
+q: Résous $7x - (5x + 3) = 5(x - 3) + 2$.
+answer: 10/3
+hint: Le signe $-$ devant la parenthèse change les signes : $7x - 5x - 3$.
+why: $2x - 3 = 5x - 13$, donc $10 = 3x$ et $x = \frac{10}{3}$.
 
-== write e4
-q: Résous $x^2 = 3x$.
-hint: Ne divise pas par $x$ : tu perdrais une solution. Ramène tout d'un côté et factorise.
-solution:
-- $x^2 - 3x = 0$.
-- $x(x - 3) = 0$.
-- $x = 0$ ou $x = 3$.
+== number e4
+title: Avec des parenthèses
+q: Résous $7(n + 2) - 3 = 25 - (3n + 4)$.
+answer: 1
+why: $7n + 11 = 21 - 3n$, donc $10n = 10$ et $n = 1$.
 
-== write e5
-q: Résous $x^2 - 49 = 0$.
-solution:
-- $(x - 7)(x + 7) = 0$.
-- $x = 7$ ou $x = -7$.
+== choice e5
+title: Équation-produit
+q: Quelles sont les solutions de $(11 - 8x)(3x + 7) = 0$ ?
+- [x] $\frac{11}{8}$ et $-\frac{7}{3}$
+- [ ] $-\frac{11}{8}$ et $\frac{7}{3}$
+- [ ] $11$ et $-7$
+why: $11 - 8x = 0$ donne $x = \frac{11}{8}$ ; $3x + 7 = 0$ donne $x = -\frac{7}{3}$.
 
 == choice e6
-q: Isole $b_1$ dans $\bar{y} = b_0 + b_1 \bar{x}$ (avec $\bar{x} \ne 0$).
-- [x] $b_1 = \frac{\bar{y} - b_0}{\bar{x}}$
-- [ ] $b_1 = \bar{y} - b_0 - \bar{x}$
-- [ ] $b_1 = \frac{\bar{y}}{\bar{x}} - b_0$
-- [ ] $b_1 = \frac{\bar{x}}{\bar{y} - b_0}$
-why: On soustrait $b_0$, puis on divise par $\bar{x}$.
+title: Équation-produit
+q: Combien de solutions a $(7 - x)(x - 7) = 0$ ?
+- [x] Une seule : $7$
+- [ ] Deux : $7$ et $-7$
+- [ ] Aucune
+why: Les deux facteurs s'annulent pour la même valeur, $x = 7$.
 
-== number e7
-title: Problème
-q: Une livraison coûte $30$ euros fixes plus $4$ euros par article. La facture est de $110$ euros. Combien d'articles ?
-answer: 20
-why: $30 + 4x = 110$, donc $4x = 80$ et $x = 20$.
+== choice e7
+title: Inéquation
+q: Résous $7x - 3 > 2x - 1$.
+- [x] $x > \frac{2}{5}$
+- [ ] $x < \frac{2}{5}$
+- [ ] $x > \frac{4}{9}$
+why: $5x - 3 > -1$, donc $5x > 2$ et $x > \frac{2}{5}$ (on divise par $5$, positif).
 
-== number e8
-title: Problème
-q: Trois entiers consécutifs ont pour somme $72$. Quel est le plus petit ?
-answer: 23
-why: $n + (n + 1) + (n + 2) = 72$, donc $3n + 3 = 72$ et $n = 23$.
+== choice e8
+title: Inéquation
+q: Résous $-2x + 5 \le 11$.
+- [ ] $x \le -3$
+- [x] $x \ge -3$
+- [ ] $x \ge 3$
+why: $-2x \le 6$. On divise par $-2$, négatif : le sens change, $x \ge -3$.
 
 == number e9
-q: Résous $-2(10 - 3b) + 4b = 0$.
-answer: 2
-why: $-20 + 6b + 4b = 0$, donc $10b = 20$ et $b = 2$.
+title: Problème
+q: Trois nombres entiers consécutifs ont pour somme $171$. Quel est le plus petit ?
+answer: 56
+hint: Appelle $n$ le plus petit : les autres sont $n + 1$ et $n + 2$.
+why: $3n + 3 = 171$, donc $n = 56$. Vérification : $56 + 57 + 58 = 171$.
 
-== write e10
-title: Un premier système
-q: Trouve $b_0$ et $b_1$ tels que $b_0 + 2b_1 = 5$ et $b_0 + 4b_1 = 9$.
-hint: Soustrais la première équation de la seconde : $b_0$ disparaît.
-solution:
-- On soustrait : $(b_0 + 4b_1) - (b_0 + 2b_1) = 9 - 5$, donc $2b_1 = 4$.
-- $b_1 = 2$.
-- Dans la première équation : $b_0 + 4 = 5$, donc $b_0 = 1$.
-- Vérification dans la seconde : $1 + 8 = 9$.
+== number e10
+title: Problème
+q: Un rectangle a un périmètre de $50$ cm, et sa longueur mesure $7$ cm de plus que sa largeur. Quelle est sa largeur, en cm ?
+answer: 9
+why: $2(\ell + \ell + 7) = 50$, donc $4\ell + 14 = 50$ et $\ell = 9$. La longueur fait $16$ cm.

@@ -1,58 +1,77 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A8 "Équations et inéquations"
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Changes: selected extracts, shortened and turned into cards; translated from French.
 id: equations
 title: Lesson: equations
-summary: First-degree equations, zero products, solving for a letter
-minutes: 14
+summary: Solve a linear equation, a product equation, an inequality
+minutes: 12
 
 == read
-title: What solving means
-Solving an equation means finding every value of the unknown that makes the equality true.
+title: Definitions
+An **equation** is an equality between two expressions containing letters called **unknowns**. The same letter written in several places stands for the same number.
 
-**Balance rule.** An equality stays true when we
-- add or subtract the same number on both sides;
-- multiply or divide both sides by the same **non-zero** number.
+$2x^2 - 5 = x + 10$ is an equation in the unknown $x$. It has two sides: $2x^2 - 5$ (left) and $x + 10$ (right).
+
+**Solving** an equation means finding **all** the values of $x$ that make the equality true: they are its **solutions**.
+
+== read
+title: The rules
+An equality stays true:
+- if you **add** or **subtract** the same number on both sides;
+- if you **multiply** or **divide** both sides by the same **non-zero** number.
 
 == steps
-title: Method: solve $5x - 3 = 2x + 9$
-- Subtract $2x$ on both sides: $3x - 3 = 9$.
-- Add $3$ on both sides: $3x = 12$.
-- Divide by $3$: $x = 4$.
-- Check: $5 \times 4 - 3 = 17$ and $2 \times 4 + 9 = 17$.
+title: Method: $7x + 2 = 4x + 9$
+- Subtract $4x$ on both sides: $3x + 2 = 9$.
+- Subtract $2$: $3x = 7$.
+- Divide by $3$: $x = \frac{7}{3}$.
+- The solution is $\frac{7}{3}$.
 
-== number
-q: Solve $4x + 7 = 19$.
-answer: 3
-why: $4x = 12$, so $x = 3$.
+== number solve
+q: Solve $3x + 8 = 9$.
+answer: 1/3
+why: $3x = 9 - 8 = 1$, so $x = \frac{1}{3}$.
+
+== number div
+q: Solve $\frac{x}{5} = 7$.
+answer: 35
+why: Multiply both sides by $5$: $x = 35$.
 
 == read
-title: Brackets and fractions
-- With brackets: expand first, then gather the $x$ terms on one side.
-- With fractions: multiply both sides by the denominator to get rid of it.
+title: Product equations
+**Property.** A product is zero if and only if at least one of its factors is zero.
+
+To solve $(x + 3)(x - 7) = 0$:
+$$x + 3 = 0 \quad\text{or}\quad x - 7 = 0$$
+$$x = -3 \quad\text{or}\quad x = 7$$
+The solutions are $-3$ and $7$.
+
+== choice prod
+q: What are the solutions of $(5x - 3)(6 + x) = 0$?
+- [ ] $3$ and $6$
+- [ ] $\frac{5}{3}$ and $-6$
+- [x] $\frac{3}{5}$ and $-6$
+- [ ] $-\frac{3}{5}$ and $6$
+why: $5x - 3 = 0$ gives $x = \frac{3}{5}$; $6 + x = 0$ gives $x = -6$.
+
+== read
+title: Inequalities
+The direction of an inequality does not change:
+- if you add or subtract the same number on both sides;
+- if you multiply or divide by the same **positive** number.
+
+The direction **changes** if you multiply or divide by a **negative** number.
 
 == steps
-title: Method: solve $\frac{x}{3} + 2 = 5$
-- Subtract $2$: $\frac{x}{3} = 3$.
-- Multiply by $3$: $x = 9$.
-- Check: $\frac{9}{3} + 2 = 5$.
+title: Method: $-3x - 8 \ge x - 1$
+- Subtract $x$: $-4x - 8 \ge -1$.
+- Add $8$: $-4x \ge 7$.
+- Divide by $-4$, a negative number: the direction changes. $x \le -\frac{7}{4}$.
 
 == read
-title: Zero product
-**Property.** A product is zero exactly when one of its factors is zero:
-$$A \times B = 0 \iff A = 0 \text{ or } B = 0$$
-
-== steps
-title: Method: solve $(x - 2)(3x + 6) = 0$
-- Either $x - 2 = 0$, so $x = 2$.
-- Or $3x + 6 = 0$, so $3x = -6$ and $x = -2$.
-- Two solutions: $2$ and $-2$.
+title: Turning a problem into an equation
+Turning a problem into an equation means writing its statement as an equality with an unknown. Choose the unknown, write the equation, solve it, then **check** and answer with a sentence.
 
 == read
-title: Solving for a letter
-With several letters, choose the unknown and treat the other letters like numbers.
-
-Example: solve $y = a + bx$ for $b$. Subtract $a$: $y - a = bx$. Divide by $x$ (if $x \ne 0$): $b = \frac{y - a}{x}$.
-
-== read
-title: Go further
-Set 1 practises each type of equation. Set 2 has longer equations, word problems and a first system of two equations.
-
-In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Calcul algébrique › Équations, inéquations* and *› Systèmes*.
+title: Source
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A8, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

@@ -1,3 +1,5 @@
+# Écrit pour cette application : les manuels libres Sésamath ne traitent pas ce thème.
+# Même licence que le reste du cours (CC BY-SA), voir LICENSE.md.
 id: covariance
 title: Cours : deux variables, covariance et corrélation
 summary: Nuage de points, point moyen, cov(x, y), r

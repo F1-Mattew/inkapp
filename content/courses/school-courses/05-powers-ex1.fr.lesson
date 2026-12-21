@@ -1,74 +1,78 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitres A4 et D3, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: powers-ex1
 title: Exercices 1 : puissances et racines
-summary: Application directe de chaque règle
+summary: Une règle à la fois
 minutes: 10
 
 == number e1
-q: Calcule $3^4$.
-answer: 81
-why: $3 \times 3 \times 3 \times 3 = 81$.
+title: Exposant manquant
+q: Complète : $(-5) \times (-5) \times (-5) \times (-5) \times (-5) = (-5)^{\dots}$
+answer: 5
+why: Il y a cinq facteurs égaux à $-5$.
 
 == number e2
-q: Calcule $(-1)^7$.
-answer: -1
-why: Puissance impaire de $-1$ : le résultat est $-1$.
+title: À la main
+q: Donne l'écriture décimale de $(-6)^3$.
+answer: -216
+why: $(-6) \times (-6) \times (-6) = 36 \times (-6) = -216$. L'exposant est impair : négatif.
 
 == number e3
-q: Calcule $-2^4$.
-answer: -16
-hint: La puissance ne porte que sur le $2$.
-why: $-2^4 = -(2^4) = -16$.
+title: À la main
+q: Donne l'écriture décimale de $1.2^2$.
+answer: 1.44
+why: $1.2 \times 1.2 = 1.44$.
 
 == number e4
-q: Calcule $(-2)^4$.
-answer: 16
-why: Puissance paire d'un nombre négatif : $(-2)^4 = 16$.
+title: Puissance de $-1$
+q: Calcule $(-1)^9$.
+answer: -1
+why: Exposant impair : $(-1)^9 = -1$.
 
 == number e5
-q: Calcule $5^0 + 5^1$.
+title: Exposant 0
+q: Calcule $-7^0$.
+answer: -1
+why: $7^0 = 1$, et le signe $-$ est devant : $-7^0 = -1$.
+
+== number e6
+title: Exposant négatif
+q: Donne l'écriture décimale de $2^{-5}$.
+answer: 0.03125
+why: $2^{-5} = \frac{1}{2^5} = \frac{1}{32} = 0.03125$.
+
+== number e7
+title: Exposant négatif
+q: Donne l'écriture décimale de $5^{-1}$.
+answer: 0.2
+why: $5^{-1} = \frac{1}{5} = 0.2$.
+
+== number e8
+title: Puissances de 10
+q: Écris $1\,000\,000$ sous la forme $10^n$. Quel est $n$ ?
 answer: 6
-why: $5^0 = 1$ et $5^1 = 5$.
-
-== choice e6
-q: Simplifie $x^3 \times x^4$.
-- [x] $x^7$
-- [ ] $x^{12}$
-- [ ] $2x^7$
-- [ ] $x^{34}$
-why: Multiplier des puissances d'un même nombre additionne les exposants : $3 + 4 = 7$.
-
-== choice e7
-q: Simplifie $(x^2)^3$.
-- [ ] $x^5$
-- [x] $x^6$
-- [ ] $x^8$
-- [ ] $3x^2$
-why: Une puissance de puissance multiplie les exposants : $2 \times 3 = 6$.
-
-== choice e8
-q: Simplifie $(3a)^2$.
-- [ ] $3a^2$
-- [ ] $6a^2$
-- [x] $9a^2$
-- [ ] $9a$
-why: $(3a)^2 = 3^2 \times a^2 = 9a^2$. Le carré porte aussi sur le $3$.
+why: $1$ suivi de $6$ zéros : $10^6$.
 
 == number e9
-q: Calcule $\sqrt{64}$.
-answer: 8
-why: $8^2 = 64$ et $8 \ge 0$.
+title: Puissances de 10
+q: Écris $0.000\,001$ sous la forme $10^n$. Quel est $n$ ?
+answer: -6
+why: $0.000\,001 = \frac{1}{10^6} = 10^{-6}$.
 
 == number e10
-q: Calcule $\sqrt{0.25}$.
-answer: 0.5
-why: $0.5^2 = 0.25$.
+title: Produit de puissances
+q: Écris $3^4 \times 3^2$ sous la forme $3^n$. Quel est $n$ ?
+answer: 6
+why: $4 + 2 = 6$ facteurs égaux à $3$.
 
 == number e11
-q: Calcule $3^2 + 4^2$.
-answer: 25
-why: $9 + 16 = 25$.
+title: Racine carrée
+q: Calcule $\sqrt{144}$.
+answer: 12
+why: $12^2 = 144$ et $12$ est positif.
 
 == number e12
-q: Calcule $(3 + 4)^2$.
-answer: 49
-why: $7^2 = 49$. Ce n'est pas $3^2 + 4^2 = 25$ : le carré d'une somme n'est pas la somme des carrés.
+title: Racine carrée
+q: Calcule $(\sqrt{3.6})^2$.
+answer: 3.6
+why: Pour $a \ge 0$, $(\sqrt{a})^2 = a$.

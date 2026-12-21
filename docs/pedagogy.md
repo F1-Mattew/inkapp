@@ -23,7 +23,9 @@ The app reuses mechanics from popular maths and language apps that are backed by
 
 Every lesson of the fast path names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is the fall-back that keeps the fast path short without leaving anyone stuck.
 
-The exercises are our own. Yvan Monka's site [maths-et-tiques.fr](https://maths-et-tiques.fr/) inspired the format and is linked from the end of each lesson; its content is under "all rights reserved" and is not copied here.
+Most chapters are adapted from the free textbooks of [Sésamath](https://manuel.sesamath.net), an association of French maths teachers (CC BY-SA): their lessons, worked methods and exercises, so that the sequence follows what real teachers use in class. The derivative, expectation and variance chapters come from the Sésamath 1re S textbook. The sum sign, covariance and least-squares chapters are not in those textbooks and were written for this app. Sources and licence: [content/courses/school-courses/LICENSE.md](../content/courses/school-courses/LICENSE.md).
+
+OpenStax textbooks were considered for the later chapters but not used: their terms forbid feeding the books into AI tools without written permission. Yvan Monka's site [maths-et-tiques.fr](https://maths-et-tiques.fr/) is "all rights reserved", so it is only linked, never copied.
 
 ## Why paper matters
 

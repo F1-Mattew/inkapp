@@ -1,3 +1,5 @@
+# Written for this app: the free Sésamath textbooks do not cover this topic.
+# Same licence as the rest of this course (CC BY-SA), see LICENSE.md.
 id: least-squares-ex1
 title: Exercises 1: least squares
 summary: Direct application: residuals, b₁, b₀, R², predictions

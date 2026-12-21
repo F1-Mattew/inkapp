@@ -1,71 +1,99 @@
+# D'après Sésamath, Manuel 2de (2014), chapitre G4, et Manuel Cycle 4 (2016), chapitre B3, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: lines-ex2
-title: Exercices 2 : droites
-summary: Entraînement : équations, intersections, droite de régression
-minutes: 15
+title: Exercices 2 : fonctions affines et droites
+summary: Lire un graphique, aligner, modéliser
+minutes: 12
 
-== write e1
-q: Trouve l'équation de la droite passant par $A(2, 3)$ et $B(6, 11)$.
-solution:
-- Pente : $a = \frac{11 - 3}{6 - 2} = \frac{8}{4} = 2$.
-- $A$ est dessus : $3 = 2 \times 2 + b$, donc $b = -1$.
-- $y = 2x - 1$. Vérification avec $B$ : $12 - 1 = 11$.
+== read
+title: Lire des droites
+figure:
+  axes -2 5 -3 6
+  xlabel x
+  ylabel y
+  line 1 2
+  line 2 -3
+  hline -1
+  vline 3
+Quatre droites sont tracées : $D_1$ horizontale, $D_2$ verticale, $D_3$ qui monte et $D_4$ qui descend.
 
-== write e2
-q: Trouve l'équation de la droite passant par $(-2, 7)$ et $(4, -5)$.
-solution:
-- Pente : $a = \frac{-5 - 7}{4 - (-2)} = \frac{-12}{6} = -2$.
-- $7 = -2 \times (-2) + b = 4 + b$, donc $b = 3$.
-- $y = -2x + 3$.
+== choice e1
+title: Lire des droites
+q: Quelle est l'équation de la droite horizontale ?
+- [x] $y = -1$
+- [ ] $x = -1$
+- [ ] $y = -x$
+why: Tous ses points ont l'ordonnée $-1$.
 
-== number e3
-title: Intersection
-q: Les droites $y = 2x + 1$ et $y = -x + 7$ se coupent en un point. Quelle est son abscisse $x$ ?
-answer: 2
-why: $2x + 1 = -x + 7$, donc $3x = 6$ et $x = 2$ (puis $y = 5$).
+== choice e2
+title: Lire des droites
+q: Quelle est l'équation de la droite qui monte ?
+- [ ] $y = x + 2$
+- [x] $y = 2x + 1$
+- [ ] $y = 2x - 1$
+why: Elle coupe l'axe des ordonnées en $1$ et monte de $2$ quand $x$ avance de $1$.
 
-== write e4
-title: Taxi
-q: Un taxi coûte $4$ euros plus $1.5$ euro par km. Écris le prix $C(d)$ pour $d$ km, calcule $C(12)$, et trouve la distance pour un prix de $31$ euros.
-solution:
-- $C(d) = 1.5d + 4$.
-- $C(12) = 18 + 4 = 22$ euros.
-- $1.5d + 4 = 31$, donc $1.5d = 27$ et $d = 18$ km.
+== choice e3
+title: Lire des droites
+q: Quelle est l'équation de la droite qui descend ?
+- [x] $y = -3x + 2$
+- [ ] $y = 3x + 2$
+- [ ] $y = -2x + 3$
+why: Ordonnée à l'origine $2$, et $y$ baisse de $3$ quand $x$ avance de $1$.
 
-== write e5
-q: Montre que $A(1, 1)$, $B(3, 5)$ et $C(5, 9)$ sont alignés.
-solution:
-- Pente de $(AB)$ : $\frac{5 - 1}{3 - 1} = 2$.
-- Pente de $(BC)$ : $\frac{9 - 5}{5 - 3} = 2$.
-- Même pente et un point commun $B$ : les trois points sont sur une même droite.
+== number e4
+title: Par deux points
+q: Droite passant par $E(-2;4)$ et $F(2;-5)$ : quel est le coefficient directeur ?
+answer: -9/4
+why: $\frac{-5 - 4}{2 - (-2)} = -\frac{9}{4}$.
+
+== number e5
+title: Par deux points
+q: Même droite : quelle est l'ordonnée à l'origine ?
+answer: -1/2
+why: $4 = -\frac{9}{4} \times (-2) + p = 4.5 + p$, donc $p = -0.5$.
 
 == choice e6
-q: Quelle est la pente de la droite $y = 5$ ?
-- [x] $0$ : la droite est horizontale
-- [ ] $5$
-- [ ] Elle n'a pas de pente : la droite est verticale
-- [ ] $1$
-why: $y = 0 \times x + 5$ : $y$ ne change pas quand $x$ change.
+title: Alignés ?
+q: Les points $A(0;1)$, $B(2;5)$ et $C(10;20)$ sont-ils alignés ?
+- [ ] Oui
+- [x] Non
+why: $(AB) : y = 2x + 1$. Pour $x = 10$ on trouve $21 \ne 20$.
 
-== number e7
-title: La boutique
-q: La droite de régression d'une boutique est $\hat{y} = 2.1 + 1.3x$ ($x$ : publicité, $y$ : ventes, en milliers). Prévois les ventes pour $x = 4$.
-answer: 7.3
-why: $2.1 + 1.3 \times 4 = 2.1 + 5.2 = 7.3$.
+== choice e7
+title: Droites parallèles
+q: Quelle droite est parallèle à $y = -3x + 7$ ?
+- [ ] $y = 3x + 7$
+- [x] $y = -3x - 2$
+- [ ] $y = 7x - 3$
+why: Même coefficient directeur $-3$.
 
-== choice e8
-q: Même droite. Que signifie la pente $1.3$ ?
-- [ ] Les ventes valent $1.3$ millier sans publicité
-- [x] Chaque millier de publicité en plus va avec environ $1.3$ millier de ventes en plus
-- [ ] Les ventes valent $1.3$ fois la publicité
-- [ ] La publicité augmente de $1.3$ quand les ventes augmentent de $1$
-why: La pente est la variation de $y$ quand $x$ augmente de $1$.
+== write e8
+title: Point connu
+q: On considère $A(5;-7)$. Donne une équation de la droite verticale, de la droite horizontale, et d'une droite oblique passant par $A$.
+solution:
+- Verticale : $x = 5$.
+- Horizontale : $y = -7$.
+- Oblique, par exemple de coefficient $1$ : $-7 = 5 + p$ donne $p = -12$, d'où $y = x - 12$.
+
+== read
+title: La loi d'Ohm
+En physique, on a mesuré la tension $U$ (en V) aux bornes d'un circuit pour plusieurs intensités $I$ (en A) :
+- $I = 0.0029$ : $U = 1.5$
+- $I = 0.0117$ : $U = 6$
+- $I = 0.0234$ : $U = 12$
+
+Les points sont alignés avec l'origine : $U$ est une fonction **linéaire** de $I$, $U = RI$.
 
 == number e9
-q: Une droite a pour pente $1.3$ et passe par le point $(3, 6)$. Quelle est son ordonnée à l'origine ?
-answer: 2.1
-why: $6 = 1.3 \times 3 + b$, donc $b = 6 - 3.9 = 2.1$. La droite de régression passe toujours par le point $(\bar{x}, \bar{y})$.
+title: La loi d'Ohm
+q: Estime la résistance $R$ (en ohms), arrondie à l'unité, avec la première mesure.
+answer: 517
+tolerance: 1
+why: $R = \frac{1.5}{0.0029} \approx 517$ ohms.
 
 == number e10
-q: Droite $d_1$ : $y = 0.5x + 2$. La droite $d_2$ passe par $(0, -1)$ et $(4, 1)$. Sont-elles parallèles ? Donne la pente de $d_2$.
-answer: 0.5
-why: $\frac{1 - (-1)}{4 - 0} = 0.5$ : même pente, donc elles sont parallèles (avec des ordonnées à l'origine différentes).
+title: Tarif
+q: Un taxi coûte $4$ € de prise en charge plus $1.5$ € par km. Pour combien de km paie-t-on $31$ € ?
+answer: 18
+why: $1.5x + 4 = 31$, donc $1.5x = 27$ et $x = 18$ km.

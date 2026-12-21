@@ -1,68 +1,64 @@
+# Adapted from Sésamath, Manuel 1re S (2015), chapter SP2, exercises
+# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
 id: expectation-ex2
-title: Exercises 2: expectation
-summary: Practice: games, fairness, averages
-minutes: 15
+title: Exercises 2: games and expectation
+summary: Build the distribution, then decide
+minutes: 12
 
-== write e1
-title: The urn
-q: An urn holds $3$ red balls and $2$ blue balls. You draw one: red wins $2$ euros, blue loses $4$ euros. Give the distribution of the gain $X$ and compute $E(X)$.
-solution:
-- $P(X = 2) = \frac{3}{5} = 0.6$ and $P(X = -4) = \frac{2}{5} = 0.4$.
-- $E(X) = 0.6 \times 2 + 0.4 \times (-4)$.
-- $= 1.2 - 1.6 = -0.4$ euro.
+== read
+title: A game
+The distribution of the gain $X$ (in euros) of a game is:
+- $X = -4$: $\frac{1}{16}$; $X = -3$: $\frac{3}{16}$; $X = 0$: $\frac{1}{2}$
+- $X = 2$: $\frac{3}{16}$; $X = 5$: $\frac{1}{16}$
 
-== number e2
-q: Same urn. How much should a blue ball lose so that the game is fair?
-answer: 3
-why: $0.6 \times 2 - 0.4L = 0$ gives $L = \frac{1.2}{0.4} = 3$ euros.
+== number e1
+title: A game
+q: Compute $E(X)$.
+answer: -0.125
+why: $\frac{-4 - 9 + 0 + 6 + 5}{16} = -\frac{2}{16} = -0.125$.
 
-== write e3
-title: Two coins
-q: Toss two fair coins. $X$ is the number of heads. Give the distribution of $X$ and compute $E(X)$.
-solution:
-- Four equally likely outcomes: HH, HT, TH, TT.
-- $P(X = 0) = 0.25$, $P(X = 1) = 0.5$, $P(X = 2) = 0.25$.
-- $E(X) = 0 + 0.5 + 0.5 = 1$.
+== choice e2
+title: A game
+q: Is this game fair?
+- [ ] Yes
+- [ ] No, it favours the player
+- [x] No, it is against the player
+why: $E(X) < 0$: the player loses $0.125$ € per game on average.
+
+== number e3
+title: A game
+q: What gain should replace the $5$ € to make the game fair?
+answer: 7
+why: The numerator needs $0.125 \times 16 = 2$ more: $5 + 2 = 7$ €.
+
+== read
+title: Two dice
+Throw two fair dice and call $S$ the sum. $S$ goes from $2$ to $12$; for example $P(S = 7) = \frac{6}{36}$ and $P(S = 2) = \frac{1}{36}$.
 
 == number e4
-q: Same $X$. Compute $E(2X - 3)$.
-answer: -1
-why: $2 \times 1 - 3 = -1$.
+title: Two dice
+q: Compute $P(S = 4)$ (as a fraction or a decimal).
+answer: 3/36
+why: $(1;3)$, $(2;2)$, $(3;1)$: $3$ outcomes out of $36$.
 
 == number e5
-title: Insurance
-q: A policy pays $1000$ euros with probability $0.01$, $200$ euros with probability $0.05$, and nothing otherwise. What is the expected payout?
-answer: 20
-why: $10 + 10 = 20$ euros. The insurer must charge more than $20$ euros to make money on average.
-
-== number e6
 title: Two dice
-q: Two fair dice are rolled. What is the expected sum?
+q: What is the expectation of $S$?
 answer: 7
-why: $E(X + Y) = E(X) + E(Y) = 3.5 + 3.5 = 7$, without writing the whole distribution.
+hint: The distribution is symmetric around one value.
+why: The distribution is symmetric around $7$, so $E(S) = 7$ (it is also $3.5 + 3.5$).
+
+== write e6
+title: Build the distribution
+q: Toss a coin twice. You win $3$ € for each "heads" and lose $2$ € for each "tails". Give the distribution of the gain $X$ and its expectation.
+solution:
+- Equally likely outcomes: HH, HT, TH, TT.
+- HH: $X = 6$; HT or TH: $X = 1$; TT: $X = -4$.
+- $P(X = 6) = \frac{1}{4}$, $P(X = 1) = \frac{1}{2}$, $P(X = -4) = \frac{1}{4}$.
+- $E(X) = \frac{6}{4} + \frac{1}{2} - \frac{4}{4} = 1$ €.
 
 == number e7
-title: An average
-q: $X_1$, $X_2$, $X_3$ each have expectation $6$. Compute $E\left(\frac{X_1 + X_2 + X_3}{3}\right)$.
-answer: 6
-why: $\frac{1}{3}(6 + 6 + 6) = 6$. The average of measures has the same expectation as each measure.
-
-== choice e8
-q: $X_1$ and $X_2$ have the same expectation $\mu$. Which estimate of $\mu$ is unbiased (its expectation is $\mu$)?
-- [x] $\frac{X_1 + X_2}{2}$
-- [ ] $X_1 + X_2$
-- [ ] $\frac{X_1 + X_2}{3}$
-- [ ] $\frac{X_1}{2}$
-why: $E\left(\frac{X_1 + X_2}{2}\right) = \frac{\mu + \mu}{2} = \mu$. The others give $2\mu$, $\frac{2\mu}{3}$ and $\frac{\mu}{2}$.
-
-== write e9
-q: $X$ takes the values $-1$ and $1$ with probability $0.5$ each, and $Y = X^2$. Compute $E(X)$, $E(Y)$, and check that $E(Y) \ne E(X)^2$.
-solution:
-- $E(X) = -0.5 + 0.5 = 0$.
-- $Y$ always equals $1$, so $E(Y) = 1$.
-- $E(X)^2 = 0 \ne 1$. The expectation of a square is not the square of the expectation: the gap is the variance (next chapter).
-
-== number e10
-q: A game costs $c$ euros. You win $10$ euros with probability $0.3$, otherwise nothing. For which price $c$ is it fair?
-answer: 3
-why: $0.3 \times 10 - c = 0$ gives $c = 3$.
+title: Fair stake
+q: A game pays $10$ € with probability $0.2$, and nothing otherwise. Which stake makes the game fair, in euros?
+answer: 2
+why: Mean gain without a stake: $10 \times 0.2 = 2$ €. With a stake $m$: $E = 2 - m = 0$ for $m = 2$.

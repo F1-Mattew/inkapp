@@ -1,71 +1,79 @@
+# Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A7 "Calcul littéral"
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Changes: selected extracts, shortened and turned into cards; translated from French.
 id: expanding
 title: Lesson: expanding and factorising
-summary: Distributing, the three identities, common factors
-minutes: 14
+summary: Distributivity, double distributivity, special products
+minutes: 12
 
 == read
 title: Distributivity
-To expand, multiply the factor by **each** term in the brackets:
-$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
-Example: $-2(x - 5) = -2x + 10$.
-
-== choice
-q: Expand $-3(2x - 5)$.
-- [ ] $-6x - 15$
-- [x] $-6x + 15$
-- [ ] $6x - 15$
-- [ ] $-6x - 5$
-why: $-3 \times 2x = -6x$ and $-3 \times (-5) = +15$.
-
-== read
-title: Double distributivity
-Each term of the first bracket multiplies each term of the second:
-$$(a + b)(c + d) = ac + ad + bc + bd$$
+For all numbers $k$, $a$ and $b$:
+$$k \times (a + b) = k \times a + k \times b \qquad k \times (a - b) = k \times a - k \times b$$
+These equalities work both ways:
+- left to right is **expanding** (a product becomes a sum);
+- right to left is **factorising** (a sum becomes a product).
 
 == steps
-title: Method: expand $(2x - 1)(x + 4)$
-- $2x \times x = 2x^2$ and $2x \times 4 = 8x$.
-- $-1 \times x = -x$ and $-1 \times 4 = -4$.
-- $2x^2 + 8x - x - 4 = 2x^2 + 7x - 4$.
+title: Method: expand $C = -3.5(x - 2)$
+- Distribute $-3.5$ to each term: $C = (-3.5) \times x + (-3.5) \times (-2)$.
+- Apply the rule of signs: $C = -3.5x + 7$.
 
-== read
-title: The three identities
-$$(a + b)^2 = a^2 + 2ab + b^2$$
-$$(a - b)^2 = a^2 - 2ab + b^2$$
-$$(a + b)(a - b) = a^2 - b^2$$
-They are double distributivity done once and for all. Do not forget the middle term $2ab$.
-
-== choice
-q: Expand $(x - 5)^2$.
-- [ ] $x^2 - 25$
-- [ ] $x^2 + 25$
-- [x] $x^2 - 10x + 25$
-- [ ] $x^2 - 5x + 25$
-why: $a = x$, $b = 5$: $x^2 - 2 \cdot x \cdot 5 + 25$.
+== number dev
+q: Expand $A = 3(x + 7)$. What is the constant term?
+answer: 21
+why: $A = 3 \times x + 3 \times 7 = 3x + 21$.
 
 == read
 title: Factorising
-Factorising is expanding backwards: we write a sum as a product.
-- Common factor: $ka + kb = k(a + b)$.
-- Identities read from right to left: $a^2 - b^2 = (a - b)(a + b)$, $a^2 + 2ab + b^2 = (a + b)^2$.
+Factorising turns a sum into a product by bringing out a **common factor**. It can be a number, a letter or a whole expression.
+
+- $14a - 7b = 7 \times 2a - 7 \times b = 7(2a - b)$
+- $-x^2 + 3x = (-x) \times x + 3 \times x = x(-x + 3)$
 
 == steps
-title: Method: factorise $6x^2 + 9x$, then $x^2 - 16$
-- $6x^2 = 3x \times 2x$ and $9x = 3x \times 3$: the common factor is $3x$.
-- $6x^2 + 9x = 3x(2x + 3)$.
-- $x^2 - 16 = x^2 - 4^2$: a difference of two squares.
-- $x^2 - 16 = (x - 4)(x + 4)$.
+title: Method: factorise $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
+- The common factor is $(9x - 4)$: $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
+- The minus sign before the bracket changes the signs: $D = (9x - 4)[5x + 6 - 3x - 11]$.
+- Simplify: $D = (9x - 4)(2x - 5)$.
 
-== write
-q: Factorise $x^2 + 6x + 9$.
-hint: $9 = 3^2$ and $6x = 2 \times x \times 3$.
-solution:
-- $x^2 + 6x + 9 = x^2 + 2 \cdot x \cdot 3 + 3^2$.
-- This is $a^2 + 2ab + b^2$ with $a = x$, $b = 3$.
-- So $x^2 + 6x + 9 = (x + 3)^2$.
+== choice fact
+q: What is the factorised form of $E = 14a - 7b$?
+- [ ] $7(14a - b)$
+- [x] $7(2a - b)$
+- [ ] $14(a - 7b)$
+why: $14a = 7 \times 2a$ and $7b = 7 \times b$: the common factor is $7$.
 
 == read
-title: Go further
-Set 1 practises each rule. Set 2 mixes expanding and factorising, with the expressions met in regression.
+title: Double distributivity
+For all numbers $a$, $b$, $c$ and $d$:
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+Each term of the first bracket multiplies each term of the second.
 
-In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Calcul algébrique › Développement* and *› Factorisation*.
+== steps
+title: Method: expand $E = (3x - 1)(y - 4)$
+- Four products: $E = 3x \times y + 3x \times (-4) - 1 \times y - 1 \times (-4)$.
+- Simplify: $E = 3xy - 12x - y + 4$.
+
+== read
+title: Special products
+For all numbers $a$ and $b$:
+- square of a sum: $(a + b)^2 = a^2 + 2ab + b^2$;
+- square of a difference: $(a - b)^2 = a^2 - 2ab + b^2$;
+- difference of two squares: $(a + b)(a - b) = a^2 - b^2$.
+
+== steps
+title: Method: factorise $A = x^2 + 6x + 9$
+- Recognise $a^2 + 2ab + b^2$: $A = x^2 + 2 \times x \times 3 + 3^2$.
+- So $A = (x + 3)^2$.
+
+== choice ident
+q: What is the factorised form of $64x^2 - 49$?
+- [ ] $(8x - 7)^2$
+- [x] $(8x + 7)(8x - 7)$
+- [ ] $(64x + 49)(x - 1)$
+why: $64x^2 = (8x)^2$ and $49 = 7^2$: it is a difference of two squares.
+
+== read
+title: Source
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A7, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

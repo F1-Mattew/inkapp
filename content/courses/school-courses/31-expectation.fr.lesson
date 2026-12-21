@@ -1,52 +1,61 @@
+# D'après Sésamath, Manuel 1re S (2015, Magnard/Sésamath, manuel libre), chapitre SP2 « Variables aléatoires »
+# https://manuel.sesamath.net (licence libre ; contenus Sésamath sous CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: expectation
-title: Cours : variables aléatoires et espérance
-summary: Loi de probabilité, E(X), linéarité
-minutes: 14
+title: Cours : variable aléatoire et espérance
+summary: Loi de probabilité, espérance, jeu équitable
+minutes: 12
 
 == read
 title: Variable aléatoire
-Une **variable aléatoire** $X$ associe un nombre à chaque issue d'une expérience aléatoire. Sa **loi de probabilité** est le tableau de ses valeurs $x_i$ avec leurs probabilités $p_i = P(X = x_i)$.
+Une **variable aléatoire** $X$ est une fonction qui, à chaque issue d'une expérience aléatoire, associe un nombre réel.
 
-Les probabilités sont entre $0$ et $1$ et leur somme vaut $1$ : $\sum p_i = 1$.
+$(X = x)$ est l'événement « $X$ prend la valeur $x$ » : il est formé de toutes les issues qui ont pour image $x$.
 
-== number
-q: $X$ prend les valeurs $1$, $2$, $3$ avec les probabilités $0.2$, $0.5$ et $p$. Combien vaut $p$ ?
-answer: 0.3
-why: $0.2 + 0.5 + p = 1$, donc $p = 0.3$.
+== read
+title: Loi de probabilité
+Donner la **loi de probabilité** de $X$, c'est associer à chaque valeur $x_i$ la probabilité $p_i = P(X = x_i)$. On la présente dans un tableau. Toujours :
+$$p_1 + p_2 + \dots + p_n = 1$$
+
+== steps
+title: Méthode : une loterie
+- Une urne contient cinq jetons numérotés de $1$ à $5$. On paie $2$ € et on tire un jeton. Pair : on gagne le double du numéro. Impair : on perd sa mise. $X$ est le gain algébrique.
+- Jetons $1$, $3$, $5$ : $X = -2$. Jeton $2$ : $X = 2 \times 2 - 2 = 2$. Jeton $4$ : $X = 4 \times 2 - 2 = 6$.
+- Les issues sont équiprobables : $P(X = -2) = \frac{3}{5}$, $P(X = 2) = \frac{1}{5}$, $P(X = 6) = \frac{1}{5}$.
+
+== number law
+q: $X$ prend les valeurs $0, 1, 2, 3, 4$ avec les probabilités $0.15$ ; $0.2$ ; $a$ ; $0.05$ ; $0.35$. Calcule $a$.
+answer: 0.25
+why: La somme vaut $1$ : $a = 1 - 0.75 = 0.25$.
 
 == read
 title: Espérance
-L'**espérance** de $X$ est la moyenne de ses valeurs pondérées par leurs probabilités :
-$$E(X) = \sum p_i x_i = p_1 x_1 + p_2 x_2 + \dots + p_n x_n$$
-C'est la valeur moyenne de $X$ si l'on répète l'expérience un très grand nombre de fois. On l'écrit aussi $E[X]$.
+L'**espérance** de $X$ est
+$$E(X) = p_1 x_1 + p_2 x_2 + \dots + p_n x_n = \sum_{i=1}^{n} p_i x_i$$
+Le mot vient des jeux : si $X$ est le gain, $E(X)$ est le gain moyen qu'un joueur peut espérer sur un grand nombre de parties.
 
-== steps
-title: Méthode : un jeu
-- On perd $2$ euros avec la probabilité $0.5$, on gagne $1$ euro avec la probabilité $0.3$, et on gagne $10$ euros avec la probabilité $0.2$.
-- $E(X) = 0.5 \times (-2) + 0.3 \times 1 + 0.2 \times 10$.
-- $= -1 + 0.3 + 2 = 1.3$.
-- En moyenne on gagne $1.3$ euro par partie. Un jeu est **équitable** quand $E(X) = 0$.
+== number lottery
+q: Calcule l'espérance du gain à la loterie.
+answer: 0.4
+why: $E(X) = -2 \times \frac{3}{5} + 2 \times \frac{1}{5} + 6 \times \frac{1}{5} = \frac{-6 + 2 + 6}{5} = 0.4$ €.
 
 == read
-title: Linéarité
-Pour des nombres $a$ et $b$ et des variables aléatoires $X$ et $Y$ :
-$$E(aX + b) = aE(X) + b \qquad E(X + Y) = E(X) + E(Y)$$
+title: Jeu équitable
+Un jeu est **équitable** lorsque l'espérance du gain est nulle. Si $E(X) > 0$, le jeu est favorable au joueur ; si $E(X) < 0$, il est défavorable.
 
-== number
-q: $E(X) = 4$. Calcule $E(3X - 5)$.
-answer: 7
-why: $3 \times 4 - 5 = 7$.
-
-== choice
-q: $E(X) = 5$. Qu'est-ce que cela signifie ?
-- [ ] $X$ vaut toujours $5$
-- [ ] $5$ est la valeur la plus probable de $X$
-- [x] Sur beaucoup de répétitions, la moyenne des valeurs de $X$ se rapproche de $5$
-- [ ] $P(X = 5) = 0.5$
-why: L'espérance est une moyenne à long terme. $X$ peut ne jamais valoir $5$ (un dé a $E = 3.5$).
+== choice fair
+q: La loterie précédente est-elle équitable ?
+- [ ] Oui
+- [x] Non, elle est favorable au joueur
+- [ ] Non, elle est défavorable au joueur
+why: $E(X) = 0.4 > 0$ : en moyenne, le joueur gagne $0.40$ € par partie.
 
 == read
-title: Pour aller plus loin
-La série 1 calcule des lois et des espérances. La série 2 propose des jeux, l'équité, et l'espérance d'une moyenne.
+title: Transformation affine
+Si $a$ et $b$ sont des réels :
+$$E(aX + b) = aE(X) + b$$
+Par exemple, si on double tous les gains puis on retire $1$ €, l'espérance est doublée puis diminuée de $1$.
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Probabilités* (variables aléatoires).
+== read
+title: Source
+Ce cours est adapté du **Manuel Sésamath 1re S** (2015), chapitre SP2, manuel libre écrit par des professeurs de mathématiques avec l'association Sésamath, manuel.sesamath.net.

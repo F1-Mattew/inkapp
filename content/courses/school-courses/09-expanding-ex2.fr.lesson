@@ -1,83 +1,88 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A7, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: expanding-ex2
 title: Exercices 2 : développer et factoriser
-summary: Entraînement : expressions plus longues et démonstrations
-minutes: 15
+summary: Expressions plus longues
+minutes: 12
 
-== write e1
-q: Développe et réduis $A = (x + 2)^2 - (x - 1)(x + 3)$.
-hint: Mets le deuxième produit entre parenthèses avant de le soustraire.
+== choice e1
+title: Facteur commun : une parenthèse
+q: Factorise $(x - 3)(2x + 1) + (x - 3)(5x - 7)$.
+- [x] $(x - 3)(7x - 6)$
+- [ ] $(x - 3)(3x - 8)$
+- [ ] $(x - 3)^2(7x - 6)$
+why: $(x - 3)[(2x + 1) + (5x - 7)] = (x - 3)(7x - 6)$.
+
+== choice e2
+title: Attention au signe moins
+q: Factorise $(2x - 3)(x + 2) - 5(2x - 3)$.
+- [ ] $(2x - 3)(x + 7)$
+- [x] $(2x - 3)(x - 3)$
+- [ ] $(2x - 3)(-4x + 2)$
+why: $(2x - 3)[(x + 2) - 5] = (2x - 3)(x - 3)$.
+
+== choice e3
+title: Facteur commun caché
+q: Factorise $E = (2x + 1)^2 + (2x + 1)$.
+- [ ] $(2x + 1)^3$
+- [x] $(2x + 1)(2x + 2)$
+- [ ] $(2x + 1)(2x + 1)$
+hint: $(2x + 1) = (2x + 1) \times 1$.
+why: $(2x + 1)[(2x + 1) + 1] = (2x + 1)(2x + 2)$.
+
+== write e4
+title: Facteur commun caché
+q: Factorise $G = (x + 4)(3x + 4) - x - 4$.
 solution:
-- $(x + 2)^2 = x^2 + 4x + 4$.
-- $(x - 1)(x + 3) = x^2 + 3x - x - 3 = x^2 + 2x - 3$.
-- $A = x^2 + 4x + 4 - (x^2 + 2x - 3) = x^2 + 4x + 4 - x^2 - 2x + 3$.
-- $A = 2x + 7$.
+- $-x - 4 = -(x + 4)$, donc $G = (x + 4)(3x + 4) - (x + 4) \times 1$.
+- $G = (x + 4)[(3x + 4) - 1]$.
+- $G = (x + 4)(3x + 3)$, que l'on peut encore écrire $3(x + 4)(x + 1)$.
 
-== write e2
-q: Développe $(5 - 2a)^2$.
-solution:
-- $(A - B)^2$ avec $A = 5$ et $B = 2a$.
-- $25 - 2 \cdot 5 \cdot 2a + (2a)^2$
-- $= 25 - 20a + 4a^2$.
+== number e5
+title: Développer et réduire
+q: On développe et réduit $A = (y + 5)(y - 2) - 6(y + 5)$. Quel est le coefficient de $y$ ?
+answer: -3
+why: $(y + 5)(y - 2) = y^2 + 3y - 10$ et $6(y + 5) = 6y + 30$. Donc $A = y^2 - 3y - 40$.
 
-== write e3
-title: Une erreur au carré
-q: Développe $(y - bx)^2$, où $b$ est l'inconnue.
-solution:
-- $(A - B)^2$ avec $A = y$ et $B = bx$.
-- $y^2 - 2 \cdot y \cdot bx + (bx)^2$
-- $= y^2 - 2bxy + b^2x^2$.
+== number e6
+title: Développer et réduire
+q: On développe et réduit $A = (y + 5)(y - 2) - 6(y + 5)$. Quel est le terme constant ?
+answer: -40
+why: $-10 - 30 = -40$.
 
-== number e4
-q: Développe $(x + 3)^2 - x^2$, puis donne sa valeur pour $x = 10$.
-answer: 69
-why: $(x + 3)^2 - x^2 = 6x + 9$, donc $60 + 9 = 69$. Vérification : $13^2 - 10^2 = 169 - 100 = 69$.
+== choice e7
+title: Identité remarquable
+q: Factorise $B = 4x^2 - 4xy + y^2$.
+- [x] $(2x - y)^2$
+- [ ] $(4x - y)^2$
+- [ ] $(2x - y)(2x + y)$
+why: $(2x)^2 - 2 \times 2x \times y + y^2 = (2x - y)^2$.
 
-== write e5
-q: Factorise $3x^2 - 12x$.
-solution:
-- $3x^2 = 3x \times x$ et $12x = 3x \times 4$.
-- $3x^2 - 12x = 3x(x - 4)$.
+== choice e8
+title: Dans le désordre
+q: Factorise $D = x^2 + 36 - 12x$.
+- [ ] $(x + 6)^2$
+- [x] $(x - 6)^2$
+- [ ] $(x - 6)(x + 6)$
+hint: Range d'abord : $x^2 - 12x + 36$.
+why: $x^2 - 2 \times x \times 6 + 6^2 = (x - 6)^2$.
 
-== write e6
-q: Factorise $9x^2 - 4$.
-solution:
-- $9x^2 = (3x)^2$ et $4 = 2^2$.
-- $9x^2 - 4 = (3x - 2)(3x + 2)$.
+== number e9
+title: Calcul mental
+q: Calcule $101^2$ avec une identité remarquable.
+answer: 10201
+why: $(100 + 1)^2 = 10\,000 + 200 + 1 = 10\,201$.
 
-== write e7
-q: Factorise $x^2 - 10x + 25$.
-solution:
-- $x^2 - 2 \cdot x \cdot 5 + 5^2$.
-- $= (x - 5)^2$.
-
-== write e8
-q: Factorise $(x + 1)(2x - 3) + (x + 1)(x + 5)$.
-hint: Le facteur commun est une parenthèse entière.
-solution:
-- Le facteur commun est $(x + 1)$.
-- $(x + 1)\left((2x - 3) + (x + 5)\right)$
-- $= (x + 1)(3x + 2)$.
-
-== choice e9
-q: Quelle expression est toujours égale à $(a - b)^2$ ?
-- [x] $(b - a)^2$
-- [ ] $a^2 - b^2$
-- [ ] $a^2 - 2ab - b^2$
-- [ ] $(a + b)^2$
-why: $b - a = -(a - b)$, et un carré efface le signe. Donc $(b - a)^2 = (a - b)^2$.
-
-== write e10
-title: Démonstration
-q: Montre que $(a + b)^2 - (a - b)^2 = 4ab$.
-solution:
-- $(a + b)^2 = a^2 + 2ab + b^2$.
-- $(a - b)^2 = a^2 - 2ab + b^2$.
-- Différence : $a^2 + 2ab + b^2 - a^2 + 2ab - b^2 = 4ab$.
+== number e10
+title: Calcul mental
+q: Calcule $99 \times 101$ avec une identité remarquable.
+answer: 9999
+why: $(100 - 1)(100 + 1) = 100^2 - 1^2 = 9\,999$.
 
 == write e11
-title: Aires
-q: Un rectangle a pour côtés $x + 3$ et $x - 3$ (avec $x > 3$). Montre que son aire est inférieure de $9$ à celle d'un carré de côté $x$.
+title: Développer et réduire
+q: Développe et réduis $F = (2x - 1)^2 - (x + 3)(x - 3)$.
 solution:
-- Aire du rectangle : $(x + 3)(x - 3) = x^2 - 9$.
-- Aire du carré : $x^2$.
-- La différence vaut $x^2 - (x^2 - 9) = 9$.
+- $(2x - 1)^2 = 4x^2 - 4x + 1$.
+- $(x + 3)(x - 3) = x^2 - 9$.
+- $F = 4x^2 - 4x + 1 - x^2 + 9 = 3x^2 - 4x + 10$.

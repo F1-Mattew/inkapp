@@ -1,52 +1,64 @@
+# D'après Sésamath, Manuel 2de (2014), chapitre SP1 « Statistiques descriptives » (§ Moyenne),
+# et Manuel Cycle 4 (2016), chapitre B2 « Statistiques ».
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: mean
 title: Cours : la moyenne
-summary: Moyenne, moyenne pondérée, écarts à la moyenne
+summary: Moyenne, moyenne pondérée par les effectifs ou les fréquences
 minutes: 12
 
 == read
-title: Définition
-La **moyenne** de $n$ valeurs $x_1, \dots, x_n$ est leur somme divisée par $n$ :
-$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
-C'est la valeur qu'aurait chacune si le total était partagé également.
+title: Vocabulaire
+On étudie un **caractère** sur une **population**. Il est **qualitatif** (la couleur d'une voiture) ou **quantitatif** (la taille d'un individu). L'ensemble des données forme une **série statistique**.
 
-== number
-q: Calcule la moyenne de $12, 15, 9, 14$.
-answer: 12.5
-why: $\frac{50}{4} = 12.5$.
+L'**effectif** d'une valeur est le nombre d'individus qui ont cette valeur. Sa **fréquence** est
+$$f_i = \frac{n_i}{N} \quad\text{où } N \text{ est l'effectif total}$$
+Les fréquences sont entre $0$ et $1$, et leur somme vaut $1$.
+
+== number freq
+q: Une classe de $30$ élèves compte $12$ filles. Quelle est la fréquence des filles, en pourcentage ?
+answer: 40
+why: $\frac{12}{30} = 0.4$, soit $40\,\%$.
 
 == read
-title: Moyenne pondérée
-Quand la valeur $x_i$ apparaît $n_i$ fois (son **effectif**, ou son coefficient) :
-$$\bar{x} = \frac{\sum n_i x_i}{\sum n_i}$$
+title: La moyenne
+La **moyenne** d'une série se note $\bar{x}$ :
+$$\bar{x} = \frac{\text{somme de toutes les valeurs}}{\text{nombre de valeurs}}$$
+C'est la valeur que chaque individu aurait si le total était partagé également.
+
+== number tv
+q: Sophie a regardé la télévision $62$, $57$, $110$, $60$, $46$, $122$ et $131$ minutes les 7 jours de la semaine. Quel est son temps moyen par jour, en minutes ?
+answer: 84
+why: $\frac{588}{7} = 84$ min, soit 1 h 24 min par jour.
+
+== read
+title: Avec un tableau d'effectifs
+Si les valeurs $x_1, \dots, x_p$ ont les effectifs $n_1, \dots, n_p$ :
+$$\bar{x} = \frac{n_1 x_1 + n_2 x_2 + \dots + n_p x_p}{n_1 + n_2 + \dots + n_p}$$
+Chaque valeur compte autant de fois que son effectif.
 
 == steps
-title: Méthode : notes $8$ (deux fois), $12$ (5 fois), $15$ (3 fois)
-- Somme pondérée : $2 \times 8 + 5 \times 12 + 3 \times 15 = 16 + 60 + 45 = 121$.
-- Total des effectifs : $2 + 5 + 3 = 10$.
-- Moyenne : $\frac{121}{10} = 12.1$.
+title: Méthode : livres lus en septembre
+- Valeurs $0, 1, 2, 3, 7, 8, 15$ ; effectifs $12, 4, 3, 3, 1, 1, 1$.
+- Effectif total : $12 + 4 + 3 + 3 + 1 + 1 + 1 = 25$.
+- Somme pondérée : $0 \times 12 + 1 \times 4 + 2 \times 3 + 3 \times 3 + 7 + 8 + 15 = 49$.
+- Moyenne : $\frac{49}{25} = 1.96$ livre par élève.
 
 == read
-title: Propriétés
-- Ajouter $c$ à toutes les valeurs ajoute $c$ à la moyenne.
-- Multiplier toutes les valeurs par $k$ multiplie la moyenne par $k$.
-- Les **écarts** $x_i - \bar{x}$ ont toujours une somme nulle : $\sum (x_i - \bar{x}) = 0$.
+title: Avec les fréquences
+Si $f_1, \dots, f_p$ sont les fréquences des valeurs :
+$$\bar{x} = f_1 x_1 + f_2 x_2 + \dots + f_p x_p$$
+En effet, $\frac{n_i x_i}{N} = f_i x_i$ : on a seulement divisé chaque terme par $N$.
 
-== number
-q: La moyenne de $3, 5, 6, 8, 8$ est $6$. Quelle est la moyenne de $13, 15, 16, 18, 18$ ?
-answer: 16
-why: Chaque valeur a augmenté de $10$, donc la moyenne augmente de $10$.
-
-== read
-title: Mesurer les écarts
-Comme les écarts s'annulent, on les élève au carré avant de les additionner : $\sum (x_i - \bar{x})^2$. Cette somme est le point de départ de la variance (chapitre 12) et des moindres carrés (chapitre 14).
-
-== number
-q: Pour $3, 5, 6, 8, 8$ (moyenne $6$), calcule $\sum (x_i - 6)^2$.
-answer: 18
-why: Écarts $-3, -1, 0, 2, 2$ ; carrés $9 + 1 + 0 + 4 + 4 = 18$.
+== number dice
+q: Un dé lancé $200$ fois donne les faces $1$ à $6$ avec les fréquences $15\,\%$, $16.5\,\%$, $16\,\%$, $14\,\%$, $18.5\,\%$, $20\,\%$. Quelle est la moyenne des faces ?
+answer: 3.645
+why: $0.15 \times 1 + 0.165 \times 2 + 0.16 \times 3 + 0.14 \times 4 + 0.185 \times 5 + 0.2 \times 6 = 3.645$.
 
 == read
-title: Pour aller plus loin
-La série 1 entraîne moyennes et moyennes pondérées. La série 2 propose des problèmes : une valeur manquante, deux groupes réunis, des démonstrations.
+title: Données groupées par classes
+Si les données sont groupées en classes, on suppose les valeurs réparties de façon homogène dans chaque classe, et on prend le **centre** de la classe : le centre de $[a ; b[$ est $\frac{a + b}{2}$.
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques*.
+== read
+title: Source
+Ce cours est adapté du **Manuel Sésamath 2de** (2014), chapitre SP1, et du **Manuel Sésamath Cycle 4** (2016), chapitre B2, écrits par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.

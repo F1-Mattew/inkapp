@@ -1,52 +1,64 @@
+# Adapted from Sésamath, Manuel 2de (2014), chapter SP1 "Statistiques descriptives" (§ Moyenne),
+# and Manuel Cycle 4 (2016), chapter B2 "Statistiques".
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Changes: selected extracts, shortened and turned into cards; translated from French.
 id: mean
 title: Lesson: the mean
-summary: Mean, weighted mean, deviations from the mean
+summary: Mean, mean weighted by counts or by frequencies
 minutes: 12
 
 == read
-title: Definition
-The **mean** of $n$ values $x_1, \dots, x_n$ is their sum divided by $n$:
-$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
-It is the value each one would have if the total were shared equally.
+title: Vocabulary
+We study a **variable** on a **population**. It is **qualitative** (the colour of a car) or **quantitative** (a person's height). All the data form a **statistical series**.
 
-== number
-q: Compute the mean of $12, 15, 9, 14$.
-answer: 12.5
-why: $\frac{50}{4} = 12.5$.
+The **count** of a value is the number of individuals with that value. Its **frequency** is
+$$f_i = \frac{n_i}{N} \quad\text{where } N \text{ is the total count}$$
+Frequencies are between $0$ and $1$, and add up to $1$.
+
+== number freq
+q: A class of $30$ pupils has $12$ girls. What is the frequency of girls, as a percentage?
+answer: 40
+why: $\frac{12}{30} = 0.4$, that is $40\,\%$.
 
 == read
-title: Weighted mean
-When the value $x_i$ appears $n_i$ times (its **frequency**, or its weight):
-$$\bar{x} = \frac{\sum n_i x_i}{\sum n_i}$$
+title: The mean
+The **mean** of a series is written $\bar{x}$:
+$$\bar{x} = \frac{\text{sum of all the values}}{\text{number of values}}$$
+It is the value each individual would have if the total were shared equally.
+
+== number tv
+q: Sophie watched TV for $62$, $57$, $110$, $60$, $46$, $122$ and $131$ minutes over the 7 days of a week. What is her mean time per day, in minutes?
+answer: 84
+why: $\frac{588}{7} = 84$ min, that is 1 h 24 min a day.
+
+== read
+title: With a table of counts
+If the values $x_1, \dots, x_p$ have counts $n_1, \dots, n_p$:
+$$\bar{x} = \frac{n_1 x_1 + n_2 x_2 + \dots + n_p x_p}{n_1 + n_2 + \dots + n_p}$$
+Each value counts as many times as its count.
 
 == steps
-title: Method: grades $8$ (twice), $12$ (5 times), $15$ (3 times)
-- Weighted sum: $2 \times 8 + 5 \times 12 + 3 \times 15 = 16 + 60 + 45 = 121$.
-- Total of the weights: $2 + 5 + 3 = 10$.
-- Mean: $\frac{121}{10} = 12.1$.
+title: Method: books read in September
+- Values $0, 1, 2, 3, 7, 8, 15$; counts $12, 4, 3, 3, 1, 1, 1$.
+- Total count: $12 + 4 + 3 + 3 + 1 + 1 + 1 = 25$.
+- Weighted sum: $0 \times 12 + 1 \times 4 + 2 \times 3 + 3 \times 3 + 7 + 8 + 15 = 49$.
+- Mean: $\frac{49}{25} = 1.96$ books per pupil.
 
 == read
-title: Properties
-- Adding $c$ to every value adds $c$ to the mean.
-- Multiplying every value by $k$ multiplies the mean by $k$.
-- The **deviations** $x_i - \bar{x}$ always add up to zero: $\sum (x_i - \bar{x}) = 0$.
+title: With frequencies
+If $f_1, \dots, f_p$ are the frequencies of the values:
+$$\bar{x} = f_1 x_1 + f_2 x_2 + \dots + f_p x_p$$
+Indeed, $\frac{n_i x_i}{N} = f_i x_i$: each term was simply divided by $N$.
 
-== number
-q: The mean of $3, 5, 6, 8, 8$ is $6$. What is the mean of $13, 15, 16, 18, 18$?
-answer: 16
-why: Each value went up by $10$, so the mean goes up by $10$.
-
-== read
-title: Measuring the gaps
-Since deviations cancel out, we square them before adding: $\sum (x_i - \bar{x})^2$. This sum is the starting point of the variance (chapter 12) and of least squares (chapter 14).
-
-== number
-q: For $3, 5, 6, 8, 8$ (mean $6$), compute $\sum (x_i - 6)^2$.
-answer: 18
-why: Deviations $-3, -1, 0, 2, 2$; squares $9 + 1 + 0 + 4 + 4 = 18$.
+== number dice
+q: A die thrown $200$ times shows faces $1$ to $6$ with frequencies $15\,\%$, $16.5\,\%$, $16\,\%$, $14\,\%$, $18.5\,\%$, $20\,\%$. What is the mean face?
+answer: 3.645
+why: $0.15 \times 1 + 0.165 \times 2 + 0.16 \times 3 + 0.14 \times 4 + 0.185 \times 5 + 0.2 \times 6 = 3.645$.
 
 == read
-title: Go further
-Set 1 practises means and weighted means. Set 2 has problems: a missing value, merging two groups, proofs.
+title: Data grouped in classes
+When data are grouped in classes, assume the values are spread evenly in each class and use the **centre** of the class: the centre of $[a ; b[$ is $\frac{a + b}{2}$.
 
-In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Gestion de données › Statistiques*.
+== read
+title: Source
+This lesson is adapted from the **Sésamath 2de textbook** (2014), chapter SP1, and the **Sésamath Cycle 4 textbook** (2016), chapter B2, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

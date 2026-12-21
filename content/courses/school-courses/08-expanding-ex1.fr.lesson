@@ -1,86 +1,94 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A7, exercices
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL). Exercices choisis et mis en cartes.
 id: expanding-ex1
 title: Exercices 1 : développer et factoriser
-summary: Application directe de chaque règle
-minutes: 12
+summary: Une règle à la fois
+minutes: 10
 
 == choice e1
-q: Développe $5(x + 2)$.
-- [ ] $5x + 2$
-- [x] $5x + 10$
-- [ ] $5x + 7$
-- [ ] $x + 10$
-why: $5 \times x + 5 \times 2 = 5x + 10$.
+title: Forme factorisée ?
+q: Laquelle de ces expressions est factorisée ?
+- [ ] $4x^2 + 8x + 4$
+- [ ] $3x + 6$
+- [x] $4x(x + 2)$
+- [ ] $3x - (x - 4)$
+why: Un produit de facteurs : $4x \times (x + 2)$. Les autres sont des sommes.
 
 == choice e2
-q: Développe $-2(3 - x)$.
-- [ ] $-6 - 2x$
-- [x] $-6 + 2x$
-- [ ] $6 - 2x$
-- [ ] $-6 - x$
-why: $-2 \times 3 = -6$ et $-2 \times (-x) = +2x$.
+title: Factoriser
+q: Factorise $B = 9t + 9$.
+- [x] $9(t + 1)$
+- [ ] $9t$
+- [ ] $9(t + 9)$
+why: $9t + 9 = 9 \times t + 9 \times 1$.
 
-== write e3
-q: Développe $x(x - 7)$.
-solution:
-- $x \times x = x^2$ et $x \times (-7) = -7x$.
-- $x(x - 7) = x^2 - 7x$.
+== choice e3
+title: Facteur commun pas très discret
+q: Factorise $C = 2 - 16x$.
+- [ ] $2(1 - 16x)$
+- [x] $2(1 - 8x)$
+- [ ] $16(2 - x)$
+why: $2 = 2 \times 1$ et $16x = 2 \times 8x$.
 
-== write e4
-q: Développe $(x + 1)(x + 5)$.
-solution:
-- $x^2 + 5x + x + 5$
-- $= x^2 + 6x + 5$.
+== choice e4
+title: Avec une lettre
+q: Factorise $F = 8t^2 + 2t$.
+- [ ] $2(4t^2 + t)$
+- [x] $2t(4t + 1)$
+- [ ] $8t(t + 2)$
+why: Le plus grand facteur commun est $2t$ : $8t^2 = 2t \times 4t$ et $2t = 2t \times 1$. La première réponse est juste mais pas complète.
 
-== write e5
-q: Développe $(3x - 2)(x + 1)$.
-solution:
-- $3x \times x = 3x^2$, $3x \times 1 = 3x$, $-2 \times x = -2x$, $-2 \times 1 = -2$.
-- $3x^2 + 3x - 2x - 2 = 3x^2 + x - 2$.
+== number e5
+title: Développer
+q: On développe $G = 7(3x - 8)$. Quel est le terme constant ?
+answer: -56
+why: $G = 21x - 56$.
 
-== choice e6
-q: Développe $(x + 4)^2$.
-- [ ] $x^2 + 16$
-- [x] $x^2 + 8x + 16$
-- [ ] $x^2 + 4x + 16$
-- [ ] $2x + 8$
-why: $x^2 + 2 \cdot x \cdot 4 + 4^2$.
+== number e6
+title: Développer
+q: On développe $D = -8(-5 - 3y)$. Quel est le coefficient de $y$ ?
+answer: 24
+why: $D = (-8) \times (-5) + (-8) \times (-3y) = 40 + 24y$.
 
-== choice e7
-q: Développe $(2x - 3)^2$.
-- [ ] $4x^2 - 9$
-- [ ] $2x^2 - 12x + 9$
-- [x] $4x^2 - 12x + 9$
-- [ ] $4x^2 - 6x + 9$
-why: $(2x)^2 - 2 \cdot 2x \cdot 3 + 3^2 = 4x^2 - 12x + 9$.
+== number e7
+title: Développer
+q: On développe $E = 6x(2 + 9x)$. Quel est le coefficient de $x^2$ ?
+answer: 54
+why: $E = 12x + 54x^2$.
 
-== choice e8
-q: Développe $(x - 6)(x + 6)$.
-- [x] $x^2 - 36$
-- [ ] $x^2 + 36$
-- [ ] $x^2 - 12x - 36$
-- [ ] $x^2 - 6$
-why: $(a - b)(a + b) = a^2 - b^2$ avec $a = x$, $b = 6$.
+== number e8
+title: Double distributivité
+q: On développe $(x + 1)(x - 8)$. Quel est le coefficient de $x$ ?
+answer: -7
+why: $x^2 - 8x + x - 8 = x^2 - 7x - 8$.
 
 == number e9
-title: Calcul mental
-q: Calcule $101^2$ en utilisant $(100 + 1)^2$.
-answer: 10201
-why: $10\,000 + 2 \times 100 + 1 = 10\,201$.
+title: Double distributivité
+q: On développe $(2x - 3)(x + 5)$. Quel est le terme constant ?
+answer: -15
+why: $2x^2 + 10x - 3x - 15 = 2x^2 + 7x - 15$.
 
-== number e10
-title: Calcul mental
-q: Calcule $49 \times 51$ en utilisant $(50 - 1)(50 + 1)$.
-answer: 2499
-why: $50^2 - 1^2 = 2500 - 1 = 2499$.
+== choice e10
+title: Identité remarquable
+q: Développe $(x - 5)^2$.
+- [ ] $x^2 - 25$
+- [ ] $x^2 + 25$
+- [x] $x^2 - 10x + 25$
+- [ ] $x^2 - 5x + 25$
+why: $(a - b)^2 = a^2 - 2ab + b^2$ avec $a = x$, $b = 5$ : $2ab = 10x$.
 
-== write e11
-q: Factorise $4x + 12$.
-solution:
-- $4x = 4 \times x$ et $12 = 4 \times 3$.
-- $4x + 12 = 4(x + 3)$.
+== choice e11
+title: Identité remarquable
+q: Factorise $t^2 + 18t + 81$.
+- [x] $(t + 9)^2$
+- [ ] $(t + 81)^2$
+- [ ] $(t + 9)(t - 9)$
+why: $t^2 + 2 \times t \times 9 + 9^2 = (t + 9)^2$.
 
-== write e12
-q: Factorise $x^2 - 25$.
-solution:
-- $x^2 - 25 = x^2 - 5^2$.
-- $= (x - 5)(x + 5)$.
+== choice e12
+title: Réduire
+q: Réduis $5x + 2x + 10x$.
+- [x] $17x$
+- [ ] $17x^3$
+- [ ] $100x$
+why: On factorise par $x$ : $(5 + 2 + 10)x = 17x$.

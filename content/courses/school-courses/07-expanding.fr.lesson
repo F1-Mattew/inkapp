@@ -1,71 +1,79 @@
+# D'après Sésamath, Manuel Cycle 4 (2016), chapitre A7 « Calcul littéral »
+# https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
+# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
 id: expanding
 title: Cours : développer et factoriser
-summary: Distributivité, identités remarquables, facteur commun
-minutes: 14
+summary: Distributivité, double distributivité, identités remarquables
+minutes: 12
 
 == read
-title: La distributivité
-Pour développer, on multiplie le facteur par **chaque** terme de la parenthèse :
-$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
-Exemple : $-2(x - 5) = -2x + 10$.
-
-== choice
-q: Développe $-3(2x - 5)$.
-- [ ] $-6x - 15$
-- [x] $-6x + 15$
-- [ ] $6x - 15$
-- [ ] $-6x - 5$
-why: $-3 \times 2x = -6x$ et $-3 \times (-5) = +15$.
-
-== read
-title: La double distributivité
-Chaque terme de la première parenthèse multiplie chaque terme de la seconde :
-$$(a + b)(c + d) = ac + ad + bc + bd$$
+title: La simple distributivité
+Pour tous nombres $k$, $a$ et $b$ :
+$$k \times (a + b) = k \times a + k \times b \qquad k \times (a - b) = k \times a - k \times b$$
+Ces égalités s'utilisent dans les deux sens :
+- de gauche à droite, c'est **développer** (un produit devient une somme) ;
+- de droite à gauche, c'est **factoriser** (une somme devient un produit).
 
 == steps
-title: Méthode : développer $(2x - 1)(x + 4)$
-- $2x \times x = 2x^2$ et $2x \times 4 = 8x$.
-- $-1 \times x = -x$ et $-1 \times 4 = -4$.
-- $2x^2 + 8x - x - 4 = 2x^2 + 7x - 4$.
+title: Méthode : développer $C = -3.5(x - 2)$
+- On distribue $-3.5$ à chaque terme : $C = (-3.5) \times x + (-3.5) \times (-2)$.
+- On applique la règle des signes : $C = -3.5x + 7$.
 
-== read
-title: Les identités remarquables
-$$(a + b)^2 = a^2 + 2ab + b^2$$
-$$(a - b)^2 = a^2 - 2ab + b^2$$
-$$(a + b)(a - b) = a^2 - b^2$$
-C'est la double distributivité faite une fois pour toutes. N'oublie pas le terme du milieu $2ab$.
-
-== choice
-q: Développe $(x - 5)^2$.
-- [ ] $x^2 - 25$
-- [ ] $x^2 + 25$
-- [x] $x^2 - 10x + 25$
-- [ ] $x^2 - 5x + 25$
-why: $a = x$, $b = 5$ : $x^2 - 2 \cdot x \cdot 5 + 25$.
+== number dev
+q: On développe $A = 3(x + 7)$. Quel est le terme constant ?
+answer: 21
+why: $A = 3 \times x + 3 \times 7 = 3x + 21$.
 
 == read
 title: Factoriser
-Factoriser, c'est développer à l'envers : on écrit une somme sous forme de produit.
-- Facteur commun : $ka + kb = k(a + b)$.
-- Identités lues de droite à gauche : $a^2 - b^2 = (a - b)(a + b)$, $a^2 + 2ab + b^2 = (a + b)^2$.
+Factoriser, c'est transformer une somme en produit, en faisant apparaître un **facteur commun**. Il peut être un nombre, une lettre ou une expression entière.
+
+- $14a - 7b = 7 \times 2a - 7 \times b = 7(2a - b)$
+- $-x^2 + 3x = (-x) \times x + 3 \times x = x(-x + 3)$
 
 == steps
-title: Méthode : factoriser $6x^2 + 9x$, puis $x^2 - 16$
-- $6x^2 = 3x \times 2x$ et $9x = 3x \times 3$ : le facteur commun est $3x$.
-- $6x^2 + 9x = 3x(2x + 3)$.
-- $x^2 - 16 = x^2 - 4^2$ : une différence de deux carrés.
-- $x^2 - 16 = (x - 4)(x + 4)$.
+title: Méthode : factoriser $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
+- Le facteur commun est $(9x - 4)$ : $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
+- Le signe $-$ devant la parenthèse change les signes : $D = (9x - 4)[5x + 6 - 3x - 11]$.
+- On réduit : $D = (9x - 4)(2x - 5)$.
 
-== write
-q: Factorise $x^2 + 6x + 9$.
-hint: $9 = 3^2$ et $6x = 2 \times x \times 3$.
-solution:
-- $x^2 + 6x + 9 = x^2 + 2 \cdot x \cdot 3 + 3^2$.
-- C'est $a^2 + 2ab + b^2$ avec $a = x$, $b = 3$.
-- Donc $x^2 + 6x + 9 = (x + 3)^2$.
+== choice fact
+q: Quelle est la forme factorisée de $E = 14a - 7b$ ?
+- [ ] $7(14a - b)$
+- [x] $7(2a - b)$
+- [ ] $14(a - 7b)$
+why: $14a = 7 \times 2a$ et $7b = 7 \times b$ : le facteur commun est $7$.
 
 == read
-title: Pour aller plus loin
-La série 1 entraîne chaque règle. La série 2 mélange développement et factorisation, avec les expressions rencontrées en régression.
+title: La double distributivité
+Pour tous nombres $a$, $b$, $c$ et $d$ :
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+Chaque terme de la première parenthèse multiplie chaque terme de la seconde.
 
-Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Calcul algébrique › Développement* et *› Factorisation*.
+== steps
+title: Méthode : développer $E = (3x - 1)(y - 4)$
+- Quatre produits : $E = 3x \times y + 3x \times (-4) - 1 \times y - 1 \times (-4)$.
+- On simplifie : $E = 3xy - 12x - y + 4$.
+
+== read
+title: Les identités remarquables
+Pour tous nombres $a$ et $b$ :
+- carré d'une somme : $(a + b)^2 = a^2 + 2ab + b^2$ ;
+- carré d'une différence : $(a - b)^2 = a^2 - 2ab + b^2$ ;
+- différence de deux carrés : $(a + b)(a - b) = a^2 - b^2$.
+
+== steps
+title: Méthode : factoriser $A = x^2 + 6x + 9$
+- On reconnaît $a^2 + 2ab + b^2$ : $A = x^2 + 2 \times x \times 3 + 3^2$.
+- Donc $A = (x + 3)^2$.
+
+== choice ident
+q: Quelle est la forme factorisée de $64x^2 - 49$ ?
+- [ ] $(8x - 7)^2$
+- [x] $(8x + 7)(8x - 7)$
+- [ ] $(64x + 49)(x - 1)$
+why: $64x^2 = (8x)^2$ et $49 = 7^2$ : c'est une différence de deux carrés.
+
+== read
+title: Source
+Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A7, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.
