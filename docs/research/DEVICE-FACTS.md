@@ -231,3 +231,28 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 | Watcher outlived its 60 s tail | The device slept 146 s of the 189 s after the launcher closed; the tail counted awake time | The tail counts real time (CLOCK_BOOTTIME). |
 | The system log exists | `syslogd -C500` runs; `/sbin/logread` | The watcher follows `logread -f` (`syslog` lines). |
 | Power button and cover | Not readable as input (Nickel holds them), but the kernel logs them: `gpio-keys … LINE = N, state: N` | Visible in the trace through `kernel` lines. |
+
+## Part 9: files lost after sharing the storage, 22 Dec 2026 (third test)
+
+**What was seen.** After the third test, every file the Kobo had written since the previous USB session read back, on the Mac, as fragments of our old binaries: the trace, the apps' logs, `progress.txt`, `chess.txt`, `ml-compare.txt`, and Nickel's `Kobo eReader.conf` and `Analytics.conf`. `fsck_msdos -n` found the FAT itself consistent (no cross-links, no orphan clusters). The binaries installed in that session, the books and `KoboReader.sqlite` (not written during the test) were intact. The 2nd test's logs also had one such block, at the end of the 1st test's lines.
+
+**Cause, as far as the evidence goes.** Test 2's trace ends with the cable (`online: 0 -> 2` at 19:18:29), Nickel closing its databases at 19:18:33 to share the storage, and `inkapp-traced` still running: it did not know `2` meant plugged, and it ran from `.adds/` with the trace open. With the storage busy, Nickel could not unmount it cleanly; the Mac then wrote the new install while the Kobo still had it mounted, and what the Kobo wrote afterwards never reached the places the disk's FAT points to. The stale blocks are those the install freed.
+
+**Recovery.** A restart made Nickel write its settings again from memory (readable afterwards; `KoboReader.sqlite` passes `quick_check`). The apps' data came back from the backup made before the test; the 3rd test's own results are lost. The `._*` files the Mac had left in `.adds/` were removed.
+
+**Rules since.**
+- Every inkapp program quits when any charger `online` value changes to non-zero, gives Nickel its screen back and stops `inkapp.sh` (`INKAPP_USB_FLAG`).
+- `inkapp-traced` stops on the cable and when Nickel closes `KoboReader.sqlite`; tested in `tests/run_trace.sh`.
+- ML compare runs from a copy in `/tmp` and writes its result with a sync.
+- The trace file is not inherited by programs we start.
+
+## Part 10: fourth test, 22 Dec 2026 22:14–22:20
+
+| Finding | Evidence | Status |
+|---|---|---|
+| **ExecuTorch runs on the Kobo** (the cpuinfo fix, part 8) | `ml-compare: both backends agree`, max difference ≤ 2.3e-5, same text everywhere. Math model: n=64 120 → 34 ms, n=250 426 → 113 ms, n=512 870 → 236 ms (3.7×). Text model: n=512 1110 → 215 ms (5.2×). n=3: 7 → 26 ms (fixed cost). n=600 is beyond the 512-point export and falls back to C. Peak memory 45.8 MB. The run lasted 3 min 20 s, the device suspending 5 times, from its copy in `/tmp`. | Works. ExecuTorch is faster from about 17 points; below that the C network is. |
+| **USB is now safe** | Cable at 22:20:05.621: the watcher stopped in the same millisecond, Échecs quit 0.55 s later (`power …/online: 0 -> 2`), `inkapp.sh` stopped (`USB cable: stopping`). Every file the Kobo wrote read back as text. | Works. |
+| No square of the list on the next app | Each hand-off: `screen flashed white`, then the app's first frame; nothing reported. | Works. |
+| **NickelMenu's menu stays faintly on the list** | Starting inkapp: Nickel's last refresh of its menu area (`736,800 528x624`) 115 ms before the launcher started and 350 ms before its full refresh: one flash over a refresh still running on the panel. | Fixed: a program started from Nickel waits until the framebuffer is still for 250 ms (at most 1.5 s) and for `fbink_wait_for_any_complete`, saves Nickel's screen (now without the menu), flashes white, then draws. |
+| The home-screen button read "Mes apps" | `.adds/nm/mesapps`, from the older launcher: `experimental:menu_main_15505_label:Mes apps` | Renamed to "inkapp" on the device; the label line is in `installing.md`. |
+| `PM: Device 14000000.hwtcon failed to suspend: error -1` | Kernel, at each suspend attempt during and after ML compare. | Nothing of ours was drawing then; to watch. |

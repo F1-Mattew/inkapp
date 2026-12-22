@@ -21,20 +21,22 @@
 
 `make package-apps` (or the `kobo-inkapp` artifact of a CI run) gives an `inkapp/` folder:
 
-- `inkapp.sh` and `launcher-bin`: the **Mes apps** screen;
+- `inkapp.sh` and `launcher-bin`: the **inkapp** screen (the app list);
 - `inkapp-traced`: the system trace's watcher ([tracing.md](tracing.md));
 - `apps.txt`: the list it shows;
 - `fonts/`: shared by the apps;
 - `chess/`: Échecs.
 
 1. Copy the folder to `.adds/inkapp/` on the Kobo drive.
-2. Add a NickelMenu entry:
+2. Add a NickelMenu entry (`.adds/nm/inkapp`). The `experimental` line names the
+   NickelMenu button on Nickel's home screen; only one file in `.adds/nm/` should set it:
 
    ```
+   experimental:menu_main_15505_label:inkapp
    menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
    ```
 
-   **Mes apps** lists Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
+   The **inkapp** list shows Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
 
 To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Échecs can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
 
@@ -59,6 +61,14 @@ The scratch paper works like the Kobo Advanced Notebook:
 ## Files
 
 Everything the app saves lives in `.adds/mathbook/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app. When updating, copy `mathbook-bin`, `content/` and `models/` (the handwriting recognition models and word lists, about 3 MB); without `core/models/` the app falls back to its older, less accurate recogniser.
+
+## USB cable
+
+Plugging in a cable quits inkapp (and any inkapp program) within a second
+and puts Nickel's screen back, with its "connect" dialog. That is on
+purpose: Nickel can share the storage with the computer only if nothing
+runs from it. Do not share the storage while an inkapp program runs by some
+other route (SSH, a script): files written by the Kobo can be lost.
 
 ## Troubleshooting
 

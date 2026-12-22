@@ -41,8 +41,15 @@ The launch scripts start `inkapp-traced` in the background. One runs at a
 time (`/tmp/inkapp-traced.lock`). It stays while a process whose command
 line contains `/.adds/inkapp/` or `/.adds/mathbook/` exists, then 60 s more
 (`--tail`, counted in real time: sleep included). It stops at once when a
-cable is plugged in (a charger `online` value leaves 0), so that Nickel can
-share the storage over USB.
+cable is plugged in (a charger `online` value changes to non-zero) or when
+Nickel closes `KoboReader.sqlite` (it does so only to share the storage).
+
+**Nothing of inkapp may hold the storage when Nickel shares it.** A watcher
+still running at that moment (test 2, before this rule) left the Kobo and
+the computer both writing to the storage: every file the Kobo wrote
+afterwards, Nickel's settings included, came back as stale disk blocks
+(`docs/research/DEVICE-FACTS.md`, part 9). Every inkapp program therefore
+quits when a cable is plugged in, and ML compare runs from a copy in `/tmp`.
 
 ## Privacy
 
