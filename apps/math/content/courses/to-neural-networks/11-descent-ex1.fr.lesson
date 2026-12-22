@@ -1,0 +1,72 @@
+id: descent-ex1
+title: Exercices 1 : la descente de gradient
+see: to-neural-networks/descent
+summary: Application directe : pas, signes, taux d'apprentissage
+minutes: 14
+
+== number e1
+q: $f(x) = x^2$, $x_0 = 5$, $\eta = 0.1$. Calcule $x_1$.
+answer: 4
+why: $f'(5) = 10$, donc $x_1 = 5 - 0.1 \times 10 = 4$.
+
+== number e2
+q: Continue : calcule $x_2$.
+answer: 3.2
+why: $f'(4) = 8$, donc $x_2 = 4 - 0.8 = 3.2$.
+
+== number e3
+q: En $x_0 = 2$ la pente est $-6$, et $\eta = 0.5$. Calcule $x_1$.
+answer: 5
+hint: Soustraire un nombre négatif, c'est ajouter.
+why: $x_1 = 2 - 0.5 \times (-6) = 2 + 3 = 5$.
+
+== choice e4
+q: La pente au point actuel est positive. Le pas suivant va...
+- [x] vers la gauche ($x$ diminue)
+- [ ] vers la droite ($x$ augmente)
+- [ ] nulle part
+why: La fonction monte vers la droite, donc on descend vers la gauche.
+
+== lab e5
+q: Place le point là où arrive le pas suivant.
+lab: descent-step
+hint: $x_1 = x_0 - \eta\,f'(x_0)$
+why: $x_1 = x_0 - \eta\,f'(x_0)$ : on multiplie, puis on soustrait.
+
+== lab e6
+q: Choisis $\eta$ pour que le dernier pas arrive dans la zone marquée.
+lab: descent-rate
+hint: Ça traîne : augmente $\eta$. Ça saute : diminue-le.
+why: Le bon $\eta$ est proche de $1$ divisé par la courbure de la cuvette.
+
+== choice e7
+q: La perte vaut $4.00$, $3.99$, $3.98$, $3.97$. Qu'essaies-tu ?
+- [x] Un taux d'apprentissage plus grand
+- [ ] Un taux d'apprentissage plus petit
+- [ ] Une autre perte
+why: Elle baisse régulièrement mais très lentement : les pas sont trop courts.
+
+== choice e8
+q: La perte vaut $4$, $30$, $900$, puis « infini ». Qu'essaies-tu ?
+- [ ] Un taux d'apprentissage plus grand
+- [x] Un taux d'apprentissage plus petit
+- [ ] Plus de données
+why: Chaque pas arrive plus haut que le précédent : la descente diverge.
+
+== number e9
+q: En $(x, y) = (1, 2)$, $\nabla f = (4, -6)$ et $\eta = 0.1$. Donne la nouvelle valeur de $y$.
+answer: 2.6
+why: $2 - 0.1 \times (-6) = 2.6$. Et $x$ devient $1 - 0.4 = 0.6$.
+
+== number e10
+q: $f(x) = 3x^2$. Quel $\eta$ atteint le minimum en un seul pas, d'où que l'on parte ?
+answer: 1/6
+hint: $f'(x) = 6x$. Il faut $x - \eta \times 6x = 0$.
+why: $\eta = \frac{1}{6} \approx 0.167$ : un divisé par la courbure $6$.
+
+== lab e11
+q: Trouve la pente à partir de la formule, puis place le pas suivant.
+lab: descent-step
+level: 2
+hint: La pente de $c(x - m)^2$ est $2c(x - m)$.
+why: On dérive, on calcule en $x_0$, on multiplie par $\eta$, on soustrait.

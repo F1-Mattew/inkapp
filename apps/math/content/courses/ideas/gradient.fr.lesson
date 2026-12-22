@@ -2,7 +2,7 @@ id: gradient
 title: Le gradient pointe vers le haut
 summary: Deux pentes dans une flèche, et de quel côté le coût baisse
 minutes: 12
-see: school-courses/derivative-number
+see: to-neural-networks/several-variables
 
 == play explore
 title: Une carte des hauteurs

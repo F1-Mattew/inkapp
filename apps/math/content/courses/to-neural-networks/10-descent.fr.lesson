@@ -1,0 +1,107 @@
+id: descent
+title: Cours : la descente de gradient
+summary: L'algorithme, le taux d'apprentissage, les lots, l'inertie
+minutes: 25
+
+== read problem
+title: Le problème
+On cherche le $x$ qui rend $f(x)$ aussi petit que possible.
+
+Pour $x^2 - 4x + 7$, on sait résoudre $f'(x) = 0$. Pour la perte d'un réseau de neurones, avec des milliers de poids, personne ne sait résoudre les équations. Mais on peut toujours calculer la **pente en un point**.
+
+La descente de gradient n'utilise que cela : regarder la pente, faire un pas vers le bas, recommencer.
+
+== read algorithm
+title: L'algorithme
+On choisit un point de départ $x_0$ et un **taux d'apprentissage** $\eta > 0$. Puis on répète :
+$$x_{n+1} = x_n - \eta\,f'(x_n)$$
+On s'arrête quand la pente est presque nulle, quand $f$ ne baisse plus, ou après un nombre de pas fixé.
+
+**Pourquoi ça descend.** Pour un petit déplacement $h$, $f(x + h) \approx f(x) + f'(x)\,h$. Avec $h = -\eta f'(x)$, la variation est d'environ $-\eta\,f'(x)^2$, qui n'est jamais positif. Ce n'est vrai que pour les **petits** déplacements : voilà pourquoi $\eta$ compte.
+
+== steps example
+title: Exemple : $f(x) = x^2 - 4x + 7$, $x_0 = 0$, $\eta = 0.1$
+- $f'(x) = 2x - 4$.
+- $f'(0) = -4$, donc $x_1 = 0 + 0.4 = 0.4$.
+- $f'(0.4) = -3.2$, donc $x_2 = 0.4 + 0.32 = 0.72$.
+- Le minimum est en $x = 2$ : on s'en rapproche, à pas de plus en plus petits.
+
+== number check-step
+q: Continue : calcule $x_3$ à partir de $x_2 = 0.72$.
+answer: 0.976
+tolerance: 0.001
+hint: $f'(0.72) = 2 \times 0.72 - 4 = -2.56$
+why: $x_3 = 0.72 + 0.1 \times 2.56 = 0.976$.
+
+== play rate
+title: Le taux d'apprentissage
+q: Change $\eta$ et regarde les quatre premiers pas. Trouve les trois comportements : glisser d'un seul côté, sauter d'un côté à l'autre, s'envoler.
+lab: descent-rate
+
+== read convergence
+title: Quels taux d'apprentissage marchent ?
+Prenons une cuvette $f(x) = \frac{c}{2}(x - m)^2$. Sa pente est $c(x - m)$, donc un pas donne
+$$x_{n+1} - m = (1 - \eta c)(x_n - m)$$
+Chaque pas multiplie la distance au fond par $1 - \eta c$ :
+- $0 < \eta c < 1$ : on glisse d'un seul côté ;
+- $\eta c = 1$ : on atteint le fond en un pas ;
+- $1 < \eta c < 2$ : on saute d'un côté à l'autre, mais de plus en plus près ;
+- $\eta c > 2$ : on s'éloigne à chaque pas. La descente **diverge**.
+
+Plus la cuvette est courbée ($c$ grand), plus $\eta$ doit être petit.
+
+== choice check-regime
+q: $f(x) = 2x^2$ et $\eta = 0.3$. Que se passe-t-il ?
+- [ ] On glisse d'un seul côté
+- [x] On saute d'un côté à l'autre en se rapprochant
+- [ ] On rebondit sans fin à la même distance
+- [ ] La descente diverge
+hint: $f'(x) = 4x$, donc $c = 4$. Calcule $1 - \eta c$.
+why: $1 - 1.2 = -0.2$ : le signe change à chaque pas, et la distance est divisée par $5$.
+
+== read several
+title: Avec plusieurs variables
+Le gradient remplace la dérivée, et toutes les variables bougent **ensemble** :
+$$(x, y)_{\text{nouveau}} = (x, y) - \eta\,\nabla f(x, y)$$
+Un seul $\eta$ sert pour toutes les directions. Dans une longue vallée, raide en travers et plate en longueur, la direction raide limite $\eta$, et la direction plate avance alors très lentement.
+
+== steps two
+title: Exemple : $f(x, y) = x^2 + 10y^2$ depuis $(10, 1)$ avec $\eta = 0.05$
+- $\nabla f = (2x, 20y)$. En $(10, 1)$, il vaut $(20, 20)$.
+- Premier pas : $(10 - 1, 1 - 1) = (9, 0)$. La direction raide est réglée.
+- En $(9, 0)$, le gradient est $(18, 0)$ : point suivant $(8.1, 0)$.
+- Puis $(7.29, 0)$ : $x$ ne perd que $10\%$ à chaque pas.
+- Avec $\eta$ au-dessus de $0.1$, $y$ divergerait : on ne peut pas simplement aller plus vite.
+
+== read stochastic
+title: Les lots
+La perte est une moyenne sur tous les exemples. Avec un million d'exemples, un seul gradient exact est lent à calculer.
+
+La descente de gradient **stochastique** calcule le gradient sur un petit **lot** tiré au hasard, par exemple $64$ exemples. La direction est un peu fausse, mais chaque pas coûte des milliers de fois moins cher.
+- Une **époque** = chaque exemple utilisé une fois.
+- Nombre de pas par époque = nombre d'exemples $\div$ taille du lot.
+
+La perte ne baisse plus à chaque pas : elle tremble, et baisse en moyenne.
+
+== read momentum
+title: L'inertie et Adam
+L'**inertie** (*momentum*) garde une mémoire des gradients $g$ passés, comme une balle qui roule :
+$$v \leftarrow \beta v + g \qquad x \leftarrow x - \eta v$$
+Souvent, $\beta = 0.9$. Dans une vallée, les sauts d'un côté à l'autre s'annulent dans $v$, et les déplacements le long de la vallée s'ajoutent.
+
+**Adam** donne en plus à chaque poids sa propre taille de pas : plus petite là où les gradients ont été grands. C'est le premier choix habituel pour les réseaux de neurones.
+
+== number check-momentum
+q: Avec $\beta = 0.9$ et un gradient qui reste égal à $1$, $v$ augmente vers une limite. Laquelle ?
+answer: 10
+hint: À la limite, $v$ ne change plus : $v = 0.9v + 1$.
+why: $0.1v = 1$ donne $v = 10$ : sur une pente régulière, l'inertie va dix fois plus vite.
+
+== read traps
+title: Ce qui peut mal tourner
+- **Ça diverge** : la perte augmente, puis devient infinie. Divise $\eta$ par $10$.
+- **Ça traîne** : la perte baisse très lentement. Multiplie $\eta$ par $3$ ou $10$.
+- **Plateaux et points selles** : la pente est presque nulle sans que ce soit un minimum. L'inertie aide à les traverser.
+- **Minimums locaux** : la descente s'arrête dans la vallée la plus proche, pas toujours la plus profonde. Le point de départ compte.
+
+En pratique : essaie $\eta = 0.1$, $0.01$, $0.001$, trace la perte pour chacun, et garde le plus grand qui descend régulièrement.

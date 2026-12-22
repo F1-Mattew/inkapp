@@ -2,7 +2,7 @@ id: matrix-moves
 title: A matrix moves the whole plane
 summary: Read a matrix by its columns, then use it on any point
 minutes: 12
-see: school-courses/lines
+see: to-neural-networks/matrices
 
 == play explore
 title: Two arrows move everything

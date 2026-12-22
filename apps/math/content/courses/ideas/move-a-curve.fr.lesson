@@ -2,7 +2,7 @@ id: move-a-curve
 title: Déplacer une courbe sans la redessiner
 summary: Trois nombres pour décaler, monter et étirer une courbe
 minutes: 10
-see: school-courses/lines
+see: to-neural-networks/transformations
 
 == play explore
 title: Deux poignées

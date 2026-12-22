@@ -2,6 +2,7 @@
 # https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
 id: variance-ex1
 title: Exercices 1 : variance et écart-type
+see: school-courses/variance
 summary: Calculer une variance, un écart-type
 minutes: 12
 

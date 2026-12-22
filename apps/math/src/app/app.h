@@ -229,6 +229,6 @@ int  review_due_count(App *a);
 int  course_next_lesson(App *a, Course *c); /* first lesson without stars, or -1 */
 
 /* shared drawing helpers */
-void draw_top_bar(App *a, const char *title, bool back, bool close);
+void draw_top_bar(App *a, const char *title, int title_end); /* back arrow and title; the title stops at title_end */
 
 #endif

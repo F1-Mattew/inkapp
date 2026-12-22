@@ -2,7 +2,7 @@ id: gradient-descent
 title: La descente de gradient
 summary: Une seule règle entraîne tous les réseaux. Tout dépend de la longueur du pas
 minutes: 12
-see: school-courses/variations
+see: to-neural-networks/descent
 
 == play explore
 title: Quelle longueur pour un pas ?

@@ -2,7 +2,7 @@ id: gradient
 title: The gradient points uphill
 summary: Two slopes in one arrow, and which way lowers a loss
 minutes: 12
-see: school-courses/derivative-number
+see: to-neural-networks/several-variables
 
 == play explore
 title: A map of heights

@@ -1,0 +1,73 @@
+id: transformations-ex2
+title: Exercises 2: transformations
+see: to-neural-networks/transformations
+summary: Practice: vertex form, order of the moves, sums of ReLUs
+minutes: 20
+
+== write e1
+q: Write $f(x) = x^2 - 6x + 11$ in vertex form. What is its smallest value, and where is it reached?
+hint: $h = -\frac{b}{2a}$
+solution:
+- $h = \frac{6}{2} = 3$.
+- $k = f(3) = 9 - 18 + 11 = 2$.
+- $f(x) = (x - 3)^2 + 2$.
+- The smallest value is $2$, reached at $x = 3$.
+
+== number e2
+q: $f(x) = 2x^2 + 8x + 3 = 2(x - h)^2 + k$. Compute $k$.
+answer: -5
+hint: $h = -\frac{8}{4} = -2$
+why: $k = f(-2) = 8 - 16 + 3 = -5$.
+
+== number e3
+q: $(4, 10)$ is on the curve of $f$. It goes to $(6, \ldots)$ on the curve of $y = 3f(x - 2) - 5$. Give the missing number.
+answer: 25
+why: $3 \times 10 - 5 = 25$. Multiply first, then subtract.
+
+== write e4
+q: A parabola has its vertex at $(1, -2)$ and passes through $(3, 6)$. Find its equation.
+hint: Start from $y = a(x - 1)^2 - 2$. One number is missing.
+solution:
+- The vertex gives $h = 1$ and $k = -2$: $y = a(x - 1)^2 - 2$.
+- It passes through $(3, 6)$: $6 = a \times 2^2 - 2$.
+- $4a = 8$, so $a = 2$.
+- $y = 2(x - 1)^2 - 2$. Check: at $x = 3$, $2 \times 4 - 2 = 6$.
+
+== choice e5
+q: Sam draws $y = 2f(x) + 3$ by moving the curve up by $3$, then doubling every height. Which curve does Sam get?
+- [ ] The right one
+- [x] The curve of $y = 2f(x) + 6$
+- [ ] The curve of $y = 2f(x) + 5$
+- [ ] The curve of $y = f(2x) + 3$
+hint: Follow a point of height $q$ through Sam's two moves.
+why: $q$ becomes $q + 3$, then $2(q + 3) = 2q + 6$. The stretch must come first.
+
+== number e6
+q: The height of a ball after $t$ seconds is $h(t) = -5(t - 2)^2 + 21$ metres. After its highest point, when is it $1$ metre above the ground?
+answer: 4
+hint: $-5(t - 2)^2 = -20$
+hint: $(t - 2)^2 = 4$ has two solutions. The ball is past its highest point.
+why: $(t - 2)^2 = 4$ gives $t = 0$ or $t = 4$. The top is at $t = 2$, so the answer is $4$.
+
+== number e7
+q: $y = \max(0, x) - 2\max(0, x - 1) + \max(0, x - 2)$. Compute $y$ at $x = 1.5$.
+answer: 0.5
+hint: At $1.5$ the last term is $0$.
+why: $1.5 - 2 \times 0.5 + 0 = 0.5$: on the way down of the triangle.
+
+== write e8
+q: Find $a$, $b$ and $c$ so that $y = a\max(0, x) + b\max(0, x - 2) + c\max(0, x - 3)$ rises with slope $1$ from $0$ to $2$, comes down to $0$ at $x = 3$, then stays at $0$.
+hint: Each new term changes the slope from its starting point on. What are the three slopes?
+solution:
+- From $0$ to $2$ the slope is $a$: so $a = 1$. The height at $2$ is $2$.
+- From $2$ to $3$ it must lose $2$ in one unit: slope $-2 = a + b$, so $b = -3$.
+- After $3$ the slope is $0 = a + b + c$, so $c = 2$.
+- Check at $x = 4$: $4 - 3 \times 2 + 2 \times 1 = 0$.
+
+== lab e9
+q: Another curve: find the three numbers, then check.
+lab: match-curve
+level: 3
+hint: Follow the corner, or the starting point, of the thin curve: it gives $h$ and $k$.
+hint: One unit to the right of it, the thin curve is at $1$. The dashed one has moved by $a$.
+why: The corner goes from $(0, 0)$ to $(h, k)$, and the point $(1, 1)$ to $(1 + h, a + k)$.

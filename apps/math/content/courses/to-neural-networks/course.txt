@@ -1,0 +1,29 @@
+# Full course, the sequel of school-courses: the maths a neural network needs.
+# For each topic, a lesson (definitions, rules, why they hold, worked methods),
+# then two sets of exercises (1: direct application, 2: practice and problems).
+# The short lessons of ideas/ point here with "see:".
+# Written for this app, same licence as the code (see LICENSE at the root).
+id: to-neural-networks
+kind: full
+title: Maths for neural networks
+subtitle: Lessons and exercises, from moving a curve to training a model
+
+unit: 1. Transformations of functions
+lesson: 01-transformations.lesson
+lesson: 02-transformations-ex1.lesson
+lesson: 03-transformations-ex2.lesson
+
+unit: 2. Vectors and matrices
+lesson: 04-matrices.lesson
+lesson: 05-matrices-ex1.lesson
+lesson: 06-matrices-ex2.lesson
+
+unit: 3. Several variables and the gradient
+lesson: 07-several-variables.lesson
+lesson: 08-several-variables-ex1.lesson
+lesson: 09-several-variables-ex2.lesson
+
+unit: 4. Gradient descent
+lesson: 10-descent.lesson
+lesson: 11-descent-ex1.lesson
+lesson: 12-descent-ex2.lesson

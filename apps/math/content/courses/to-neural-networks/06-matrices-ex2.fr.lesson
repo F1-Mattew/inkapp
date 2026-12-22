@@ -1,0 +1,83 @@
+id: matrices-ex2
+title: Exercices 2 : vecteurs et matrices
+see: to-neural-networks/matrices
+summary: Entraînement : produits, inverses, couches de neurones
+minutes: 25
+
+== write e1
+q: $A = \mat{1 & 3 \\ 2 & -1}$ et $B = \mat{2 & 0 \\ 1 & 1}$. Calcule $AB$ et $BA$. Sont-elles égales ?
+hint: Les colonnes de $AB$ sont $A$ appliquée aux colonnes de $B$.
+solution:
+- Première colonne de $AB$ : $A\,\mat{2 \\ 1} = \mat{5 \\ 3}$. Deuxième : $A\,\mat{0 \\ 1} = \mat{3 \\ -1}$.
+- $AB = \mat{5 & 3 \\ 3 & -1}$.
+- Première colonne de $BA$ : $B\,\mat{1 \\ 2} = \mat{2 \\ 3}$. Deuxième : $B\,\mat{3 \\ -1} = \mat{6 \\ 2}$.
+- $BA = \mat{2 & 6 \\ 3 & 2}$. Elles sont différentes : l'ordre compte.
+
+== number e2
+q: $R = \mat{0 & -1 \\ 1 & 0}$ est un quart de tour. Quel est le nombre en haut à gauche de $R^2 = RR$ ?
+answer: -1
+hint: Que font deux quarts de tour à $i$ ?
+why: Un demi-tour envoie $i$ en $(-1, 0)$ : $R^2 = \mat{-1 & 0 \\ 0 & -1}$.
+
+== write e3
+q: Trouve l'inverse de $A = \mat{3 & 1 \\ 5 & 2}$ et vérifie-la.
+solution:
+- $\det A = 3 \times 2 - 1 \times 5 = 1$.
+- $A^{-1} = \mat{2 & -1 \\ -5 & 3}$.
+- Vérification : $A^{-1}A = \mat{2 \times 3 - 5 & 2 \times 1 - 2 \\ -15 + 15 & -5 + 6} = \mat{1 & 0 \\ 0 & 1}$.
+
+== number e4
+q: Sers-t'en pour résoudre $3x + y = 7$ et $5x + 2y = 12$. Donne $x$.
+answer: 2
+why: $\mat{x \\ y} = \mat{2 & -1 \\ -5 & 3}\,\mat{7 \\ 12} = \mat{14 - 12 \\ -35 + 36} = \mat{2 \\ 1}$.
+hint: $\mat{x \\ y} = A^{-1}\,\mat{7 \\ 12}$
+
+== number e5
+q: Un triangle a pour aire $5$. Quelle est l'aire de son image par $\mat{2 & 1 \\ 1 & 3}$ ?
+answer: 25
+hint: Toutes les aires sont multipliées par le même nombre.
+why: $\det = 2 \times 3 - 1 \times 1 = 5$, et $5 \times 5 = 25$.
+
+== lab e6
+q: Amène le F sur celui en pointillés. Attention au côté qui vient de $i$.
+lab: matrix-grid
+level: 2
+hint: Le pied du F est du côté de $i$, son dos suit $j$.
+hint: Si le F sort comme dans un miroir, échange les deux flèches.
+why: Les deux colonnes sont les deux côtés de la boîte, dans le bon ordre.
+
+== lab e7
+q: Avec les nombres seulement : place le point là où la matrice l'envoie.
+lab: matrix-point
+level: 2
+hint: Chaque coordonnée est le produit scalaire d'une ligne et du vecteur.
+why: Par lignes pour le calcul, par colonnes pour le dessin.
+
+== write e8
+q: Une couche a les poids $W = \mat{1 & -2 & 0 \\ 3 & 1 & -1}$ et les biais $b = \mat{1 \\ -5}$. L'entrée est $x = \mat{2 \\ 1 \\ 4}$. Calcule $Wx + b$, puis remplace les résultats négatifs par $0$ (ReLU).
+hint: Une ligne par neurone : un produit scalaire, puis son biais.
+solution:
+- Premier neurone : $1 \times 2 - 2 \times 1 + 0 \times 4 = 0$, plus le biais $1$ : $1$.
+- Deuxième neurone : $3 \times 2 + 1 \times 1 - 1 \times 4 = 3$, plus le biais $-5$ : $-2$.
+- $Wx + b = \mat{1 \\ -2}$.
+- Après la ReLU : $\mat{1 \\ 0}$. Le deuxième neurone reste éteint pour cette entrée.
+
+== number e9
+q: Un réseau a $3$ entrées, une couche de $5$ neurones, puis une couche de $2$ neurones. Chaque neurone a un biais. Combien de nombres faut-il apprendre en tout ?
+answer: 32
+hint: Première couche : $3 \times 5$ poids et $5$ biais.
+why: $(15 + 5) + (10 + 2) = 32$.
+
+== choice e10
+q: Deux couches sans aucune ReLU entre elles calculent $W_2(W_1 x)$. Qu'apporte la deuxième couche ?
+- [ ] Elle peut dessiner des courbes impossibles avec une seule couche
+- [x] Rien : $W_2 W_1$ est une seule matrice
+- [ ] Elle double le résultat
+- [ ] Un entraînement plus lent, mais plus précis
+hint: Que donne un déplacement suivi d'un autre déplacement ?
+why: Le produit de deux matrices est une matrice : deux déplacements linéaires en font un seul. Les réseaux ont besoin d'une fonction coudée, comme la ReLU, entre leurs couches.
+
+== number e11
+q: Pour quel $k$ les vecteurs $(1, k)$ et $(6, -2)$ sont-ils à angle droit ?
+answer: 3
+why: $6 - 2k = 0$ donne $k = 3$.

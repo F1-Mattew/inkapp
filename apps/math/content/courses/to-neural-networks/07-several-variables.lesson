@@ -1,0 +1,105 @@
+id: several-variables
+title: Lesson: several variables and the gradient
+summary: Partial derivatives, gradient, directions, critical points
+minutes: 25
+
+== read functions
+title: A function of two variables
+A function $f(x, y)$ gives one number to each point $(x, y)$. Think of it as a height above the plane.
+
+A **contour line** (or level curve) joins the points where $f$ has the same value, as on a hiking map. For $f(x, y) = x^2 + y^2$, the contour lines are circles around the origin.
+
+Lines close together: the height changes fast. Lines far apart: it is almost flat.
+
+== play map
+title: See it
+q: Drag the point on the map. The arrow is the *gradient*, defined two cards further on. Compare its length with the spacing of the lines.
+lab: gradient-arrow
+
+== read partial
+title: Partial derivatives
+Fix $y$ and let only $x$ move: $f$ becomes a function of one variable, with an ordinary derivative. This is the **partial derivative** with respect to $x$:
+$$\frac{\partial f}{\partial x}(x, y) = \lim_{h \to 0} \frac{f(x + h, y) - f(x, y)}{h}$$
+In the same way, $\frac{\partial f}{\partial y}$ is the slope when only $y$ moves.
+
+**In practice**: treat the other variables as numbers, and use the usual rules.
+
+== steps partial-example
+title: Example: $f(x, y) = x^3 y + 4y^2$
+- With respect to $x$: $y$ is a number, so $x^3 y$ gives $3x^2 y$ and $4y^2$ gives $0$.
+- $\frac{\partial f}{\partial x} = 3x^2 y$.
+- With respect to $y$: $x^3$ is a number, so $x^3 y$ gives $x^3$ and $4y^2$ gives $8y$.
+- $\frac{\partial f}{\partial y} = x^3 + 8y$.
+
+== number check-partial
+q: For the same $f(x, y) = x^3 y + 4y^2$, compute $\frac{\partial f}{\partial y}$ at $(2, 1)$.
+answer: 16
+why: $x^3 + 8y = 8 + 8 = 16$.
+
+== read gradient
+title: The gradient and small moves
+The **gradient** collects the partial derivatives: $\nabla f = \left( \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right)$.
+
+For a small move $(h, k)$, the change of $f$ is close to the dot product of the gradient and the move:
+$$f(x + h, y + k) - f(x, y) \approx \frac{\partial f}{\partial x}\,h + \frac{\partial f}{\partial y}\,k = \nabla f \cdot (h, k)$$
+Each variable brings its own slope times its own move.
+
+== number check-approx
+q: $f(1, 2) = 5$ and $\nabla f(1, 2) = (8, 3)$. Estimate $f(1.1, 2)$.
+answer: 5.8
+hint: The move is $(0.1, 0)$.
+why: $5 + 8 \times 0.1 + 3 \times 0 = 5.8$.
+
+== read direction
+title: Why the gradient points uphill
+Move a short distance in the direction of a vector $u$ of length $1$. The slope in that direction is
+$$\nabla f \cdot u = \|\nabla f\|\cos\theta$$
+where $\theta$ is the angle between $u$ and the gradient.
+- It is largest when $\theta = 0$: **along the gradient**. The slope is then $\|\nabla f\|$.
+- It is smallest when $u$ points the opposite way: $-\nabla f$ is the fastest way down.
+- It is $0$ at a right angle: there the height does not change. This is the direction of the contour line, so the gradient crosses contour lines at a right angle.
+
+== choice check-direction
+q: $\nabla f = (3, 4)$ at a point. What is the steepest slope at this point?
+- [ ] $3$
+- [ ] $4$
+- [x] $5$
+- [ ] $7$
+hint: It is the length of the gradient.
+why: $\sqrt{3^2 + 4^2} = 5$, in the direction of the gradient itself.
+
+== read chain
+title: The chain rule for a loss
+A model predicts $wx + b$, and the right answer is $t$. The error is $e = wx + b - t$ and the loss is $L = e^2$.
+
+Changing $w$ changes $e$, which changes $L$. The slopes multiply:
+$$\frac{\partial L}{\partial w} = 2e \times x \qquad \frac{\partial L}{\partial b} = 2e \times 1$$
+because $e$ changes $x$ times as fast as $w$, and as fast as $b$.
+
+With several examples, the loss is the mean of the squares, and its gradient is the mean of the gradients.
+
+== steps mse
+title: Example: two examples, $(1, 3)$ and $(2, 5)$, with $w = 1$, $b = 0$
+- Errors: $1 - 3 = -2$ and $2 - 5 = -3$.
+- Loss: $\frac{4 + 9}{2} = 6.5$.
+- $\frac{\partial L}{\partial w} = \frac{2 \times (-2) \times 1 + 2 \times (-3) \times 2}{2} = \frac{-4 - 12}{2} = -8$.
+- $\frac{\partial L}{\partial b} = \frac{2 \times (-2) + 2 \times (-3)}{2} = -5$.
+- Both are negative: raising $w$ and $b$ lowers the loss.
+
+== read critical
+title: Where the gradient is zero
+At a minimum or a maximum, every slope is zero: $\nabla f = (0, 0)$. Such a point is called **critical**. To find them, solve the two equations $\frac{\partial f}{\partial x} = 0$ and $\frac{\partial f}{\partial y} = 0$.
+
+A critical point can be
+- a **minimum**, like $x^2 + y^2$ at the origin,
+- a **maximum**, like $-x^2 - y^2$,
+- a **saddle**: up in one direction, down in another, like a mountain pass.
+
+== choice check-saddle
+q: What is the origin for $f(x, y) = x^2 - y^2$?
+- [ ] A minimum
+- [ ] A maximum
+- [x] A saddle
+- [ ] Not a critical point
+hint: Walk along the $x$-axis, then along the $y$-axis.
+why: The gradient $(2x, -2y)$ is zero there. Along $x$ the function rises, along $y$ it falls.

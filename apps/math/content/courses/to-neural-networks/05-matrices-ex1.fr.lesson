@@ -1,0 +1,79 @@
+id: matrices-ex1
+title: Exercices 1 : vecteurs et matrices
+see: to-neural-networks/matrices
+summary: Application directe : une règle à la fois
+minutes: 14
+
+== number e1
+q: $(3, -1) + (-5, 4) = (\ldots, 3)$. Donne le nombre manquant.
+answer: -2
+why: $3 + (-5) = -2$.
+
+== number e2
+q: Calcule la longueur de $(3, 4)$.
+answer: 5
+why: $\sqrt{9 + 16} = \sqrt{25} = 5$.
+
+== number e3
+q: Calcule $(2, -1) \cdot (3, 5)$.
+answer: 1
+why: $2 \times 3 + (-1) \times 5 = 6 - 5 = 1$.
+
+== choice e4
+q: Quel vecteur est à angle droit avec $(2, 3)$ ?
+- [x] $(-3, 2)$
+- [ ] $(3, 2)$
+- [ ] $(2, -3)$
+- [ ] $(4, 6)$
+hint: Calcule les produits scalaires. L'un d'eux vaut $0$.
+why: $2 \times (-3) + 3 \times 2 = 0$. Échanger les deux nombres et changer un signe marche toujours.
+
+== number e5
+q: Où $\mat{4 & 1 \\ -2 & 3}$ envoie-t-elle $i = (1, 0)$ ? La réponse est $(4, \ldots)$. Donne le nombre manquant.
+answer: -2
+why: L'image de $i$ est la première colonne : $(4, -2)$.
+
+== number e6
+q: $\mat{2 & 1 \\ 0 & 3}\,\mat{4 \\ -1} = \mat{x \\ y}$. Calcule $x$.
+answer: 7
+why: Première ligne : $2 \times 4 + 1 \times (-1) = 7$.
+
+== number e7
+q: Même produit. Calcule $y$.
+answer: -3
+why: Deuxième ligne : $0 \times 4 + 3 \times (-1) = -3$.
+
+== lab e8
+q: Place le point là où la matrice l'envoie.
+lab: matrix-point
+hint: Tant de fois la flèche $i$, puis tant de fois la flèche $j$.
+why: Le premier nombre fois la première colonne, plus le deuxième nombre fois la deuxième colonne.
+
+== lab e9
+q: Amène la lettre F sur celle en pointillés.
+lab: matrix-grid
+hint: Trouve les deux côtés de la boîte en pointillés qui partent de l'origine.
+hint: L'un est l'image de $i$ (le bas du F), l'autre l'image de $j$ (son dos).
+why: Les images de $i$ et de $j$ sont les deux colonnes de la matrice.
+
+== number e10
+q: Calcule $\det \mat{3 & 2 \\ 1 & 4}$.
+answer: 10
+why: $3 \times 4 - 2 \times 1 = 10$ : les aires sont multipliées par $10$.
+
+== choice e11
+q: Que fait la matrice $\mat{2 & 6 \\ 1 & 3}$ au plan ?
+- [ ] Elle le fait tourner
+- [ ] Elle multiplie les aires par $12$
+- [x] Elle l'aplatit sur une droite
+- [ ] Rien
+hint: Calcule le déterminant.
+why: $2 \times 3 - 6 \times 1 = 0$. Les deux colonnes ont la même direction, $(2, 1)$.
+
+== choice e12
+q: Quelle est la taille d'une matrice $2 \times 3$ fois un vecteur $3 \times 1$ ?
+- [x] $2 \times 1$
+- [ ] $3 \times 3$
+- [ ] $1 \times 2$
+- [ ] Le produit n'existe pas
+why: Les tailles intérieures sont égales ($3$), et il reste celles de l'extérieur : $2 \times 1$.

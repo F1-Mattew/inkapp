@@ -1,0 +1,77 @@
+id: several-variables-ex2
+title: Exercices 2 : le gradient
+see: to-neural-networks/several-variables
+summary: Entraînement : directions, points critiques, gradient d'une perte
+minutes: 25
+
+== write e1
+q: Calcule le gradient de $f(x, y) = x^2 y - 3xy^2$ en $(1, -1)$.
+hint: Une variable à la fois. L'autre est un nombre.
+solution:
+- $\frac{\partial f}{\partial x} = 2xy - 3y^2$. En $(1, -1)$ : $-2 - 3 = -5$.
+- $\frac{\partial f}{\partial y} = x^2 - 6xy$. En $(1, -1)$ : $1 + 6 = 7$.
+- $\nabla f(1, -1) = (-5, 7)$.
+
+== number e2
+q: $\nabla f = (3, 4)$ en un point. Quelle est la pente dans la direction $u = (-0.8, 0.6)$ ?
+answer: 0
+hint: La pente dans la direction $u$ est $\nabla f \cdot u$, pour un vecteur $u$ de longueur $1$.
+why: $3 \times (-0.8) + 4 \times 0.6 = 0$ : cette direction suit la ligne de niveau.
+
+== number e3
+q: Même gradient, $(3, 4)$. Quelle est la pente dans la direction $(1, 0)$ ?
+answer: 3
+why: $3 \times 1 + 4 \times 0 = 3$ : la première dérivée partielle.
+
+== write e4
+q: Trouve le point critique de $f(x, y) = x^2 + 2y^2 - 4x + 4y + 1$, et la valeur de $f$ en ce point. Est-ce un minimum ?
+hint: Les deux dérivées partielles doivent être nulles.
+solution:
+- $\frac{\partial f}{\partial x} = 2x - 4 = 0$ donne $x = 2$.
+- $\frac{\partial f}{\partial y} = 4y + 4 = 0$ donne $y = -1$.
+- $f(2, -1) = 4 + 2 - 8 - 4 + 1 = -5$.
+- $f(x, y) = (x - 2)^2 + 2(y + 1)^2 - 5$ : les carrés ne sont jamais négatifs, donc c'est un minimum.
+
+== number e5
+q: $f(x, y) = x^2 + xy + y^2 - 3x$ a un seul point critique. Donne son $x$.
+answer: 2
+hint: Les deux équations sont $2x + y - 3 = 0$ et $x + 2y = 0$.
+hint: La deuxième donne $x = -2y$. Remplace dans la première.
+why: $-4y + y = 3$ donne $y = -1$, donc $x = 2$.
+
+== choice e6
+q: Qu'est-ce que l'origine pour $f(x, y) = x^2 - 3y^2$ ?
+- [ ] Un minimum
+- [ ] Un maximum
+- [x] Un point selle
+why: Ça monte le long de $x$, ça descend le long de $y$, et le gradient est $(0, 0)$.
+
+== write e7
+q: Un modèle prédit $wx + b$. Données : $(1, 3)$ et $(3, 5)$. Avec $w = 2$ et $b = 0$, calcule les erreurs, la perte (moyenne des carrés) et son gradient.
+hint: Erreur = prédiction $-$ bonne réponse. Pour un exemple, $\frac{\partial L}{\partial w} = 2ex$ et $\frac{\partial L}{\partial b} = 2e$.
+solution:
+- Prédictions $2$ et $6$ : erreurs $e = -1$ et $e = 1$.
+- Perte : $\frac{1 + 1}{2} = 1$.
+- $\frac{\partial L}{\partial w} = \frac{2 \times (-1) \times 1 + 2 \times 1 \times 3}{2} = 2$.
+- $\frac{\partial L}{\partial b} = \frac{-2 + 2}{2} = 0$.
+- $w$ doit baisser. Pour l'instant, $b$ ne change rien.
+
+== number e8
+q: Mêmes données, même modèle, mais $w = 1$ et $b = 2$. Que vaut la perte ?
+answer: 0
+hint: Calcule les deux prédictions.
+why: $1 + 2 = 3$ et $3 + 2 = 5$ : les deux sont exactes. Le gradient y est $(0, 0)$ : le minimum est atteint.
+
+== lab e9
+q: Une colline ou une vallée étirée. Tourne la flèche vers la montée la plus raide.
+lab: gradient-arrow
+level: 2
+hint: Pas vers le sommet : à angle droit avec la ligne voisine du point.
+why: Le gradient ne dépend que de la pente en ce point.
+
+== lab e10
+q: Une colline et une cuvette. Touche le point où la pente est la plus forte.
+lab: steepest
+level: 2
+hint: Les hauteurs ne comptent pas, seulement l'écart entre les lignes.
+why: Montée ou descente, la pente est forte là où les lignes sont serrées.

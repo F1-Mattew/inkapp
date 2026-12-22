@@ -2,7 +2,7 @@ id: gradient-descent
 title: Gradient descent, step by step
 summary: One rule trains every network. Its step size makes or breaks it
 minutes: 12
-see: school-courses/variations
+see: to-neural-networks/descent
 
 == play explore
 title: How long should a step be?

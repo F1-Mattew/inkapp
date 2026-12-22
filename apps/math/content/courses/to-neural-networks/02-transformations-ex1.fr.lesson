@@ -1,0 +1,83 @@
+id: transformations-ex1
+title: Exercices 1 : transformations
+see: to-neural-networks/transformations
+summary: Application directe : un mouvement à la fois
+minutes: 12
+
+== number e1
+q: $f(2) = 5$ et $g(x) = f(x) + 3$. Calcule $g(2)$.
+answer: 8
+why: La courbe monte de $3$ : $5 + 3 = 8$.
+
+== choice e2
+q: La courbe de $y = (x - 1)^2$ est celle de $y = x^2$ décalée...
+- [x] de $1$ vers la droite
+- [ ] de $1$ vers la gauche
+- [ ] de $1$ vers le haut
+- [ ] de $1$ vers le bas
+hint: Où le carré vaut-il $0$ maintenant ?
+why: $(x - 1)^2 = 0$ en $x = 1$, une unité plus à droite.
+
+== number e3
+q: Écris $(x + 7)^2$ sous la forme $(x - h)^2$. Que vaut $h$ ?
+answer: -7
+why: $x + 7 = x - (-7)$ : la courbe se décale de $7$ vers la gauche.
+
+== number e4
+q: Quelle est la plus petite valeur de $y = (x - 2)^2 + 9$ ?
+answer: 9
+why: Le carré n'est jamais négatif, et il vaut $0$ en $x = 2$. Il reste $9$.
+
+== number e5
+q: Quelle est la plus grande valeur de $y = -3(x + 1)^2 + 4$ ?
+answer: 4
+hint: $-3(x + 1)^2$ n'est jamais positif.
+why: En $x = -1$, le premier terme vaut $0$. Partout ailleurs, il enlève quelque chose à $4$.
+
+== choice e6
+q: La courbe de $y = -f(x)$ est celle de $f$...
+- [ ] décalée vers le bas
+- [x] retournée par rapport à l'axe des $x$
+- [ ] retournée par rapport à l'axe des $y$
+- [ ] décalée vers la gauche
+why: Chaque hauteur change de signe, et $x$ ne change pas.
+
+== number e7
+q: $(3, 2)$ est sur la courbe de $f$. La courbe de $y = 2f(x) - 1$ passe par $(3, \ldots)$. Donne le nombre manquant.
+answer: 3
+hint: On multiplie d'abord, puis on soustrait.
+why: $2 \times 2 - 1 = 3$.
+
+== number e8
+q: $(3, 2)$ est sur la courbe de $f$. La courbe de $y = f(x + 5)$ passe par $(\ldots, 2)$. Donne le nombre manquant.
+answer: -2
+hint: $x + 5$ doit être égal à $3$.
+why: $x + 5 = 3$ donne $x = -2$ : la courbe se décale de $5$ vers la gauche.
+
+== choice e9
+q: Quelle formule a cette courbe ?
+figure:
+  height 260
+  axes -2 6 -3 5
+  xlabel x
+  ylabel y
+  curve -(x - 2)^2 + 3
+  point 2 3
+- [ ] $y = -(x + 2)^2 + 3$
+- [x] $y = -(x - 2)^2 + 3$
+- [ ] $y = -(x - 3)^2 + 2$
+hint: Le sommet est en $(2, 3)$, et la courbe s'ouvre vers le bas.
+why: Sommet en $(2, 3)$ : $h = 2$ et $k = 3$. Elle s'ouvre vers le bas : $a$ est négatif.
+
+== lab e10
+q: Place ta courbe sur la courbe en pointillés.
+lab: match-curve
+hint: Le point le plus bas de la courbe en pointillés est en $(h, k)$.
+why: $y = (x - h)^2 + k$ a son point le plus bas en $(h, k)$.
+
+== lab e11
+q: Pareil, avec un étirement. Trouve les trois nombres.
+lab: match-curve
+level: 2
+hint: Le sommet d'abord. Regarde ensuite une unité à sa droite : la hauteur a changé de $a$.
+why: En $x = h + 1$, $y = a + k$.

@@ -72,6 +72,8 @@ see: school-courses/signed-numbers     # course-id/lesson-id
 
 In the app, a **Course** button then appears at the top of every card of that lesson, and a **Too hard? Full course** button appears after a missed exercise. Both open the course screen on that lesson. The course screen shows **Back to: ...**, which returns to the exact card that was left.
 
+The exercise sets of a full course use the same field to name the lesson of their own chapter. The buttons then read **Lesson** and **Stuck? Read the lesson**.
+
 An item can point somewhere more precise than its lesson with its own `see:` line, right after `== kind`. `make check` reports a `see:` that names no existing lesson. A translation must have the same `see:` lines as the English file.
 
 ### Item kinds

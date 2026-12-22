@@ -1,0 +1,83 @@
+id: matrices-ex2
+title: Exercises 2: vectors and matrices
+see: to-neural-networks/matrices
+summary: Practice: products, inverses, layers of neurons
+minutes: 25
+
+== write e1
+q: $A = \mat{1 & 3 \\ 2 & -1}$ and $B = \mat{2 & 0 \\ 1 & 1}$. Compute $AB$ and $BA$. Are they equal?
+hint: The columns of $AB$ are $A$ applied to the columns of $B$.
+solution:
+- First column of $AB$: $A\,\mat{2 \\ 1} = \mat{5 \\ 3}$. Second: $A\,\mat{0 \\ 1} = \mat{3 \\ -1}$.
+- $AB = \mat{5 & 3 \\ 3 & -1}$.
+- First column of $BA$: $B\,\mat{1 \\ 2} = \mat{2 \\ 3}$. Second: $B\,\mat{3 \\ -1} = \mat{6 \\ 2}$.
+- $BA = \mat{2 & 6 \\ 3 & 2}$. They are different: the order matters.
+
+== number e2
+q: $R = \mat{0 & -1 \\ 1 & 0}$ is a quarter turn. What is the top left number of $R^2 = RR$?
+answer: -1
+hint: What do two quarter turns do to $i$?
+why: A half turn sends $i$ to $(-1, 0)$: $R^2 = \mat{-1 & 0 \\ 0 & -1}$.
+
+== write e3
+q: Find the inverse of $A = \mat{3 & 1 \\ 5 & 2}$ and check it.
+solution:
+- $\det A = 3 \times 2 - 1 \times 5 = 1$.
+- $A^{-1} = \mat{2 & -1 \\ -5 & 3}$.
+- Check: $A^{-1}A = \mat{2 \times 3 - 5 & 2 \times 1 - 2 \\ -15 + 15 & -5 + 6} = \mat{1 & 0 \\ 0 & 1}$.
+
+== number e4
+q: Use it to solve $3x + y = 7$ and $5x + 2y = 12$. Give $x$.
+answer: 2
+why: $\mat{x \\ y} = \mat{2 & -1 \\ -5 & 3}\,\mat{7 \\ 12} = \mat{14 - 12 \\ -35 + 36} = \mat{2 \\ 1}$.
+hint: $\mat{x \\ y} = A^{-1}\,\mat{7 \\ 12}$
+
+== number e5
+q: A triangle has area $5$. What is the area of its image under $\mat{2 & 1 \\ 1 & 3}$?
+answer: 25
+hint: Every area is multiplied by the same number.
+why: $\det = 2 \times 3 - 1 \times 1 = 5$, and $5 \times 5 = 25$.
+
+== lab e6
+q: Move the F onto the dashed one. Mind which side comes from $i$.
+lab: matrix-grid
+level: 2
+hint: The foot of the F is on the side of $i$, its back follows $j$.
+hint: If the F comes out as in a mirror, swap the two arrows.
+why: The two columns are the two sides of the box, in the right order.
+
+== lab e7
+q: From the numbers only: put the point where the matrix sends it.
+lab: matrix-point
+level: 2
+hint: Each coordinate is the dot product of a row and the vector.
+why: By rows for the calculation, by columns for the picture.
+
+== write e8
+q: A layer has the weights $W = \mat{1 & -2 & 0 \\ 3 & 1 & -1}$ and the biases $b = \mat{1 \\ -5}$. The input is $x = \mat{2 \\ 1 \\ 4}$. Compute $Wx + b$, then replace the negative results by $0$ (ReLU).
+hint: One row for each neuron: a dot product, then its bias.
+solution:
+- First neuron: $1 \times 2 - 2 \times 1 + 0 \times 4 = 0$, plus the bias $1$: $1$.
+- Second neuron: $3 \times 2 + 1 \times 1 - 1 \times 4 = 3$, plus the bias $-5$: $-2$.
+- $Wx + b = \mat{1 \\ -2}$.
+- After the ReLU: $\mat{1 \\ 0}$. The second neuron stays off for this input.
+
+== number e9
+q: A network has $3$ inputs, a layer of $5$ neurons, then a layer of $2$ neurons. Each neuron has a bias. How many numbers must be learned in all?
+answer: 32
+hint: First layer: $3 \times 5$ weights and $5$ biases.
+why: $(15 + 5) + (10 + 2) = 32$.
+
+== choice e10
+q: Two layers without any ReLU between them compute $W_2(W_1 x)$. What does the second layer add?
+- [ ] It can draw curves that one layer cannot
+- [x] Nothing: $W_2 W_1$ is a single matrix
+- [ ] It doubles the result
+- [ ] It makes the network slower to train, but more precise
+hint: What is a move followed by another move?
+why: The product of two matrices is a matrix: two linear moves make one linear move. Networks need a bent function such as the ReLU between their layers.
+
+== number e11
+q: For which $k$ are $(1, k)$ and $(6, -2)$ at a right angle?
+answer: 3
+why: $6 - 2k = 0$ gives $k = 3$.

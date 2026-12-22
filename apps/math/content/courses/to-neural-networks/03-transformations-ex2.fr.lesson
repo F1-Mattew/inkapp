@@ -1,0 +1,73 @@
+id: transformations-ex2
+title: Exercices 2 : transformations
+see: to-neural-networks/transformations
+summary: Entraînement : forme canonique, ordre des mouvements, sommes de ReLU
+minutes: 20
+
+== write e1
+q: Mets $f(x) = x^2 - 6x + 11$ sous forme canonique. Quelle est sa plus petite valeur, et où est-elle atteinte ?
+hint: $h = -\frac{b}{2a}$
+solution:
+- $h = \frac{6}{2} = 3$.
+- $k = f(3) = 9 - 18 + 11 = 2$.
+- $f(x) = (x - 3)^2 + 2$.
+- La plus petite valeur est $2$, atteinte en $x = 3$.
+
+== number e2
+q: $f(x) = 2x^2 + 8x + 3 = 2(x - h)^2 + k$. Calcule $k$.
+answer: -5
+hint: $h = -\frac{8}{4} = -2$
+why: $k = f(-2) = 8 - 16 + 3 = -5$.
+
+== number e3
+q: $(4, 10)$ est sur la courbe de $f$. Il va en $(6, \ldots)$ sur la courbe de $y = 3f(x - 2) - 5$. Donne le nombre manquant.
+answer: 25
+why: $3 \times 10 - 5 = 25$. On multiplie d'abord, puis on soustrait.
+
+== write e4
+q: Une parabole a pour sommet $(1, -2)$ et passe par $(3, 6)$. Trouve son équation.
+hint: Pars de $y = a(x - 1)^2 - 2$. Il manque un seul nombre.
+solution:
+- Le sommet donne $h = 1$ et $k = -2$ : $y = a(x - 1)^2 - 2$.
+- Elle passe par $(3, 6)$ : $6 = a \times 2^2 - 2$.
+- $4a = 8$, donc $a = 2$.
+- $y = 2(x - 1)^2 - 2$. Vérification : en $x = 3$, $2 \times 4 - 2 = 6$.
+
+== choice e5
+q: Sam trace $y = 2f(x) + 3$ en montant la courbe de $3$, puis en doublant chaque hauteur. Quelle courbe obtient Sam ?
+- [ ] La bonne
+- [x] La courbe de $y = 2f(x) + 6$
+- [ ] La courbe de $y = 2f(x) + 5$
+- [ ] La courbe de $y = f(2x) + 3$
+hint: Suis un point de hauteur $q$ dans les deux mouvements de Sam.
+why: $q$ devient $q + 3$, puis $2(q + 3) = 2q + 6$. L'étirement doit venir en premier.
+
+== number e6
+q: La hauteur d'un ballon après $t$ secondes est $h(t) = -5(t - 2)^2 + 21$ mètres. Après son point le plus haut, quand est-il à $1$ mètre du sol ?
+answer: 4
+hint: $-5(t - 2)^2 = -20$
+hint: $(t - 2)^2 = 4$ a deux solutions. Le ballon a dépassé son point le plus haut.
+why: $(t - 2)^2 = 4$ donne $t = 0$ ou $t = 4$. Le sommet est en $t = 2$, donc la réponse est $4$.
+
+== number e7
+q: $y = \max(0, x) - 2\max(0, x - 1) + \max(0, x - 2)$. Calcule $y$ en $x = 1.5$.
+answer: 0.5
+hint: En $1.5$, le dernier terme vaut $0$.
+why: $1.5 - 2 \times 0.5 + 0 = 0.5$ : sur la descente du triangle.
+
+== write e8
+q: Trouve $a$, $b$ et $c$ pour que $y = a\max(0, x) + b\max(0, x - 2) + c\max(0, x - 3)$ monte avec une pente $1$ de $0$ à $2$, redescende à $0$ en $x = 3$, puis reste à $0$.
+hint: Chaque nouveau terme change la pente à partir de son point de départ. Quelles sont les trois pentes ?
+solution:
+- De $0$ à $2$, la pente est $a$ : donc $a = 1$. La hauteur en $2$ est $2$.
+- De $2$ à $3$, il faut perdre $2$ en une unité : pente $-2 = a + b$, donc $b = -3$.
+- Après $3$, la pente est $0 = a + b + c$, donc $c = 2$.
+- Vérification en $x = 4$ : $4 - 3 \times 2 + 2 \times 1 = 0$.
+
+== lab e9
+q: Une autre courbe : trouve les trois nombres, puis vérifie.
+lab: match-curve
+level: 3
+hint: Suis le coin, ou le point de départ, de la courbe fine : il donne $h$ et $k$.
+hint: Une unité à sa droite, la courbe fine est à $1$. Celle en pointillés a bougé de $a$.
+why: Le coin va de $(0, 0)$ à $(h, k)$, et le point $(1, 1)$ va en $(1 + h, a + k)$.
