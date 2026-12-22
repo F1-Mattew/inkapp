@@ -16,7 +16,7 @@ what crashed and where.
 | Writer | What |
 |---|---|
 | each app (`core/src/platform/trace.c`, `kobo.c`, `session.c`) | `app` start (command line) and end, `log` (every log line), `in` (every raw input frame from the devices it grabbed), `input` (grab, release), `ev` (each event the app received), `present` (each refresh), `crash` (signal, fault address, pc, lr, code addresses on the stack) |
-| `inkapp-traced` (`core/src/platform/kobo/traced.c`) | `in` (input nobody grabbed: **Nickel gets it**), `file` (files Nickel opens and closes, such as a book; changes to `KoboReader.sqlite`, its `-wal`, `Kobo eReader.conf`: size and time only), `screen` (framebuffer changes, wherever they come from), `proc` (processes starting, `exec`, ending), `nickel` (pid, CPU when busy, stopped state), `kernel` (`/dev/kmsg`), `power` (suspend, battery, charger), `sys` (front light, Wi-Fi, memory) |
+| `inkapp-traced` (`core/src/platform/kobo/traced.c`) | `in` (input nobody grabbed: **Nickel gets it**), `file` (files Nickel opens and closes, such as a book; changes to `KoboReader.sqlite`, its `-wal`, `Kobo eReader.conf`: size and time only), `screen` (framebuffer changes, wherever they come from), `proc` (processes starting, `exec`, ending), `nickel` (pid, CPU when busy, stopped state), `kernel` (`/dev/kmsg`), `syslog` (the system log, `logread -f`: Nickel and the other Kobo programs write there; only lines written after the watcher started), `power` (suspend, battery, charger), `sys` (front light, Wi-Fi, memory) |
 | `inkapp.sh` | `script` lines: which app runs, its exit code (≥ 128: killed by a signal) |
 
 Each line starts with the local time to the millisecond, `b=` seconds since
@@ -40,14 +40,15 @@ stylus), `keyN`/`absN` for codes without a name.
 The launch scripts start `inkapp-traced` in the background. One runs at a
 time (`/tmp/inkapp-traced.lock`). It stays while a process whose command
 line contains `/.adds/inkapp/` or `/.adds/mathbook/` exists, then 60 s more
-(`--tail`). It stops at once when a cable is plugged in, so that Nickel can
+(`--tail`, counted in real time: sleep included). It stops at once when a
+cable is plugged in (a charger `online` value leaves 0), so that Nickel can
 share the storage over USB.
 
 ## Privacy
 
 The trace holds touch and stylus positions (handwriting can be rebuilt from
-it), the names of the books Nickel opens and the command lines of running
-programs. It stays on the Kobo; do not commit it. `INKAPP_TRACE=off` in the
+it), the names of the books Nickel opens, the command lines of running
+programs and whatever Nickel writes to the system log. It stays on the Kobo; do not commit it. `INKAPP_TRACE=off` in the
 environment of the scripts turns it off.
 
 ## Crashes

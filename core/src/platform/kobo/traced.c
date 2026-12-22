@@ -14,6 +14,8 @@
  *   proc     processes starting and ending (with their command line)
  *   nickel   Nickel's CPU use when it is busy, its state
  *   kernel   kernel messages (/dev/kmsg)
+ *   syslog   the system log (logread -f): Nickel and the other Kobo
+ *            programs write there
  *   power    suspend and resume, battery and charger
  *   sys      front light, Wi-Fi
  *
@@ -42,6 +44,7 @@
 #include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -494,7 +497,8 @@ static void watch_sys(void)
 		if (!read_small(g_sys[i].path, v, sizeof v) || !strcmp(v, g_sys[i].value)) continue;
 		bool power = !strncmp(g_sys[i].label, "power", 5);
 		trace_line(power ? "power" : "sys", "%s: %s -> %s", g_sys[i].label, g_sys[i].value, v);
-		if (power && strstr(g_sys[i].label, " online") && !strcmp(v, "1") && !strcmp(g_sys[i].value, "0")) g_usb = true;
+		/* "online" goes from 0 to 1 or 2 (seen: 2 for the computer's USB port) */
+		if (power && strstr(g_sys[i].label, " online") && strcmp(v, "0") && !strcmp(g_sys[i].value, "0")) g_usb = true;
 		snprintf(g_sys[i].value, sizeof g_sys[i].value, "%s", v);
 	}
 }
@@ -534,6 +538,83 @@ static void watch_files(void)
 		w->size   = ex ? (long long) st.st_size : 0;
 		w->mtime  = ex ? (long long) st.st_mtime : 0;
 	}
+}
+
+/* ---- system log ---- */
+
+static int       g_syslog = -1;
+static pid_t     g_syslog_pid;
+static char      g_syslog_buf[4096];
+static size_t    g_syslog_n;
+static bool      g_syslog_live; /* past the dump of older lines logread -f starts with */
+static int       g_syslog_skipped;
+static long long g_syslog_last;
+
+static void open_syslog(void)
+{
+	int p[2];
+	if (pipe(p) != 0) return;
+	pid_t pid = fork();
+	if (pid < 0) {
+		close(p[0]);
+		close(p[1]);
+		return;
+	}
+	if (pid == 0) {
+		prctl(PR_SET_PDEATHSIG, SIGTERM);
+		dup2(p[1], 1);
+		int null = open("/dev/null", O_WRONLY);
+		if (null >= 0) dup2(null, 2);
+		close(p[0]);
+		execlp("logread", "logread", "-f", (char *) NULL);
+		_exit(127);
+	}
+	close(p[1]);
+	fcntl(p[0], F_SETFL, O_NONBLOCK);
+	fcntl(p[0], F_SETFD, FD_CLOEXEC);
+	g_syslog      = p[0];
+	g_syslog_pid  = pid;
+	g_syslog_last = ms_of(CLOCK_MONOTONIC);
+}
+
+static void read_syslog(void)
+{
+	for (;;) {
+		ssize_t got = read(g_syslog, g_syslog_buf + g_syslog_n, sizeof g_syslog_buf - 1 - g_syslog_n);
+		if (got == 0) { /* logread ended */
+			close(g_syslog);
+			g_syslog = -1;
+			trace_line("syslog", "logread ended (or is missing): the system log is no longer traced");
+			return;
+		}
+		if (got < 0) return;
+		g_syslog_last = ms_of(CLOCK_MONOTONIC);
+		g_syslog_n += (size_t) got;
+		g_syslog_buf[g_syslog_n] = 0;
+		char *line = g_syslog_buf, *nl;
+		while ((nl = strchr(line, '\n'))) {
+			*nl = 0;
+			if (!g_syslog_live) g_syslog_skipped++;
+			else if (*line) trace_line("syslog", "%s", line);
+			line = nl + 1;
+		}
+		size_t rest = g_syslog_n - (size_t) (line - g_syslog_buf);
+		if (rest == sizeof g_syslog_buf - 1) { /* a line longer than the buffer */
+			if (g_syslog_live) trace_line("syslog", "%s", g_syslog_buf);
+			rest = 0;
+		}
+		memmove(g_syslog_buf, line, rest);
+		g_syslog_n = rest;
+	}
+}
+
+/* logread -f first prints the whole buffer: those lines are older than us.
+ * Once it has been quiet for 300 ms, what comes is new. */
+static void syslog_tick(long long now)
+{
+	if (g_syslog < 0 || g_syslog_live || now - g_syslog_last < 300) return;
+	g_syslog_live = true;
+	trace_line("syslog", "following the system log (%d older line(s) not copied)", g_syslog_skipped);
 }
 
 /* ---- main ---- */
@@ -620,11 +701,13 @@ int main(int argc, char **argv)
 	watch_nickel_files(true);
 	if (chdir("/") != 0) { /* keep nothing busy on /mnt/onboard but the trace file */ }
 
-	long long start = ms_of(CLOCK_MONOTONIC), last_watched = start, next_fast = 0, next_slow = 0;
+	open_syslog();
+	/* the tail counts real time, sleep included (CLOCK_MONOTONIC stops while suspended) */
+	long long start = ms_of(CLOCK_MONOTONIC), last_watched = ms_of(CLOCK_BOOTTIME), next_fast = 0, next_slow = 0;
 	long long sleep_off = ms_of(CLOCK_BOOTTIME) - start;
 	while (!g_stop) {
-		struct pollfd pfd[MAX_IN + 1];
-		int           map[MAX_IN + 1], n = 0;
+		struct pollfd pfd[MAX_IN + 2];
+		int           map[MAX_IN + 2], n = 0;
 		for (int i = 0; i < g_nin; i++)
 			if (g_in[i].fd >= 0) {
 				pfd[n] = (struct pollfd) { .fd = g_in[i].fd, .events = POLLIN };
@@ -634,16 +717,22 @@ int main(int argc, char **argv)
 			pfd[n] = (struct pollfd) { .fd = g_kmsg, .events = POLLIN };
 			map[n++] = -1;
 		}
+		if (g_syslog >= 0) {
+			pfd[n] = (struct pollfd) { .fd = g_syslog, .events = POLLIN };
+			map[n++] = -2;
+		}
 		int got = poll(pfd, (nfds_t) n, 250);
 		for (int i = 0; got > 0 && i < n; i++) {
 			if (!(pfd[i].revents & (POLLIN | POLLERR | POLLHUP))) continue;
-			if (map[i] < 0) read_kmsg();
+			if (map[i] == -1) read_kmsg();
+			else if (map[i] == -2) read_syslog();
 			else read_input(map[i]);
 		}
 		long long now = ms_of(CLOCK_MONOTONIC);
 		long long off = ms_of(CLOCK_BOOTTIME) - now;
 		if (off - sleep_off > 1500) trace_line("power", "the device was suspended for %lld.%lld s", (off - sleep_off) / 1000, (off - sleep_off) / 100 % 10);
 		sleep_off = off;
+		syslog_tick(now);
 		if (now >= next_fast) { /* twice a second */
 			next_fast = now + 500;
 			watch_fb(false);
@@ -651,7 +740,8 @@ int main(int argc, char **argv)
 		}
 		if (now >= next_slow) { /* once a second */
 			next_slow = now + 1000;
-			if (scan_procs(false)) last_watched = now;
+			long long boot = ms_of(CLOCK_BOOTTIME);
+			if (scan_procs(false)) last_watched = boot;
 			watch_nickel_cpu();
 			watch_sys();
 			watch_files();
@@ -659,13 +749,14 @@ int main(int argc, char **argv)
 				trace_line("traced", "a cable was plugged in: stopping, so that the storage can be shared over USB");
 				break;
 			}
-			if (now - last_watched > (long long) tail * 1000) {
+			if (boot - last_watched > (long long) tail * 1000) {
 				trace_line("traced", "no inkapp program for %d s: stopping", tail);
 				break;
 			}
 		}
 		if (run_for && now - start >= (long long) run_for * 1000) break;
 	}
+	if (g_syslog_pid > 0) kill(g_syslog_pid, SIGTERM);
 	if (g_stop) trace_line("traced", "signal %d: stopping", (int) g_stop);
 	trace_line("traced", "stop");
 	return 0;

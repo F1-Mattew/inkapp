@@ -199,6 +199,9 @@ int main(int argc, char **argv)
 		}
 	}
 	session_record_stop();
+	/* inside inkapp: starting an app leaves the list on screen for it to draw
+	 * over; closing the list puts Nickel's screen back */
+	platform_keep_screen(chosen >= 0);
 	platform_shutdown();
 	screen_free(&s);
 	fonts_shutdown();

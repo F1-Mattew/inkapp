@@ -22,6 +22,7 @@
 `make package-apps` (or the `kobo-inkapp` artifact of a CI run) gives an `inkapp/` folder:
 
 - `inkapp.sh` and `launcher-bin`: the **Mes apps** screen;
+- `inkapp-traced`: the system trace's watcher ([tracing.md](tracing.md));
 - `apps.txt`: the list it shows;
 - `fonts/`: shared by the apps;
 - `chess/`: Échecs.
@@ -33,7 +34,7 @@
    menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
    ```
 
-   **Mes apps** lists Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Between the list and an app, Nickel's screen shows for a moment: each program gives the screen back when it quits.
+   **Mes apps** lists Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
 
 To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Échecs can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
 

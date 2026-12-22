@@ -87,6 +87,7 @@ static FBInkConfig g_cfg;
 static FBInkState  g_state;
 static FBInkDump   g_dump;
 static bool        g_have_dump;
+static bool        g_keep_screen; /* quit without putting Nickel's screen back (platform_keep_screen) */
 static Dev         g_devs[MAX_DEVS];
 static int         g_ndevs;
 static uint8_t    *g_tmp;
@@ -489,7 +490,12 @@ static bool contact_now(bool count_hover)
 	for (int i = 0; i < g_ndevs; i++) {
 		const Dev *d = &g_devs[i];
 		if (!d->is_touch) continue;
-		if (d->st_touch || (count_hover && (d->st_tool_pen || d->st_tool_rubber))) return true;
+		/* BTN_TOUCH means contact only on single-touch styluses: the Libra
+		 * Colour's panel sets it as soon as the stylus is in range (seen in
+		 * the trace: TOUCH=1 with MP=0 while hovering), so multitouch panels
+		 * go by the slots' pressure below */
+		if (d->st_pen_protocol && (d->st_touch || (count_hover && (d->st_tool_pen || d->st_tool_rubber))))
+			return true;
 		for (int s = 0; s < MAX_SLOTS; s++) {
 			const Slot *sl = &d->slots[s];
 			if (sl->id < 0) continue;
@@ -671,6 +677,65 @@ static void release_inputs(void)
 	g_ndevs = 0;
 }
 
+/* Nickel's screen in a file, for the programs that follow inside inkapp. */
+#define DUMP_MAGIC 0x494e4b31u /* "INK1" */
+typedef struct {
+	uint32_t  magic, header_size;
+	uint32_t  stride, size, w, h;
+	FBInkRect area;
+	uint8_t   rota, bpp, is_full;
+} DumpHeader;
+
+static void save_dump(const char *path)
+{
+	DumpHeader h = { .magic = DUMP_MAGIC, .header_size = sizeof h, .stride = (uint32_t) g_dump.stride,
+		             .size = (uint32_t) g_dump.size, .w = (uint32_t) g_w, .h = (uint32_t) g_h, .area = g_dump.area,
+		             .rota = g_dump.rota, .bpp = g_dump.bpp, .is_full = g_dump.is_full };
+	char tmp[600];
+	snprintf(tmp, sizeof tmp, "%s.tmp", path);
+	FILE *f  = fopen(tmp, "wb");
+	bool  ok = f && fwrite(&h, sizeof h, 1, f) == 1 && fwrite(g_dump.data, 1, g_dump.size, f) == g_dump.size;
+	if (f) ok = (fclose(f) == 0) && ok;
+	if (ok) ok = rename(tmp, path) == 0;
+	if (!ok) {
+		unlink(tmp);
+		LOG_WARN("inkapp: cannot save Nickel's screen to %s", path);
+	}
+}
+
+static bool load_dump(const char *path)
+{
+	FILE *f = fopen(path, "rb");
+	if (!f) return false;
+	DumpHeader h;
+	bool       ok = fread(&h, sizeof h, 1, f) == 1 && h.magic == DUMP_MAGIC && h.header_size == sizeof h &&
+	          h.w == (uint32_t) g_w && h.h == (uint32_t) g_h && h.size > 0 && h.size <= 64u * 1024 * 1024;
+	unsigned char *data = ok ? malloc(h.size) : NULL;
+	ok                  = data && fread(data, 1, h.size, f) == h.size;
+	fclose(f);
+	if (!ok) {
+		free(data);
+		LOG_WARN("inkapp: %s is not a screen saved for this display, ignored", path);
+		return false;
+	}
+	memset(&g_dump, 0, sizeof g_dump);
+	g_dump.data    = data;
+	g_dump.stride  = h.stride;
+	g_dump.size    = h.size;
+	g_dump.area    = h.area;
+	g_dump.rota    = h.rota;
+	g_dump.bpp     = h.bpp;
+	g_dump.is_full = h.is_full;
+	g_have_dump    = true;
+	return true;
+}
+
+void platform_keep_screen(bool keep)
+{
+	const char *chain = getenv("INKAPP_CHAIN");
+	g_keep_screen     = keep && chain && *chain;
+}
+
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
 	const char *tp = getenv("INKAPP_TRACE");
@@ -701,8 +766,17 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
 	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
 
-	/* Save what Nickel is showing so we can put it back when we quit. */
-	g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
+	/* Save what Nickel is showing so we can put it back when we quit. Inside
+	 * inkapp the first program saves it to a file; the next ones find the
+	 * screen showing the previous program, so they take Nickel's from there. */
+	const char *chain = getenv("INKAPP_CHAIN");
+	if (chain && *chain && load_dump(chain)) {
+		LOG_INFO("inkapp: Nickel's screen comes from %s", chain);
+	} else {
+		g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
+		if (chain && *chain && g_have_dump) save_dump(chain);
+	}
+	g_keep_screen = chain && *chain;
 
 	open_inputs();
 	if (g_ndevs == 0) LOG_WARN("no input device found");
@@ -1031,6 +1105,13 @@ void platform_shutdown(void)
 {
 	alarm(0);
 	release_inputs();
+	if (g_fbfd >= 0 && g_keep_screen) {
+		/* inside inkapp: the next program draws over our last frame */
+		if (g_have_dump) fbink_free_dump_data(&g_dump);
+		fbink_close(g_fbfd);
+		g_fbfd = -1;
+		trace_line("app", "screen left for the next inkapp program");
+	}
 	if (g_fbfd >= 0) {
 		if (g_have_dump) {
 			FBInkConfig cfg = g_cfg;
@@ -1054,5 +1135,5 @@ void platform_shutdown(void)
 	g_away_snap = NULL;
 	g_shadow = g_shadow_tint = NULL;
 	g_guard  = false;
-	trace_line("app", "screen given back to Nickel");
+	if (!g_keep_screen) trace_line("app", "screen given back to Nickel");
 }
