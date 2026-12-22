@@ -25,7 +25,7 @@ MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 # Sources in the order the single-command builds compile them.
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
                $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(CORE)/recog/*.c)
-APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c
+APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c $(CORE)/platform/job.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
 MODELS      := core/models
@@ -49,13 +49,13 @@ $(HOST_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR) $(M
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/sim/sim.c -lm
 
-$(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE_HDR) $(MATH_HDR)
+$(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE)/platform/job.c $(CORE_HDR) $(MATH_HDR)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(WARN) $(INC) -o $@ $(COMMON_SRC) tests/test_main.c -lm
+	$(CC) $(CFLAGS) $(WARN) $(INC) -o $@ $(COMMON_SRC) $(CORE)/platform/job.c tests/test_main.c -lm
 
 # The core compiles on its own: it never includes an app.
 CORE_LIB   := build/host/libinkapp-core.a
-CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/session.c)
+CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/session.c $(CORE)/platform/job.c)
 core: $(CORE_LIB) check-boundaries
 $(CORE_LIB): $(CORE_OBJ)
 	ar rcs $@ $^

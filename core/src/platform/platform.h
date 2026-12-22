@@ -29,6 +29,7 @@ typedef enum {
 	EV_QUIT,       /* the platform asks the app to quit (signal, end of script) */
 	EV_SUSPEND,    /* the system (Nickel) took the screen, e.g. its sleep screen: save everything */
 	EV_RESUME,     /* we have the screen again (woke up): repaint all of it */
+	EV_JOB,        /* the background job finished: x holds its result (platform_job_start) */
 } EventType;
 
 typedef enum { PEN_TIP, PEN_ERASER, PEN_HIGHLIGHTER } PenTool;
@@ -62,5 +63,19 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode);
 bool platform_wait_event(Event *ev, int timeout_ms);
 /* Restore the screen and release input devices. */
 void platform_shutdown(void);
+
+/* Background job (job.c, shared by every platform): run fn(arg) in a child
+ * process, so the screen keeps answering while it works (a chess bot, a
+ * recogniser). Its int result arrives as an EV_JOB event. One job at a time:
+ * starting a job cancels the previous one. In a session replay the job is
+ * not run; the recorded result is delivered instead, so replays stay exact.
+ * fn must not touch the screen or input devices. */
+bool platform_job_start(int (*fn)(void *arg), void *arg);
+void platform_job_cancel(void);
+bool platform_job_running(void);
+/* For platform implementations. */
+int  job_fd(void);              /* readable when the result is ready, -1 if no job */
+bool job_collect(Event *ev);    /* reads the result into an EV_JOB event, ends the job */
+void job_set_replay(bool on);   /* jobs are not run (session replay) */
 
 #endif

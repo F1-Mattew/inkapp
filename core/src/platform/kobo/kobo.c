@@ -874,13 +874,15 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			if (left <= 0) return false;
 			wait = MB_MIN(wait, left);
 		}
-		struct pollfd pfd[MAX_DEVS];
+		struct pollfd pfd[MAX_DEVS + 1];
 		for (int i = 0; i < g_ndevs; i++) {
 			pfd[i].fd     = g_devs[i].fd;
 			pfd[i].events = POLLIN;
 		}
-		int n = poll(pfd, (nfds_t) g_ndevs, wait);
+		pfd[g_ndevs] = (struct pollfd) { .fd = job_fd(), .events = POLLIN }; /* ignored when -1 */
+		int n = poll(pfd, (nfds_t) g_ndevs + 1, wait);
 		if (n < 0 && errno != EINTR) return false;
+		if (n > 0 && (pfd[g_ndevs].revents & (POLLIN | POLLHUP)) && job_collect(ev)) return true;
 		for (int i = 0; i < g_ndevs && n > 0; i++) {
 			if (!(pfd[i].revents & POLLIN)) continue;
 			RawEvent buf[64];
