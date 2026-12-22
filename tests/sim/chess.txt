@@ -1,0 +1,37 @@
+# Échecs in the simulator (Kobo Libra Colour, 1264x1680): used by tests/run_apps.sh.
+# Board squares are 135 px, from x 92, y 160; e2 is at 699 1037 with white at the bottom.
+shot chess-01-menu
+# two players: the scholar's mate
+tap 632 490
+tap 699 1037
+shot chess-02-selected
+tap 699 767
+tap 699 362
+tap 699 632
+tap 834 1172
+tap 429 767
+tap 294 227
+tap 429 497
+tap 564 1172
+tap 1104 632
+tap 969 227
+tap 834 497
+tap 1104 632
+tap 834 362
+shot chess-03-mate
+# undo the mate, then back to the menu, which now offers to resume
+tap 229 1580
+shot chess-04-undone
+tap 75 75
+shot chess-05-menu-resume
+# against the bot: Débutant, playing black (the bot opens)
+tap 632 850
+tap 338 345
+tap 925 955
+shot chess-06-setup
+tap 632 1550
+shot chess-07-bot-opened
+# black plays e7-e5 (board turned: e7 is at 564 1037), the bot answers
+tap 564 1037
+tap 564 767
+shot chess-08-bot-answered

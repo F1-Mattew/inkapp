@@ -17,6 +17,26 @@
    To record sessions for debugging, add a second entry that runs `mathbook.sh --record` (see [recording.md](recording.md)).
 4. Eject the Kobo and open the app from the menu.
 
+## Échecs and the app list (inkapp)
+
+`make package-apps` (or the `kobo-inkapp` artifact of a CI run) gives an `inkapp/` folder:
+
+- `inkapp.sh` and `launcher-bin`: the **Mes apps** screen;
+- `apps.txt`: the list it shows;
+- `fonts/`: shared by the apps;
+- `chess/`: Échecs.
+
+1. Copy the folder to `.adds/inkapp/` on the Kobo drive.
+2. Add a NickelMenu entry:
+
+   ```
+   menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
+   ```
+
+   **Mes apps** lists Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Between the list and an app, Nickel's screen shows for a moment: each program gives the screen back when it quits.
+
+To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Échecs can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
+
 ## Using it
 
 The scratch paper works like the Kobo Advanced Notebook:

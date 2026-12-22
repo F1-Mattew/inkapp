@@ -231,6 +231,8 @@ int today_days(void)
 }
 
 static FILE *g_log_file;
+static const char *g_log_name = "mathbook";
+void log_set_name(const char *name) { g_log_name = name; }
 void log_open_file(const char *path) { g_log_file = fopen(path, "a"); }
 void log_msg(const char *level, const char *fmt, ...)
 {
@@ -241,7 +243,7 @@ void log_msg(const char *level, const char *fmt, ...)
 		time_t    t = time(NULL);
 		struct tm tm;
 		localtime_r(&t, &tm);
-		fprintf(out, "%02d:%02d:%02d [mathbook %s] ", tm.tm_hour, tm.tm_min, tm.tm_sec, level);
+		fprintf(out, "%02d:%02d:%02d [%s %s] ", tm.tm_hour, tm.tm_min, tm.tm_sec, g_log_name, level);
 		va_start(ap, fmt);
 		vfprintf(out, fmt, ap);
 		va_end(ap);
