@@ -12,7 +12,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. |
+| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)). |
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 | expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
 

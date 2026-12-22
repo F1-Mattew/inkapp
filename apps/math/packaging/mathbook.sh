@@ -10,6 +10,14 @@
 # Kobo. Instead the app repaints whatever Nickel draws over it.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$DIR/data"
+# System trace (see inkapp.sh): one file for every inkapp program, written
+# by the app and by inkapp-traced, which also follows Nickel. INKAPP_TRACE=off
+# turns it off.
+export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
+if [ "$INKAPP_TRACE" != off ] && [ -x "$DIR/inkapp-traced" ]; then
+	mkdir -p "$(dirname "$INKAPP_TRACE")"
+	"$DIR/inkapp-traced" > /dev/null 2>&1 &
+fi
 if [ "$1" = "--record" ]; then
 	exec "$DIR/mathbook-bin" --root "$DIR" --record "$DIR/data/sessions/$(date +%Y%m%d-%H%M%S)" >> "$DIR/data/launch.log" 2>&1
 fi

@@ -1,5 +1,6 @@
 /* session.c - session recorder (see session.h). */
 #include "session.h"
+#include "trace.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -156,6 +157,7 @@ void session_record_stop(void)
 void session_present(const Canvas *c, Rect r, RefreshMode mode)
 {
 	platform_present(c, r, mode);
+	if (trace_on()) trace_line("present", "%d,%d %dx%d %s", r.x, r.y, r.w, r.h, session_mode_name(mode));
 	if (g_rec)
 		rec_line("P %u %d %d %d %d %s %08x", time_ms(), r.x, r.y, r.w, r.h, session_mode_name(mode),
 		         session_region_crc(c, r));
@@ -164,6 +166,13 @@ void session_present(const Canvas *c, Rect r, RefreshMode mode)
 bool session_wait_event(Event *ev, int timeout_ms)
 {
 	bool got = platform_wait_event(ev, timeout_ms);
+	if (got && trace_on()) {
+		if (ev->type == EV_PEN_MOVE || ev->type == EV_TOUCH_MOVE)
+			trace_line("ev", "%s %d,%d p=%d", session_event_name(ev->type), ev->x, ev->y, ev->pressure);
+		else
+			trace_line("ev", "%s %d,%d p=%d tool=%d", session_event_name(ev->type), ev->x, ev->y, ev->pressure,
+			           (int) ev->tool);
+	}
 	if (!g_rec) return got;
 	if (!got) {
 		rec_line("T %u %d", time_ms(), timeout_ms);

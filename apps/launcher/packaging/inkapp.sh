@@ -4,11 +4,30 @@
 #   menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
 # The launcher prints the chosen command and exits, so each program has the
 # screen and the input devices to itself while it runs.
+#
+# System trace: everything that happens on the device while inkapp runs, and
+# for a minute after, goes to one file (default below; INKAPP_TRACE=off to
+# turn it off). It holds touch positions and the names of the books Nickel
+# opens; it never leaves the Kobo.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$DIR/data"
 cd "$DIR" || exit 1
+export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
+trace() {
+	[ "$INKAPP_TRACE" = off ] || echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) inkapp.sh[$$] script $*" >> "$INKAPP_TRACE"
+}
+if [ "$INKAPP_TRACE" != off ]; then
+	mkdir -p "$(dirname "$INKAPP_TRACE")"
+	"$DIR/inkapp-traced" > /dev/null 2>&1 &
+fi
+trace "start (parent $PPID)"
 while CMD=$("$DIR/launcher-bin" --root "$DIR" 2>> "$DIR/data/launch.log"); do
 	[ -n "$CMD" ] || break
 	echo "$(date '+%H:%M:%S') inkapp: $CMD" >> "$DIR/data/launch.log"
+	trace "running: $CMD"
 	/bin/sh -c "$CMD" >> "$DIR/data/launch.log" 2>&1
+	RC=$?
+	trace "ended with code $RC: $CMD"
+	[ "$RC" -ge 128 ] && echo "$(date '+%H:%M:%S') inkapp: $CMD died of signal $((RC - 128))" >> "$DIR/data/launch.log"
 done
+trace "back to Nickel"
