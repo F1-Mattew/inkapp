@@ -21,6 +21,9 @@
  * replays a recorded session (see platform/session.h) with its clock and
  * date, and checks every screen refresh against the recording: same region,
  * same mode, same pixels. Differences are logged; the exit code is then 3.
+ *
+ * Background jobs (platform_job_start) finish before the next scripted
+ * command; in a replay they are not run and the recorded result is used.
  */
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #pragma GCC diagnostic push
@@ -154,6 +157,10 @@ static bool replay_wait(Event *ev, int timeout_ms)
 			if (rtimeout != timeout_ms) replay_diff("waits %d ms, recorded %d ms", timeout_ms, rtimeout);
 			time_set(t);
 			*ev = (Event) { .type = session_event_parse(name), .x = x, .y = y, .pressure = p, .tool = (PenTool) tool, .time = evtime };
+			if (ev->type == EV_JOB) {
+				if (!platform_job_running()) replay_diff("job result, but the app started no job");
+				platform_job_cancel();
+			}
 			return true;
 		}
 		if (!strncmp(g_rline, "end", 3)) break;
@@ -187,6 +194,7 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 		}
 	}
 	if (replay && !replay_open(replay, &w, &h)) return false;
+	job_set_replay(replay != NULL);
 	dir_ensure(g_shots);
 	g_screen         = canvas_new(w, h);
 	info->width      = w;
@@ -287,6 +295,12 @@ static bool refill(void)
 bool platform_wait_event(Event *ev, int timeout_ms)
 {
 	if (g_replay) return replay_wait(ev, timeout_ms);
+	/* A running job finishes before the next scripted input: scripts stay
+	 * deterministic whatever the speed of the machine. */
+	if (job_fd() >= 0) {
+		while (!job_collect(ev)) {}
+		return true;
+	}
 	if (g_qhead == g_qtail && !refill()) {
 		*ev = (Event) { .type = EV_QUIT };
 		return true;

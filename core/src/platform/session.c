@@ -18,7 +18,7 @@ static const char *const EVENT_NAMES[] = {
 	[EV_TOUCH_UP] = "touch-up",   [EV_PEN_DOWN] = "pen-down",     [EV_PEN_MOVE] = "pen-move",
 	[EV_PEN_UP] = "pen-up",       [EV_KEY_NEXT] = "key-next",     [EV_KEY_PREV] = "key-prev",
 	[EV_KEY_POWER] = "key-power", [EV_QUIT] = "quit",             [EV_SUSPEND] = "suspend",
-	[EV_RESUME] = "resume",
+	[EV_RESUME] = "resume",       [EV_JOB] = "job",
 };
 #define NEVENTS ((int) (sizeof EVENT_NAMES / sizeof EVENT_NAMES[0]))
 
