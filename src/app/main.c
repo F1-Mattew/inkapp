@@ -4,6 +4,12 @@
  *   mathbook [--root DIR] [--data DIR]       run the app
  *   mathbook --check CONTENT_DIR             validate course files and exit
  *   mathbook --sim SCRIPT --shots DIR ...    (simulator build) scripted run
+ *   mathbook --replay SESSION_DIR ...        (simulator build) replay a recorded session
+ *
+ * --record DIR records the session (input, timeouts, screen refreshes) into
+ * DIR, with a copy of the data folder as it was at start (see
+ * platform/session.h). Off unless asked for: a recording holds handwriting.
+ * --today DAYS pins the date (days since 1970-01-01), for tests.
  *
  * --root is the install folder holding fonts/ and content/ (default: the
  * folder of the executable). --data is where progress and scratch work are
@@ -57,13 +63,15 @@ static char *exe_dir(const char *argv0)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL;
+	const char *root = NULL, *data = NULL, *record = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--check") && i + 1 < argc) return check_content(argv[i + 1]);
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
+		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
+		else if (!strcmp(argv[i], "--today") && i + 1 < argc) today_set(atoi(argv[++i]));
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: mathbook [--root DIR] [--data DIR] | --check CONTENT_DIR");
+			puts("usage: mathbook [--root DIR] [--data DIR] [--record DIR] [--today DAYS] | --check CONTENT_DIR");
 			return 0;
 		}
 	}
@@ -99,9 +107,10 @@ int main(int argc, char **argv)
 	app_settings_load(&app);
 	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
-	app.today = today_days();
 
-	if (!platform_init(argc, argv, &app.info)) return 1;
+	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date here */
+	app.today = today_days();
+	if (record) session_record_start(record, app.data_dir, &app.info, app.today);
 	LOG_INFO("started on %s (%dx%d, %d dpi): %d course(s)", app.info.name, app.info.width, app.info.height, app.info.dpi, app.lib.ncourses);
 	app.canvas = canvas_new(app.info.width, app.info.height);
 	app.shown  = canvas_new(app.info.width, app.info.height);
@@ -115,12 +124,14 @@ int main(int argc, char **argv)
 		if (!strcmp(argv[i], "--preview") && i + 1 < argc) {
 			int over = lesson_preview_all(&app, sim_save_png, argv[i + 1]);
 			printf("preview: %d panel(s) too tall\n", over);
+			session_record_stop();
 			platform_shutdown();
 			return over ? 2 : 0;
 		}
 #endif
 	app_run(&app);
 
+	session_record_stop();
 	platform_shutdown();
 	progress_free(app.prog);
 	library_free(&app.lib);

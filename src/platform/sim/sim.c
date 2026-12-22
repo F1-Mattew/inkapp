@@ -16,6 +16,11 @@
  *   # ...                comment
  * Each command is delivered after the app has processed the previous one.
  * When the script ends, the simulator sends EV_QUIT.
+ *
+ * Or: mathbook --replay SESSION_DIR --data COPY_OF_START_DATA [--shots DIR]
+ * replays a recorded session (see platform/session.h) with its clock and
+ * date, and checks every screen refresh against the recording: same region,
+ * same mode, same pixels. Differences are logged; the exit code is then 3.
  */
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #pragma GCC diagnostic push
@@ -25,7 +30,9 @@
 
 #include "../platform.h"
 #include "../../gfx/palette.h"
+#include "../session.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +45,124 @@ static int     g_qhead, g_qtail;
 static int     g_presents, g_full;
 static uint32_t g_clock = 1000;
 
+void sim_save_png(const Canvas *c, const char *path);
+
+/* Replay of a recorded session. */
+static FILE *g_replay;
+static char  g_rline[512];
+static bool  g_rpending; /* g_rline holds a line not consumed yet */
+static int   g_rlineno, g_rchecked, g_rdiff;
+
+static bool replay_next(void)
+{
+	if (g_rpending) {
+		g_rpending = false;
+		return true;
+	}
+	while (g_replay && fgets(g_rline, sizeof g_rline, g_replay)) {
+		g_rlineno++;
+		g_rline[strcspn(g_rline, "\n")] = 0;
+		if (g_rline[0]) return true;
+	}
+	return false;
+}
+
+static void replay_diff(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void replay_diff(const char *fmt, ...)
+{
+	if (++g_rdiff > 20) return;
+	char    msg[512];
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(msg, sizeof msg, fmt, ap);
+	va_end(ap);
+	LOG_WARN("replay: line %d: %s", g_rlineno, msg);
+	if (g_rdiff == 1) {
+		char *path = xasprintf("%s/replay-first-difference.png", g_shots);
+		sim_save_png(g_screen, path);
+		LOG_WARN("replay: screen at the first difference saved as %s", path);
+		free(path);
+	}
+}
+
+static bool replay_open(const char *dir, int *w, int *h)
+{
+	char *path = path_join(dir, "session.rec");
+	g_replay   = fopen(path, "r");
+	if (!g_replay) {
+		LOG_ERR("cannot open %s", path);
+		free(path);
+		return false;
+	}
+	free(path);
+	if (!replay_next() || strcmp(g_rline, "inkapp-session 1") != 0) {
+		LOG_ERR("replay: not a session recording (version 1)");
+		return false;
+	}
+	while (replay_next()) {
+		int a, b, today;
+		if (sscanf(g_rline, "screen %d %d", &a, &b) == 2) *w = a, *h = b;
+		else if (sscanf(g_rline, "today %d", &today) == 1) today_set(today);
+		else {
+			g_rpending = true;
+			break;
+		}
+	}
+	return true;
+}
+
+/* The app refreshed the screen: compare with the next recorded refresh. */
+static void replay_present(const Canvas *c, Rect r, RefreshMode mode)
+{
+	uint32_t crc = session_region_crc(c, r);
+	if (!replay_next() || g_rline[0] != 'P') {
+		g_rpending = g_rline[0] != 0;
+		replay_diff("extra refresh %d,%d %dx%d %s, not in the recording", r.x, r.y, r.w, r.h, session_mode_name(mode));
+		return;
+	}
+	unsigned t, ecrc;
+	int      x, y, w, h;
+	char     m[16];
+	g_rchecked++;
+	if (sscanf(g_rline, "P %u %d %d %d %d %15s %x", &t, &x, &y, &w, &h, m, &ecrc) != 7) {
+		replay_diff("bad line '%s'", g_rline);
+		return;
+	}
+	if (x != r.x || y != r.y || w != r.w || h != r.h || session_mode_parse(m) != (int) mode)
+		replay_diff("refresh %d,%d %dx%d %s, recorded %d,%d %dx%d %s", r.x, r.y, r.w, r.h, session_mode_name(mode), x, y,
+		            w, h, m);
+	else if (crc != ecrc) replay_diff("refresh %d,%d %dx%d %s: pixels differ (crc %08x, recorded %08x)", x, y, w, h, m, crc, ecrc);
+}
+
+/* The app waits: give it the next recorded event or timeout, at its time. */
+static bool replay_wait(Event *ev, int timeout_ms)
+{
+	while (replay_next()) {
+		char     name[32];
+		unsigned t, evtime;
+		int      x, y, p, tool, rtimeout;
+		if (g_rline[0] == 'P') {
+			replay_diff("missing refresh: %s", g_rline);
+			continue;
+		}
+		if (sscanf(g_rline, "T %u %d", &t, &rtimeout) == 2) {
+			if (rtimeout != timeout_ms) replay_diff("waits %d ms, recorded %d ms", timeout_ms, rtimeout);
+			time_set(t);
+			return false;
+		}
+		if (sscanf(g_rline, "E %u %31s %d %d %d %d %u %d", &t, name, &x, &y, &p, &tool, &evtime, &rtimeout) == 8) {
+			if (rtimeout != timeout_ms) replay_diff("waits %d ms, recorded %d ms", timeout_ms, rtimeout);
+			time_set(t);
+			*ev = (Event) { .type = session_event_parse(name), .x = x, .y = y, .pressure = p, .tool = (PenTool) tool, .time = evtime };
+			return true;
+		}
+		if (!strncmp(g_rline, "end", 3)) break;
+		replay_diff("bad line '%s'", g_rline);
+	}
+	*ev = (Event) { .type = EV_QUIT };
+	return true;
+}
+
 static void enqueue(Event e)
 {
 	e.time = (g_clock += 16);
@@ -47,9 +172,10 @@ static void enqueue(Event e)
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
 	int         w = 1264, h = 1680; /* Kobo Libra Colour */
-	const char *script = NULL;
+	const char *script = NULL, *replay = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--sim") && i + 1 < argc) script = argv[++i];
+		else if (!strcmp(argv[i], "--replay") && i + 1 < argc) replay = argv[++i];
 		else if (!strcmp(argv[i], "--shots") && i + 1 < argc) g_shots = argv[++i];
 		else if (!strcmp(argv[i], "--size") && i + 1 < argc) sscanf(argv[++i], "%dx%d", &w, &h);
 	}
@@ -60,6 +186,7 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 			return false;
 		}
 	}
+	if (replay && !replay_open(replay, &w, &h)) return false;
 	dir_ensure(g_shots);
 	g_screen         = canvas_new(w, h);
 	info->width      = w;
@@ -73,6 +200,7 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 {
 	canvas_copy_rect(g_screen, c, r);
+	if (g_replay) replay_present(c, r, mode);
 	g_presents++;
 	if (mode == REFRESH_FULL) g_full++;
 }
@@ -158,7 +286,7 @@ static bool refill(void)
 
 bool platform_wait_event(Event *ev, int timeout_ms)
 {
-	(void) timeout_ms;
+	if (g_replay) return replay_wait(ev, timeout_ms);
 	if (g_qhead == g_qtail && !refill()) {
 		*ev = (Event) { .type = EV_QUIT };
 		return true;
@@ -175,7 +303,20 @@ void platform_shutdown(void)
 {
 	LOG_INFO("sim: %d presents (%d full refreshes)", g_presents, g_full);
 	if (g_script) fclose(g_script);
+	int diff = g_rdiff;
+	if (g_replay) {
+		while (replay_next())
+			if (g_rline[0] == 'P') replay_diff("missing refresh: %s", g_rline);
+		diff = g_rdiff;
+		char *path = xasprintf("%s/replay-end.png", g_shots);
+		sim_save_png(g_screen, path);
+		free(path);
+		fclose(g_replay);
+		LOG_INFO("replay: %d refreshes checked, %d difference(s)", g_rchecked, diff);
+		printf("replay: %d refreshes checked, %d difference(s)\n", g_rchecked, diff);
+	}
 	canvas_free(g_screen);
+	if (diff) exit(3);
 }
 
 /* Used by `mathbook --preview DIR` (simulator build only). */

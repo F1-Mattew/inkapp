@@ -187,18 +187,35 @@ bool str_ends_with(const char *s, const char *suffix)
 }
 
 static uint32_t g_time_skew;
+static bool     g_time_pinned;
+static uint32_t g_time_pin;
+static int      g_today_pin = -1;
 
 uint32_t time_ms(void)
 {
+	if (g_time_pinned) return g_time_pin;
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return (uint32_t) (ts.tv_sec * 1000u + ts.tv_nsec / 1000000u) + g_time_skew;
 }
 
-void time_skip(uint32_t ms) { g_time_skew += ms; }
+void time_skip(uint32_t ms)
+{
+	if (g_time_pinned) g_time_pin += ms;
+	else g_time_skew += ms;
+}
+
+void time_set(uint32_t ms)
+{
+	g_time_pinned = true;
+	g_time_pin    = ms;
+}
+
+void today_set(int days) { g_today_pin = days; }
 
 int today_days(void)
 {
+	if (g_today_pin >= 0) return g_today_pin;
 	time_t    now = time(NULL);
 	struct tm lt;
 	localtime_r(&now, &lt);

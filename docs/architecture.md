@@ -11,7 +11,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. |
+| platform | `src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). |
 | app | `src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 
 ## Rendering and e-ink refresh
