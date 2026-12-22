@@ -10,7 +10,7 @@ make test       # unit tests + content check + simulator tour
 make preview    # render every card into build/preview/
 ```
 
-The simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `src/platform/sim/sim.c`:
+The simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `core/src/platform/sim/sim.c`:
 
 ```
 tap X Y

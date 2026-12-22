@@ -4,15 +4,18 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 
 | Layer | Folder | Role |
 |-------|--------|------|
-| core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
-| gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
-| ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
-| recog | `src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
-| content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
-| learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
-| ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). |
-| app | `src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
+| util | `core/src/util` | Memory, strings, files (atomic writes), time, logging, UTF-8. |
+| gfx | `core/src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
+| ink | `core/src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
+| recog | `core/src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `core/models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
+| content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
+| learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
+| ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
+| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). |
+| app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
+| expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
+
+util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, learn, app and expr belong to Math Workbook (`apps/math/`).
 
 ## Rendering and e-ink refresh
 
@@ -73,8 +76,8 @@ Every file is written atomically (temporary file, `fsync`, `rename`), so a crash
 
 ## Adding a new item kind
 
-1. Add it to `ItemKind` and to `item_kind_name` in `src/content/content.c`, and validate its fields in `validate_item`.
-2. Render it in `panel_content()` and give it a main action in `primary_action()` (`src/app/lesson.c`).
+1. Add it to `ItemKind` and to `item_kind_name` in `apps/math/src/content/content.c`, and validate its fields in `validate_item`.
+2. Render it in `panel_content()` and give it a main action in `primary_action()` (`apps/math/src/app/lesson.c`).
 3. Record its outcome with `record_outcome()`.
 4. Document it in `docs/content-format.md` and add a test in `tests/test_main.c`.
 

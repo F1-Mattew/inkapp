@@ -2,16 +2,16 @@
  * test_main.c - unit tests for the parts that do not need a screen.
  * Run with `make test`. Each CHECK prints the failing line and counts it.
  */
-#include "../src/content/content.h"
-#include "../src/core/expr.h"
-#include "../src/gfx/math.h"
-#include "../src/gfx/richtext.h"
-#include "../src/ink/ink.h"
-#include "../src/ink/shape.h"
-#include "../src/recog/recog.h"
-#include "../src/recog/seq.h"
-#include "../src/gfx/palette.h"
-#include "../src/learn/progress.h"
+#include "../apps/math/src/content/content.h"
+#include "../apps/math/src/expr/expr.h"
+#include "../core/src/gfx/math.h"
+#include "../core/src/gfx/richtext.h"
+#include "../core/src/ink/ink.h"
+#include "../core/src/ink/shape.h"
+#include "../core/src/recog/recog.h"
+#include "../core/src/recog/seq.h"
+#include "../core/src/gfx/palette.h"
+#include "../apps/math/src/learn/progress.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -603,7 +603,7 @@ static void test_real_content(void)
 {
 	Library       lib;
 	ContentErrors errs = { 0 };
-	library_load(&lib, "content/courses", &errs);
+	library_load(&lib, "apps/math/content/courses", &errs);
 	for (int i = 0; i < errs.n; i++) fprintf(stderr, "  %s\n", errs.msgs[i]);
 	CHECK(errs.n == 0);
 	CHECK(lib.ncourses >= 1);
@@ -739,11 +739,11 @@ static void check_golden(const char *model)
 
 static void test_line_models(void)
 {
-	check_golden("models/math.seq");
-	check_golden("models/text.seq");
-	SeqModel *m = seq_load("models/text.seq");
+	check_golden("core/models/math.seq");
+	check_golden("core/models/text.seq");
+	SeqModel *m = seq_load("core/models/text.seq");
 	CHECK(m && seq_is_text(m));
-	CHECK(!seq_load("models/LICENSES.md"));
+	CHECK(!seq_load("core/models/LICENSES.md"));
 	if (!m) return;
 	/* the lexicon turns an unknown "chqt" into "chat" when 'a' is a close
 	 * second choice for the third letter */
@@ -776,7 +776,7 @@ static void test_line_models(void)
 	lex_free(lx);
 	seq_free(m);
 	/* the app's switch: models found -> line models, else the symbol engine */
-	CHECK(recog_load_models("models"));
+	CHECK(recog_load_models("core/models"));
 	recog_set_language("fr");
 	recog_unload_models();
 	CHECK(!recog_load_models("/nonexistent"));

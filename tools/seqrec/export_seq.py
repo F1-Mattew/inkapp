@@ -1,4 +1,4 @@
-"""Write a trained line model (train_ctc.py) as an int8 .seq file for src/recog/seq.c.
+"""Write a trained line model (train_ctc.py) as an int8 .seq file for core/src/recog/seq.c.
 
 usage: python3 export_seq.py DIR OUT.seq
 DIR holds model.pt and vocab.txt. Also writes OUT.seq.golden: the features

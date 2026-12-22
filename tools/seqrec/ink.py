@@ -1,4 +1,4 @@
-"""Ink preprocessing shared by training and the C runtime (src/recog/seq.c).
+"""Ink preprocessing shared by training and the C runtime (core/src/recog/seq.c).
 
 Any change here must be mirrored in seq.c; tests/test_main.c checks both agree
 on a fixed ink (tools/seqrec/golden.py writes the expected values).

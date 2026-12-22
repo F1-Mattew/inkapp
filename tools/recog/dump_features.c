@@ -1,14 +1,14 @@
 /*
  * dump_features - feature vectors for training, computed by the same C code
- * as on the device (src/recog/features.c and the stroke gate of segment.c).
+ * as on the device (core/src/recog/features.c and the stroke gate of segment.c).
  *
  * usage: dump_features IN.bin OUT_PREFIX JUNK_CLASS
  * writes OUT_PREFIX.x (float32 rows of RECOG_NFEAT) and OUT_PREFIX.y (int32).
  * Besides every true symbol, each run of 2-4 consecutive strokes that passes
  * the gate but spans several symbols is written as "junk".
  */
-#include "../../src/recog/recog.h"
-#include "../../src/recog/recog_internal.h"
+#include "../../core/src/recog/recog.h"
+#include "../../core/src/recog/recog_internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>

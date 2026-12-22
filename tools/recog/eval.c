@@ -3,8 +3,8 @@
  * (prepare_eval.py) and print "truth<TAB>result" lines; score.py compares.
  * usage: eval FILE [oracle]   (oracle: use the true symbols, to test layout.c alone)
  */
-#include "../../src/recog/recog.h"
-#include "../../src/recog/recog_internal.h"
+#include "../../core/src/recog/recog.h"
+#include "../../core/src/recog/recog_internal.h"
 
 #include <string.h>
 
