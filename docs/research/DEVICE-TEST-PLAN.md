@@ -1,0 +1,23 @@
+# On-device test plan (one run for all pending changes)
+
+Install the package from the last branch (`make package`, or the `kobo-package` artifact of its CI run) into `.adds/mathbook/`, after backing up the current `.adds/mathbook/` folder. Then go through the list in order. Results go in `DEVICE-FACTS.md`.
+
+## 1. Start-up log (`.adds/mathbook/data/mathbook.log`)
+- [ ] A line `firmware 4.46.23852, kernel 4.9.77, model id ...390`, and no serial number anywhere in the log.
+- [ ] One `input ...` line per device, ending in `grabbed` (touch panel), `held by another process (Nickel)` (`gpio-keys`) or `read only` (`bd71828-pwrkey`). No line for `kx122-accel`.
+- [ ] After the first touch: `keep awake: using Nickel's FIFO /tmp/nickel-hardware-status`.
+
+## 2. Normal use (same as before the changes)
+- [ ] Home, a course, a lesson, answers, the summary: nothing looks different.
+- [ ] Writing with the stylus: ink appears as fast as before.
+- [ ] **Colour ink** (choose a colour in the pen menu, write, lift the pen): the soft redraw after lifting must not blink visibly. If it does, report it: it is the one visible change (colour regions now use FULL updates, as KOReader does).
+- [ ] Power button: Nickel's sleep screen appears; waking brings the app back on the same card.
+- [ ] Leave the app idle past the auto-sleep delay while writing now and then: it must not fall asleep while you work.
+
+## 3. Session recorder
+- [ ] Open the app from **Math Workbook (record)**. Use it for 1–2 minutes: a lesson, some writing, a page turn, an eraser stroke.
+- [ ] Quit. A folder `.adds/mathbook/data/sessions/<date-time>/` holds `session.rec` and `start-data/`.
+- [ ] On the computer: `tests/replay.sh build/host/mathbook <that folder>` prints `0 difference(s)`.
+
+## 4. Regression check
+- [ ] Open the app from the normal entry: progress, notebooks and settings from before the update are all there.
