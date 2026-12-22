@@ -4,15 +4,28 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 
 | Layer | Folder | Role |
 |-------|--------|------|
-| core | `src/core` | Memory, strings, files (atomic writes), time, logging, UTF-8, expression evaluator. |
-| gfx | `src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
-| ink | `src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
-| recog | `src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
-| content | `src/content` | Parser and validator for `course.txt` and `.lesson` files. |
-| learn | `src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
-| ui | `src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). |
-| app | `src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
+| util | `core/src/util` | Memory, strings, files (atomic writes), time, logging, UTF-8. |
+| gfx | `core/src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
+| ink | `core/src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
+| recog | `core/src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `core/models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
+| ml | `core/src/ml` | Optional: the same line network through ExecuTorch (`seq_et.cpp`, the only C++), built with `ML=executorch`. See [ml.md](ml.md). |
+| content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
+| learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
+| ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
+| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. |
+| app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
+| expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
+
+`platform/screen.c` is the screen helper apps other than Math Workbook use: draw everything into a canvas, then `screen_update` sends only the bands that changed.
+
+util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, learn, app and expr belong to Math Workbook (`apps/math/`).
+
+Two more apps use the core:
+
+- **Échecs** (`apps/chess/`) adds its own engine (`moteur.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Annuler* can stop it. Its moves are recorded with the session, so a game against the bot replays exactly.
+- **The launcher** (`apps/launcher/`) shows `apps.txt` and prints the chosen command. `inkapp.sh` runs that command, then shows the list again. Only one program holds the screen and the input devices at a time.
+
+Both link the core without the recogniser.
 
 ## Rendering and e-ink refresh
 
@@ -39,9 +52,13 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 
 `math.c` parses a LaTeX subset into a tree (rows, symbols, scripts, fractions, roots, accents, delimiters), lays it out into boxes using the real glyph metrics, and draws it. Spacing between atoms follows TeX classes (ordinary, binary, relation, punctuation), and a leading minus is treated as unary. Fractions are centred on the math axis, and delimiters grow to fit their content. Missing glyphs fall back to DejaVu Sans, which covers the symbols.
 
+## Display on the Kobo
+
+Grayscale refreshes use GL16 (GC16 when flashing) and ink uses DU. Regions with colour use the Kaleido waveforms, GLRC16 (GCC16 when flashing), always sent as FULL updates as FBInk and KOReader require on MediaTek Kobos; GLRC16 itself does not flash. At start the log records the firmware version, kernel and model id from `.kobo/version` (never the serial number), so a log taken after a firmware update says what changed.
+
 ## Input on the Kobo
 
-`platform/kobo/kobo.c` opens every touch and button device, grabs them (`EVIOCGRAB`) so that Nickel does not react, and decodes multitouch protocol B:
+`platform/kobo/kobo.c` opens every touch and button device and grabs them (`EVIOCGRAB`) so that Nickel does not react, except the power button, which is only read: Nickel needs it to put the device to sleep. On firmware 4.46 Nickel already holds the page and power buttons exclusively, so the app does not receive them (each grab is logged as grabbed, read only, or held by another process). It decodes multitouch protocol B:
 
 - The stylus is recognised by `ABS_MT_TOOL_TYPE` (1 = pen, 2 = eraser end, 3 = button held) or by `BTN_TOOL_PEN` / `BTN_TOOL_RUBBER`. As in KOReader, `BTN_STYLUS` (331) means the eraser end and `BTN_STYLUS2` (332) the button, which selects the highlighter.
 - The first 300 key and tool events are logged, to diagnose new styluses.
@@ -55,7 +72,7 @@ Safety nets:
 - A 30-second watchdog (`alarm`) exits if the main loop gets stuck. Exiting releases the input grabs, so the Kobo stays usable.
 - Nickel keeps running behind the app and sometimes draws on the screen (Wi-Fi pop-ups, its status bar). The platform keeps a copy of what it showed and, when no input arrived for 0.4 s, samples the framebuffer every 0.7 s. Whatever differs is repainted with a non-flashing refresh. If the framebuffer doesn't match right after the first refresh, the layout is unknown and the guard turns itself off. We do not pause Nickel: its freeze watchdog (`sickel`) can reboot the Kobo when Nickel stops answering.
 - **Sleep stays Nickel's job.** Nickel keeps the power button and its auto-sleep timer. When the guard sees most of the screen change at once, that is Nickel's sleep screen: the guard leaves it alone, and the app saves everything (`EV_SUSPEND`). The same happens if a power or sleep-cover key reaches us, or just before auto-sleep (below). Two seconds after the sleep screen is up, the app keeps a sample of it. While asleep, the device wakes up for a moment about every 80 s with the screen off ("dark" wake-ups, seen in the logs as clock jumps); these are only logged. The app comes back on the same card (`EV_RESUME`) when the screen moves away from the sampled sleep screen (Nickel redraws on a real wake), or on a touch. Nickel also suspends the CPU for a few seconds at a time when idle ("light suspend"), which is only logged too. Log lines carry the time of day.
-- **Nickel's auto-sleep.** Nickel sleeps after `AutoSleepMinutes` without input it has seen (`PowerManager::timeLastUsed`, checked in `N3PowerWorkflowManager::pollBattery`). Our input grab hides the learner's activity, so, at most once a minute and only after real input, the app writes `ntp` to Nickel's hardware FIFO `/tmp/nickel-hardware-status`. Nickel answers with a `TimeEvent`, which resets that time. `MATHBOOK_NO_KEEPAWAKE=1` turns it off. The app also reads `AutoSleepMinutes` from `Kobo eReader.conf` and counts from its last poke: 20 s before Nickel's timer runs out, it steps aside (guard off, everything saved). So when Nickel draws its sleep screen just before suspending, nothing paints the app back over it.
+- **Nickel's auto-sleep.** Nickel sleeps after `AutoSleepMinutes` without input it has seen (`PowerManager::timeLastUsed`, checked in `N3PowerWorkflowManager::pollBattery`). Our input grab hides the learner's activity, so, at most once a minute and only after real input, the app writes `ntp` to Nickel's hardware FIFO `/tmp/nickel-hardware-status` (or `/run/kobo/udev/fifo` where later firmware puts it; the log names the one used). Nickel answers with a `TimeEvent`, which resets that time. `MATHBOOK_NO_KEEPAWAKE=1` turns it off. The app also reads `AutoSleepMinutes` from `Kobo eReader.conf` and counts from its last poke: 20 s before Nickel's timer runs out, it steps aside (guard off, everything saved). So when Nickel draws its sleep screen just before suspending, nothing paints the app back over it.
 
 ## Files written at runtime
 
@@ -73,8 +90,8 @@ Every file is written atomically (temporary file, `fsync`, `rename`), so a crash
 
 ## Adding a new item kind
 
-1. Add it to `ItemKind` and to `item_kind_name` in `src/content/content.c`, and validate its fields in `validate_item`.
-2. Render it in `panel_content()` and give it a main action in `primary_action()` (`src/app/lesson.c`).
+1. Add it to `ItemKind` and to `item_kind_name` in `apps/math/src/content/content.c`, and validate its fields in `validate_item`.
+2. Render it in `panel_content()` and give it a main action in `primary_action()` (`apps/math/src/app/lesson.c`).
 3. Record its outcome with `record_outcome()`.
 4. Document it in `docs/content-format.md` and add a test in `tests/test_main.c`.
 

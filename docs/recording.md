@@ -9,10 +9,11 @@ Everything that crosses `platform.h`, the boundary between the app and the devic
 - every input event the app receives (finger, stylus with pressure and tool, buttons, sleep and wake), with the time the app saw it;
 - every time the app waited and nothing came (timeouts drive ink flushing and shape snapping);
 - every screen refresh: region, mode (`ui`, `fast`, `full`) and a CRC-32 of its pixels;
+- the results of background jobs (`platform_job_start`), such as a chess bot's move. A replay does not run the job: it delivers the recorded result, so it stays exact even when the job depends on time or chance;
 - a copy of the data folder at the start (progress, settings, notebooks), so the replay starts from the same state;
 - the screen size and the date.
 
-The format is plain text, one line per item, described in [`src/platform/session.h`](../src/platform/session.h). Pixels are not stored, only their checksum. The stylus sends about 250 points a second, so writing costs roughly 10 KB per second of recording; taps and page turns cost almost nothing.
+The format is plain text, one line per item, described in [`core/src/platform/session.h`](../core/src/platform/session.h). Pixels are not stored, only their checksum. The stylus sends about 250 points a second, so writing costs roughly 10 KB per second of recording; taps and page turns cost almost nothing.
 
 Recording is **off unless you ask for it**. A recording holds your handwriting and your progress: treat it as personal data.
 

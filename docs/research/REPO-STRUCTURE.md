@@ -86,6 +86,6 @@ Everything here was measured on your Libra Colour (FW 4.46.23852) and applies to
 ## 6. Order of work
 
 1. ~~Rename the repo, tag the baseline, commit the research into `docs/research/` and `tools/`.~~ Done (this PR).
-2. Restructure PR: `git mv` into `core/` and `apps/math/`, Makefile and CI updated, all tests passing. No behaviour change.
+2. ~~Restructure PR: `git mv` into `core/` and `apps/math/`.~~ Done: same Kobo binary code byte for byte, the pre-move recording replays identically. Apps include core headers as `gfx/canvas.h` (with `-Icore/src`); a curated `core/include/inkapp/` API comes when a second app needs it.
 3. Port chess and the launcher from `natif/` onto the core; delete `ecran.c`.
 4. Then in parallel: core features (ink API, Nickel layer, ExecuTorch) and app work (math weights conversion, chess, launcher as host).

@@ -1,0 +1,4 @@
+# The launcher in the simulator: used by tests/run_apps.sh.
+shot launcher-01
+# the second card (Échecs)
+tap 632 535

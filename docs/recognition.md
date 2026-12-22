@@ -8,7 +8,7 @@ Double-tap handwriting on the scratch paper with a finger, or circle it with the
 
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
-- **Line models** (`src/recog/seq.c`, `lines.c`), used when `models/` is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
+- **Line models** (`core/src/recog/seq.c`, `lines.c`), used when `core/models/` is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
 - **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
 ## Line models
@@ -17,7 +17,7 @@ The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language
 2. **Network**: two 1-D convolutions (the second halves the length), two bidirectional LSTM layers of 160 units, and one score per token and per step. About 1.1 M weights, stored as int8 (about 1 MB per model).
 3. **Decoding** (CTC):
    - formulas: a beam search that only keeps well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces), then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`. Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first;
-   - text: a beam search over characters that favours words of the word lists (`models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
+   - text: a beam search over characters that favours words of the word lists (`core/models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
 
 The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists.
 
@@ -75,7 +75,7 @@ Write clearly separated symbols, and make exponents visibly smaller and higher, 
 
 ### Text with the symbol engine
 
-Without the text model, the text mode uses the same classifier, limited to digits, letters and `. , ! '` (`src/recog/text.c`). It then:
+Without the text model, the text mode uses the same classifier, limited to digits, letters and `. , ! '` (`core/src/recog/text.c`). It then:
 
 - splits the symbols into lines (a symbol that sits below the current line and starts back on the left begins a new one),
 - puts a space where the gap between two symbols is wider than about half a letter,
@@ -96,13 +96,13 @@ The weights come from [CROHME](https://www.kaggle.com/datasets/rtatman/handwritt
 python3 tools/recog/prepare.py /tmp/train.bin train 2 $D/TrainINKML_2013 $D/MatricesTrain2014
 python3 tools/recog/prepare.py /tmp/val.bin val 0 $D/TrainINKML_2013 $D/MatricesTrain2014
 # 3. features, with the same C code as the device
-cc -O2 -o /tmp/dump tools/recog/dump_features.c src/recog/features.c src/recog/gate.c -lm
+cc -O2 -o /tmp/dump tools/recog/dump_features.c core/src/recog/features.c core/src/recog/gate.c -lm
 /tmp/dump /tmp/train.bin /tmp/train 96 && /tmp/dump /tmp/val.bin /tmp/val 96   # 96 = junk class
 # 4. train (numpy only, a few minutes) and write the weights
-python3 tools/recog/train.py /tmp/train /tmp/val src/recog/model_data.h 14
+python3 tools/recog/train.py /tmp/train /tmp/val core/src/recog/model_data.h 14
 # 5. measure whole expressions
 python3 tools/recog/prepare_eval.py /tmp/eval.bin $D/TrainINKML_2013
-cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c src/recog/*.c src/core/util.c -lm
+cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c core/src/recog/*.c core/src/util/*.c -lm
 /tmp/eval /tmp/eval.bin | python3 tools/recog/score.py 20
 /tmp/eval /tmp/eval.bin oracle | python3 tools/recog/score.py 20   # layout only
 ```
@@ -121,19 +121,19 @@ python3 $T/train_ctc.py --data /tmp/train.npz,/tmp/synthetic.npz --valid /tmp/va
 python3 $T/convert_crohme.py /tmp/crohme.npz $D/TrainINKML_2013 $D/MatricesTrain2014
 python3 $T/train_ctc.py --init /tmp/math1/model.pt --data /tmp/crohme.npz,/tmp/crohme.npz,/tmp/crohme.npz,/tmp/train.npz \
     --valid /tmp/valid.npz --out /tmp/math2 --epochs 0.25 --lr 3e-4
-python3 $T/export_seq.py /tmp/math2 models/math.seq        # also writes models/math.seq.golden
+python3 $T/export_seq.py /tmp/math2 core/models/math.seq        # also writes core/models/math.seq.golden
 # text: glyphs, then synthetic lines (LEX holds fr.txt and en.txt, one word per line)
 python3 $T/glyphs.py /tmp/glyphs.pkl $D $MW
 python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_train.npz 300000 1 train
 python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_valid.npz 2000 8 train
 python3 $T/train_ctc.py --chars --data /tmp/text_train.npz --valid /tmp/text_valid.npz --out /tmp/text1 --epochs 3
-python3 $T/export_seq.py /tmp/text1 models/text.seq
+python3 $T/export_seq.py /tmp/text1 core/models/text.seq
 # measure with the C code of the device
-cc -O2 -D_GNU_SOURCE -o /tmp/eval_seq $T/eval_seq.c src/recog/seq.c src/core/*.c -lm
+cc -O2 -D_GNU_SOURCE -o /tmp/eval_seq $T/eval_seq.c core/src/recog/seq.c core/src/util/*.c -lm
 python3 $T/mw_eval.py $MW /tmp/mw_test.bin 1000
-/tmp/eval_seq math models/math.seq /tmp/mw_test.bin | python3 tools/recog/score.py 20
+/tmp/eval_seq math core/models/math.seq /tmp/mw_test.bin | python3 tools/recog/score.py 20
 python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_eval.npz 2000 9 eval /tmp/text_eval.bin
-/tmp/eval_seq text models/text.seq /tmp/text_eval.bin models/lexicon-fr.txt models/lexicon-en.txt
+/tmp/eval_seq text core/models/text.seq /tmp/text_eval.bin core/models/lexicon-fr.txt core/models/lexicon-en.txt
 ```
 
 If you change the preprocessing, change `tools/seqrec/ink.py` and `seq_features` together: `make test` compares them through the `.golden` files.

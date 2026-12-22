@@ -7,9 +7,9 @@ SHOTS="${2:-build/shots}"
 ROOT=build/root
 mkdir -p "$ROOT" "$SHOTS"
 rm -f "$SHOTS"/*.png
-ln -sfn ../../assets/fonts "$ROOT/fonts"
-ln -sfn ../../content/courses "$ROOT/content"
-ln -sfn ../../models "$ROOT/models"
+ln -sfn ../../core/assets/fonts "$ROOT/fonts"
+ln -sfn ../../apps/math/content/courses "$ROOT/content"
+ln -sfn ../../core/models "$ROOT/models"
 DATA=$(mktemp -d)
 REC=$(mktemp -d)
 "$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" --record "$REC/tour" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }

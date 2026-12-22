@@ -1,4 +1,4 @@
-# Math Workbook for Kobo
+# InkApp: Math Workbook for Kobo
 
 A maths exercise book for Kobo e-readers, written in native C. Short lessons, instant feedback and spaced review, with **scratch paper for the Kobo stylus right under every question**. You no longer have to hide the exercise to find room to write.
 
@@ -62,21 +62,32 @@ The app is developed for the **Kobo Libra Colour** (1264×1680, 300 dpi, Kobo St
 ## Project layout
 
 ```
-src/core      utilities, UTF-8, expression evaluator
-src/gfx       canvas, fonts, TeX-like formula engine, rich text
-src/ink       strokes, eraser, undo/redo, ink files
-src/content   course and lesson parser
-src/learn     progress, stars, spaced review
-src/ui        e-ink widget kit
-src/app       screens (home, course, lesson, summary)
-src/platform  kobo/ (FBInk + evdev) and sim/ (headless simulator)
-content/      courses (plain text)
-docs/         documentation; docs/research/ holds the platform research and device measurements
-tests/        unit tests and simulator scripts
-tools/        recogniser training, device probes (tools/probe), ExecuTorch armv7 build (tools/executorch)
+core/                 the shared InkApp core, for every app
+  src/util            memory, strings, files, time, logging, UTF-8
+  src/gfx             canvas, fonts, TeX-like formula engine, rich text
+  src/ui              e-ink widget kit
+  src/ink             strokes, eraser, undo/redo, ink files
+  src/recog           handwriting recognition (formulas and text)
+  src/platform        kobo/ (FBInk + evdev), sim/ (headless simulator), session recorder
+  assets/fonts        fonts
+  models              recognition models and word lists
+apps/math/            Math Workbook
+  src/app             screens (home, course, lesson, summary)
+  src/content         course and lesson parser
+  src/learn           progress, stars, spaced review
+  src/expr            expression evaluator
+  content/courses     courses (plain text)
+  packaging           the launcher script installed on the Kobo
+apps/chess/           Échecs: two players, or against a bot of six levels
+  src                 the interface (chess.c) and the engine (moteur.c)
+  tests               engine tests: move generation (perft) and tactics
+apps/launcher/        "Mes apps": the app list, and inkapp.sh, which runs the chosen app
+docs/                 documentation; docs/research/ holds the platform research and device measurements
+tests/                unit tests, simulator tours (Math Workbook, Échecs, launcher) and session replay
+tools/                recogniser training, device probes (tools/probe), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)
 ```
 
-The design is explained in [docs/architecture.md](docs/architecture.md). This repository is becoming **InkApp**, a shared core with several apps; the plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).
+The design is explained in [docs/architecture.md](docs/architecture.md). This repository is **InkApp**: a shared core and apps built on it. Apps include only core headers, and `make core` builds the core alone to keep it that way. The plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).
 
 ## Contributing
 
@@ -84,4 +95,4 @@ Contributions are welcome, especially new courses. Read [CONTRIBUTING.md](CONTRI
 
 ## License
 
-GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [assets/fonts/LICENSES.md](assets/fonts/LICENSES.md). The full courses in `content/courses/school-courses/` are under CC BY-SA 2.0 France, like the Sésamath textbooks they are adapted from: see [their LICENSE.md](content/courses/school-courses/LICENSE.md).
+GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md). The full courses in `apps/math/content/courses/school-courses/` are under CC BY-SA 2.0 France, like the Sésamath textbooks they are adapted from: see [their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md).

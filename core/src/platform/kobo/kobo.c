@@ -1,0 +1,928 @@
+/*
+ * kobo.c - the Kobo implementation of platform.h.
+ *
+ * Screen: FBInk (https://github.com/NiLuJe/FBInk). The app runs on top of
+ * the stock Kobo interface (Nickel) without stopping it: we save the
+ * framebuffer at start and restore it when we quit.
+ *
+ * Input: raw evdev. Touch/stylus and button devices are grabbed
+ * (EVIOCGRAB) so that Nickel does not react to taps meant for us.
+ *
+ * Nickel keeps running behind us and sometimes draws on the screen (Wi-Fi
+ * pop-ups, its status bar). We keep a copy of what we showed and, when the
+ * app is idle, compare it with the framebuffer: anything Nickel painted over
+ * is put back with a gentle refresh (see guard_screen).
+ *
+ * Safety nets:
+ *   - a watchdog quits if the main loop stops responding for 30 s,
+ *   - sleep: Nickel keeps the power button and its auto-sleep timer. When it
+ *     draws its sleep screen over the whole display, the guard leaves it
+ *     there and the app saves everything (EV_SUSPEND). Auto-sleep is also
+ *     predicted from Nickel's own setting, so the guard is already off when
+ *     Nickel draws its sleep screen (see auto_sleep_due). While asleep the
+ *     device wakes up briefly every minute or so with the screen off: that
+ *     is not a reason to come back. The app comes back (EV_RESUME, same
+ *     card) when Nickel replaces its sleep screen (a real wake), or when the
+ *     screen is touched (see watch_away).
+ */
+#include "../platform.h"
+
+#include "fbink.h"
+#include "../../gfx/palette.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/input.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <time.h>
+#include <unistd.h>
+
+/* Our own input_event: the kernel's native layout on this device. Avoids any
+ * mismatch with 64-bit time_t in the C library headers. */
+typedef struct {
+	unsigned long sec, usec;
+	uint16_t      type, code;
+	int32_t       value;
+} RawEvent;
+
+#define MAX_SLOTS 10
+#define MAX_DEVS 8
+
+typedef struct {
+	int  id; /* tracking id, -1 = no contact */
+	int  x, y, pressure, tool;
+} Slot;
+
+typedef struct {
+	int  fd;
+	bool is_touch;
+	int  xmin, xmax, ymin, ymax, pmax;
+	int  cur_slot;
+	Slot slots[MAX_SLOTS];
+	/* single-touch/wacom style stylus reporting */
+	bool st_pen_protocol; /* this device reports the stylus with BTN_TOOL_PEN */
+	bool st_tool_pen, st_tool_rubber, st_touch;
+	int  st_x, st_y, st_p;
+} Dev;
+
+static int         g_fbfd = -1;
+static FBInkConfig g_cfg;
+static FBInkState  g_state;
+static FBInkDump   g_dump;
+static bool        g_have_dump;
+static Dev         g_devs[MAX_DEVS];
+static int         g_ndevs;
+static uint8_t    *g_tmp;
+static size_t      g_tmp_cap;
+static volatile sig_atomic_t g_quit;
+static int         g_w, g_h;
+static uint8_t     g_canon_rota;
+
+/* pointer state */
+static bool     g_pen_down, g_finger_down, g_eraser_button, g_highlight_button;
+static int      g_finger_slot = -1, g_finger_dev = -1;
+static uint32_t g_last_pen_ms;
+static int      g_last_x, g_last_y;
+
+/* event queue */
+static Event g_q[256];
+static int   g_qh, g_qt;
+
+/* sleep detection */
+static long long g_sleep_offset_ms;
+
+/* screen guard: what we last showed, to undo Nickel's drawing */
+static uint8_t  *g_shadow, *g_shadow_tint;
+static uint8_t  *g_fbmem;
+static size_t    g_fbsize;
+static bool      g_guard;
+static uint32_t  g_last_input_ms, g_last_guard_ms, g_guard_pause_until;
+static int       g_guard_streak;
+/* Nickel has the screen (its sleep screen): no guarding until we come back */
+static bool      g_away;
+/* While away: 1 = waiting for Nickel's sleep screen, 2 = it is up (snapshot
+ * soon), 3 = snapshot taken: we come back when the screen moves away from it
+ * (Nickel redraws on a real wake; it does not on the short "dark" wake-ups it
+ * makes while asleep). */
+static int       g_away_state;
+static uint32_t  g_away_check_ms;
+static uint8_t  *g_away_snap;
+static void      step_aside(int state);
+static bool      g_swallow;          /* drop the touch that brought us back */
+static uint32_t  g_wake_grace_until; /* just woke up: repaint whatever Nickel draws */
+
+/* input diagnostics: the first events of each kind go to the log */
+static int g_diag_count;
+static void diag(const char *what, int dev, int type, int code, int value)
+{
+	if (g_diag_count >= 300) return;
+	g_diag_count++;
+	LOG_INFO("input dev%d %s type=%d code=%d value=%d", dev, what, type, code, value);
+}
+
+static void push(Event e)
+{
+	e.time = time_ms();
+	if (g_qt - g_qh >= 256) return; /* drop on overflow: never block input */
+	g_q[g_qt++ % 256] = e;
+}
+
+static void on_signal(int sig)
+{
+	(void) sig;
+	g_quit = 1;
+}
+
+static void on_watchdog(int sig)
+{
+	(void) sig;
+	/* The main loop is stuck. Exiting releases the input grabs, so the Kobo stays usable. */
+	static const char msg[] = "[mathbook] watchdog: main loop stuck, exiting\n";
+	if (write(2, msg, sizeof msg - 1) < 0) { /* nothing we can do */ }
+	_exit(3);
+}
+
+static long long clock_ms(clockid_t id)
+{
+	struct timespec ts;
+	clock_gettime(id, &ts);
+	return (long long) ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static bool test_bit(const unsigned long *bits, int bit)
+{
+	return (bits[bit / (8 * sizeof(long))] >> (bit % (8 * sizeof(long)))) & 1;
+}
+
+static void open_inputs(void)
+{
+	for (int i = 0; i < 32 && g_ndevs < MAX_DEVS; i++) {
+		char path[64];
+		snprintf(path, sizeof path, "/dev/input/event%d", i);
+		int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+		if (fd < 0) continue;
+		unsigned long evbits[(EV_MAX + 8 * sizeof(long)) / (8 * sizeof(long))]   = { 0 };
+		unsigned long absbits[(ABS_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+		unsigned long keybits[(KEY_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+		char          name[128] = "?";
+		ioctl(fd, EVIOCGNAME(sizeof name), name);
+		ioctl(fd, EVIOCGBIT(0, sizeof evbits), evbits);
+		if (test_bit(evbits, EV_ABS)) ioctl(fd, EVIOCGBIT(EV_ABS, sizeof absbits), absbits);
+		if (test_bit(evbits, EV_KEY)) ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keybits), keybits);
+		/* A touch panel or digitizer: multitouch positions, or single-touch positions
+		 * with a touch/pen button. This leaves out the accelerometer ("kx122-accel"),
+		 * which also reports ABS_X/ABS_Y and would keep us awake for nothing. */
+		bool touch = test_bit(evbits, EV_ABS) &&
+		             (test_bit(absbits, ABS_MT_POSITION_X) ||
+		              (test_bit(absbits, ABS_X) && test_bit(evbits, EV_KEY) &&
+		               (test_bit(keybits, BTN_TOUCH) || test_bit(keybits, BTN_TOOL_PEN))));
+		bool keys  = test_bit(evbits, EV_KEY) && (test_bit(keybits, KEY_POWER) || test_bit(keybits, 193) ||
+		                                         test_bit(keybits, 194) || test_bit(keybits, KEY_PAGEUP) ||
+		                                         test_bit(keybits, KEY_PAGEDOWN));
+		if (!touch && !keys) {
+			close(fd);
+			continue;
+		}
+		Dev *d = &g_devs[g_ndevs++];
+		memset(d, 0, sizeof *d);
+		d->fd       = fd;
+		d->is_touch = touch;
+		for (int s = 0; s < MAX_SLOTS; s++) d->slots[s].id = -1;
+		if (touch) {
+			struct input_absinfo ai;
+			int ax = test_bit(absbits, ABS_MT_POSITION_X) ? ABS_MT_POSITION_X : ABS_X;
+			int ay = test_bit(absbits, ABS_MT_POSITION_Y) ? ABS_MT_POSITION_Y : ABS_Y;
+			if (ioctl(fd, EVIOCGABS(ax), &ai) == 0) {
+				d->xmin = ai.minimum;
+				d->xmax = ai.maximum;
+			}
+			if (ioctl(fd, EVIOCGABS(ay), &ai) == 0) {
+				d->ymin = ai.minimum;
+				d->ymax = ai.maximum;
+			}
+			int ap = test_bit(absbits, ABS_MT_PRESSURE) ? ABS_MT_PRESSURE : ABS_PRESSURE;
+			if (ioctl(fd, EVIOCGABS(ap), &ai) == 0) d->pmax = ai.maximum;
+		}
+		/* The power button alone ("bd71828-pwrkey") is read without grabbing it:
+		 * Nickel must keep it to put the device to sleep. On 4.46 Nickel holds
+		 * it exclusively anyway (measured: the grab always failed), and where
+		 * it does not, a grab would stop the Kobo from ever sleeping. */
+		bool page_keys  = test_bit(keybits, 193) || test_bit(keybits, 194) || test_bit(keybits, KEY_PAGEUP) ||
+		                  test_bit(keybits, KEY_PAGEDOWN);
+		bool power_only = keys && !touch && !page_keys;
+		const char *grab = "read only";
+		if (!power_only) grab = ioctl(fd, EVIOCGRAB, 1) == 0 ? "grabbed" : "held by another process (Nickel)";
+		LOG_INFO("input %s \"%s\": %s%s x=[%d,%d] y=[%d,%d] p=%d, %s", path, name, touch ? "touch " : "",
+		         keys ? "keys" : "", d->xmin, d->xmax, d->ymin, d->ymax, d->pmax, grab);
+	}
+}
+
+/* Raw panel coordinates -> portrait screen pixels. */
+static void map_point(const Dev *d, int rx, int ry, int *ox, int *oy)
+{
+	int x = rx - d->xmin, y = ry - d->ymin;
+	int xr = d->xmax - d->xmin, yr = d->ymax - d->ymin;
+	if (g_state.touch_swap_axes) {
+		int t = x;
+		x     = y;
+		y     = t;
+		t     = xr;
+		xr    = yr;
+		yr    = t;
+	}
+	if (g_state.touch_mirror_x) x = xr - x;
+	if (g_state.touch_mirror_y) y = yr - y;
+	/* canonical portrait size */
+	int cw = (g_canon_rota & 1) ? g_h : g_w;
+	int ch = (g_canon_rota & 1) ? g_w : g_h;
+	int px = xr > 0 ? (int) ((long long) x * (cw - 1) / xr) : x;
+	int py = yr > 0 ? (int) ((long long) y * (ch - 1) / yr) : y;
+	/* follow the current screen rotation */
+	switch (g_canon_rota) {
+	case FB_ROTATE_UR: *ox = px; *oy = py; break;
+	case FB_ROTATE_UD: *ox = cw - 1 - px; *oy = ch - 1 - py; break;
+	case FB_ROTATE_CW: *ox = ch - 1 - py; *oy = px; break;
+	default: /* CCW */ *ox = py; *oy = cw - 1 - px; break;
+	}
+	*ox = MB_CLAMP(*ox, 0, g_w - 1);
+	*oy = MB_CLAMP(*oy, 0, g_h - 1);
+}
+
+/* Tool types reported by Elan panels in ABS_MT_TOOL_TYPE (Kobo Stylus 2:
+ * eraser end = 2, button held = 3, as in KOReader's input.lua). */
+enum { TOOL_FINGER = 0, TOOL_PEN = 1, TOOL_ERASER = 2, TOOL_HIGHLIGHTER = 3 };
+
+static PenTool pen_tool(int panel_tool, bool rubber)
+{
+	if (rubber || panel_tool == TOOL_ERASER || g_eraser_button) return PEN_ERASER;
+	if (panel_tool == TOOL_HIGHLIGHTER || g_highlight_button) return PEN_HIGHLIGHTER;
+	return PEN_TIP;
+}
+
+static int scale_pressure(const Dev *d, int p)
+{
+	if (d->pmax <= 0) return 160;
+	return MB_CLAMP(p * 255 / d->pmax, 0, 255);
+}
+
+static void emit_pen(EventType t, int x, int y, int p, PenTool tool)
+{
+	Event e = { .type = t, .x = x, .y = y, .pressure = p, .tool = tool };
+	push(e);
+	g_last_pen_ms = time_ms();
+}
+
+/* Turn the multitouch state of a device into app events after a SYN_REPORT. */
+static void sync_device(Dev *d, int dev_index)
+{
+	/* 1. stylus via single-touch reporting (BTN_TOOL_PEN + BTN_TOUCH), as on Wacom-style digitizers */
+	if (d->st_pen_protocol) {
+		bool in_range = d->st_tool_pen || d->st_tool_rubber;
+		bool contact  = in_range && d->st_touch;
+		PenTool tool = pen_tool(TOOL_PEN, d->st_tool_rubber);
+		int  x, y;
+		map_point(d, d->st_x, d->st_y, &x, &y);
+		if (contact && !g_pen_down) {
+			g_pen_down = true;
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, d->st_p), tool);
+		} else if (contact && (x != g_last_x || y != g_last_y)) {
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, d->st_p), tool);
+		} else if (!contact && g_pen_down) {
+			g_pen_down = false;
+			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, tool);
+		}
+		if (contact) {
+			g_last_x = x;
+			g_last_y = y;
+		}
+		if (in_range || contact) return; /* hovering pen: ignore fingers (palm rejection) */
+	}
+
+	/* 2. multitouch slots */
+	int pen_slot = -1;
+	for (int s = 0; s < MAX_SLOTS; s++)
+		if (d->slots[s].id >= 0 && d->slots[s].tool != TOOL_FINGER) pen_slot = s;
+
+	if (pen_slot >= 0 && d->pmax > 0 && d->slots[pen_slot].pressure <= 0) {
+		/* The pen hovers above the glass: the panel tracks it, but it only writes
+		 * on contact (pressure > 0), like the Kobo notebook. KOReader does the same. */
+		if (g_pen_down) {
+			g_pen_down = false;
+			emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, pen_tool(TOOL_PEN, false));
+		}
+		g_last_pen_ms = time_ms();
+		return; /* a hovering pen also means a resting palm: ignore fingers */
+	}
+	if (pen_slot >= 0) {
+		Slot *sl = &d->slots[pen_slot];
+		int   x, y;
+		map_point(d, sl->x, sl->y, &x, &y);
+		PenTool tool = pen_tool(sl->tool, false);
+		if (g_finger_down) { /* the pen wins over a resting palm */
+			g_finger_down = false;
+			push((Event) { .type = EV_TOUCH_UP, .x = -1, .y = -1 });
+		}
+		if (!g_pen_down) {
+			g_pen_down = true;
+			emit_pen(EV_PEN_DOWN, x, y, scale_pressure(d, sl->pressure), tool);
+		} else if (x != g_last_x || y != g_last_y) {
+			emit_pen(EV_PEN_MOVE, x, y, scale_pressure(d, sl->pressure), tool);
+		}
+		g_last_x = x;
+		g_last_y = y;
+		return;
+	}
+	if (g_pen_down && !d->st_pen_protocol) {
+		g_pen_down = false;
+		emit_pen(EV_PEN_UP, g_last_x, g_last_y, 0, pen_tool(TOOL_PEN, false));
+		return;
+	}
+	if (g_pen_down) return;
+
+	/* 3. finger: follow one contact; ignore fingers right after the pen (palm rejection) */
+	if (g_finger_down && g_finger_dev == dev_index) {
+		Slot *sl = &d->slots[g_finger_slot];
+		int   x, y;
+		if (sl->id < 0) {
+			g_finger_down = false;
+			push((Event) { .type = EV_TOUCH_UP, .x = g_last_x, .y = g_last_y });
+			return;
+		}
+		map_point(d, sl->x, sl->y, &x, &y);
+		if (x != g_last_x || y != g_last_y) push((Event) { .type = EV_TOUCH_MOVE, .x = x, .y = y });
+		g_last_x = x;
+		g_last_y = y;
+		return;
+	}
+	if (!g_finger_down && time_ms() - g_last_pen_ms > 400) {
+		for (int s = 0; s < MAX_SLOTS; s++) {
+			Slot *sl = &d->slots[s];
+			if (sl->id < 0 || sl->tool != TOOL_FINGER) continue;
+			int x, y;
+			map_point(d, sl->x, sl->y, &x, &y);
+			g_finger_down = true;
+			g_finger_slot = s;
+			g_finger_dev  = dev_index;
+			g_last_x      = x;
+			g_last_y      = y;
+			push((Event) { .type = EV_TOUCH_DOWN, .x = x, .y = y });
+			return;
+		}
+	}
+}
+
+/* Nickel counts the time since the last input it saw to decide when to
+ * auto-sleep (PowerManager::timeLastUsed, checked in
+ * N3PowerWorkflowManager::pollBattery). We grab the touchscreen, so it sees
+ * nothing while the learner writes. A "ntp" line on its hardware FIFO makes
+ * it post a TimeEvent, which resets that time (found in libnickel 4.46).
+ * Done at most once a minute, only after real input, never blocking. */
+static uint32_t g_last_poke_ms;
+static bool     g_poke_off;
+
+/* Activity Nickel knows about (boot-time clock, counts suspended time like
+ * Nickel's wall clock): app start, then each poke. */
+static long long g_nickel_used_ms;
+/* Nickel's auto-sleep delay, from its settings (0: never). */
+static long long g_auto_sleep_ms;
+
+static void keep_nickel_awake(void)
+{
+	uint32_t now = time_ms();
+	if (g_poke_off || g_away || (g_last_poke_ms && now - g_last_poke_ms < 60000)) return;
+	g_last_poke_ms = now ? now : 1;
+	/* FW 4.x creates the FIFO in /tmp; later firmware set-ups use /run/kobo/udev. */
+	static const char *const fifos[] = { "/tmp/nickel-hardware-status", "/run/kobo/udev/fifo" };
+	static const char       *fifo;
+	int                      fd = -1;
+	for (int i = 0; i < 2 && fd < 0; i++) {
+		if (fifo && fifo != fifos[i]) continue;
+		fd = open(fifos[i], O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+		if (fd >= 0 && !fifo) {
+			fifo = fifos[i];
+			LOG_INFO("keep awake: using Nickel's FIFO %s", fifo);
+		}
+	}
+	if (fd < 0) {
+		LOG_WARN("keep awake: cannot open Nickel's FIFO (%s): auto-sleep may interrupt", strerror(errno));
+		g_poke_off = true;
+		return;
+	}
+	ssize_t w = write(fd, "ntp\n", 4);
+	close(fd);
+	if (w == 4) g_nickel_used_ms = clock_ms(CLOCK_BOOTTIME);
+	static bool logged;
+	if (!logged) {
+		LOG_INFO("keep awake: told Nickel there is activity (%zd)", w);
+		logged = true;
+	}
+}
+
+/* [PowerOptions] AutoSleepMinutes in Nickel's settings (5 when absent, 0 = never). */
+static long long read_auto_sleep_ms(void)
+{
+	FILE *f = fopen("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", "r");
+	if (!f) return 5 * 60000LL;
+	char line[256];
+	bool in_power = false;
+	int  minutes  = 5;
+	while (fgets(line, sizeof line, f)) {
+		if (line[0] == '[') in_power = !strncmp(line, "[PowerOptions]", 14);
+		else if (in_power && sscanf(line, "AutoSleepMinutes=%d", &minutes) == 1) break;
+	}
+	fclose(f);
+	return minutes > 0 ? minutes * 60000LL : 0;
+}
+
+/* Nickel is about to auto-sleep: no input it knows of for almost its delay.
+ * Step aside a little early, so that the guard never paints the app back
+ * over Nickel's sleep screen in the moment before the device suspends. */
+static bool auto_sleep_due(void)
+{
+	/* without the pokes Nickel's time is unknown: rely on the guard alone */
+	if (!g_auto_sleep_ms || g_away || g_poke_off) return false;
+	return clock_ms(CLOCK_BOOTTIME) - g_nickel_used_ms > g_auto_sleep_ms - 20000;
+}
+
+/* The power button or the sleep cover: Nickel is about to show its sleep
+ * screen and suspend. Let it, and save. */
+static void going_to_sleep(void)
+{
+	LOG_INFO("power button / sleep cover: stepping aside");
+	if (!g_away) step_aside(1);
+}
+
+static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
+{
+	g_last_input_ms = time_ms();
+	keep_nickel_awake();
+	switch (ev->type) {
+	case EV_ABS: {
+		Slot *sl = &d->slots[MB_CLAMP(d->cur_slot, 0, MAX_SLOTS - 1)];
+		switch (ev->code) {
+		case ABS_MT_SLOT: d->cur_slot = MB_CLAMP(ev->value, 0, MAX_SLOTS - 1); break;
+		case ABS_MT_TRACKING_ID:
+			sl->id = ev->value;
+			sl->pressure = 0; /* a new contact starts without pressure (a pen may only hover) */
+			if (ev->value < 0) sl->tool = TOOL_FINGER; /* reset for the next contact */
+			break;
+		case ABS_MT_POSITION_X: sl->x = ev->value; break;
+		case ABS_MT_POSITION_Y: sl->y = ev->value; break;
+		case ABS_MT_PRESSURE: sl->pressure = ev->value; break;
+		case ABS_MT_TOOL_TYPE:
+			if (sl->tool != ev->value) diag("tool", dev_index, ev->type, ev->code, ev->value);
+			sl->tool = ev->value;
+			break;
+		case ABS_X: d->st_x = ev->value; break;
+		case ABS_Y: d->st_y = ev->value; break;
+		case ABS_PRESSURE: d->st_p = ev->value; break;
+		}
+		break;
+	}
+	case EV_KEY:
+		if (ev->code != BTN_TOUCH) diag("key", dev_index, ev->type, ev->code, ev->value);
+		switch (ev->code) {
+		case BTN_TOOL_PEN:
+			d->st_pen_protocol = true;
+			d->st_tool_pen     = ev->value != 0;
+			break;
+		case BTN_TOOL_RUBBER:
+			d->st_pen_protocol = true;
+			d->st_tool_rubber  = ev->value != 0;
+			break;
+		case BTN_TOUCH: d->st_touch = ev->value != 0; break;
+		case BTN_STYLUS: g_eraser_button = ev->value != 0; break;     /* Kobo Stylus 2: eraser end */
+		case BTN_STYLUS2: g_highlight_button = ev->value != 0; break; /* Kobo Stylus 2: button */
+		case KEY_POWER:
+			if (ev->value == 1) going_to_sleep();
+			break;
+		case 59: /* sleep cover (KEY_F1) */
+		case 35: /* sleep cover (KEY_H) on some models */
+			if (ev->value == 1) going_to_sleep();
+			break;
+		case 193: case KEY_PAGEUP:
+			if (ev->value == 1) push((Event) { .type = EV_KEY_PREV });
+			break;
+		case 194: case KEY_PAGEDOWN:
+			if (ev->value == 1) push((Event) { .type = EV_KEY_NEXT });
+			break;
+		}
+		break;
+	case EV_SYN:
+		if (ev->code == SYN_REPORT && d->is_touch) sync_device(d, dev_index);
+		break;
+	case EV_MSC: break;
+	default: diag("other", dev_index, ev->type, ev->code, ev->value); break;
+	}
+}
+
+/* Firmware version and model id from .kobo/version, for logs: what changed
+ * after a firmware update is the first question when something breaks.
+ * The line is "serial,kernel,firmware,...,model": the serial is never logged. */
+static void log_firmware(void)
+{
+	char  line[256] = "";
+	FILE *f         = fopen("/mnt/onboard/.kobo/version", "r");
+	if (!f || !fgets(line, sizeof line, f)) {
+		LOG_WARN("firmware: .kobo/version not readable");
+		if (f) fclose(f);
+		return;
+	}
+	fclose(f);
+	line[strcspn(line, "\r\n")] = 0;
+	char *field[8] = { 0 };
+	int   n        = 0;
+	for (char *p = line; p && n < 8; n++) {
+		field[n] = p;
+		p        = strchr(p, ',');
+		if (p) *p++ = 0;
+	}
+	const char *model = n >= 6 ? field[n - 1] : "?";
+	const char *id    = strrchr(model, '-');
+	LOG_INFO("firmware %s, kernel %s, model id %s", n > 2 ? field[2] : "?", n > 1 ? field[1] : "?", id ? id + 1 : model);
+}
+
+bool platform_init(int argc, char **argv, PlatformInfo *info)
+{
+	(void) argc;
+	(void) argv;
+	g_fbfd = fbink_open();
+	if (g_fbfd < 0) {
+		LOG_ERR("cannot open the framebuffer");
+		return false;
+	}
+	g_cfg.is_quiet = true;
+	if (fbink_init(g_fbfd, &g_cfg) < 0) {
+		LOG_ERR("FBInk init failed");
+		return false;
+	}
+	fbink_get_state(&g_cfg, &g_state);
+	g_w          = (int) g_state.screen_width;
+	g_h          = (int) g_state.screen_height;
+	g_canon_rota = fbink_rota_native_to_canonical(g_state.current_rota);
+	log_firmware();
+	LOG_INFO("screen %dx%d dpi %d rota native %u canonical %u, device %s (%s), touch swap=%d mx=%d my=%d", g_w, g_h,
+	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
+	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
+
+	/* Save what Nickel is showing so we can put it back when we quit. */
+	g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
+
+	open_inputs();
+	if (g_ndevs == 0) LOG_WARN("no input device found");
+
+	/* screen guard (32bpp framebuffers in the usual layout only) */
+	g_fbmem = fbink_get_fb_pointer(g_fbfd, &g_fbsize);
+	if (g_fbmem && g_state.bpp == 32 && !g_state.is_ntx_quirky_landscape &&
+	    (size_t) g_state.scanline_stride * (size_t) g_h <= g_fbsize && g_state.scanline_stride >= (uint32_t) g_w * 4) {
+		g_shadow      = xcalloc((size_t) g_w * (size_t) g_h, 1);
+		g_shadow_tint = xcalloc((size_t) g_w * (size_t) g_h, 1);
+		g_guard  = getenv("MATHBOOK_NO_GUARD") == NULL;
+		g_poke_off = getenv("MATHBOOK_NO_KEEPAWAKE") != NULL;
+	}
+	LOG_INFO("screen guard %s (bpp %u, stride %u, fb %zu bytes)", g_guard ? "on" : "off", g_state.bpp,
+	         g_state.scanline_stride, g_fbsize);
+
+	struct sigaction sa = { 0 };
+	sa.sa_handler       = on_signal;
+	sigaction(SIGTERM, &sa, NULL);
+	sigaction(SIGINT, &sa, NULL);
+	sigaction(SIGHUP, &sa, NULL);
+	sa.sa_handler = on_watchdog;
+	sigaction(SIGALRM, &sa, NULL);
+	alarm(30);
+
+	g_sleep_offset_ms = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
+	g_nickel_used_ms  = clock_ms(CLOCK_BOOTTIME); /* the tap that opened the app */
+	g_auto_sleep_ms   = read_auto_sleep_ms();
+	LOG_INFO("Nickel auto-sleep after %lld min", g_auto_sleep_ms / 60000);
+
+	info->width      = g_w;
+	info->height     = g_h;
+	info->dpi        = g_state.screen_dpi ? g_state.screen_dpi : 300;
+	info->has_stylus = true;
+	info->name       = g_state.device_name;
+	return true;
+}
+
+/* Send a rectangle to the panel: gray, or RGB when it holds coloured ink
+ * (tint != NULL). stride = pixels per row of src/tint. */
+static void blit(const uint8_t *src, const uint8_t *tint, int stride, Rect r, RefreshMode mode)
+{
+	bool   color = false;
+	if (tint)
+		for (int y = 0; y < r.h && !color; y++) {
+			const uint8_t *t = tint + (size_t) (r.y + y) * stride + r.x;
+			for (int x = 0; x < r.w; x++)
+				if (t[x]) {
+					color = true;
+					break;
+				}
+		}
+	size_t bpp  = color ? 3 : 1;
+	size_t need = (size_t) r.w * (size_t) r.h * bpp;
+	if (need > g_tmp_cap) {
+		g_tmp     = xrealloc(g_tmp, need);
+		g_tmp_cap = need;
+	}
+	for (int y = 0; y < r.h; y++) {
+		const uint8_t *s = src + (size_t) (r.y + y) * stride + r.x;
+		uint8_t       *d = g_tmp + (size_t) y * r.w * bpp;
+		if (!color) {
+			memcpy(d, s, (size_t) r.w);
+			continue;
+		}
+		const uint8_t *t = tint + (size_t) (r.y + y) * stride + r.x;
+		for (int x = 0; x < r.w; x++) {
+			RGB c = tint_rgb(t[x], s[x]);
+			d[3 * x] = c.r, d[3 * x + 1] = c.g, d[3 * x + 2] = c.b;
+		}
+	}
+
+	FBInkConfig cfg  = g_cfg;
+	cfg.no_refresh   = true;
+	cfg.ignore_alpha = true;
+	if (fbink_print_raw_data(g_fbfd, g_tmp, r.w, r.h, need, (short) r.x, (short) r.y, &cfg) < 0) {
+		LOG_WARN("fbink_print_raw_data failed");
+		return;
+	}
+	cfg.no_refresh  = false;
+	/* The Kaleido colour waveforms (GCC16, GLRC16) must be sent as FULL
+	 * updates on MediaTek Kobos (FBInk's note in fbink.c; KOReader does the
+	 * same in framebuffer_mxcfb.lua). GLRC16 itself does not flash. */
+	cfg.is_flashing = mode == REFRESH_FULL || (color && mode != REFRESH_FAST);
+	if (mode == REFRESH_FAST) cfg.wfm_mode = WFM_DU;
+	else if (color) cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GCC16 : WFM_GLRC16; /* Kaleido colour waveforms */
+	else cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
+	fbink_refresh(g_fbfd, (uint32_t) r.y, (uint32_t) r.x, (uint32_t) r.w, (uint32_t) r.h, &cfg);
+}
+
+void platform_present(const Canvas *c, Rect r, RefreshMode mode)
+{
+	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
+	if (rect_empty(r)) return;
+	if (g_shadow && c->w == g_w && c->h == g_h)
+		for (int y = r.y; y < r.y + r.h; y++) {
+			memcpy(g_shadow + (size_t) y * g_w + r.x, c->px + (size_t) y * c->w + r.x, (size_t) r.w);
+			memcpy(g_shadow_tint + (size_t) y * g_w + r.x, c->tint + (size_t) y * c->w + r.x, (size_t) r.w);
+		}
+	blit(c->px, c->tint, c->w, r, mode);
+}
+
+/* Green channel of the framebuffer on the guard's sample grid. */
+enum { SAMPLE_SY = 4, SAMPLE_SX = 8 };
+static int fb_samples(void) { return ((g_h + SAMPLE_SY - 1) / SAMPLE_SY) * ((g_w + SAMPLE_SX - 1) / SAMPLE_SX); }
+static void fb_sample(uint8_t *dst)
+{
+	int k = 0;
+	for (int y = 0; y < g_h; y += SAMPLE_SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * g_state.scanline_stride;
+		for (int x = 0; x < g_w; x += SAMPLE_SX) dst[k++] = row[(size_t) x * 4 + 1];
+	}
+}
+/* Share of samples (in %) that differ from ref (ref NULL: from what we showed). */
+static int fb_changed_pct(const uint8_t *ref)
+{
+	int bad = 0, total = 0, k = 0;
+	for (int y = 0; y < g_h; y += SAMPLE_SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * g_state.scanline_stride;
+		const uint8_t *exp = g_shadow + (size_t) y * g_w;
+		const uint8_t *et  = g_shadow_tint + (size_t) y * g_w;
+		for (int x = 0; x < g_w; x += SAMPLE_SX, k++) {
+			int v    = row[(size_t) x * 4 + 1];
+			int want = ref ? ref[k] : et[x] ? tint_rgb(et[x], exp[x]).g : exp[x];
+			total++;
+			bad += abs(v - want) > 40;
+		}
+	}
+	return total ? bad * 100 / total : 0;
+}
+
+/* Nickel takes the screen for its sleep screen: stop guarding and save. */
+static void step_aside(int state)
+{
+	g_away          = true;
+	g_away_state    = state;
+	g_away_check_ms = time_ms() + (state == 2 ? 2000 : 0); /* let the sleep screen finish drawing */
+	push((Event) { .type = EV_SUSPEND });
+}
+
+/* Come back: the app redraws everything (EV_RESUME). */
+static void take_back(Event *ev, uint32_t grace_ms)
+{
+	g_away              = false;
+	g_away_state        = 0;
+	g_guard_streak      = 0;
+	g_guard_pause_until = 0;
+	g_wake_grace_until  = time_ms() + grace_ms;
+	*ev                 = (Event) { .type = EV_RESUME };
+}
+
+/* While away, once a second: has Nickel shown its sleep screen, and has it
+ * left it again (a real wake)? */
+static bool watch_away(Event *ev)
+{
+	if (!g_away || !g_shadow || (int32_t) (time_ms() - g_away_check_ms) < 0) return false;
+	g_away_check_ms = time_ms() + 1000;
+	if (g_away_state == 1) {
+		int pct = fb_changed_pct(NULL);
+		if (pct >= 20) {
+			LOG_INFO("Nickel's sleep screen is up (%d%% of the screen changed)", pct);
+			g_away_state    = 2;
+			g_away_check_ms = time_ms() + 2000;
+		}
+	} else if (g_away_state == 2) {
+		if (!g_away_snap) g_away_snap = malloc((size_t) fb_samples());
+		if (g_away_snap) {
+			fb_sample(g_away_snap);
+			g_away_state = 3;
+		}
+	} else if (g_away_state == 3) {
+		int pct = fb_changed_pct(g_away_snap);
+		if (pct >= 20) {
+			LOG_INFO("Nickel left its sleep screen (%d%% changed): awake, taking the screen back", pct);
+			take_back(ev, 6000); /* Nickel redraws after waking: keep repairing */
+			return true;
+		}
+	}
+	return false;
+}
+
+/* Compare a sample of the framebuffer with what we showed, and put back
+ * whatever someone else (Nickel) painted over. */
+static void guard_screen(void)
+{
+	enum { SY = 4, SX = 8, TOL = 40 };
+	const FBInkState *st = &g_state;
+	int  minx = g_w, miny = g_h, maxx = -1, maxy = -1, bad = 0, total = 0;
+	for (int y = 0; y < g_h; y += SY) {
+		const uint8_t *row = g_fbmem + (size_t) y * st->scanline_stride;
+		const uint8_t *exp = g_shadow + (size_t) y * g_w;
+		const uint8_t *et  = g_shadow_tint + (size_t) y * g_w;
+		for (int x = 0; x < g_w; x += SX) {
+			total++;
+			int v    = row[(size_t) x * 4 + 1]; /* BGRA: green channel */
+			int want = et[x] ? tint_rgb(et[x], exp[x]).g : exp[x];
+			if (abs(v - want) > TOL) {
+				bad++;
+				minx = MB_MIN(minx, x);
+				maxx = MB_MAX(maxx, x);
+				miny = MB_MIN(miny, y);
+				maxy = MB_MAX(maxy, y);
+			}
+		}
+	}
+	static bool first = true;
+	if (first) {
+		first = false;
+		/* Right after our own first full refresh the framebuffer must match. If
+		 * not, the memory layout is not what we think: switch the guard off. */
+		if (bad > total / 50) {
+			LOG_WARN("screen guard: framebuffer layout not understood (%d/%d differ), guard off", bad, total);
+			g_guard = false;
+			return;
+		}
+	}
+	if (!bad) {
+		g_guard_streak = 0;
+		return;
+	}
+	/* Most of the screen changed at once: Nickel's sleep screen (power
+	 * button, sleep cover or auto-sleep). Leave it, save, and wait. */
+	/* (Sleep screens seen on the Libra Colour changed 37-41% of the samples:
+	 * white areas match our paper. Pop-ups and the status bar stay far below
+	 * 15% and never span the whole screen.) */
+	bool whole = maxx - minx > g_w * 8 / 10 && maxy - miny > g_h * 8 / 10;
+	if ((bad * 5 > total || (whole && bad * 8 > total)) && (int32_t) (time_ms() - g_wake_grace_until) >= 0) {
+		LOG_INFO("screen guard: Nickel drew over %d%% of the screen (sleep screen): stepping aside", bad * 100 / total);
+		step_aside(2);
+		return;
+	}
+	Rect r = rect_intersect(rect_make(minx - SX, miny - SY, maxx - minx + 2 * SX + 1, maxy - miny + 2 * SY + 1),
+	                        rect_make(0, 0, g_w, g_h));
+	LOG_INFO("screen guard: restoring %dx%d at %d,%d (%d samples changed)", r.w, r.h, r.x, r.y, bad);
+	blit(g_shadow, g_shadow_tint, g_w, r, REFRESH_UI);
+	if (++g_guard_streak >= 5) {
+		/* something keeps drawing: do not fight it, look again in a while */
+		g_guard_pause_until = time_ms() + 10000;
+		g_guard_streak      = 0;
+	}
+}
+
+bool platform_wait_event(Event *ev, int timeout_ms)
+{
+	uint32_t start = time_ms();
+	for (;;) {
+		if (g_quit) {
+			*ev = (Event) { .type = EV_QUIT };
+			return true;
+		}
+		if (g_qh != g_qt) {
+			*ev = g_q[g_qh++ % 256];
+			bool down = ev->type == EV_TOUCH_DOWN || ev->type == EV_PEN_DOWN;
+			bool up   = ev->type == EV_TOUCH_UP || ev->type == EV_PEN_UP;
+			if (g_away && down) { /* a touch while Nickel's screen is up: come back */
+				LOG_INFO("touched while away: taking the screen back");
+				take_back(ev, 3000);
+				g_swallow           = true;
+				g_last_poke_ms      = 0;
+				keep_nickel_awake(); /* this touch is activity too */
+				*ev                 = (Event) { .type = EV_RESUME };
+				return true;
+			}
+			if (g_swallow) {
+				if (up) g_swallow = false;
+				continue;
+			}
+			return true;
+		}
+		/* The device was suspended. Nickel suspends the CPU for a few seconds
+		 * at a time while nothing happens ("light suspend"), and while asleep
+		 * it wakes up now and then without turning the screen on ("dark"
+		 * wake-ups, about every 80 s). Neither is a reason to take the screen:
+		 * a real wake is seen on the screen (watch_away) or by a touch. */
+		long long off = clock_ms(CLOCK_BOOTTIME) - clock_ms(CLOCK_MONOTONIC);
+		if (off - g_sleep_offset_ms > 3000) {
+			LOG_INFO("%s of %lld s", g_away ? "suspended" : "light suspend", (off - g_sleep_offset_ms) / 1000);
+			g_sleep_offset_ms = off;
+		}
+		if (watch_away(ev)) return true;
+		alarm(30); /* we are alive */
+
+		if (auto_sleep_due()) {
+			LOG_INFO("no input for %lld s: Nickel is about to auto-sleep, stepping aside",
+			         (clock_ms(CLOCK_BOOTTIME) - g_nickel_used_ms) / 1000);
+			step_aside(1);
+			continue;
+		}
+
+		uint32_t now = time_ms();
+		if (g_guard && !g_away && now - g_last_input_ms > 400 && now - g_last_guard_ms > 700 && (int32_t) (now - g_guard_pause_until) >= 0) {
+			g_last_guard_ms = now;
+			guard_screen();
+		}
+
+		int wait = g_guard ? 350 : 1000;
+		if (timeout_ms >= 0) {
+			int left = timeout_ms - (int) (time_ms() - start);
+			if (left <= 0) return false;
+			wait = MB_MIN(wait, left);
+		}
+		struct pollfd pfd[MAX_DEVS + 1];
+		for (int i = 0; i < g_ndevs; i++) {
+			pfd[i].fd     = g_devs[i].fd;
+			pfd[i].events = POLLIN;
+		}
+		pfd[g_ndevs] = (struct pollfd) { .fd = job_fd(), .events = POLLIN }; /* ignored when -1 */
+		int n = poll(pfd, (nfds_t) g_ndevs + 1, wait);
+		if (n < 0 && errno != EINTR) return false;
+		if (n > 0 && (pfd[g_ndevs].revents & (POLLIN | POLLHUP)) && job_collect(ev)) return true;
+		for (int i = 0; i < g_ndevs && n > 0; i++) {
+			if (!(pfd[i].revents & POLLIN)) continue;
+			RawEvent buf[64];
+			ssize_t  got;
+			while ((got = read(g_devs[i].fd, buf, sizeof buf)) > 0) {
+				for (size_t k = 0; k < (size_t) got / sizeof(RawEvent); k++) handle_raw(&g_devs[i], i, &buf[k]);
+			}
+		}
+	}
+}
+
+void platform_shutdown(void)
+{
+	alarm(0);
+	for (int i = 0; i < g_ndevs; i++) {
+		ioctl(g_devs[i].fd, EVIOCGRAB, 0);
+		close(g_devs[i].fd);
+	}
+	g_ndevs = 0;
+	if (g_fbfd >= 0) {
+		if (g_have_dump) {
+			FBInkConfig cfg = g_cfg;
+			cfg.no_refresh  = true;
+			fbink_restore(g_fbfd, &cfg, &g_dump);
+			fbink_free_dump_data(&g_dump);
+		}
+		/* one clean flashing refresh so that nothing of the app stays on screen */
+		FBInkConfig cfg = g_cfg;
+		cfg.is_flashing = true;
+		cfg.wfm_mode    = WFM_GC16;
+		fbink_refresh(g_fbfd, 0, 0, 0, 0, &cfg); /* 0x0 = full screen */
+		fbink_close(g_fbfd);
+		g_fbfd = -1;
+	}
+	free(g_tmp);
+	g_tmp = NULL;
+	free(g_shadow);
+	free(g_shadow_tint);
+	free(g_away_snap);
+	g_away_snap = NULL;
+	g_shadow = g_shadow_tint = NULL;
+	g_guard  = false;
+}

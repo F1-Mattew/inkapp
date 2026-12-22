@@ -1,6 +1,6 @@
 /* eval_text.c - accuracy of recog_text on words from prepare_text_eval.py.
  * usage: eval_text WORDS.bin   (prints the misses, then the scores) */
-#include "../../src/recog/recog.h"
+#include "../../core/src/recog/recog.h"
 
 #include <stdio.h>
 #include <stdlib.h>

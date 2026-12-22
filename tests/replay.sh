@@ -8,9 +8,9 @@ SESSION="$2"
 SHOTS="${3:-build/replay}"
 ROOT=build/root
 mkdir -p "$ROOT" "$SHOTS"
-ln -sfn ../../assets/fonts "$ROOT/fonts"
-ln -sfn ../../content/courses "$ROOT/content"
-ln -sfn ../../models "$ROOT/models"
+ln -sfn ../../core/assets/fonts "$ROOT/fonts"
+ln -sfn ../../apps/math/content/courses "$ROOT/content"
+ln -sfn ../../core/models "$ROOT/models"
 DATA=$(mktemp -d)
 trap 'rm -rf "$DATA"' EXIT
 cp -R "$SESSION/start-data/." "$DATA/"

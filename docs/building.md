@@ -10,7 +10,7 @@ make test       # unit tests + content check + simulator tour
 make preview    # render every card into build/preview/
 ```
 
-The simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `src/platform/sim/sim.c`:
+The simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `core/src/platform/sim/sim.c`:
 
 ```
 tap X Y
@@ -31,7 +31,7 @@ build/host/mathbook --root build/root --data /tmp/mb --sim my-script.txt --shots
 
 ## Kobo (cross-compilation)
 
-You need [Zig](https://ziglang.org) 0.17 or newer, which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
+You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
 
 ```sh
 git submodule update --init third_party/FBInk

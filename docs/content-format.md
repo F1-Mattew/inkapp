@@ -1,16 +1,16 @@
 # Writing courses
 
-Courses are plain UTF-8 text files in `content/courses/`. Each course has its own folder:
+Courses are plain UTF-8 text files in `apps/math/content/courses/`. Each course has its own folder:
 
 ```
-content/courses/road-to-regression/
+apps/math/content/courses/road-to-regression/
   course.txt          the outline: units and lessons, in order
   01-signs.lesson     one file per lesson
   02-squares.lesson
   ...
 ```
 
-Run `make check` after every change. Errors look like `content/courses/x/03-foo.lesson:42: choice needs exactly one correct option '- [x]'`.
+Run `make check` after every change. Errors look like `apps/math/content/courses/x/03-foo.lesson:42: choice needs exactly one correct option '- [x]'`.
 
 Run `make preview` to render every card into `build/preview/` (as first shown, and with everything revealed). It warns when a card is too tall for the screen.
 
@@ -157,7 +157,7 @@ Each figure command is indented by two spaces under `figure:`.
 The course files are written in English. A translation sits next to the file it translates:
 
 ```
-content/courses/road-to-regression/
+apps/math/content/courses/road-to-regression/
   course.txt
   course.fr.txt          title, subtitle and unit names in French
   02-squares.lesson
@@ -171,7 +171,7 @@ content/courses/road-to-regression/
 
 In the app, the **EN / FR** buttons at the top of the home screen choose the language of the whole app (saved in `data/settings.txt`). During a lesson, the button next to the fold arrow shows the current card in the other language, until the next card. The space kept for the solution is measured in both languages, so switching never covers the paper.
 
-To add a language, add it to `Lang` and `LANG_CODES` in `src/content/content.h` and `content.c`, and a table of interface strings in `src/app/strings.c`.
+To add a language, add it to `Lang` and `LANG_CODES` in `apps/math/src/content/content.h` and `content.c`, and a table of interface strings in `apps/math/src/app/strings.c`.
 
 ## Writing good lessons
 

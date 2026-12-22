@@ -2,18 +2,20 @@
  * test_main.c - unit tests for the parts that do not need a screen.
  * Run with `make test`. Each CHECK prints the failing line and counts it.
  */
-#include "../src/content/content.h"
-#include "../src/core/expr.h"
-#include "../src/gfx/math.h"
-#include "../src/gfx/richtext.h"
-#include "../src/ink/ink.h"
-#include "../src/ink/shape.h"
-#include "../src/recog/recog.h"
-#include "../src/recog/seq.h"
-#include "../src/gfx/palette.h"
-#include "../src/learn/progress.h"
+#include "../apps/math/src/content/content.h"
+#include "../apps/math/src/expr/expr.h"
+#include "../core/src/gfx/math.h"
+#include "../core/src/gfx/richtext.h"
+#include "../core/src/ink/ink.h"
+#include "../core/src/ink/shape.h"
+#include "../core/src/recog/recog.h"
+#include "../core/src/recog/seq.h"
+#include "../core/src/gfx/palette.h"
+#include "../core/src/platform/platform.h"
+#include "../apps/math/src/learn/progress.h"
 
 #include <math.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -603,7 +605,7 @@ static void test_real_content(void)
 {
 	Library       lib;
 	ContentErrors errs = { 0 };
-	library_load(&lib, "content/courses", &errs);
+	library_load(&lib, "apps/math/content/courses", &errs);
 	for (int i = 0; i < errs.n; i++) fprintf(stderr, "  %s\n", errs.msgs[i]);
 	CHECK(errs.n == 0);
 	CHECK(lib.ncourses >= 1);
@@ -739,11 +741,11 @@ static void check_golden(const char *model)
 
 static void test_line_models(void)
 {
-	check_golden("models/math.seq");
-	check_golden("models/text.seq");
-	SeqModel *m = seq_load("models/text.seq");
+	check_golden("core/models/math.seq");
+	check_golden("core/models/text.seq");
+	SeqModel *m = seq_load("core/models/text.seq");
 	CHECK(m && seq_is_text(m));
-	CHECK(!seq_load("models/LICENSES.md"));
+	CHECK(!seq_load("core/models/LICENSES.md"));
 	if (!m) return;
 	/* the lexicon turns an unknown "chqt" into "chat" when 'a' is a close
 	 * second choice for the third letter */
@@ -776,16 +778,53 @@ static void test_line_models(void)
 	lex_free(lx);
 	seq_free(m);
 	/* the app's switch: models found -> line models, else the symbol engine */
-	CHECK(recog_load_models("models"));
+	CHECK(recog_load_models("core/models"));
 	recog_set_language("fr");
 	recog_unload_models();
 	CHECK(!recog_load_models("/nonexistent"));
 	recog_unload_models();
 }
 
+static int job_answer(void *arg) { return *(int *) arg * 2; }
+static int job_slow(void *arg)
+{
+	(void) arg;
+	sleep(30);
+	return 1;
+}
+
+static void test_jobs(void)
+{
+	int in = 21;
+	CHECK(!platform_job_running() && job_fd() < 0);
+	CHECK(platform_job_start(job_answer, &in));
+	CHECK(platform_job_running() && job_fd() >= 0);
+	struct pollfd pfd = { .fd = job_fd(), .events = POLLIN };
+	CHECK(poll(&pfd, 1, 5000) == 1);
+	Event ev = { 0 };
+	CHECK(job_collect(&ev) && ev.type == EV_JOB && ev.x == 42);
+	CHECK(!platform_job_running() && job_fd() < 0);
+	/* cancelling a long job is immediate and leaves nothing behind */
+	uint32_t t0 = time_ms();
+	CHECK(platform_job_start(job_slow, NULL));
+	platform_job_cancel();
+	CHECK(!platform_job_running() && time_ms() - t0 < 2000);
+	/* starting a job replaces the running one */
+	CHECK(platform_job_start(job_slow, NULL) && platform_job_start(job_answer, &in));
+	pfd.fd = job_fd();
+	CHECK(poll(&pfd, 1, 5000) == 1 && job_collect(&ev) && ev.x == 42);
+	/* in a replay, jobs are not run */
+	job_set_replay(true);
+	CHECK(platform_job_start(job_slow, NULL) && platform_job_running() && job_fd() < 0);
+	platform_job_cancel();
+	CHECK(!platform_job_running());
+	job_set_replay(false);
+}
+
 int main(void)
 {
 	test_expr();
+	test_jobs();
 	test_math_parse();
 	test_lesson_parse();
 	test_see();
