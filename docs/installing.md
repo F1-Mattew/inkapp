@@ -13,6 +13,8 @@
    ```
 
    **With your own launcher**, run `/mnt/onboard/.adds/mathbook/mathbook.sh`.
+
+   To record sessions for debugging, add a second entry that runs `mathbook.sh --record` (see [recording.md](recording.md)).
 4. Eject the Kobo and open the app from the menu.
 
 ## Using it

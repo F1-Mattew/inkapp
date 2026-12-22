@@ -13,7 +13,7 @@
 #include "../content/content.h"
 #include "../ink/ink.h"
 #include "../learn/progress.h"
-#include "../platform/platform.h"
+#include "../platform/session.h"
 #include "../ui/ui.h"
 
 typedef enum { SCR_HOME, SCR_COURSE, SCR_LESSON, SCR_SUMMARY } ScreenId;

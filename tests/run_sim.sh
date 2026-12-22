@@ -6,12 +6,23 @@ BIN="$1"
 SHOTS="${2:-build/shots}"
 ROOT=build/root
 mkdir -p "$ROOT" "$SHOTS"
+rm -f "$SHOTS"/*.png
 ln -sfn ../../assets/fonts "$ROOT/fonts"
 ln -sfn ../../content/courses "$ROOT/content"
 ln -sfn ../../models "$ROOT/models"
 DATA=$(mktemp -d)
-"$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
+REC=$(mktemp -d)
+"$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" --record "$REC/tour" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
+# the recorded tour replays with identical screen refreshes
+./tests/replay.sh "$BIN" "$REC/tour" "$REC/shots" > "$REC/replay.txt" || { cat "$REC/replay.txt"; echo "recorded tour does not replay identically"; exit 1; }
+# and the replay notices a refresh whose pixels differ (exit code 3)
+cp -R "$REC/tour" "$REC/bad"
+awk '/^P / && ++n == 40 { $8 = "00000000" } { print }' "$REC/tour/session.rec" > "$REC/bad/session.rec"
+set +e; ./tests/replay.sh "$BIN" "$REC/bad" "$REC/shots" > "$REC/replay-bad.txt"; RC=$?; set -e
+[ "$RC" = 3 ] && grep -q "pixels differ" "$REC/replay-bad.txt" || { cat "$REC/replay-bad.txt"; echo "replay missed a difference"; exit 1; }
+REFRESHES=$(grep -c "^P " "$REC/tour/session.rec")
+rm -r "$REC"
 # progress must have been saved
 grep -q "^item road-to-regression/signs/" "$DATA/progress.txt" || { echo "progress not saved"; exit 1; }
 # the position in the unfinished lesson must have been kept
@@ -28,5 +39,5 @@ printf 'tap 237 60\nshot 26-home-fr\ntap 600 1000\nshot 27-course-fr\n' > "$DATA
 "$BIN" --root "$ROOT" --data "$DATA" --sim "$DATA/lang.txt" --shots "$SHOTS" 2>> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 grep -q "^lang fr" "$DATA/settings.txt" || { echo "language not saved"; exit 1; }
 grep -q "card shown in fr" "$DATA/log.txt" || { echo "card not translated"; exit 1; }
-echo "simulator tour OK: $COUNT screenshots in $SHOTS"
+echo "simulator tour OK: $COUNT screenshots in $SHOTS; recorded and replayed $REFRESHES refreshes"
 rm -r "$DATA"

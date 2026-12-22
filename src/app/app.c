@@ -14,7 +14,7 @@ void app_present_rect(App *a, Rect r, RefreshMode mode)
 {
 	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
 	if (rect_empty(r)) return;
-	platform_present(a->canvas, r, mode);
+	session_present(a->canvas, r, mode);
 	canvas_copy_rect(a->shown, a->canvas, r);
 	/* The fast waveform (DU) only knows black and white: gray dots, soft
 	 * edges, highlighter and colours under it come out wrong, while
@@ -30,7 +30,7 @@ void app_present_ink(App *a, Rect r)
 {
 	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
 	if (rect_empty(r)) return;
-	platform_present(a->canvas, r, REFRESH_FAST);
+	session_present(a->canvas, r, REFRESH_FAST);
 	canvas_copy_rect(a->shown, a->canvas, r);
 	a->ink_debt = rect_union(a->ink_debt, r);
 }
@@ -219,7 +219,7 @@ void app_run(App *a)
 		Run *rn       = &a->run;
 		bool pen_busy = a->screen == SCR_LESSON && (rn->drawing || rn->erasing || rn->lassoing || rn->drag);
 		if (timeout < 0 && !rect_empty(a->ink_debt) && !pen_busy) timeout = 600;
-		if (!platform_wait_event(&ev, timeout)) {
+		if (!session_wait_event(&ev, timeout)) {
 			/* idle: flush pending ink */
 			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);
 			/* the pen rests: give the fresh ink its soft edges and the dots
