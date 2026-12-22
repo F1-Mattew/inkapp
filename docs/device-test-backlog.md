@@ -21,10 +21,10 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 7 | Cable during Math Workbook | Plug the cable while Math Workbook is open, ideally just after writing (recognition running). | Math Workbook quits within a second, Nickel's USB dialog shows; every file reads back on the computer. |
 | 8 | Recording | NickelMenu → **Math Workbook (record)**, use it briefly, quit. | A new session in `.adds/mathbook/data/sessions/` that `tests/replay.sh` replays without differences. |
 | 9 | NickelMenu entries | Restart the Kobo, open the inkapp button. | Only **inkapp**, **Math Workbook (record)** and **ML compare**; the button is named inkapp. |
-| 10 | Repository clean-up | Use Échecs and the list after the clean-up PR is installed. | Same behaviour; texts now in English (the clean-up translates the user interface). |
+| 10 | Repository clean-up | Use Chess and the list after the clean-up PR is installed. | Same behaviour; texts now in English (the clean-up translates the user interface). |
 
 ## Watch for
 
-- `crash` lines in the trace (the first test's Échecs segfault has not come back since the crash handler was added).
+- `crash` lines in the trace (the first test's chess segfault has not come back since the crash handler was added).
 - `PM: Device 14000000.hwtcon failed to suspend: error -1` in `kernel` lines (seen during the fourth test, cause unknown).
 - `screen guard: restoring …` with a large area: Nickel drew over an app (a sync error notice did in the sixth test); the guard put the app back.

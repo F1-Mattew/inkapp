@@ -39,7 +39,6 @@ void canvas_stroke_rect(Canvas *c, Rect r, int thickness, uint8_t v);
 void canvas_round_rect(Canvas *c, Rect r, int radius, int fill, int border, int border_v);
 void canvas_hline(Canvas *c, int x0, int x1, int y, int thickness, uint8_t v);
 void canvas_vline(Canvas *c, int x, int y0, int y1, int thickness, uint8_t v);
-void canvas_dashed_hline(Canvas *c, int x0, int x1, int y, int thickness, int dash, uint8_t v);
 
 /* Blend value v into pixel (x, y) with coverage a (0..255). */
 static inline void canvas_blend(Canvas *c, int x, int y, uint8_t v, unsigned a)
@@ -53,12 +52,8 @@ static inline void canvas_blend(Canvas *c, int x, int y, uint8_t v, unsigned a)
 void canvas_disc(Canvas *c, float cx, float cy, float r, uint8_t v);
 /* Anti-aliased thick line with round caps. */
 void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
-/* Like canvas_line, but never makes a pixel lighter (a highlighter over black ink). */
-void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v);
 /* Ink lines: gray value v plus a colour tint (0 = none) on the pixels they cover. */
 void canvas_ink_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, uint8_t tint, bool darken_only);
-/* Fill with a colour (gray value and tint), e.g. a colour swatch. */
-void canvas_fill_tint(Canvas *c, Rect r, uint8_t v, uint8_t tint);
 /* Does the rectangle contain coloured pixels? */
 bool canvas_has_tint(const Canvas *c, Rect r);
 void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float width, float dash, uint8_t v);

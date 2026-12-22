@@ -97,7 +97,7 @@ static void render(Screen *s, UI *ui)
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), "inkapp", GRAY_BLACK);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
-		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), "Aucune app dans apps.txt", GRAY_DARK);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), "No apps in apps.txt", GRAY_DARK);
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
@@ -120,7 +120,7 @@ static void render(Screen *s, UI *ui)
 		char *name = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_HEADING), a->name, tw);
 		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), tx, r.y + dp(ui, 90), name, fg);
 		free(name);
-		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), a->installed ? a->desc : "Pas installée", tw);
+		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), a->installed ? a->desc : "Not installed", tw);
 		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, pr ? GRAY_WHITE : a->installed ? GRAY_DARK : GRAY_MID);
 		free(desc);
 		if (a->installed) ui_hit(ui, ID_APP + i, r);

@@ -1,17 +1,16 @@
 /*
- * chess.c - Échecs: two players on one Kobo, or against a bot.
+ * chess.c - Chess: two players on one Kobo, or against a bot.
  *
  *   chess [--root DIR] [--data DIR] [--record DIR]   (simulator: --sim SCRIPT ...)
  *
- * The rules and the bots are moteur.c (unchanged from the first version of
- * this app); this file is the interface, built on inkapp's core: canvas,
+ * The rules and the bots are engine.c; this file is the interface, built on inkapp's core: canvas,
  * fonts (DejaVu Sans has the chess pieces), ui, the screen helper and a
  * background job for the bot, so the screen keeps answering while it thinks
- * and "Annuler" can stop it. The game is saved after every move in
+ * and "Undo" can stop it. The game is saved after every move in
  * DATA/chess.txt. Sessions can be recorded and replayed like Math Workbook's
  * (docs/recording.md); the bot's moves are part of the recording.
  */
-#include "moteur.h"
+#include "engine.h"
 
 #include "gfx/font.h"
 #include "platform/screen.h"
@@ -40,7 +39,7 @@ enum { /* hit ids */
 
 typedef struct {
 	Position pos[MAX_PLY + 1]; /* pos[i] = position after i plies */
-	Coup     moves[MAX_PLY];
+	Move     moves[MAX_PLY];
 	char     san[MAX_PLY][12];
 	int      n;
 } Game;
@@ -74,7 +73,7 @@ static const Position *cur(const Chess *c) { return &c->g.pos[c->g.n]; }
 static int repetitions(const Game *g)
 {
 	int r = 0;
-	for (int i = g->n; i >= 0; i--) r += g->pos[i].cle == g->pos[g->n].cle;
+	for (int i = g->n; i >= 0; i--) r += g->pos[i].key == g->pos[g->n].key;
 	return r;
 }
 
@@ -82,14 +81,14 @@ static int repetitions(const Game *g)
 static const char *game_over(const Chess *c)
 {
 	const Position *p = cur(c);
-	Coup            l[256];
-	if (!coups_legaux(p, l)) {
-		if (!en_echec(p)) return "Pat : partie nulle";
-		return p->trait > 0 ? "Échec et mat : les Noirs gagnent" : "Échec et mat : les Blancs gagnent";
+	Move            l[256];
+	if (!legal_moves(p, l)) {
+		if (!in_check(p)) return "Stalemate: draw";
+		return p->turn > 0 ? "Checkmate: Black wins" : "Checkmate: White wins";
 	}
-	if (repetitions(&c->g) >= 3) return "Partie nulle (répétition)";
-	if (p->calmes >= 100) return "Partie nulle (50 coups)";
-	if (materiel_insuffisant(p)) return "Partie nulle (matériel insuffisant)";
+	if (repetitions(&c->g) >= 3) return "Draw by repetition";
+	if (p->halfmove >= 100) return "Draw by the 50-move rule";
+	if (insufficient_material(p)) return "Draw: insufficient material";
 	return NULL;
 }
 
@@ -100,7 +99,7 @@ static void save_game(const Chess *c)
 	           c->level, c->human > 0 ? 'w' : 'b', c->flip, c->seed);
 	for (int i = 0; i < c->g.n; i++) {
 		char t[8];
-		coup_texte(c->g.moves[i], t);
+		move_to_uci(c->g.moves[i], t);
 		sb_appendf(&sb, " %s", t);
 	}
 	sb_append(&sb, "\n");
@@ -112,7 +111,7 @@ static void new_game(Chess *c, Mode mode)
 {
 	c->mode = mode;
 	c->g.n  = 0;
-	position_initiale(&c->g.pos[0]);
+	position_start(&c->g.pos[0]);
 	c->sel = c->promo_from = c->promo_to = -1;
 	c->started                         = true;
 	c->seed                            = time_ms();
@@ -120,12 +119,12 @@ static void new_game(Chess *c, Mode mode)
 	c->moves_since_full                = 0;
 }
 
-static bool push_move(Chess *c, Coup m)
+static bool push_move(Chess *c, Move m)
 {
 	Game *g = &c->g;
 	if (g->n >= MAX_PLY) return false;
-	notation(&g->pos[g->n], m, g->san[g->n]);
-	if (!jouer(&g->pos[g->n], &g->pos[g->n + 1], m)) return false;
+	move_to_san(&g->pos[g->n], m, g->san[g->n]);
+	if (!make_move(&g->pos[g->n], &g->pos[g->n + 1], m)) return false;
 	g->moves[g->n++] = m;
 	c->moves_since_full++;
 	return true;
@@ -144,14 +143,14 @@ static void load_game(Chess *c)
 		char w[16];
 		int  v;
 		if (sscanf(line, "mode %15s", w) == 1) c->mode = strcmp(w, "bot") ? MODE_TWO : MODE_BOT;
-		else if (sscanf(line, "level %d", &v) == 1) c->level = v >= 0 && v < NB_NIVEAUX ? v : 0;
+		else if (sscanf(line, "level %d", &v) == 1) c->level = v >= 0 && v < LEVEL_COUNT ? v : 0;
 		else if (sscanf(line, "human %15s", w) == 1) c->human = w[0] == 'b' ? -1 : 1;
 		else if (sscanf(line, "flip %d", &v) == 1) c->flip = v;
 		else if (sscanf(line, "seed %u", (unsigned *) &v) == 1) c->seed = (unsigned) v;
 		else if (str_starts_with(line, "moves")) {
 			char *save = NULL;
 			for (char *t = strtok_r(line + 5, " ", &save); t; t = strtok_r(NULL, " ", &save)) {
-				Coup m = texte_coup(cur(c), t);
+				Move m = move_from_uci(cur(c), t);
 				if (!m || !push_move(c, m)) {
 					LOG_WARN("%s: illegal move %s, game cut there", c->save_path, t);
 					break;
@@ -168,7 +167,7 @@ static void load_game(Chess *c)
 
 static struct {
 	Position p;
-	Niveau   nv;
+	Level   nv;
 	uint64_t keys[MAX_PLY + 1];
 	int      nkeys;
 	unsigned seed;
@@ -177,7 +176,7 @@ static struct {
 static int bot_job(void *arg)
 {
 	(void) arg;
-	return reflechir(&g_bot.p, &g_bot.nv, g_bot.keys, g_bot.nkeys, g_bot.seed);
+	return engine_think(&g_bot.p, &g_bot.nv, g_bot.keys, g_bot.nkeys, g_bot.seed);
 }
 
 static void bot_cancel(Chess *c)
@@ -188,10 +187,10 @@ static void bot_cancel(Chess *c)
 
 static void maybe_start_bot(Chess *c)
 {
-	if (c->mode != MODE_BOT || c->thinking || game_over(c) || cur(c)->trait == c->human) return;
+	if (c->mode != MODE_BOT || c->thinking || game_over(c) || cur(c)->turn == c->human) return;
 	g_bot.p  = *cur(c);
-	g_bot.nv = NIVEAUX[c->level];
-	for (int i = 0; i <= c->g.n; i++) g_bot.keys[i] = c->g.pos[i].cle;
+	g_bot.nv = LEVELS[c->level];
+	for (int i = 0; i <= c->g.n; i++) g_bot.keys[i] = c->g.pos[i].key;
 	g_bot.nkeys = c->g.n + 1;
 	g_bot.seed  = c->seed + (unsigned) c->g.n;
 	c->thinking = platform_job_start(bot_job, NULL);
@@ -201,8 +200,8 @@ static void maybe_start_bot(Chess *c)
 static void bot_done(Chess *c, int move)
 {
 	c->thinking = false;
-	Coup l[256];
-	int  n = coups_legaux(cur(c), l), ok = 0;
+	Move l[256];
+	int  n = legal_moves(cur(c), l), ok = 0;
 	for (int i = 0; i < n; i++) ok |= l[i] == move;
 	if (!ok) {
 		LOG_ERR("bot returned an illegal move (%d)", move);
@@ -261,36 +260,36 @@ static void render_menu(Chess *c)
 {
 	UI  *ui = &c->ui;
 	int  w = c->s.canvas->w, bw = dp(ui, 820), bh = dp(ui, 140), x = (w - bw) / 2, y = dp(ui, 420);
-	top_bar(c, "Échecs");
+	top_bar(c, "Chess");
 	Rect pic = rect_make((w - dp(ui, 240)) / 2, dp(ui, 170), dp(ui, 240), dp(ui, 240));
-	draw_piece(c->s.canvas, ROI, pic);
+	draw_piece(c->s.canvas, KING, pic);
 	if (c->started && !game_over(c)) {
-		ui_button(ui, ID_RESUME, rect_make(x, y, bw, bh), "Reprendre la partie", BTN_PRIMARY);
+		ui_button(ui, ID_RESUME, rect_make(x, y, bw, bh), "Resume the game", BTN_PRIMARY);
 		y += bh + dp(ui, 40);
 	}
-	ui_button(ui, ID_TWO, rect_make(x, y, bw, bh), "Deux joueurs", c->started && !game_over(c) ? BTN_SECONDARY : BTN_PRIMARY);
+	ui_button(ui, ID_TWO, rect_make(x, y, bw, bh), "Two players", c->started && !game_over(c) ? BTN_SECONDARY : BTN_PRIMARY);
 	y += bh + dp(ui, 40);
-	ui_button(ui, ID_BOT, rect_make(x, y, bw, bh), "Contre le bot", BTN_SECONDARY);
+	ui_button(ui, ID_BOT, rect_make(x, y, bw, bh), "Against the bot", BTN_SECONDARY);
 }
 
 static void render_setup(Chess *c)
 {
 	UI *ui = &c->ui;
 	int w = c->s.canvas->w, m = dp(ui, 60), gap = dp(ui, 30), bw = (w - 2 * m - gap) / 2, bh = dp(ui, 130);
-	top_bar(c, "Contre le bot");
+	top_bar(c, "Against the bot");
 	int y = dp(ui, 200);
-	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "Niveau", GRAY_BLACK);
+	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "Level", GRAY_BLACK);
 	y += dp(ui, 80);
-	for (int i = 0; i < NB_NIVEAUX; i++) {
+	for (int i = 0; i < LEVEL_COUNT; i++) {
 		Rect r = rect_make(m + (i % 2) * (bw + gap), y + (i / 2) * (bh + gap), bw, bh);
-		ui_button(ui, ID_LEVEL + i, r, NIVEAUX[i].nom, i == c->level ? BTN_PRIMARY : BTN_SECONDARY);
+		ui_button(ui, ID_LEVEL + i, r, LEVELS[i].name, i == c->level ? BTN_PRIMARY : BTN_SECONDARY);
 	}
 	y += 3 * (bh + gap) + dp(ui, 50);
-	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "Vous jouez", GRAY_BLACK);
+	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "You play", GRAY_BLACK);
 	y += dp(ui, 80);
-	ui_button(ui, ID_WHITE, rect_make(m, y, bw, bh), "Les Blancs", c->human > 0 ? BTN_PRIMARY : BTN_SECONDARY);
-	ui_button(ui, ID_BLACK, rect_make(m + bw + gap, y, bw, bh), "Les Noirs", c->human < 0 ? BTN_PRIMARY : BTN_SECONDARY);
-	ui_button(ui, ID_START, rect_make(m, c->s.canvas->h - dp(ui, 200), w - 2 * m, dp(ui, 140)), "Commencer", BTN_PRIMARY);
+	ui_button(ui, ID_WHITE, rect_make(m, y, bw, bh), "White", c->human > 0 ? BTN_PRIMARY : BTN_SECONDARY);
+	ui_button(ui, ID_BLACK, rect_make(m + bw + gap, y, bw, bh), "Black", c->human < 0 ? BTN_PRIMARY : BTN_SECONDARY);
+	ui_button(ui, ID_START, rect_make(m, c->s.canvas->h - dp(ui, 200), w - 2 * m, dp(ui, 140)), "Start", BTN_PRIMARY);
 }
 
 static void render_game(Chess *c)
@@ -300,21 +299,21 @@ static void render_game(Chess *c)
 	const Position *p  = cur(c);
 	Board           b  = board_geom(c);
 	char            title[64];
-	if (c->mode == MODE_BOT) snprintf(title, sizeof title, "Contre le bot : %s", NIVEAUX[c->level].nom);
-	else snprintf(title, sizeof title, "Deux joueurs");
+	if (c->mode == MODE_BOT) snprintf(title, sizeof title, "Against the bot: %s", LEVELS[c->level].name);
+	else snprintf(title, sizeof title, "Two players");
 	top_bar(c, title);
 
 	/* legal destinations of the selected piece */
 	bool dest[128] = { false };
 	if (c->sel >= 0) {
-		Coup l[256];
-		int  n = coups_legaux(p, l);
+		Move l[256];
+		int  n = legal_moves(p, l);
 		for (int i = 0; i < n; i++)
-			if (DEPART(l[i]) == c->sel) dest[ARRIVEE(l[i])] = true;
+			if (MOVE_FROM(l[i]) == c->sel) dest[MOVE_TO(l[i])] = true;
 	}
-	int last_from = c->g.n ? DEPART(c->g.moves[c->g.n - 1]) : -1, last_to = c->g.n ? ARRIVEE(c->g.moves[c->g.n - 1]) : -1;
+	int last_from = c->g.n ? MOVE_FROM(c->g.moves[c->g.n - 1]) : -1, last_to = c->g.n ? MOVE_TO(c->g.moves[c->g.n - 1]) : -1;
 	for (int s = 0; s < 120; s++) {
-		if (!SUR(s)) continue;
+		if (!ON_BOARD(s)) continue;
 		Rect r    = square_rect(c, &b, s);
 		bool dark = ((s & 7) + (s >> 4)) % 2 == 0;
 		canvas_fill_rect(cv, r, dark ? GRAY_MID : GRAY_WHITE);
@@ -340,9 +339,9 @@ static void render_game(Chess *c)
 	const char *end = game_over(c);
 	char        status[96];
 	if (end) snprintf(status, sizeof status, "%s", end);
-	else if (c->thinking) snprintf(status, sizeof status, "Le bot réfléchit…");
-	else if (c->mode == MODE_BOT) snprintf(status, sizeof status, "À vous de jouer%s", en_echec(p) ? " : échec !" : "");
-	else snprintf(status, sizeof status, "Aux %s de jouer%s", p->trait > 0 ? "Blancs" : "Noirs", en_echec(p) ? " : échec !" : "");
+	else if (c->thinking) snprintf(status, sizeof status, "The bot is thinking…");
+	else if (c->mode == MODE_BOT) snprintf(status, sizeof status, "Your move%s", in_check(p) ? ": check!" : "");
+	else snprintf(status, sizeof status, "%s to move%s", p->turn > 0 ? "White" : "Black", in_check(p) ? ": check!" : "");
 	draw_text_centered(cv, FONT_SANS_BOLD, dp(ui, FS_BODY), rect_make(0, y, cv->w, dp(ui, 60)), status, GRAY_BLACK);
 	/* last moves */
 	if (c->g.n) {
@@ -357,9 +356,9 @@ static void render_game(Chess *c)
 	}
 	/* buttons */
 	int m = dp(ui, 40), gap = dp(ui, 24), bw = (cv->w - 2 * m - 2 * gap) / 3, bh = dp(ui, 120), by = cv->h - bh - dp(ui, 40);
-	ui_button(ui, ID_UNDO, rect_make(m, by, bw, bh), "Annuler", c->g.n ? BTN_SECONDARY : BTN_DISABLED);
-	ui_button(ui, ID_FLIP, rect_make(m + bw + gap, by, bw, bh), "Tourner", BTN_SECONDARY);
-	ui_button(ui, ID_NEW, rect_make(m + 2 * (bw + gap), by, bw, bh), "Rejouer", BTN_SECONDARY);
+	ui_button(ui, ID_UNDO, rect_make(m, by, bw, bh), "Undo", c->g.n ? BTN_SECONDARY : BTN_DISABLED);
+	ui_button(ui, ID_FLIP, rect_make(m + bw + gap, by, bw, bh), "Flip", BTN_SECONDARY);
+	ui_button(ui, ID_NEW, rect_make(m + 2 * (bw + gap), by, bw, bh), "New game", BTN_SECONDARY);
 
 	/* promotion choice */
 	if (c->promo_from >= 0) {
@@ -367,11 +366,11 @@ static void render_game(Chess *c)
 		Rect box = rect_make((cv->w - pw) / 2, b.y + 4 * b.sq - ph / 2, pw, ph);
 		canvas_round_rect(cv, box, dp(ui, 20), GRAY_WHITE, dp(ui, 5), GRAY_BLACK);
 		draw_text_centered(cv, FONT_SANS_BOLD, dp(ui, FS_LABEL), rect_make(box.x, box.y + dp(ui, 15), box.w, dp(ui, 60)), "Promotion", GRAY_BLACK);
-		const int pieces[4] = { DAME, TOUR, FOU, CAVALIER };
+		const int pieces[4] = { QUEEN, ROOK, BISHOP, KNIGHT };
 		for (int i = 0; i < 4; i++) {
 			Rect r = rect_make(box.x + dp(ui, 30) + i * b.sq, box.y + dp(ui, 100), b.sq, b.sq);
 			canvas_stroke_rect(cv, rect_inset(r, dp(ui, 6)), dp(ui, 3), GRAY_MID);
-			draw_piece(cv, pieces[i] * p->trait, r);
+			draw_piece(cv, pieces[i] * p->turn, r);
 			ui_hit(ui, ID_PROMO + pieces[i], r);
 		}
 	}
@@ -412,14 +411,14 @@ static void go(Chess *c, ScreenId s)
 static void tap_square(Chess *c, int s)
 {
 	const Position *p = cur(c);
-	if (game_over(c) || c->thinking || (c->mode == MODE_BOT && p->trait != c->human)) return;
+	if (game_over(c) || c->thinking || (c->mode == MODE_BOT && p->turn != c->human)) return;
 	if (c->sel >= 0 && s != c->sel) {
-		Coup l[256], found = 0;
-		int  n = coups_legaux(p, l), promo = 0;
+		Move l[256], found = 0;
+		int  n = legal_moves(p, l), promo = 0;
 		for (int i = 0; i < n; i++)
-			if (DEPART(l[i]) == c->sel && ARRIVEE(l[i]) == s) {
+			if (MOVE_FROM(l[i]) == c->sel && MOVE_TO(l[i]) == s) {
 				found = l[i];
-				promo |= PROMOTION(l[i]) != 0;
+				promo |= MOVE_PROMO(l[i]) != 0;
 			}
 		if (found && promo) {
 			c->promo_from = c->sel;
@@ -434,15 +433,15 @@ static void tap_square(Chess *c, int s)
 			return;
 		}
 	}
-	c->sel = (p->b[s] * p->trait > 0 && s != c->sel) ? s : -1;
+	c->sel = (p->b[s] * p->turn > 0 && s != c->sel) ? s : -1;
 }
 
 static void choose_promotion(Chess *c, int piece)
 {
-	Coup l[256];
-	int  n = coups_legaux(cur(c), l);
+	Move l[256];
+	int  n = legal_moves(cur(c), l);
 	for (int i = 0; i < n; i++)
-		if (DEPART(l[i]) == c->promo_from && ARRIVEE(l[i]) == c->promo_to && PROMOTION(l[i]) == piece) {
+		if (MOVE_FROM(l[i]) == c->promo_from && MOVE_TO(l[i]) == c->promo_to && MOVE_PROMO(l[i]) == piece) {
 			push_move(c, l[i]);
 			save_game(c);
 			break;
@@ -457,7 +456,7 @@ static void undo(Chess *c)
 	bot_cancel(c);
 	int back = 1;
 	/* against the bot, go back to the human's last turn */
-	if (c->mode == MODE_BOT && !was_thinking && cur(c)->trait == c->human && c->g.n >= 2) back = 2;
+	if (c->mode == MODE_BOT && !was_thinking && cur(c)->turn == c->human && c->g.n >= 2) back = 2;
 	c->g.n = MB_MAX(0, c->g.n - back);
 	c->sel = c->promo_from = c->promo_to = -1;
 	save_game(c);
@@ -468,7 +467,7 @@ static void tap(Chess *c, int x, int y)
 {
 	int id = ui_hit_test(&c->ui, x, y);
 	if (c->scr == SCR_GAME && c->promo_from >= 0) {
-		if (id > ID_PROMO && id <= ID_PROMO + ROI) choose_promotion(c, id - ID_PROMO);
+		if (id > ID_PROMO && id <= ID_PROMO + KING) choose_promotion(c, id - ID_PROMO);
 		else c->promo_from = c->promo_to = -1; /* tap outside: cancel */
 		return;
 	}
@@ -486,7 +485,7 @@ static void tap(Chess *c, int x, int y)
 		break;
 	case SCR_SETUP:
 		if (id == ID_BACK) go(c, SCR_MENU);
-		else if (id >= ID_LEVEL && id < ID_LEVEL + NB_NIVEAUX) c->level = id - ID_LEVEL;
+		else if (id >= ID_LEVEL && id < ID_LEVEL + LEVEL_COUNT) c->level = id - ID_LEVEL;
 		else if (id == ID_WHITE) c->human = 1;
 		else if (id == ID_BLACK) c->human = -1;
 		else if (id == ID_START) {

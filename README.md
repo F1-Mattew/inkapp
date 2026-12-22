@@ -78,13 +78,13 @@ apps/math/            Math Workbook
   src/expr            expression evaluator
   content/courses     courses (plain text)
   packaging           the launcher script installed on the Kobo
-apps/chess/           Échecs: two players, or against a bot of six levels
-  src                 the interface (chess.c) and the engine (moteur.c)
+apps/chess/           Chess: two players, or against a bot of six levels
+  src                 the interface (chess.c) and the engine (engine.c)
   tests               engine tests: move generation (perft) and tactics
 apps/launcher/        "inkapp": the app list, and inkapp.sh, which runs the chosen app
 docs/                 documentation; docs/research/ holds the platform research and device measurements
-tests/                unit tests, simulator tours (Math Workbook, Échecs, launcher) and session replay
-tools/                recogniser training, device probes (tools/probe), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)
+tests/                unit tests, simulator tours (Math Workbook, Chess, launcher) and session replay
+tools/                recogniser training (tools/recog, tools/seqrec), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)
 ```
 
 The design is explained in [docs/architecture.md](docs/architecture.md). This repository is **InkApp**: a shared core and apps built on it. Apps include only core headers, and `make core` builds the core alone to keep it that way. The plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).

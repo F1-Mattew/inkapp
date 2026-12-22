@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs Échecs and the launcher in the headless simulator.
+# Runs Chess and the launcher in the headless simulator.
 # usage: tests/run_apps.sh [SHOTS_DIR]
 set -e
 SHOTS="${1:-build/shots-apps}"
@@ -10,7 +10,7 @@ ln -sfn ../../core/assets/fonts "$ROOT/fonts"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# Échecs: a full scripted run, recorded
+# Chess: a full scripted run, recorded
 build/host/chess --root "$ROOT" --data "$TMP/chess" --sim tests/sim/chess.txt --shots "$SHOTS" --record "$TMP/rec" 2> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
 grep -q "^mode bot" "$TMP/chess/chess.txt" || { cat "$TMP/chess/chess.txt"; echo "chess: bot game not saved"; exit 1; }
 grep -q "^human b" "$TMP/chess/chess.txt" || { echo "chess: colour not saved"; exit 1; }
@@ -29,7 +29,7 @@ grep -q "game resumed: 3 move(s)" "$TMP/chess.log" || { tail "$TMP/chess.log"; e
 # launcher: a missing app is shown as not installed; a tap prints the command
 mkdir -p "$TMP/apps/chess" && touch "$TMP/apps/chess/chess.sh"
 ln -sfn "$(pwd)/core/assets/fonts" "$TMP/apps/fonts"
-printf '# test list\nMath Workbook|∑|Maths à l'"'"'encre|/nonexistent/mathbook.sh\nÉchecs|♚|Deux joueurs ou contre un bot|chess/chess.sh --x\nbad line\n' > "$TMP/apps/apps.txt"
+printf '# test list\nMath Workbook|∑|Maths in ink|/nonexistent/mathbook.sh\nChess|♚|Two players or against a bot|chess/chess.sh --x\nbad line\n' > "$TMP/apps/apps.txt"
 OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim tests/sim/launcher.txt --shots "$SHOTS" 2> "$TMP/launcher.log") || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
 [ "$OUT" = "chess/chess.sh --x" ] || { echo "launcher printed: $OUT"; exit 1; }
 grep -q "2 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
