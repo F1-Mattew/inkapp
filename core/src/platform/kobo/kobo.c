@@ -730,10 +730,77 @@ static bool load_dump(const char *path)
 	return true;
 }
 
+/* ---- USB cable ----
+ * When a computer is plugged in, Nickel offers to share the storage. It can
+ * only unmount it if nothing of ours holds it: our programs run from it and
+ * write to it. A program still running then (the watcher, on 22 Dec 2026)
+ * left the Kobo and the computer both writing to it, and the files the Kobo
+ * wrote afterwards were lost. So: any charger "online" value changing to
+ * non-zero (2 for a computer) and every inkapp program quits, gives Nickel
+ * its screen back (its USB dialog is under ours), and tells inkapp.sh to stop
+ * (INKAPP_USB_FLAG). */
+#define MAX_ONLINE 6
+static char      g_online_path[MAX_ONLINE][128], g_online_val[MAX_ONLINE][16];
+static int       g_nonline;
+static bool      g_usb_quit;
+static long long g_online_next_ms;
+
+static bool read_line(const char *path, char *out, size_t n)
+{
+	int fd = open(path, O_RDONLY | O_CLOEXEC);
+	if (fd < 0) return false;
+	ssize_t got = read(fd, out, n - 1);
+	close(fd);
+	if (got <= 0) return false;
+	out[got] = 0;
+	out[strcspn(out, "\n")] = 0;
+	return true;
+}
+
+static void usb_watch_init(void)
+{
+	DIR *d = opendir("/sys/class/power_supply");
+	if (!d) return;
+	struct dirent *e;
+	while ((e = readdir(d)) && g_nonline < MAX_ONLINE) {
+		if (e->d_name[0] == '.') continue;
+		snprintf(g_online_path[g_nonline], sizeof g_online_path[0], "/sys/class/power_supply/%.60s/online", e->d_name);
+		if (read_line(g_online_path[g_nonline], g_online_val[g_nonline], sizeof g_online_val[0])) g_nonline++;
+	}
+	closedir(d);
+}
+
+/* true once a cable has been plugged in since we started */
+static bool usb_plugged(void)
+{
+	if (g_usb_quit) return true;
+	long long now = clock_ms(CLOCK_MONOTONIC);
+	if (now < g_online_next_ms) return false;
+	g_online_next_ms = now + 500;
+	for (int i = 0; i < g_nonline; i++) {
+		char v[16];
+		if (!read_line(g_online_path[i], v, sizeof v) || !strcmp(v, g_online_val[i])) continue;
+		trace_line("power", "%s: %s -> %s", g_online_path[i], g_online_val[i], v);
+		bool plugged = strcmp(v, "0") != 0;
+		snprintf(g_online_val[i], sizeof g_online_val[i], "%s", v);
+		if (!plugged) continue;
+		LOG_INFO("a cable was plugged in: quitting, so that Nickel can share the storage");
+		g_usb_quit    = true;
+		g_keep_screen = false;
+		const char *flag = getenv("INKAPP_USB_FLAG");
+		if (flag && *flag) {
+			int fd = open(flag, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+			if (fd >= 0) close(fd);
+		}
+		return true;
+	}
+	return false;
+}
+
 void platform_keep_screen(bool keep)
 {
 	const char *chain = getenv("INKAPP_CHAIN");
-	g_keep_screen     = keep && chain && *chain;
+	g_keep_screen     = keep && chain && *chain && !g_usb_quit;
 }
 
 bool platform_init(int argc, char **argv, PlatformInfo *info)
@@ -772,11 +839,22 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	const char *chain = getenv("INKAPP_CHAIN");
 	if (chain && *chain && load_dump(chain)) {
 		LOG_INFO("inkapp: Nickel's screen comes from %s", chain);
+		/* The previous program's last frame is on screen. One flash to white
+		 * first, then our first frame flashes again: a single flash leaves a
+		 * shadow of dark areas (the list's black icons) on this panel. Before
+		 * chaining, putting Nickel's screen back gave that second flash. */
+		FBInkConfig cfg = g_cfg;
+		cfg.is_flashing = true;
+		cfg.wfm_mode    = WFM_GC16;
+		fbink_cls(g_fbfd, &cfg, NULL, false);
+		fbink_wait_for_complete(g_fbfd, LAST_MARKER);
+		trace_line("app", "screen flashed white (the previous inkapp program's frame was on it)");
 	} else {
 		g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
 		if (chain && *chain && g_have_dump) save_dump(chain);
 	}
 	g_keep_screen = chain && *chain;
+	usb_watch_init();
 
 	open_inputs();
 	if (g_ndevs == 0) LOG_WARN("no input device found");
@@ -1030,6 +1108,10 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 			*ev = (Event) { .type = EV_QUIT };
 			return true;
 		}
+		if (usb_plugged()) {
+			*ev = (Event) { .type = EV_QUIT };
+			return true;
+		}
 		if (g_qh != g_qt) {
 			*ev = g_q[g_qh++ % 256];
 			bool down = ev->type == EV_TOUCH_DOWN || ev->type == EV_PEN_DOWN;
@@ -1106,7 +1188,9 @@ void platform_shutdown(void)
 	alarm(0);
 	release_inputs();
 	if (g_fbfd >= 0 && g_keep_screen) {
-		/* inside inkapp: the next program draws over our last frame */
+		/* inside inkapp: the next program draws over our last frame, once the
+		 * panel has finished showing it */
+		fbink_wait_for_complete(g_fbfd, LAST_MARKER);
 		if (g_have_dump) fbink_free_dump_data(&g_dump);
 		fbink_close(g_fbfd);
 		g_fbfd = -1;

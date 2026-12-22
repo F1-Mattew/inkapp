@@ -388,6 +388,8 @@ static bool interesting_file(const char *t)
 	return t[0] == '/' && strncmp(t, "/proc/", 6) && strncmp(t, "/sys/", 5) && !strstr(t, ".so");
 }
 
+static bool g_usb; /* a cable was plugged in: storage about to be shared */
+
 static void watch_nickel_files(bool first)
 {
 	if (g_nickel < 0) return;
@@ -419,7 +421,12 @@ static void watch_nickel_files(bool first)
 	for (int j = 0; j < g_nfiles; j++) {
 		bool still = false;
 		for (int i = 0; i < nnow && !still; i++) still = !strcmp(g_files[j], now[i]);
-		if (!still) trace_line("file", "nickel closed %s", g_files[j]);
+		if (!still) {
+			trace_line("file", "nickel closed %s", g_files[j]);
+			/* Nickel closes its library only to share the storage over USB
+			 * (seen on 22 Dec 2026, 4 s after the cable): we must be gone */
+			if (strstr(g_files[j], "/KoboReader.sqlite") && !strchr(strrchr(g_files[j], '/'), '-')) g_usb = true;
+		}
 		free(g_files[j]);
 	}
 	memcpy(g_files, now, sizeof(char *) * (size_t) nnow);
@@ -488,8 +495,6 @@ static void add_sys_dir(const char *dir, const char *const *names, const char *k
 
 /* A cable plugged in: Nickel will want to share /mnt/onboard over USB, and
  * our open trace file would hold it. Stop. */
-static bool g_usb;
-
 static void watch_sys(void)
 {
 	for (int i = 0; i < g_nsys; i++) {
@@ -497,8 +502,10 @@ static void watch_sys(void)
 		if (!read_small(g_sys[i].path, v, sizeof v) || !strcmp(v, g_sys[i].value)) continue;
 		bool power = !strncmp(g_sys[i].label, "power", 5);
 		trace_line(power ? "power" : "sys", "%s: %s -> %s", g_sys[i].label, g_sys[i].value, v);
-		/* "online" goes from 0 to 1 or 2 (seen: 2 for the computer's USB port) */
-		if (power && strstr(g_sys[i].label, " online") && strcmp(v, "0") && !strcmp(g_sys[i].value, "0")) g_usb = true;
+		/* "online" goes from 0 to 1 or 2 (seen: 2 for the computer's USB
+		 * port); any change to a non-zero value counts, so that plugging the
+		 * computer in while on a charger counts too */
+		if (power && strstr(g_sys[i].label, " online") && strcmp(v, "0")) g_usb = true;
 		snprintf(g_sys[i].value, sizeof g_sys[i].value, "%s", v);
 	}
 }
@@ -687,9 +694,14 @@ int main(int argc, char **argv)
 	static const char *const pw[] = { "status", "capacity", "online", NULL };
 	static const char *const bl[] = { "brightness", "color", NULL };
 	static const char *const nt[] = { "operstate", NULL };
-	add_sys_dir("/sys/class/power_supply", pw, "power");
-	add_sys_dir("/sys/class/backlight", bl, "light");
-	add_sys_dir("/sys/class/net", nt, "net");
+	const char *sysfs = getenv("INKAPP_SYSFS"); /* tests only: a stand-in for /sys */
+	char        sd[3][200];
+	snprintf(sd[0], sizeof sd[0], "%s/class/power_supply", sysfs ? sysfs : "/sys");
+	snprintf(sd[1], sizeof sd[1], "%s/class/backlight", sysfs ? sysfs : "/sys");
+	snprintf(sd[2], sizeof sd[2], "%s/class/net", sysfs ? sysfs : "/sys");
+	add_sys_dir(sd[0], pw, "power");
+	add_sys_dir(sd[1], bl, "light");
+	add_sys_dir(sd[2], nt, "net");
 	const char *files[] = { ".kobo/KoboReader.sqlite", ".kobo/KoboReader.sqlite-wal", ".kobo/KoboReader.sqlite-journal",
 		                    ".kobo/BookReader.sqlite", ".kobo/Kobo/Kobo eReader.conf", NULL };
 	for (int i = 0; files[i]; i++) {
@@ -737,6 +749,10 @@ int main(int argc, char **argv)
 			next_fast = now + 500;
 			watch_fb(false);
 			watch_nickel_files(false);
+			if (g_usb) {
+				trace_line("traced", "Nickel is sharing the storage over USB: stopping");
+				break;
+			}
 		}
 		if (now >= next_slow) { /* once a second */
 			next_slow = now + 1000;

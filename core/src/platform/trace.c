@@ -31,7 +31,7 @@ static void log_to_trace(const char *level, const char *msg) { trace_line("log",
 
 static void open_file(void)
 {
-	g_f = fopen(g_path, "a");
+	g_f = fopen(g_path, "ae"); /* not inherited by programs we start (logread) */
 	if (!g_f) return;
 	g_fd = fileno(g_f);
 	fseek(g_f, 0, SEEK_END);
