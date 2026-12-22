@@ -1,4 +1,4 @@
-"""Train the symbol classifier and write src/recog/model_data.h.
+"""Train the symbol classifier and write core/src/recog/model_data.h.
 
 usage: python3 train.py TRAIN_PREFIX VAL_PREFIX OUT.h [EPOCHS]
 

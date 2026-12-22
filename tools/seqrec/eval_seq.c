@@ -1,11 +1,11 @@
-/* eval_seq.c - run the line recogniser (src/recog/seq.c) on evaluation files.
+/* eval_seq.c - run the line recogniser (core/src/recog/seq.c) on evaluation files.
  *
  *   eval_seq math MODEL.seq EVAL.bin          prints "truth<TAB>result" lines for
  *                                             tools/recog/score.py (eval.c format)
  *   eval_seq text MODEL.seq TEXT.bin [LEX..]  prints misses and scores
  *                                             (eval_text.c format)
- * LEX files: lexicon word lists (models/lexicon-*.txt). */
-#include "../../src/recog/seq.h"
+ * LEX files: lexicon word lists (core/models/lexicon-*.txt). */
+#include "../../core/src/recog/seq.h"
 
 #include <stdio.h>
 #include <stdlib.h>
