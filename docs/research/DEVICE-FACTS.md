@@ -216,3 +216,18 @@ Read from the logs on the device (`inkapp/data`, `inkapp/chess/data`, `mathbook/
 | Clock | App logs in local time (CET); `KoboReader.sqlite` in UTC (`Z`) | as expected | the system trace prints both local time and `b=` seconds since boot |
 
 The system trace (docs/tracing.md) is the answer to "we cannot tell what happened": the next run records every input frame (grabbed or not), every file Nickel opens, every screen change and process, in one timeline.
+
+## Part 8: second device test, with the system trace, 22 Dec 2026 19:13–19:18
+
+2 749 trace lines (`.adds/inkapp-trace/trace.log`): 4 launcher → app → launcher round trips, Échecs, Math Workbook, ML compare, then sleep and USB.
+
+| Finding | Evidence in the trace | Fix |
+|---|---|---|
+| **No book opened** (the part 7 bug is fixed) | No `file nickel opened …epub` line. Nickel received no input after any release: the only ungrabbed frames are the end of the NickelMenu tap at 19:13:41 ("1 contact already on the panel when we took it") and normal Nickel use after the launcher closed. | — |
+| **Nickel's home screen flashes between two programs** (reported by the user) | Every hand-off: `screen given back to Nickel` → `screen changed 9.4%` (Nickel's picture restored, plus a flashing GC16 refresh) → the next program's first frame 0.3–0.5 s later. | Inside inkapp (`INKAPP_CHAIN`, set by `inkapp.sh`) the first program saves Nickel's screen to `/tmp/inkapp-nickel-screen`; a program that quits leaves its last frame for the next one; Nickel's screen comes back only when the list closes. |
+| **Quitting Échecs took 2.5 s once** | `waited 2529 ms`; raw frames show `TOUCH=1` with `MP=0`: this panel sets `BTN_TOUCH` while the stylus merely hovers. | Contact on multitouch panels is judged by slot pressure only. |
+| **ExecuTorch: XNNPACK refuses the CPU** | `XNNPACKBackend.cpp:56] Failed to initialize, XNNPACK status: 0x5` (unsupported hardware), then `Backend XnnpackBackend is not available` / `loading forward_64: error 0x20 NotFound`. | cpuinfo reads `AT_HWCAP` only under glibc; under musl it sees no VFP/NEON on a CPU the 32-bit kernel reports as "CPU architecture: 7". qemu reports 8, which hid it. `core/src/ml/cpuinfo_musl.c` supplies the hwcaps. Checked with cpuinfo's own decoder and this device's flags: refuses without it, starts with it. |
+| Watcher did not stop on USB | `bd71827_ac online: 0 -> 2` | Any value other than 0 now counts. |
+| Watcher outlived its 60 s tail | The device slept 146 s of the 189 s after the launcher closed; the tail counted awake time | The tail counts real time (CLOCK_BOOTTIME). |
+| The system log exists | `syslogd -C500` runs; `/sbin/logread` | The watcher follows `logread -f` (`syslog` lines). |
+| Power button and cover | Not readable as input (Nickel holds them), but the kernel logs them: `gpio-keys … LINE = N, state: N` | Visible in the trace through `kernel` lines. |

@@ -13,6 +13,11 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$DIR/data"
 cd "$DIR" || exit 1
 export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
+# Nickel's screen, saved by the first program: the apps and the list draw
+# over each other, and Nickel's screen comes back only when the list closes
+# (no flash of the home screen between two programs).
+export INKAPP_CHAIN=/tmp/inkapp-nickel-screen
+rm -f "$INKAPP_CHAIN"
 trace() {
 	[ "$INKAPP_TRACE" = off ] || echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) inkapp.sh[$$] script $*" >> "$INKAPP_TRACE"
 }
@@ -30,4 +35,5 @@ while CMD=$("$DIR/launcher-bin" --root "$DIR" 2>> "$DIR/data/launch.log"); do
 	trace "ended with code $RC: $CMD"
 	[ "$RC" -ge 128 ] && echo "$(date '+%H:%M:%S') inkapp: $CMD died of signal $((RC - 128))" >> "$DIR/data/launch.log"
 done
+rm -f "$INKAPP_CHAIN"
 trace "back to Nickel"

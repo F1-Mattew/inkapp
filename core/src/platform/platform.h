@@ -63,6 +63,11 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode);
 bool platform_wait_event(Event *ev, int timeout_ms);
 /* Restore the screen and release input devices. */
 void platform_shutdown(void);
+/* Inside inkapp (INKAPP_CHAIN set by inkapp.sh), a program leaves its last
+ * frame on screen when it quits, for the next one to draw over: Nickel's
+ * screen is put back only when the launcher closes, which calls this with
+ * false. Without INKAPP_CHAIN the screen is always given back. */
+void platform_keep_screen(bool keep);
 
 /* Background job (job.c, shared by every platform): run fn(arg) in a child
  * process, so the screen keeps answering while it works (a chess bot, a

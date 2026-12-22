@@ -316,6 +316,8 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 	return true;
 }
 
+void platform_keep_screen(bool keep) { (void) keep; }
+
 void platform_shutdown(void)
 {
 	LOG_INFO("sim: %d presents (%d full refreshes)", g_presents, g_full);

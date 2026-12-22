@@ -147,7 +147,7 @@ $(error ML=executorch needs ET_BUILD=<folder made by tools/executorch/build-runt
 endif
 ET_SRC  ?= ../executorch
 PTE_DIR ?= build/pte
-ET_OBJ  := build/kobo/seq_et.o
+ET_OBJ  := build/kobo/seq_et.o build/kobo/cpuinfo_musl.o
 ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a $(ET_BUILD)/libexecutorch_selected_kernels.a -Wl,--no-whole-archive \
 	$(ET_BUILD)/backends/xnnpack/libxnnpack_profiler.a \
 	$(ET_BUILD)/extension/module/libextension_module_static.a $(ET_BUILD)/extension/data_loader/libextension_data_loader.a \
@@ -160,10 +160,15 @@ ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a
 	$(ET_BUILD)/third-party/flatcc/lib/libflatccrt.a -lpthread
 KOBO_ML_DEFS := -DINKAPP_EXECUTORCH
 KOBO_LINK    := $(ZIG) c++
-$(ET_OBJ): $(CORE)/ml/seq_et.cpp $(CORE)/ml/seq_et.h
+build/kobo/seq_et.o: $(CORE)/ml/seq_et.cpp $(CORE)/ml/seq_et.h
 	@mkdir -p $(dir $@)
 	$(ZIG) c++ $(KOBO_CFLAGS) -Os -std=c++17 -DNDEBUG -DC10_USING_CUSTOM_GENERATED_MACROS \
 		-I$(ET_SRC)/.. -I$(ET_SRC)/runtime/core/portable_type/c10 -I$(ET_BUILD) -c $< -o $@
+
+# cpuinfo built against musl does not read the CPU features: see the file
+build/kobo/cpuinfo_musl.o: $(CORE)/ml/cpuinfo_musl.c
+	@mkdir -p $(dir $@)
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) -c $< -o $@
 
 # tests/ml_compare.c on the Kobo (or qemu-arm): both backends must agree
 ml-compare: build/kobo/ml-compare
