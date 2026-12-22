@@ -25,7 +25,7 @@ jobs:
         run: python -m pip install ziglang==0.17.1
       - run: make package package-apps ZIG="python -m ziglang"
       - name: Check the binaries
-        run: for b in build/kobo/mathbook-bin build/kobo/chess-bin build/kobo/launcher-bin; do file $b | grep -q "ARM, EABI5.*statically linked" || exit 1; done
+        run: for b in build/kobo/mathbook-bin build/kobo/chess-bin build/kobo/launcher-bin build/kobo/inkapp-traced; do file $b | grep -q "ARM, EABI5.*statically linked" || exit 1; done
       - uses: actions/upload-artifact@v4
         with:
           name: kobo-package

@@ -34,6 +34,7 @@
 #include "../platform.h"
 #include "../../gfx/palette.h"
 #include "../session.h"
+#include "../trace.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -180,6 +181,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
 	int         w = 1264, h = 1680; /* Kobo Libra Colour */
 	const char *script = NULL, *replay = NULL;
+	/* the system trace, only when asked for (INKAPP_TRACE=FILE) */
+	if (trace_open(getenv("INKAPP_TRACE"), log_name())) trace_line("app", "start (simulator)");
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--sim") && i + 1 < argc) script = argv[++i];
 		else if (!strcmp(argv[i], "--replay") && i + 1 < argc) replay = argv[++i];

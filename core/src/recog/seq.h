@@ -33,6 +33,8 @@ bool        seq_is_text(const SeqModel *m);
 
 /* Log-probabilities, malloc'ed (*tout x seq_vocab). */
 float *seq_run(const SeqModel *m, const float *feat, int n, int *tout);
+/* How many runs fell back from ExecuTorch to the C network (0 without it). */
+int seq_et_fallbacks(void);
 
 /* Best path decoding, tokens joined into a LaTeX string (malloc'ed). */
 char *seq_decode_latex(const SeqModel *m, const float *lp, int t);

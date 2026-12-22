@@ -24,7 +24,11 @@ int    seq_et_max_points(const SeqEt *e); /* longest ink it takes */
  * (n x 4); NULL if the ink does not fit or the run failed. */
 float *seq_et_run(SeqEt *e, const float *feat, int n, int vocab, int *tout);
 
+/* Why the last call failed (static text, empty if none). */
+const char *seq_et_error(void);
+
 #ifdef __cplusplus
 }
 #endif
+
 #endif

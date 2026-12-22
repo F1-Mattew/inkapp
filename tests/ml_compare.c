@@ -77,6 +77,13 @@ int main(int argc, char **argv)
 	char *hwm = st ? strstr(st, "VmHWM:") : NULL;
 	if (hwm) printf("peak memory: %.*s\n", (int) strcspn(hwm + 6, "\n"), hwm + 6);
 	free(st);
+	/* a failed ExecuTorch run falls back to the C network: equal results
+	 * then prove nothing, so say it */
+	if (seq_et_fallbacks()) {
+		printf("ml-compare: ExecuTorch FAILED %d time(s), the C network answered instead: the times above are C vs C\n",
+		       seq_et_fallbacks());
+		return 2;
+	}
 	printf("%s\n", failures ? "ml-compare: MISMATCH" : "ml-compare: both backends agree");
 	return failures ? 1 : 0;
 }

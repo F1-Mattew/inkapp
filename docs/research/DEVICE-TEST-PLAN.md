@@ -41,3 +41,14 @@ Install this build of Math Workbook only for this step, then put the normal buil
 
 ## 6. Regression check
 - [ ] Open the app from the normal entry: progress, notebooks and settings from before the update are all there.
+
+## Second run (after the 22 Dec findings)
+
+Install the new `inkapp` and `mathbook` folders (the `data/` folders stay). Then:
+
+1. **The book bug.** Open inkapp, start Échecs with the stylus, quit, start Math Workbook, quit, close the launcher. Repeat with a finger. Expected: no book opens. In the trace: `input: waited N ms for the stylus/finger to leave` before each `released`, and no `file nickel opened ...epub` line right after.
+2. **Échecs.** Play a game against the bot until the end, use Annuler, Tourner, Rejouer. If it crashes, the trace has a `crash` line: send it.
+3. **ML compare** from NickelMenu. `data/ml-compare.txt` now names the step and error code if ExecuTorch fails, and a second run tries the program read into memory.
+4. **Leave it alone** for a minute after closing the launcher, then connect the cable.
+
+Send back `/mnt/onboard/.adds/inkapp-trace/` (and the usual `data/` folders). The trace holds touch positions and book names: it is read here, never committed.

@@ -232,7 +232,10 @@ int today_days(void)
 
 static FILE *g_log_file;
 static const char *g_log_name = "mathbook";
-void log_set_name(const char *name) { g_log_name = name; }
+static void (*g_log_hook)(const char *level, const char *msg);
+void        log_set_name(const char *name) { g_log_name = name; }
+const char *log_name(void) { return g_log_name; }
+void        log_set_hook(void (*hook)(const char *level, const char *msg)) { g_log_hook = hook; }
 void log_open_file(const char *path) { g_log_file = fopen(path, "a"); }
 void log_msg(const char *level, const char *fmt, ...)
 {
@@ -249,5 +252,12 @@ void log_msg(const char *level, const char *fmt, ...)
 		va_end(ap);
 		fputc('\n', out);
 		fflush(out);
+	}
+	if (g_log_hook) {
+		char msg[900];
+		va_start(ap, fmt);
+		vsnprintf(msg, sizeof msg, fmt, ap);
+		va_end(ap);
+		g_log_hook(level, msg);
 	}
 }

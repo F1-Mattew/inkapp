@@ -356,6 +356,9 @@ static void lstm_dir(const Mat *wih, const Mat *whh, const float *x, int n, int 
 	free(g), free(r), free(h), free(c);
 }
 
+static int g_et_fallbacks;
+int        seq_et_fallbacks(void) { return g_et_fallbacks; }
+
 float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 {
 	*tout = 0;
@@ -364,7 +367,8 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 	if (m->et && n <= seq_et_max_points(m->et)) {
 		float *lp = seq_et_run(m->et, feat, n, m->nvocab, tout);
 		if (lp) return lp;
-		LOG_WARN("ExecuTorch run failed (%d points): using the C network", n);
+		g_et_fallbacks++;
+		LOG_WARN("ExecuTorch run failed (%d points, %s): using the C network", n, seq_et_error());
 	}
 #endif
 	int    t1, t2;

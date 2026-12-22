@@ -202,3 +202,17 @@ Design rules from this:
 - **Cap strokes at 512 points** (2 s of pen at 257 Hz); decimate beyond, or split.
 - **ExecuTorch replaces seq.c on speed at every length** (4–6× faster). Keep seq.c as a fallback if loading fails.
 - Still to do: convert `math.seq`'s real weights, and check accuracy with padding.
+
+## Part 7: first full device test (launcher, Échecs, recorder, ExecuTorch package), 22 Dec 2026 18:27–18:31
+
+Read from the logs on the device (`inkapp/data`, `inkapp/chess/data`, `mathbook/data`) and, for the books, `DateLastRead` in `KoboReader.sqlite` (read-only, no other column).
+
+| Finding | Evidence | Cause | Fix |
+|---|---|---|---|
+| **Nickel opened books behind the apps** | "Sapiens" read at 18:28:30, "Votre cerveau vous joue des tours" at 18:30:55, both right after the launcher was used (18:28:13–15, 18:30:50–52) | The launcher (and Échecs' menu) act on **touch-down** and quit at once. The grab was released while the stylus was still on the glass: Nickel received the rest of the tap (its lift) and took it as its own tap on whatever its home screen shows there, a book cover. The guard in Échecs also repainted 1264×1589 at 18:29:52–53: Nickel changing view behind the app. | `release_inputs()` in `kobo.c`: keep the devices until the stylus tip and fingers are off the glass (and up to 600 ms more while the stylus hovers), then release. |
+| **Échecs crashed** (`Segmentation fault` in `launch.log`, 18:30:49, on a tap) | Saved game: 12 plies, white to move. The same game and 6 000 random taps under AddressSanitizer (x86) and on the ARM build under qemu: no crash. | Unknown: no log line tells where. | Crash handler (`trace.c`): signal, fault address, pc, lr, code addresses on the stack; the binaries keep their symbols, so `addr2line` gives the line. Next crash is located. |
+| **ExecuTorch never ran on the device** | Every run: "ExecuTorch run failed (N points): using the C network". `ml-compare` still said "both backends agree" (C vs C, exit 0). Peak memory 5 MB: no method was ever loaded. The same binary runs on qemu (max difference 2.3e-5). `bench2-wc` (Part 6) did run on this device. | Unknown (the wrapper did not keep the error). | The wrapper now logs the failing step and the error code (`loading forward_64: error 0x.. Name`), ExecuTorch's own log is on, `ml-compare` fails (exit 2) when a run fell back, and retries with the program read into memory (`INKAPP_ET_LOAD=file`). |
+| Launcher, keep-awake FIFO, grabs | 4 launcher runs; touch grabbed each time; `gpio-keys` and the power key held by Nickel; FIFO poke works | as expected | none |
+| Clock | App logs in local time (CET); `KoboReader.sqlite` in UTC (`Z`) | as expected | the system trace prints both local time and `b=` seconds since boot |
+
+The system trace (docs/tracing.md) is the answer to "we cannot tell what happened": the next run records every input frame (grabbed or not), every file Nickel opens, every screen change and process, in one timeline.

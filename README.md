@@ -53,7 +53,7 @@ make kobo        # cross-compile for Kobo with Zig
 make package     # build/kobo/mathbook/, ready to copy to the device
 ```
 
-For details, see [docs/building.md](docs/building.md) and [docs/installing.md](docs/installing.md). To record a session on the Kobo and replay it on your computer, see [docs/recording.md](docs/recording.md).
+For details, see [docs/building.md](docs/building.md) and [docs/installing.md](docs/installing.md). To record a session on the Kobo and replay it on your computer, see [docs/recording.md](docs/recording.md). To see everything that happened on the device (the apps and Nickel, in one timeline), see [docs/tracing.md](docs/tracing.md).
 
 ## Supported devices
 

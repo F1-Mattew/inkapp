@@ -24,8 +24,16 @@
  *     is not a reason to come back. The app comes back (EV_RESUME, same
  *     card) when Nickel replaces its sleep screen (a real wake), or when the
  *     screen is touched (see watch_away).
+ *   - quitting: the input devices are released only once the stylus and the
+ *     fingers have left the glass (see release_inputs). Released earlier, the
+ *     rest of the tap went to Nickel, which took it as a tap of its own and
+ *     opened the book under it (seen in the 22 Dec device test).
+ *
+ * Everything that happens is also written to the system trace (trace.h):
+ * every raw input frame, the grabs, what the guard saw, crashes.
  */
 #include "../platform.h"
+#include "../trace.h"
 
 #include "fbink.h"
 #include "../../gfx/palette.h"
@@ -69,6 +77,9 @@ typedef struct {
 	bool st_pen_protocol; /* this device reports the stylus with BTN_TOOL_PEN */
 	bool st_tool_pen, st_tool_rubber, st_touch;
 	int  st_x, st_y, st_p;
+	char name[48];
+	char frame[480]; /* raw events since the last SYN_REPORT, for the trace */
+	int  frame_n;
 } Dev;
 
 static int         g_fbfd = -1;
@@ -114,6 +125,7 @@ static int       g_away_state;
 static uint32_t  g_away_check_ms;
 static uint8_t  *g_away_snap;
 static void      step_aside(int state);
+static void      log_contacts_at_grab(Dev *d, int dev_index);
 static bool      g_swallow;          /* drop the touch that brought us back */
 static uint32_t  g_wake_grace_until; /* just woke up: repaint whatever Nickel draws */
 
@@ -133,11 +145,7 @@ static void push(Event e)
 	g_q[g_qt++ % 256] = e;
 }
 
-static void on_signal(int sig)
-{
-	(void) sig;
-	g_quit = 1;
-}
+static void on_signal(int sig) { g_quit = sig; }
 
 static void on_watchdog(int sig)
 {
@@ -193,6 +201,7 @@ static void open_inputs(void)
 		memset(d, 0, sizeof *d);
 		d->fd       = fd;
 		d->is_touch = touch;
+		snprintf(d->name, sizeof d->name, "%s", name);
 		for (int s = 0; s < MAX_SLOTS; s++) d->slots[s].id = -1;
 		if (touch) {
 			struct input_absinfo ai;
@@ -220,6 +229,7 @@ static void open_inputs(void)
 		if (!power_only) grab = ioctl(fd, EVIOCGRAB, 1) == 0 ? "grabbed" : "held by another process (Nickel)";
 		LOG_INFO("input %s \"%s\": %s%s x=[%d,%d] y=[%d,%d] p=%d, %s", path, name, touch ? "touch " : "",
 		         keys ? "keys" : "", d->xmin, d->xmax, d->ymin, d->ymax, d->pmax, grab);
+		if (touch) log_contacts_at_grab(d, g_ndevs - 1);
 	}
 }
 
@@ -458,8 +468,58 @@ static void going_to_sleep(void)
 	if (!g_away) step_aside(1);
 }
 
+/* ---- raw input in the trace: one line per input frame ---- */
+
+static void frame_add(Dev *d, const RawEvent *ev)
+{
+	if (!trace_on() || d->frame_n >= (int) sizeof d->frame - 24) return;
+	d->frame_n += trace_input_token(d->frame + d->frame_n, sizeof d->frame - (size_t) d->frame_n, ev->type, ev->code,
+	                                ev->value);
+}
+static void frame_flush(Dev *d, int dev_index, const char *extra)
+{
+	if (trace_on() && d->frame_n) trace_line("in", "d%d%s%s", dev_index, d->frame, extra ? extra : "");
+	d->frame_n  = 0;
+	d->frame[0] = 0;
+}
+
+/* Is the stylus or a finger on (or, for the stylus, near) the glass? */
+static bool contact_now(bool count_hover)
+{
+	for (int i = 0; i < g_ndevs; i++) {
+		const Dev *d = &g_devs[i];
+		if (!d->is_touch) continue;
+		if (d->st_touch || (count_hover && (d->st_tool_pen || d->st_tool_rubber))) return true;
+		for (int s = 0; s < MAX_SLOTS; s++) {
+			const Slot *sl = &d->slots[s];
+			if (sl->id < 0) continue;
+			bool hover = sl->tool != TOOL_FINGER && d->pmax > 0 && sl->pressure <= 0;
+			if (!hover || count_hover) return true;
+		}
+	}
+	return false;
+}
+
+/* What the panel was doing when we took it: a contact already under way
+ * was seen by Nickel when it started, and Nickel will not see it end. */
+static void log_contacts_at_grab(Dev *d, int dev_index)
+{
+	struct {
+		uint32_t code;
+		int32_t  v[MAX_SLOTS];
+	} ids = { .code = ABS_MT_TRACKING_ID };
+	if (ioctl(d->fd, EVIOCGMTSLOTS(sizeof ids), &ids) < 0) return;
+	int n = 0;
+	for (int s = 0; s < MAX_SLOTS; s++) {
+		d->slots[s].id = ids.v[s];
+		n += ids.v[s] >= 0;
+	}
+	if (n) LOG_INFO("input dev%d: %d contact(s) already on the panel when we took it (Nickel saw them start)", dev_index, n);
+}
+
 static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 {
+	if (!(ev->type == EV_SYN && ev->code == SYN_REPORT)) frame_add(d, ev);
 	g_last_input_ms = time_ms();
 	keep_nickel_awake();
 	switch (ev->type) {
@@ -515,7 +575,12 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 		}
 		break;
 	case EV_SYN:
-		if (ev->code == SYN_REPORT && d->is_touch) sync_device(d, dev_index);
+		if (ev->code == SYN_REPORT) {
+			frame_flush(d, dev_index, NULL);
+			if (d->is_touch) sync_device(d, dev_index);
+		} else if (ev->code == SYN_DROPPED) {
+			LOG_WARN("input dev%d: the kernel dropped events (SYN_DROPPED)", dev_index);
+		}
 		break;
 	case EV_MSC: break;
 	default: diag("other", dev_index, ev->type, ev->code, ev->value); break;
@@ -548,10 +613,75 @@ static void log_firmware(void)
 	LOG_INFO("firmware %s, kernel %s, model id %s", n > 2 ? field[2] : "?", n > 1 ? field[1] : "?", id ? id + 1 : model);
 }
 
+/* From the crash handler: give the input devices back to Nickel at once
+ * (ioctl and close are safe in a signal handler). */
+static pid_t g_main_pid;
+static void  crash_cleanup(void)
+{
+	/* a background job (fork) shares our grabs: its crash must not release them */
+	if (getpid() != g_main_pid) return;
+	for (int i = 0; i < g_ndevs; i++) {
+		ioctl(g_devs[i].fd, EVIOCGRAB, 0);
+		close(g_devs[i].fd);
+	}
+	g_ndevs = 0;
+}
+
+/* Quitting: keep the devices until the stylus tip and the fingers are off
+ * the glass, then give them back. A tap that quits the app (the launcher
+ * starting an app, a close button) acts on touch-down: released at once,
+ * the rest of that tap went to Nickel, which saw the stylus lift and took it
+ * as its own tap on whatever is under it (a book on its home screen).
+ * A hovering stylus is waited for a little longer, then let go. */
+static void release_inputs(void)
+{
+	uint32_t start = time_ms(), lifted = 0;
+	bool     waited = false;
+	for (;;) {
+		uint32_t now = time_ms();
+		bool     touching = contact_now(false), near = contact_now(true);
+		if (touching) lifted = 0;
+		else if (!lifted) lifted = now;
+		if (!near) break;
+		if (!touching && now - lifted >= 600) break;
+		if (now - start >= 5000) {
+			LOG_WARN("input: still touching after 5 s, releasing anyway");
+			break;
+		}
+		waited = true;
+		struct pollfd pfd[MAX_DEVS];
+		for (int i = 0; i < g_ndevs; i++) pfd[i] = (struct pollfd) { .fd = g_devs[i].fd, .events = POLLIN };
+		if (poll(pfd, (nfds_t) g_ndevs, 50) <= 0) continue;
+		for (int i = 0; i < g_ndevs; i++) {
+			RawEvent buf[64];
+			ssize_t  got;
+			while ((got = read(g_devs[i].fd, buf, sizeof buf)) > 0)
+				for (size_t k = 0; k < (size_t) got / sizeof(RawEvent); k++) handle_raw(&g_devs[i], i, &buf[k]);
+		}
+	}
+	if (waited)
+		LOG_INFO("input: waited %u ms for the stylus/finger to leave before giving the panel back%s",
+		         time_ms() - start, contact_now(true) ? " (stylus still hovering)" : "");
+	for (int i = 0; i < g_ndevs; i++) {
+		frame_flush(&g_devs[i], i, " (before release)");
+		ioctl(g_devs[i].fd, EVIOCGRAB, 0);
+		close(g_devs[i].fd);
+	}
+	if (g_ndevs) trace_line("input", "released %d device(s)", g_ndevs);
+	g_ndevs = 0;
+}
+
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
-	(void) argc;
-	(void) argv;
+	const char *tp = getenv("INKAPP_TRACE");
+	if (trace_open(tp ? tp : "/mnt/onboard/.adds/inkapp-trace/trace.log", log_name())) {
+		char cmd[400] = "";
+		for (int i = 0; i < argc; i++)
+			snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "%s%s", i ? " " : "", argv[i]);
+		trace_line("app", "start: %s (parent %d)", cmd, (int) getppid());
+	}
+	g_main_pid = getpid();
+	trace_install_crash_handler(crash_cleanup);
 	g_fbfd = fbink_open();
 	if (g_fbfd < 0) {
 		LOG_ERR("cannot open the framebuffer");
@@ -820,6 +950,9 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 	uint32_t start = time_ms();
 	for (;;) {
 		if (g_quit) {
+			static bool told;
+			if (!told) LOG_INFO("signal %d: quitting", (int) g_quit);
+			told = true;
 			*ev = (Event) { .type = EV_QUIT };
 			return true;
 		}
@@ -897,11 +1030,7 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 void platform_shutdown(void)
 {
 	alarm(0);
-	for (int i = 0; i < g_ndevs; i++) {
-		ioctl(g_devs[i].fd, EVIOCGRAB, 0);
-		close(g_devs[i].fd);
-	}
-	g_ndevs = 0;
+	release_inputs();
 	if (g_fbfd >= 0) {
 		if (g_have_dump) {
 			FBInkConfig cfg = g_cfg;
@@ -925,4 +1054,5 @@ void platform_shutdown(void)
 	g_away_snap = NULL;
 	g_shadow = g_shadow_tint = NULL;
 	g_guard  = false;
+	trace_line("app", "screen given back to Nickel");
 }
