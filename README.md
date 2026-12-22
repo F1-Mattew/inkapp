@@ -1,98 +1,162 @@
-# InkApp: Math Workbook for Kobo
+# inkapp: a C core for Kobo Libra Colour apps, with on-device ExecuTorch
 
-A maths exercise book for Kobo e-readers, written in native C. Short lessons, instant feedback and spaced review, with **scratch paper for the Kobo stylus right under every question**. You no longer have to hide the exercise to find room to write.
+inkapp is a small C11 library for writing native apps for the **Kobo Libra Colour**. Apps take the screen, the pen and the touch panel from Kobo's own interface (Nickel) while they run, and give everything back when they quit. Nickel keeps running, with no reboot and no firmware change.
+
+The core handles what every e-ink app needs and is hard to get right on this device:
+
+- partial e-ink refreshes and colour;
+- stylus input and the ink drawn with it;
+- handwriting recognition;
+- living beside Nickel: its notifications, sleep and USB.
+
+It also carries **ExecuTorch**, PyTorch's on-device runtime. Networks trained in PyTorch run on the Kobo's CPU, measured at 3.7 to 5.2 times faster than plain C.
+
+Three apps in this repository are built on it: Math Workbook, Chess, and the launcher that lists them.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="30%" alt="Home screen">
-  <img src="docs/screenshots/ink.png" width="30%" alt="A question with handwritten scratch work">
-  <img src="docs/screenshots/figure.png" width="30%" alt="An explanation card with a plot">
+  <img src="docs/screenshots/ink.png" width="30%" alt="Math Workbook: a question with handwritten working under it">
+  <img src="docs/screenshots/convert.png" width="30%" alt="Handwriting converted to a typeset formula">
+  <img src="docs/screenshots/chess.png" width="30%" alt="Chess against the bot">
 </p>
 
-The first course, **From Zero to Linear Regression**, starts with sign rules and goes step by step through squares, Σ notation, derivatives, least squares, variance and covariance, up to a full regression done by hand. It has 19 lessons and 180 cards and exercises.
+## What the core gives an app
 
-The second course, **Full courses: lessons and exercises**, takes each topic of the first one from the start, in a school format: a lesson (definitions, rules, worked methods), then two sets of exercises (direct application, then practice and problems). It has 14 chapters and 42 lessons; 11 chapters are adapted from the free textbooks of the French maths teachers' association [Sésamath](https://manuel.sesamath.net) (CC BY-SA). When an exercise of the regression course is too hard, the **Course** button (and a button shown after a mistake) opens the chapter on that topic, with a button to come back to the exact card.
+| Area | What you get | Where |
+|---|---|---|
+| Screen | An 8-bit canvas with a colour plane. `screen_update` sends only the rectangles that changed, with the right waveform: grey (GL16), fast black and white for ink (DU), Kaleido colour (GLRC16), or a flash to clear ghosting. | `core/src/platform/screen.c`, `gfx/canvas.c` |
+| Input | The pen (tip, eraser end, side button, pressure), multitouch, palm rejection and the page-turn buttons. Everything is mapped to screen coordinates for the current rotation. | `platform/kobo/kobo.c` |
+| Living beside Nickel | The app saves Nickel's screen and grabs the panel at start. It gives the panel back only once the pen has left, so no tap leaks into Nickel. It paints over Nickel's pop-ups, steps aside for sleep and comes back on wake, keeps Nickel's auto-sleep timer honest, and quits within a second when a USB cable is plugged in. | `platform/kobo/kobo.c` |
+| Drawing and text | Anti-aliased shapes, TrueType text with a glyph cache, rich text, and a TeX-like formula engine (fractions, roots, sums, integrals, accents). | `core/src/gfx` |
+| Widgets | Immediate-mode buttons, icons and tap targets sized in physical units. | `core/src/ui` |
+| Ink | The five Kobo notebook pens and colours, stroke and precise erasers, lasso, shape clean-up, undo and redo, pages, and ink files. | `core/src/ink` |
+| Handwriting | Offline recognition of formulas and French or English text, with small networks of about 1.1 MB each. | `core/src/recog`, [docs/recognition.md](docs/recognition.md) |
+| ML | The same networks through ExecuTorch and XNNPACK, with the plain C network as a fallback. | `core/src/ml`, [docs/executorch.md](docs/executorch.md) |
+| Background work | One job in a child process (a chess bot, a recogniser). The screen keeps answering while it runs, and the job can be cancelled. | `platform/job.c` |
+| Testing | A headless simulator driven by scripts, with screenshots. The app can record a session on the Kobo and replay it on a computer, checking each refresh. A system trace puts the apps, Nickel and the kernel on one timeline. | `platform/sim`, `session.c`, `trace.c` |
 
-## What it does
+There are no dependencies beyond FBInk (device only) and two stb headers. Each app is one static ARM binary that needs nothing installed on the Kobo.
 
-- **The question stays on screen.** It sits in a panel at the top, and the rest of the screen is dot-grid paper. You can fold the question to one line to get even more room.
-- **A real notebook.** It works like the Kobo Advanced Notebook: five pens (ballpoint, fountain, calligraphy, brush, highlighter) in five sizes and the notebook colours, a whole-stroke or precise eraser (also on the stylus eraser end), the highlighter on the stylus button, a lasso to move, resize or delete, clean shapes (draw, then hold the pen still), scribble to erase, undo and redo, clear page, and up to 20 pages per exercise. Your work is saved for each exercise.
-- **Handwriting to maths or text.** Double-tap your writing with a finger (or lasso it), then tap *Formula* or *Text*. It becomes a typeset formula (digits, letters, operators, powers, indices, fractions, roots, sums and integrals) or plain text in French or English (print letters, accents included, with word lists). The recognisers are our own, small and fully offline (see [docs/recognition.md](docs/recognition.md)).
-- **Learning by doing**, with mechanics from apps that work well (see [docs/pedagogy.md](docs/pedagogy.md)):
-  - bite-sized lessons that alternate explanations and practice,
-  - worked examples revealed one step at a time,
-  - immediate feedback, a ladder of hints, and a second chance before the answer is shown,
-  - stars for each lesson, and a daily streak,
-  - spaced review (Leitner boxes): mistakes come back tomorrow, and correct answers come back later and later.
-- **English and French.** The EN / FR buttons on the home screen switch the whole app and the course. During a lesson, one tap shows the current card in the other language, without translating everything. Translations are plain files next to the English ones (see [docs/content-format.md](docs/content-format.md#translations)).
-- **Exercise types:** multiple choice, numeric answers on a big keypad (`7/2`, `3,5` and `-0.4` all work), and "work it out on paper, then compare with the solution" for derivations.
-- **Proper maths typesetting.** A built-in TeX-like engine renders fractions, sums, roots, hats and bars. Small plots show curves, tangents, scatter plots, regression lines and residuals.
-- **Made for e-ink.** It is black and white, has no animations, and uses large tap targets. It refreshes only the pixels that changed, with a clean full refresh from time to time to remove ghosting.
-- **Runs on top of the Kobo interface.** It saves what Nickel shows, takes over the screen and touch input, and puts everything back when you quit. Nickel never restarts.
+## ExecuTorch on the Libra Colour
 
-## Adding courses
+The Libra Colour has a MediaTek MT8113: two Cortex-A53 cores running 32-bit ARMv7 Linux, with no GPU or NPU to use. ExecuTorch runs on it through the XNNPACK backend (NEON kernels).
 
-Courses are plain text files. You don't need to write any code to add one:
+It took three fixes:
 
+- building the runtime with Zig and musl;
+- a patch for musl's `assert`;
+- a replacement for cpuinfo's feature detection. Built against musl, cpuinfo found no NEON, so XNNPACK refused to start.
+
+Measured on the device with the real handwriting models:
+
+| Ink | C network | ExecuTorch |
+|---|---|---|
+| 64 points | 120 ms | 34 ms |
+| 250 points | 426 ms | 113 ms |
+| 512 points (math) | 870 ms | 236 ms |
+| 512 points (text) | 1110 ms | 215 ms |
+
+Both backends give the same answers: the outputs differ by at most 2.3e-5, and the decoded text is identical. Peak memory was 46 MB.
+
+ExecuTorch has a fixed cost of about 25 ms per run, so the C network wins below about 17 points. ExecuTorch is optional (`make package ML=executorch`), and the C network takes over for anything ExecuTorch cannot run.
+
+Today it runs one model family, the recogniser. Bringing another model needs a small C++ bridge. The page covers how it works, the build, and the limits stated plainly: [docs/executorch.md](docs/executorch.md).
+
+## A minimal app
+
+```c
+#include "gfx/font.h"
+#include "platform/screen.h"
+#include "ui/ui.h"
+#include <stdio.h>
+
+enum { ID_COUNT = 1 };
+
+static void render(Screen *s, UI *ui, int taps)
+{
+	char label[32];
+	snprintf(label, sizeof label, "Tapped %d times", taps);
+	ui_begin(ui);
+	canvas_clear(s->canvas, GRAY_WHITE);
+	ui_button(ui, ID_COUNT, rect_make(dp(ui, 100), dp(ui, 300), s->canvas->w - dp(ui, 200), dp(ui, 140)), label, BTN_PRIMARY);
+	screen_update(s, REFRESH_UI); /* sends only what changed */
+}
+
+int main(int argc, char **argv)
+{
+	PlatformInfo info;
+	if (!fonts_init("fonts") || !platform_init(argc, argv, &info)) return 2;
+	Screen s;
+	UI     ui   = { 0 };
+	int    taps = 0;
+	screen_init(&s, &info);
+	ui.c = s.canvas, ui.dpi = info.dpi;
+	render(&s, &ui, taps);
+	for (Event ev; platform_wait_event(&ev, -1) && ev.type != EV_QUIT;) {
+		if ((ev.type == EV_PEN_DOWN || ev.type == EV_TOUCH_DOWN) && ui_hit_test(&ui, ev.x, ev.y) == ID_COUNT) render(&s, &ui, ++taps);
+		if (ev.type == EV_RESUME) screen_invalidate(&s), render(&s, &ui, taps); /* back from sleep */
+	}
+	platform_shutdown(); /* Nickel gets its screen and input back */
+	return 0;
+}
 ```
-== number
-q: Solve $-4(7 - 2a) = 0$.
-answer: 7/2
-hint: The factor $-4$ is not zero, so the bracket must be.
-why: $7 - 2a = 0$ gives $a = 3.5$.
-```
 
-See [docs/content-format.md](docs/content-format.md). `make check` validates every file and reports errors as `file:line: message`.
+The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`); only the platform file changes. `apps/launcher/src/launcher.c`, at about 220 lines, is the smallest real app in the repository. To add an app to the launcher's list, add a line to `apps/launcher/packaging/apps.txt`.
+
+## The apps
+
+- **Math Workbook** (`apps/math/`): exercises with scratch paper for the stylus under every question. Handwriting turns into formulas or text, with instant feedback and spaced review. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
+- **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
+- **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 
 ## Building
 
-```sh
+```bash
 git clone --recursive https://github.com/F1-Mattew/inkapp.git
-cd inkapp
-make test        # unit tests, content check, simulator tour (desktop, no Kobo needed)
-make kobo        # cross-compile for Kobo with Zig
-make package     # build/kobo/mathbook/, ready to copy to the device
 ```
 
-For details, see [docs/building.md](docs/building.md) and [docs/installing.md](docs/installing.md). To record a session on the Kobo and replay it on your computer, see [docs/recording.md](docs/recording.md). To see everything that happened on the device (the apps and Nickel, in one timeline), see [docs/tracing.md](docs/tracing.md).
+```bash
+cd inkapp && make test
+```
+
+`make test` runs the unit tests, the content check, the simulator tours with session replay, and the chess engine tests. No Kobo is needed.
+
+```bash
+make package package-apps
+```
+
+This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `pip install ziglang`) into `build/kobo/mathbook/` and `build/kobo/inkapp/`. To install, see [docs/installing.md](docs/installing.md). For the toolchain and the ExecuTorch build, see [docs/building.md](docs/building.md) and [docs/executorch.md](docs/executorch.md).
 
 ## Supported devices
 
-The app is developed for the **Kobo Libra Colour** (1264×1680, 300 dpi, Kobo Stylus 2). The screen size, rotation and touch quirks come from FBInk, so other recent Kobo models should work. On devices without a stylus (for example the Clara Colour), you write with your finger.
+Development and every device measurement use the **Kobo Libra Colour** (firmware 4.46, 1264×1680 at 300 dpi, Kobo Stylus 2). FBInk provides the screen geometry and touch quirks of other recent Kobos, so they may work. Nothing has been tested on them. On models without a stylus, you write with a finger.
 
-## Project layout
+## Documentation
+
+| | |
+|---|---|
+| [architecture.md](docs/architecture.md) | Layers, rendering and refresh, input, how the apps live beside Nickel, files written on the device |
+| [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
+| [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
+| [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
+| [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
+| [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
+| [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Workbook courses |
+| [research/](docs/research/) | Dated device measurements and the original platform research |
+
+## Layout
 
 ```
-core/                 the shared InkApp core, for every app
-  src/util            memory, strings, files, time, logging, UTF-8
-  src/gfx             canvas, fonts, TeX-like formula engine, rich text
-  src/ui              e-ink widget kit
-  src/ink             strokes, eraser, undo/redo, ink files
-  src/recog           handwriting recognition (formulas and text)
-  src/platform        kobo/ (FBInk + evdev), sim/ (headless simulator), session recorder
-  assets/fonts        fonts
-  models              recognition models and word lists
-apps/math/            Math Workbook
-  src/app             screens (home, course, lesson, summary)
-  src/content         course and lesson parser
-  src/learn           progress, stars, spaced review
-  src/expr            expression evaluator
-  content/courses     courses (plain text)
-  packaging           the launcher script installed on the Kobo
-apps/chess/           Chess: two players, or against a bot of six levels
-  src                 the interface (chess.c) and the engine (engine.c)
-  tests               engine tests: move generation (perft) and tactics
-apps/launcher/        "inkapp": the app list, and inkapp.sh, which runs the chosen app
-docs/                 documentation; docs/research/ holds the platform research and device measurements
-tests/                unit tests, simulator tours (Math Workbook, Chess, launcher) and session replay
-tools/                recogniser training (tools/recog, tools/seqrec), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)
+core/           the library: util, gfx, ui, ink, recog, ml, platform (kobo, sim); fonts and models
+apps/math/      Math Workbook
+apps/chess/     Chess (interface, engine, engine tests)
+apps/launcher/  the app list and inkapp.sh, which runs the chosen app
+tests/          unit tests, simulator scripts, session replay, trace test
+tools/          recogniser training (recog, seqrec) and the ExecuTorch converter and runtime build
+third_party/    FBInk, stb
 ```
 
-The design is explained in [docs/architecture.md](docs/architecture.md). This repository is **InkApp**: a shared core and apps built on it. Apps include only core headers, and `make core` builds the core alone to keep it that way. The plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).
+Apps include only core headers. `make core` builds the core alone (`libinkapp-core.a`) and fails if it reaches into an app.
 
-## Contributing
+## Contributing and licence
 
-Contributions are welcome, especially new courses. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
-## License
-
-GPL-3.0-or-later (the app links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0). The fonts keep their own licenses: see [core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md). The full courses in `apps/math/content/courses/school-courses/` are under CC BY-SA 2.0 France, like the Sésamath textbooks they are adapted from: see [their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The project is GPL-3.0-or-later, because it links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0. The fonts keep their own licences ([core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md)). The school courses in `apps/math/content/courses/school-courses/` are adapted from Sésamath and are under CC BY-SA 2.0 France ([their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md)).

@@ -1,7 +1,7 @@
 /*
  * seq_et.h - optional ExecuTorch backend for the line recogniser (recog/seq.c).
  *
- * Built only with `make kobo ML=executorch ET_BUILD=...` (docs/ml.md). The
+ * Built only with `make kobo ML=executorch ET_BUILD=...` (docs/executorch.md). The
  * program (.pte) comes from tools/executorch/convert_seq.py: the same network
  * and weights as the .seq file, one method "forward_<T>" per length bucket.
  * seq.c uses it when a .pte sits beside the .seq and the ink fits a bucket;

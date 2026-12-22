@@ -1,0 +1,147 @@
+# On-device ML: ExecuTorch on the Kobo Libra Colour
+
+The core runs neural networks on the Kobo in one of two ways:
+
+- **A plain C network.** It is always there and has no dependency.
+- **ExecuTorch.** This is PyTorch's runtime for small devices, and it is optional.
+
+Both run the same model and give the same answers. On the Libra Colour, ExecuTorch is **3.7 to 5.2 times faster** on real handwriting.
+
+This page covers four topics:
+
+- what ExecuTorch is;
+- how it is built into the core;
+- what was measured on the device;
+- what is still missing for using it with a model of your own.
+
+## What ExecuTorch is
+
+ExecuTorch runs a PyTorch model without PyTorch or Python on the device. The work is split in two.
+
+**Ahead of time, on a computer, in Python:**
+
+1. `torch.export` captures the model as a graph with fixed tensor shapes.
+2. `to_edge_transform_and_lower` turns it into ExecuTorch's operator set. It hands every part a backend can run to that backend; here the backend is **XNNPACK**, Google's optimised CPU kernels (NEON on ARM).
+3. The result is one `.pte` file (a flatbuffer). It holds the graph, the weights and a memory plan worked out in advance.
+
+**On the device, in C++:**
+
+1. A small runtime loads the `.pte` and allocates the planned memory once.
+2. For each run it executes the graph. XNNPACK runs most of the network as a few large fused calls. The few operators left over go to "portable" kernels compiled into the app.
+
+The approach has four consequences:
+
+- **Shapes are fixed at export.** A network that reads inputs of any length is exported several times, once per length "bucket". Input is padded up to the next bucket.
+- **You compile in only what you use.** With a *selective build*, the runtime contains just the operators the `.pte` needs. That keeps the binary at about 1.8 MB more than the C version.
+- **Weights are packed at load.** XNNPACK repacks weights into its own layout when a method loads. The weight cache (`EXECUTORCH_XNNPACK_ENABLE_WEIGHT_CACHE`) stores weights shared by several methods once. Without it, memory reached 172 MB on the device; with it, 13 to 46 MB.
+- **There is no GPU or NPU to use.** The Libra Colour's MT8113 has two Cortex-A53 cores, running 32-bit ARMv7 userspace. XNNPACK's NEON kernels and threads are the whole gain.
+
+## How it is built into the core
+
+```
+core/models/math.seq ──convert_seq.py──▶ math.pte  (methods forward_64 … forward_512)
+pytorch/executorch ──build-runtime.sh──▶ static libraries (Zig, musl, ARMv7, XNNPACK, selected operators, weight cache)
+app + core ──make ML=executorch──▶ one static binary; the .pte files go beside the .seq models
+```
+
+**The model.** The handwriting recogniser (`core/src/recog/seq.c`) is two 1-D convolutions, a 2-layer bidirectional LSTM (H=160) and CTC decoding. Its int8 weights are in `core/models/{math,text}.seq`, about 1.1 MB each. `tools/executorch/convert_seq.py` rebuilds the network in PyTorch from those weights. It writes the LSTM as explicit steps, so XNNPACK takes it whole: 2 delegate calls per run instead of 205. It exports one method per bucket of 64, 128, 256 and 512 points.
+
+Padding is exact:
+
+- a mask zeroes the padded steps between the convolutions;
+- an index input starts the backward LSTM at the real end of the ink.
+
+The converter stops unless three things all reproduce the golden output that `seq.c` is tested against: PyTorch, the exported graph at every bucket, and the ExecuTorch runtime.
+
+**The runtime.** `tools/executorch/build-runtime.sh` builds ExecuTorch with the app's own toolchain: Zig, musl, static, ARMv7 with NEON. Three things were needed beyond the defaults:
+
+- `executorch-musl-assert.patch`: ExecuTorch declares `__assert_fail` with glibc's signature, and musl rejects it.
+- `zig-cc-wrapper.sh`: `zig cc` rejects XNNPACK's `-march=armv7-a` style flags, so the wrapper translates them into `-mcpu=` names.
+- `core/src/ml/cpuinfo_musl.c`: cpuinfo, which XNNPACK uses to detect the CPU, reads the CPU features with `getauxval` only when built against glibc. Built against musl, it found no NEON, and XNNPACK refused to start (status 0x5). This file supplies the function with musl's `getauxval`. It was the last obstacle on the device.
+
+**In the app.** `core/src/ml/seq_et.{h,cpp}` is the only C++ in the project: a C bridge (`seq_et_load`, `seq_et_run`, `seq_et_error`) that picks the bucket, pads, runs and returns log-probabilities. `seq.c` loads `<model>.pte` when one sits beside the `.seq` file. Decoding (best path, beam search with the word list) is the same C code for both backends.
+
+The C network takes over when:
+
+- the ink is longer than 512 points;
+- the `.pte` is missing;
+- a run fails (the log says why);
+- `INKAPP_ML=c` is set.
+
+The log names the backend of each model: `math.pte: ExecuTorch backend, inks up to 512 points`.
+
+## Measured on the Libra Colour
+
+Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on the real `math.seq` and `text.seq` weights. Each figure is the second of two runs. The details are in [research/DEVICE-FACTS.md](research/DEVICE-FACTS.md), part 10.
+
+| Ink | C network | ExecuTorch | Speed-up |
+|---|---|---|---|
+| 3 points | 7 ms | 26 ms | 0.3× |
+| 64 points (math) | 120 ms | 34 ms | 3.5× |
+| 250 points (math) | 426 ms | 113 ms | 3.8× |
+| 512 points (math) | 870 ms | 236 ms | 3.7× |
+| 512 points (text) | 1110 ms | 215 ms | 5.2× |
+| 600 points | C network | C network (beyond the largest bucket) | |
+
+- **Same results:** the log-probabilities differ by at most 2.3e-5, and the decoded text is identical at every length.
+- **The break-even point is about 17 points.** ExecuTorch has a fixed cost of about 25 ms per run. Below that length, the C network is faster.
+- **Peak memory** was 45.8 MB with both models and all buckets loaded. The device has about 680 MB free with Nickel running.
+- **Binary size:** the app grows from 0.7 MB to 2.5 MB (stripped). The two `.pte` files are 7.4 and 7.2 MB, because the weights are stored as fp32.
+- **Robustness:** the run lasted 3 minutes 20 seconds, and the device suspended five times during it without any problem.
+
+**Not measured yet:** the latency while writing in Math Workbook with the ExecuTorch package installed. This is item 4 in [device-test-backlog.md](device-test-backlog.md). Until then, the default build stays the C network.
+
+## Limits, bluntly
+
+- **It covers one model, not every model.** `seq_et.cpp` knows the recogniser's inputs and outputs. A new model needs its own bridge of about 150 lines, or a generic one: load any `.pte`, name a method, pass float tensors in and out. The core does not have that generic API yet. It is the next step if apps are going to bring their own models.
+- **One runtime build per set of operators.** `build-runtime.sh` compiles in the operators of one `.pte`. Two models with different operators need a build that selects the union of both. The script takes one program today.
+- **fp32 only.** The `.pte` files are about 7 times larger than the int8 `.seq` files. XNNPACK's int8 quantisation would shrink them. It has not been tried on the real weights, so its effect on accuracy and speed is unknown.
+- **Fixed shapes.** Every new model needs buckets chosen up front, and padding the model must handle exactly (or be trained with).
+- **Cost.** ExecuTorch adds a C++ dependency and a 15-minute runtime build. CI builds the C network only.
+- **One core, often.** The Kobo takes its second core offline when idle. Most measurements ran single-threaded. The second core comes online while the pen is moving, so recognition right after writing may be faster than the table shows.
+
+## Building with ExecuTorch
+
+You need:
+
+- Python 3.12 with `executorch` 1.6.0 and torch 2.15 (from PyPI);
+- a checkout of `pytorch/executorch` with its submodules (tested at `98f16d5`);
+- cmake, ninja, PyYAML and the `ziglang` package.
+
+1. Convert the models:
+
+   ```bash
+   mkdir -p build/pte
+   ```
+
+   ```bash
+   python tools/executorch/convert_seq.py core/models/math.seq build/pte/math.pte
+   ```
+
+   ```bash
+   python tools/executorch/convert_seq.py core/models/text.seq build/pte/text.pte
+   ```
+
+2. Build the runtime (about 15 minutes on 4 cores):
+
+   ```bash
+   tools/executorch/build-runtime.sh ../executorch build/et build/pte/math.pte
+   ```
+
+3. Build the package:
+
+   ```bash
+   make package ML=executorch ET_BUILD=build/et ET_SRC=../executorch PTE_DIR=build/pte
+   ```
+
+The package holds `models/math.pte` and `models/text.pte` beside the `.seq` files. To go back to the C network on the device, delete the two `.pte` files, or set `INKAPP_ML=c`.
+
+## Comparing the two backends on the device
+
+The ExecuTorch package also holds `ml-compare` and `ml-compare.sh`. The script runs both backends on inks of 3 to 600 points and writes `data/ml-compare.txt`: the largest difference, whether the text matches, each backend's time and the peak memory. It runs from a copy in `/tmp`, so plugging in a cable mid-run cannot leave the storage busy. NickelMenu entry:
+
+```
+menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathbook/ml-compare.sh
+```
+
+On a computer, `qemu-arm-static build/kobo/ml-compare <folder with the .seq and .pte files>` runs the same check on ARM code. The times it reports mean nothing.

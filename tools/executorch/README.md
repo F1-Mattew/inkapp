@@ -1,6 +1,6 @@
 # tools/executorch: build the optional ExecuTorch backend
 
-How it fits in the app, and the measurements on the device: [docs/ml.md](../../docs/ml.md).
+How it fits in the app, and the measurements on the device: [docs/executorch.md](../../docs/executorch.md).
 
 | File | What it does |
 |---|---|
