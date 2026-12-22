@@ -1,5 +1,5 @@
 /*
- * launcher.c - "Mes apps": the list of inkapp apps on the Kobo.
+ * launcher.c - "inkapp": the list of inkapp apps on the Kobo.
  *
  *   launcher [--root DIR] [--apps FILE] [--data DIR]   (simulator: --sim SCRIPT ...)
  *
@@ -94,7 +94,7 @@ static void render(Screen *s, UI *ui)
 	canvas_reset_clip(c);
 	canvas_clear(c, GRAY_WHITE);
 	ui_icon_button(ui, ID_CLOSE, rect_make(c->w - dp(ui, 130), dp(ui, 20), dp(ui, 110), dp(ui, 110)), ICON_CLOSE, false, true);
-	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), "Mes apps", GRAY_BLACK);
+	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), "inkapp", GRAY_BLACK);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
 		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), "Aucune app dans apps.txt", GRAY_DARK);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# inkapp on a Kobo: shows "Mes apps", runs the chosen app, and shows the
+# inkapp on a Kobo: shows the inkapp list, runs the chosen app, and shows the
 # list again when the app quits. The close button returns to Nickel.
 #   menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
 # The launcher prints the chosen command and exits, so each program has the

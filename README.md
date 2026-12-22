@@ -81,7 +81,7 @@ apps/math/            Math Workbook
 apps/chess/           Échecs: two players, or against a bot of six levels
   src                 the interface (chess.c) and the engine (moteur.c)
   tests               engine tests: move generation (perft) and tactics
-apps/launcher/        "Mes apps": the app list, and inkapp.sh, which runs the chosen app
+apps/launcher/        "inkapp": the app list, and inkapp.sh, which runs the chosen app
 docs/                 documentation; docs/research/ holds the platform research and device measurements
 tests/                unit tests, simulator tours (Math Workbook, Échecs, launcher) and session replay
 tools/                recogniser training, device probes (tools/probe), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)

@@ -772,6 +772,16 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	const char *chain = getenv("INKAPP_CHAIN");
 	if (chain && *chain && load_dump(chain)) {
 		LOG_INFO("inkapp: Nickel's screen comes from %s", chain);
+		/* The previous program's last frame is on screen. One flash to white
+		 * first, then our first frame flashes again: a single flash leaves a
+		 * shadow of dark areas (the list's black icons) on this panel. Before
+		 * chaining, putting Nickel's screen back gave that second flash. */
+		FBInkConfig cfg = g_cfg;
+		cfg.is_flashing = true;
+		cfg.wfm_mode    = WFM_GC16;
+		fbink_cls(g_fbfd, &cfg, NULL, false);
+		fbink_wait_for_complete(g_fbfd, LAST_MARKER);
+		trace_line("app", "screen flashed white (the previous inkapp program's frame was on it)");
 	} else {
 		g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
 		if (chain && *chain && g_have_dump) save_dump(chain);
@@ -1106,7 +1116,9 @@ void platform_shutdown(void)
 	alarm(0);
 	release_inputs();
 	if (g_fbfd >= 0 && g_keep_screen) {
-		/* inside inkapp: the next program draws over our last frame */
+		/* inside inkapp: the next program draws over our last frame, once the
+		 * panel has finished showing it */
+		fbink_wait_for_complete(g_fbfd, LAST_MARKER);
 		if (g_have_dump) fbink_free_dump_data(&g_dump);
 		fbink_close(g_fbfd);
 		g_fbfd = -1;

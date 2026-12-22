@@ -20,7 +20,7 @@ Install the package from the last branch (`make package`, or the `kobo-package` 
 - [ ] On the computer: `tests/replay.sh build/host/mathbook <that folder>` prints `0 difference(s)`.
 
 ## 4. Échecs and the app list (`make package-apps`, copied to `.adds/inkapp/`)
-- [ ] The **inkapp** NickelMenu entry shows **Mes apps** with Math Workbook and Échecs, both in black (installed).
+- [ ] The **inkapp** NickelMenu entry shows the **inkapp** list with Math Workbook and Échecs, both in black (installed).
 - [ ] Math Workbook opens from the list; quitting it brings the list back; the close button returns to Nickel.
 - [ ] Échecs, **Deux joueurs**: pieces are drawn clearly (white pieces outlined, black pieces solid) on both square colours; tap a piece, its moves show as dots; play a few moves; *Annuler*, *Tourner*.
 - [ ] **Contre le bot**, *Difficile*, playing black: the board turns, the bot opens; while it thinks (about 2 s) the screen still answers (*Annuler* stops it). *Expert* thinks up to 10 s.
