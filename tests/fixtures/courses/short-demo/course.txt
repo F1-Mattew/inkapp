@@ -1,0 +1,9 @@
+# Test course for the simulator tours (tests/sim) and tests/test_main.c.
+id: short-demo
+kind: short
+title: Short demo
+subtitle: Two lessons for the tests
+
+unit: 1. Warm-up
+lesson: 01-signs.lesson
+lesson: 02-squares.lesson

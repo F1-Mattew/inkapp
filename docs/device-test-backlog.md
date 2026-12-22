@@ -15,13 +15,15 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 1 | Start from NickelMenu | Tap the inkapp button, choose **inkapp**; keep the stylus near the glass while the list appears. | White flash, then the list; no shadow of the menu. Trace: `input: N event(s) from before our first frame dropped`, no `not grabbed` lines after `app start`. |
 | 2 | Tap feedback | Tap an app card, and the close button. | The card or ✕ turns black at once, before the next screen. Trace: a `present … fast` right after the `ev pen-down`. |
 | 3 | Closing with the stylus near | Tap ✕, keep the stylus hovering, tap again within a second. | Nickel's home screen comes back at once and ignores the second tap; Nickel answers normally once the stylus has moved away (2 s at most). Trace: `waited N ms … before giving the panel back`, no `not grabbed` before `input released`. |
-| 4 | Handwriting with ExecuTorch | In Math Workbook, write a few answers of different lengths (a digit, an equation, a sentence). | Results as good as before. `mathbook.log`: `recognition: … points, N ms`, no `ExecuTorch run failed`. Expect roughly 30 ms for a short answer, 100–250 ms for a long one (part 10). |
+| 4 | Handwriting with ExecuTorch | In Math Lab, write a few answers of different lengths (a digit, an equation, a sentence). | Results as good as before. `mathlab.log`: `recognition: … points, N ms`, no `ExecuTorch run failed`. Expect roughly 30 ms for a short answer, 100–250 ms for a long one (part 10). |
 | 5 | Sleep inside an app | In an app, press the power button, wait, wake the Kobo. | The app comes back, not Nickel's sleep screen or home screen. Trace: `suspended of N s`, then the app's frame. |
 | 6 | Auto-sleep inside an app | Leave an app untouched for 5 minutes. | The app steps aside before Nickel sleeps, and comes back on the next touch after wake. |
-| 7 | Cable during Math Workbook | Plug the cable while Math Workbook is open, ideally just after writing (recognition running). | Math Workbook quits within a second, Nickel's USB dialog shows; every file reads back on the computer. |
-| 8 | Recording | NickelMenu → **Math Workbook (record)**, use it briefly, quit. | A new session in `.adds/mathbook/data/sessions/` that `tests/replay.sh` replays without differences. |
-| 9 | NickelMenu entries | Restart the Kobo, open the inkapp button. | Only **inkapp**, **Math Workbook (record)** and **ML compare**; the button is named inkapp. |
+| 7 | Cable during Math Lab | Plug the cable while Math Lab is open, ideally just after writing (recognition running). | Math Lab quits within a second, Nickel's USB dialog shows; every file reads back on the computer. |
+| 8 | Recording | NickelMenu → **Math Lab (record)**, use it briefly, quit. | A new session in `.adds/mathlab/data/sessions/` that `tests/replay.sh` replays without differences. |
+| 9 | NickelMenu entries | Restart the Kobo, open the inkapp button. | Only **inkapp**, **Math Lab (record)** and **ML compare**; the button is named inkapp. |
 | 10 | Repository clean-up | Use Chess and the list after the clean-up PR is installed. | Same behaviour; texts now in English (the clean-up translates the user interface). |
+| 11 | Math Lab beside Math Workbook | Install `mathlab/` and `inkapp/`, leave `.adds/mathbook/` alone, open Math Lab, then **Math Workbook (archive)**. | Math Lab opens with the stars of the full courses already there (`launch.log`: `progress imported from Math Workbook`); the archive opens as before, its own progress unchanged. |
+| 12 | NickelMenu entry for recordings | Point **Math Lab (record)** and **ML compare** at `.adds/mathlab/`. | Both start from the new folder. |
 
 ## Watch for
 

@@ -1,0 +1,9 @@
+# Test course: what the short demo's "see:" links point at.
+id: full-demo
+kind: full
+title: Full demo
+subtitle: Two chapters for the tests
+
+unit: 1. Numbers
+lesson: 01-signed-numbers.lesson
+lesson: 02-powers.lesson

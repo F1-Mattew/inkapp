@@ -77,7 +77,7 @@ void     today_set(int days); /* session replay and tests: pin the date */
 
 /* Logging (stderr, and optionally a log file on device). */
 void log_open_file(const char *path);
-void        log_set_name(const char *name); /* tag of each line, "mathbook" by default */
+void        log_set_name(const char *name); /* tag of each line, "inkapp" by default */
 const char *log_name(void);
 /* Also send every log line to hook (the system trace), NULL to stop. */
 void log_set_hook(void (*hook)(const char *level, const char *msg));

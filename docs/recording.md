@@ -22,24 +22,24 @@ Recording is **off unless you ask for it**. A recording holds your handwriting a
 Add a second NickelMenu entry (next to the normal one, see [installing.md](installing.md)):
 
 ```
-menu_item :main :Math Workbook (record) :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathbook/mathbook.sh --record
+menu_item :main :Math Lab (record) :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh --record
 ```
 
-Open the app from that entry and use it normally. When you quit, the session is in `.adds/mathbook/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
+Open the app from that entry and use it normally. When you quit, the session is in `.adds/mathlab/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
 
 ## Recording in the simulator
 
 Any simulator run can be recorded:
 
 ```sh
-build/host/mathbook --root build/root --data /tmp/d --sim tests/sim/tour.txt --record /tmp/tour-session
+build/host/mathlab --root build/root --data /tmp/d --sim tests/sim/tour.txt --record /tmp/tour-session
 ```
 
 ## Replaying
 
 ```sh
 make
-tests/replay.sh build/host/mathbook path/to/session
+tests/replay.sh build/host/mathlab path/to/session
 ```
 
 The replay starts from a temporary copy of `start-data/`, pins the clock and the date to the recorded values, feeds the recorded events, and compares every refresh. It prints the number of refreshes checked and exits with:

@@ -26,13 +26,14 @@ printf 'tap 632 490\nshot chess-09-resumed\n' > "$TMP/resume.txt"
 build/host/chess --root "$ROOT" --data "$TMP/chess" --sim "$TMP/resume.txt" --shots "$SHOTS" 2>> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
 grep -q "game resumed: 3 move(s)" "$TMP/chess.log" || { tail "$TMP/chess.log"; echo "chess: game not resumed"; exit 1; }
 
-# launcher: a missing app is shown as not installed; a tap prints the command
+# launcher: a missing app is shown as not installed, or hidden if its line starts
+# with "?"; a tap prints the command
 mkdir -p "$TMP/apps/chess" && touch "$TMP/apps/chess/chess.sh"
 ln -sfn "$(pwd)/core/assets/fonts" "$TMP/apps/fonts"
-printf '# test list\nMath Workbook|∑|Maths in ink|/nonexistent/mathbook.sh\nChess|♚|Two players or against a bot|chess/chess.sh --x\nbad line\n' > "$TMP/apps/apps.txt"
+printf '# test list\nMath Lab|∑|Maths in ink|/nonexistent/mathlab.sh\n?Archive|∑|Hidden when missing|/nonexistent/mathbook.sh\nChess|♚|Two players or against a bot|chess/chess.sh --x\n?Kept|∑|Shown when present|chess/chess.sh --y\nbad line\n' > "$TMP/apps/apps.txt"
 OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim tests/sim/launcher.txt --shots "$SHOTS" 2> "$TMP/launcher.log") || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
 [ "$OUT" = "chess/chess.sh --x" ] || { echo "launcher printed: $OUT"; exit 1; }
-grep -q "2 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
+grep -q "3 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
 grep -q "line ignored" "$TMP/launcher.log" || { echo "launcher: bad line not reported"; exit 1; }
 # the close button prints nothing and exits 1
 set +e; OUT=$(printf 'tap 1185 75\n' > "$TMP/close.txt"; build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/close.txt" 2>/dev/null); RC=$?; set -e

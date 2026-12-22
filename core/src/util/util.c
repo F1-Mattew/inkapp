@@ -231,7 +231,7 @@ int today_days(void)
 }
 
 static FILE *g_log_file;
-static const char *g_log_name = "mathbook";
+static const char *g_log_name = "inkapp";
 static void (*g_log_hook)(const char *level, const char *msg);
 void        log_set_name(const char *name) { g_log_name = name; }
 const char *log_name(void) { return g_log_name; }

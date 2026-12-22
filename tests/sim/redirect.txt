@@ -1,0 +1,16 @@
+# From a short course to the full one and back (tests/run_sim.sh).
+# Start the first lesson of the short demo, miss its first question twice.
+tap 280 520
+tap 1080 1610
+tap 1080 1610
+tap 300 280
+tap 300 534
+shot 28-too-hard
+# "Too hard? Full course": the chapter is outlined in the course list
+tap 1000 920
+shot 29-full-course
+# open the chapter, leave it, then "Back to: ...": the card is as it was
+tap 600 480
+tap 60 60
+tap 600 205
+shot 30-back

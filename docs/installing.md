@@ -2,20 +2,29 @@
 
 > The app runs on top of the stock Kobo interface. It needs a way to launch a program: NickelMenu, or a launcher of your own.
 
-1. Build the package (`make package`) or download a release. You get a `mathbook/` folder.
-2. Connect the Kobo over USB and copy the folder to `.adds/mathbook/` on the Kobo drive (`.adds` is a hidden folder at the root).
+1. Build the package (`make package`) or download a release. You get a `mathlab/` folder.
+2. Connect the Kobo over USB and copy the folder to `.adds/mathlab/` on the Kobo drive (`.adds` is a hidden folder at the root).
 3. Add a launcher entry.
 
    **With NickelMenu**, add this line to `.adds/nm/config` (or to any file in `.adds/nm/`):
 
    ```
-   menu_item :main :Math Workbook :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathbook/mathbook.sh
+   menu_item :main :Math Lab :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh
    ```
 
-   **With your own launcher**, run `/mnt/onboard/.adds/mathbook/mathbook.sh`.
+   **With your own launcher**, run `/mnt/onboard/.adds/mathlab/mathlab.sh`.
 
-   To record sessions for debugging, add a second entry that runs `mathbook.sh --record` (see [recording.md](recording.md)).
+   To record sessions for debugging, add a second entry that runs `mathlab.sh --record` (see [recording.md](recording.md)).
 4. Eject the Kobo and open the app from the menu.
+
+### Coming from Math Workbook
+
+Math Lab replaces Math Workbook but installs beside it. Leave `.adds/mathbook/` where it is:
+
+- the first start of Math Lab copies your progress, settings and scratch work on the full courses from it (`mathlab.sh`; the old folder is only read);
+- the inkapp list shows it as **Math Workbook (archive)**, complete with its *From Zero to Linear Regression* course, for as long as the folder is there.
+
+If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that last version.
 
 ## Chess and the app list (inkapp)
 
@@ -36,9 +45,9 @@
    menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
    ```
 
-   The **inkapp** list shows Math Workbook (from its own folder, `.adds/mathbook/`) and Chess. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
+   The **inkapp** list shows Math Lab (from its own folder, `.adds/mathlab/`) and Chess. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
 
-To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Chess can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
+To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. An app that is not installed is greyed out; start its line with `?` to hide it instead. Chess can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
 
 ## Using it
 
@@ -60,7 +69,7 @@ The scratch paper works like the Kobo Advanced Notebook:
 
 ## Files
 
-Everything the app saves lives in `.adds/mathbook/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app. When updating, copy `mathbook-bin`, `content/` and `models/` (the handwriting recognition models and word lists, about 3 MB); without `core/models/` the app falls back to its older, less accurate recogniser.
+Everything the app saves lives in `.adds/mathlab/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app. When updating, copy `mathlab-bin`, `content/` and `models/` (the handwriting recognition models and word lists, about 3 MB); without `core/models/` the app falls back to its older, less accurate recogniser.
 
 ## USB cable
 
@@ -72,7 +81,7 @@ other route (SSH, a script): files written by the Kobo can be lost.
 
 ## Troubleshooting
 
-- **Nothing happens when launching:** read `.adds/mathbook/data/launch.log` and `mathbook.log`.
+- **Nothing happens when launching:** read `.adds/mathlab/data/launch.log` and `mathlab.log`.
 - **The app freezes:** it quits by itself after 30 seconds. If it doesn't, hold the power button to restart the Kobo.
-- **Something of the Kobo interface draws over the app** (a Wi-Fi pop-up, white squares): the app notices it within a second and repaints its own screen. Turning Wi-Fi off (airplane mode) before launching avoids most of these pop-ups. The guard can be switched off with `MATHBOOK_NO_GUARD=1`; the log says `screen guard: restoring ...` each time it acts.
-- **The stylus does something unexpected:** the first input events are written to `mathbook.log` (`input dev... type=... code=...`). Send that file along with your report.
+- **Something of the Kobo interface draws over the app** (a Wi-Fi pop-up, white squares): the app notices it within a second and repaints its own screen. Turning Wi-Fi off (airplane mode) before launching avoids most of these pop-ups. The guard can be switched off with `INKAPP_NO_GUARD=1`; the log says `screen guard: restoring ...` each time it acts.
+- **The stylus does something unexpected:** the first input events are written to `mathlab.log` (`input dev... type=... code=...`). Send that file along with your report.

@@ -2,7 +2,7 @@
 
 const Strings STRINGS[LANG_COUNT] = {
 [LANG_EN] = {
-	.app_name       = "Math Workbook",
+	.app_name       = "Math Lab",
 	.continue_      = "Continue",
 	.start          = "Start",
 	.next_step      = "Next step",
@@ -22,7 +22,8 @@ const Strings STRINGS[LANG_COUNT] = {
 	.review_due     = "%d to review",
 	.nothing_due    = "Nothing to review today",
 	.resume         = "Continue",
-	.courses        = "Courses",
+	.short_courses  = "One idea at a time",
+	.full_courses   = "Full courses",
 	.lessons_done   = "%d of %d lessons",
 	.minutes        = "%d min",
 	.streak         = "%d-day streak",
@@ -61,7 +62,7 @@ const Strings STRINGS[LANG_COUNT] = {
 	.back_to         = "Back to: %s",
 },
 [LANG_FR] = {
-	.app_name       = "Cahier de maths",
+	.app_name       = "Math Lab",
 	.continue_      = "Continuer",
 	.start          = "Commencer",
 	.next_step      = "Étape suivante",
@@ -81,7 +82,8 @@ const Strings STRINGS[LANG_COUNT] = {
 	.review_due     = "%d à réviser",
 	.nothing_due    = "Rien à réviser aujourd'hui",
 	.resume         = "Continuer",
-	.courses        = "Cours",
+	.short_courses  = "Une idée à la fois",
+	.full_courses   = "Cours complets",
 	.lessons_done   = "%d leçons sur %d",
 	.minutes        = "%d min",
 	.streak         = "Série : %d j",

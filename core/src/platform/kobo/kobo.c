@@ -152,7 +152,7 @@ static void on_watchdog(int sig)
 {
 	(void) sig;
 	/* The main loop is stuck. Exiting releases the input grabs, so the Kobo stays usable. */
-	static const char msg[] = "[mathbook] watchdog: main loop stuck, exiting\n";
+	static const char msg[] = "[inkapp] watchdog: main loop stuck, exiting\n";
 	if (write(2, msg, sizeof msg - 1) < 0) { /* nothing we can do */ }
 	_exit(3);
 }
@@ -935,8 +935,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	    (size_t) g_state.scanline_stride * (size_t) g_h <= g_fbsize && g_state.scanline_stride >= (uint32_t) g_w * 4) {
 		g_shadow      = xcalloc((size_t) g_w * (size_t) g_h, 1);
 		g_shadow_tint = xcalloc((size_t) g_w * (size_t) g_h, 1);
-		g_guard  = getenv("MATHBOOK_NO_GUARD") == NULL;
-		g_poke_off = getenv("MATHBOOK_NO_KEEPAWAKE") != NULL;
+		g_guard  = getenv("INKAPP_NO_GUARD") == NULL;
+		g_poke_off = getenv("INKAPP_NO_KEEPAWAKE") != NULL;
 	}
 	LOG_INFO("screen guard %s (bpp %u, stride %u, fb %zu bytes)", g_guard ? "on" : "off", g_state.bpp,
 	         g_state.scanline_stride, g_fbsize);

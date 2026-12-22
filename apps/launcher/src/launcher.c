@@ -9,7 +9,8 @@
  *
  * icon is one character drawn large (e.g. ♚ or ∑); command is run by
  * /bin/sh from ROOT. Lines starting with # are ignored. An app whose
- * command starts with a path that does not exist is shown as not installed.
+ * command starts with a path that does not exist is shown as not installed,
+ * or not shown at all if its line starts with '?'.
  *
  * On a tap the launcher prints the command on stdout and exits 0; the close
  * button exits 1. inkapp.sh runs the command and shows the launcher again
@@ -64,7 +65,8 @@ static void load_apps(const char *path, const char *root)
 	for (char *line = strtok_r(txt, "\n", &save); line && g_napps < MAX_APPS; line = strtok_r(NULL, "\n", &save)) {
 		line = str_trim(line);
 		if (!*line || *line == '#') continue;
-		char *f[4] = { line, NULL, NULL, NULL };
+		bool  optional = *line == '?';
+		char *f[4]     = { line + optional, NULL, NULL, NULL };
 		int   n    = 1;
 		for (; n < 4; n++) {
 			char *bar = strchr(f[n - 1], '|');
@@ -76,6 +78,7 @@ static void load_apps(const char *path, const char *root)
 			LOG_WARN("%s: line ignored (expected name|icon|description|command): %s", path, line);
 			continue;
 		}
+		if (optional && !command_present(root, str_trim(f[3]))) continue;
 		AppEntry *a  = &g_apps[g_napps++];
 		a->name      = xstrdup(str_trim(f[0]));
 		a->icon      = xstrdup(str_trim(f[1]));

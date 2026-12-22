@@ -34,13 +34,14 @@ int course_next_lesson(App *a, Course *c)
 	return -1;
 }
 
-/* The lesson to offer under "Continue": the next unfinished lesson of the last course used. */
+/* The lesson to offer under "Continue": the next unfinished one of the last course used, else of a short course. */
 static bool resume_target(App *a, int *course, int *lesson)
 {
-	for (int pass = 0; pass < 2; pass++)
+	for (int pass = 0; pass < 3; pass++)
 		for (int ci = 0; ci < a->lib.ncourses; ci++) {
 			Course *c = &a->lib.courses[ci];
 			if (pass == 0 && !(a->prog->resume && str_starts_with(a->prog->resume, c->id))) continue;
+			if (pass == 1 && c->kind != COURSE_SHORT) continue;
 			int li = course_next_lesson(a, c);
 			if (li >= 0) {
 				*course = ci;
@@ -53,11 +54,44 @@ static bool resume_target(App *a, int *course, int *lesson)
 
 /* ---- home -------------------------------------------------------------------------- */
 
+/* The courses of one kind under a heading; returns the next y. */
+static int home_courses(App *a, CourseKind kind, const char *heading, int y)
+{
+	UI     *ui = &a->ui;
+	Canvas *c  = a->canvas;
+	int     m  = dp(ui, 60);
+	bool    any = false;
+	for (int i = 0; i < a->lib.ncourses; i++) {
+		Course *co = &a->lib.courses[i];
+		if (co->kind != kind) continue;
+		if (!any) {
+			draw_text(c, FONT_SANS_BOLD, dp(ui, FS_SMALL), (float) m, y, heading, GRAY_DARK);
+			y += dp(ui, 30);
+			any = true;
+		}
+		Rect r       = rect_make(m, y, c->w - 2 * m, dp(ui, 190));
+		bool pressed = ui->pressed == ID_COURSE_BASE + i;
+		canvas_round_rect(c, r, dp(ui, 20), pressed ? GRAY_LIGHT : GRAY_WHITE, dp(ui, 2), GRAY_MID);
+		char *t = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_BODY), course_title_in(co, a->lang), r.w - dp(ui, 80));
+		draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_BODY), (float) (r.x + dp(ui, 40)), r.y + dp(ui, 70), t, GRAY_BLACK);
+		free(t);
+		int  stars;
+		int  done = lessons_with_stars(a, co, &stars);
+		char buf[96];
+		snprintf(buf, sizeof buf, S.lessons_done, done, co->nlessons);
+		draw_text(c, FONT_SANS, dp(ui, FS_SMALL), (float) (r.x + dp(ui, 40)), r.y + dp(ui, 140), buf, GRAY_DARK);
+		ui_progress(c, rect_make(r.x + r.w / 2, r.y + dp(ui, 122), r.w / 2 - dp(ui, 40), dp(ui, 10)), done, co->nlessons);
+		ui_hit(ui, ID_COURSE_BASE + i, r);
+		y += r.h + dp(ui, 24);
+	}
+	return any ? y + dp(ui, 50) : y;
+}
+
 void home_render(App *a)
 {
 	UI     *ui = &a->ui;
 	Canvas *c  = a->canvas;
-	int     W  = c->w, H = c->h;
+	int     W  = c->w;
 	int     m  = dp(ui, 60);
 
 	ui_icon_button(ui, ID_CLOSE, rect_make(W - dp(ui, 120), 0, dp(ui, 120), dp(ui, 120)), ICON_CLOSE, false, true);
@@ -118,26 +152,9 @@ void home_render(App *a)
 		y += r.h + dp(ui, 70);
 	}
 
-	/* course list */
-	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_SMALL), (float) m, y, S.courses, GRAY_DARK);
-	y += dp(ui, 30);
-	for (int i = 0; i < a->lib.ncourses && y < H - dp(ui, 200); i++) {
-		Course *co = &a->lib.courses[i];
-		Rect    r  = rect_make(m, y, W - 2 * m, dp(ui, 190));
-		bool    pressed = ui->pressed == ID_COURSE_BASE + i;
-		canvas_round_rect(c, r, dp(ui, 20), pressed ? GRAY_LIGHT : GRAY_WHITE, dp(ui, 2), GRAY_MID);
-		char *t = text_ellipsize(FONT_SERIF_BOLD, dp(ui, FS_BODY), course_title_in(co, a->lang), r.w - dp(ui, 80));
-		draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_BODY), (float) (r.x + dp(ui, 40)), r.y + dp(ui, 70), t, GRAY_BLACK);
-		free(t);
-		int  stars;
-		int  done = lessons_with_stars(a, co, &stars);
-		char buf[96];
-		snprintf(buf, sizeof buf, S.lessons_done, done, co->nlessons);
-		draw_text(c, FONT_SANS, dp(ui, FS_SMALL), (float) (r.x + dp(ui, 40)), r.y + dp(ui, 140), buf, GRAY_DARK);
-		ui_progress(c, rect_make(r.x + r.w / 2, r.y + dp(ui, 122), r.w / 2 - dp(ui, 40), dp(ui, 10)), done, co->nlessons);
-		ui_hit(ui, ID_COURSE_BASE + i, r);
-		y += r.h + dp(ui, 24);
-	}
+	/* the two sides: one idea at a time, then the full courses they fall back on */
+	y = home_courses(a, COURSE_SHORT, S.short_courses, y);
+	home_courses(a, COURSE_FULL, S.full_courses, y);
 }
 
 void home_tap(App *a, int id)
@@ -220,7 +237,7 @@ void course_render(App *a)
 				if (rows[i].lesson == want) a->list_page = p;
 	}
 	a->list_page = MB_CLAMP(a->list_page, 0, npages - 1);
-	int next     = course_next_lesson(a, co);
+	int next     = back ? a->see_lesson : course_next_lesson(a, co);
 
 	y       = top;
 	int end = a->list_page + 1 < npages ? starts[a->list_page + 1] : n;

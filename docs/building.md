@@ -5,7 +5,7 @@
 You need a C compiler (gcc or clang) and `make`.
 
 ```sh
-make            # build/host/mathbook, with the headless simulator
+make            # build/host/mathlab, with the headless simulator
 make test       # unit tests + content check + simulator tour
 make preview    # render every card into build/preview/
 ```
@@ -24,7 +24,7 @@ shot NAME               save build/shots/NAME.png
 ```
 
 ```sh
-build/host/mathbook --root build/root --data /tmp/mb --sim my-script.txt --shots /tmp/shots
+build/host/mathlab --root build/root --data /tmp/mb --sim my-script.txt --shots /tmp/shots
 ```
 
 (`make test` creates `build/root`, with links to the fonts and the content.)
@@ -36,8 +36,8 @@ You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings
 ```sh
 git submodule update --init third_party/FBInk
 git -C third_party/FBInk submodule update --init stb
-make kobo       # build/kobo/mathbook-bin (ARMv7, static)
-make package    # build/kobo/mathbook/ = binary + launcher script + fonts + content
+make kobo       # build/kobo/mathlab-bin (ARMv7, static)
+make package    # build/kobo/mathlab/ = binary + launcher script + fonts + content
 ```
 
 If Zig is not on your PATH, pass it explicitly: `make kobo ZIG=/path/to/zig`. It is also available on PyPI (`pip install ziglang`, then `ZIG="python -m ziglang"`).

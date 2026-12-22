@@ -1,7 +1,7 @@
 # Recognition models and word lists
 
 These files are loaded at run time by `core/src/recog/lines.c` (install them in
-`models/` beside `mathbook-bin`). Without them the app falls back to the
+`models/` beside `mathlab-bin`). Without them the app falls back to the
 older symbol engine compiled into the binary.
 
 | File | What | Made from | Licence |

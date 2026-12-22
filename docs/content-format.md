@@ -3,10 +3,10 @@
 Courses are plain UTF-8 text files in `apps/math/content/courses/`. Each course has its own folder:
 
 ```
-apps/math/content/courses/road-to-regression/
-  course.txt          the outline: units and lessons, in order
-  01-signs.lesson     one file per lesson
-  02-squares.lesson
+apps/math/content/courses/school-courses/
+  course.txt                  the outline: units and lessons, in order
+  01-signed-numbers.lesson    one file per lesson
+  02-signed-numbers-ex1.lesson
   ...
 ```
 
@@ -17,8 +17,9 @@ Run `make preview` to render every card into `build/preview/` (as first shown, a
 ## course.txt
 
 ```
-id: road-to-regression          # unique, no spaces; used in save files: never change it
-title: From Zero to Linear Regression
+id: my-course          # unique, no spaces; used in save files: never change it
+kind: short                     # short = one idea per lesson; full (default) = theory and many exercises
+title: My course
 subtitle: One line shown under the title
 
 unit: 1. Warm-up
@@ -29,7 +30,7 @@ unit: 2. Reading formulas
 lesson: 05-sigma.lesson
 ```
 
-Courses are listed in alphabetical order of their folder names.
+The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names.
 
 ## Lesson files
 
@@ -61,7 +62,7 @@ Lines starting with `#` are comments.
 
 ### Linking to a full course
 
-A lesson can name the lesson of another course that covers its topic in depth:
+A lesson of a short course names the lesson of a full course that covers its topic in depth (the tests require it):
 
 ```
 id: signs
@@ -157,11 +158,11 @@ Each figure command is indented by two spaces under `figure:`.
 The course files are written in English. A translation sits next to the file it translates:
 
 ```
-apps/math/content/courses/road-to-regression/
+apps/math/content/courses/school-courses/
   course.txt
   course.fr.txt          title, subtitle and unit names in French
-  02-squares.lesson
-  02-squares.fr.lesson   the same lesson in French
+  04-powers.lesson
+  04-powers.fr.lesson    the same lesson in French
 ```
 
 - `course.fr.txt` holds `title:`, `subtitle:` and one `unit:` line per unit, in the same order as `course.txt`. Lessons are not listed again.
@@ -183,5 +184,5 @@ See [pedagogy.md](pedagogy.md). In short:
 - Hints form a ladder: the first one points to the idea, the last one almost gives the answer.
 - Always write a `why:`. It is where most of the learning happens.
 - Keep cards short enough to leave room to write. `make preview` tells you when a card is too tall.
-- Use one running story per course. This course uses a shop that tracks its advertising and sales.
+- Use one running story per course.
 - The repository is in English. Translations sit next to the English files (see "Translations" above). When you change an English lesson, change its translation in the same commit.

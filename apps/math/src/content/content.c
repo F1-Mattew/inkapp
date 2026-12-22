@@ -682,7 +682,10 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 		if (!strcmp(key, "id")) C->id = xstrdup(value);
 		else if (!strcmp(key, "title")) C->title = xstrdup(value);
 		else if (!strcmp(key, "subtitle")) C->subtitle = xstrdup(value);
-		else if (!strcmp(key, "unit")) {
+		else if (!strcmp(key, "kind")) {
+			if (!strcmp(value, "short")) C->kind = COURSE_SHORT;
+			else if (strcmp(value, "full")) content_errors_add(errs, path, ln, "unknown kind '%s' (full, short)", value);
+		} else if (!strcmp(key, "unit")) {
 			C->units = xrealloc(C->units, (size_t) (C->nunits + 1) * sizeof(Unit));
 			Unit u   = { .title = xstrdup(value), .first = C->nlessons };
 			C->units[C->nunits++] = u;

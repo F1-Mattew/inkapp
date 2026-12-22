@@ -1,4 +1,4 @@
-title: Cours complets : leçons et exercices
+title: Mathématiques : leçons et exercices
 subtitle: Cours et exercices adaptés des manuels libres Sésamath
 
 unit: 1. Nombres relatifs et priorités opératoires

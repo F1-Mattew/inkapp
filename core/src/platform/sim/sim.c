@@ -1,7 +1,7 @@
 /*
  * sim.c - headless simulator.
  *
- * Usage: mathbook --sim SCRIPT [--shots DIR] [--size WxH] ...
+ * Usage: mathlab --sim SCRIPT [--shots DIR] [--size WxH] ...
  *
  * SCRIPT is a text file, one command per line:
  *   tap X Y              finger tap
@@ -17,7 +17,7 @@
  * Each command is delivered after the app has processed the previous one.
  * When the script ends, the simulator sends EV_QUIT.
  *
- * Or: mathbook --replay SESSION_DIR --data COPY_OF_START_DATA [--shots DIR]
+ * Or: mathlab --replay SESSION_DIR --data COPY_OF_START_DATA [--shots DIR]
  * replays a recorded session (see platform/session.h) with its clock and
  * date, and checks every screen refresh against the recording: same region,
  * same mode, same pixels. Differences are logged; the exit code is then 3.
@@ -338,5 +338,5 @@ void platform_shutdown(void)
 	if (diff) exit(3);
 }
 
-/* Used by `mathbook --preview DIR` (simulator build only). */
+/* Used by `mathlab --preview DIR` (simulator build only). */
 

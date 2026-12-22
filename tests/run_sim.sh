@@ -4,11 +4,12 @@
 set -e
 BIN="$1"
 SHOTS="${2:-build/shots}"
-ROOT=build/root
+ROOT=build/root-tests
+export CONTENT=tests/fixtures/courses # the tours do not depend on the real courses
 mkdir -p "$ROOT" "$SHOTS"
 rm -f "$SHOTS"/*.png
 ln -sfn ../../core/assets/fonts "$ROOT/fonts"
-ln -sfn ../../apps/math/content/courses "$ROOT/content"
+ln -sfn "../../$CONTENT" "$ROOT/content"
 ln -sfn ../../core/models "$ROOT/models"
 DATA=$(mktemp -d)
 REC=$(mktemp -d)
@@ -24,9 +25,9 @@ set +e; ./tests/replay.sh "$BIN" "$REC/bad" "$REC/shots" > "$REC/replay-bad.txt"
 REFRESHES=$(grep -c "^P " "$REC/tour/session.rec")
 rm -r "$REC"
 # progress must have been saved
-grep -q "^item road-to-regression/signs/" "$DATA/progress.txt" || { echo "progress not saved"; exit 1; }
+grep -q "^item short-demo/signs/" "$DATA/progress.txt" || { echo "progress not saved"; exit 1; }
 # the position in the unfinished lesson must have been kept
-grep -qs "^pos [1-9]" "$DATA"/runs/road-to-regression/*.txt || { echo "lesson position not saved"; exit 1; }
+grep -qs "^pos [1-9]" "$DATA"/runs/short-demo/*.txt || { echo "lesson position not saved"; exit 1; }
 # a second run opens the course and continues that lesson where it was left
 printf 'tap 600 1000\ntap 60 60\ntap 280 520\nshot 24-resumed\n' > "$DATA/resume.txt"
 "$BIN" --root "$ROOT" --data "$DATA" --sim "$DATA/resume.txt" --shots "$SHOTS" 2>> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
@@ -39,5 +40,8 @@ printf 'tap 237 60\nshot 26-home-fr\ntap 600 1000\nshot 27-course-fr\n' > "$DATA
 "$BIN" --root "$ROOT" --data "$DATA" --sim "$DATA/lang.txt" --shots "$SHOTS" 2>> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 grep -q "^lang fr" "$DATA/settings.txt" || { echo "language not saved"; exit 1; }
 grep -q "card shown in fr" "$DATA/log.txt" || { echo "card not translated"; exit 1; }
+# a missed exercise leads to the full course, which leads back to the same card
+"$BIN" --root "$ROOT" --data "$DATA/redirect" --sim tests/sim/redirect.txt --shots "$SHOTS" 2> "$DATA/redirect.log" || { cat "$DATA/redirect.log"; exit 1; }
+grep -q "full course full-demo/signed-numbers opened from card 3" "$DATA/redirect.log" && grep -q "lesson resumed at card 3" "$DATA/redirect.log" || { cat "$DATA/redirect.log"; echo "no way to the full course and back"; exit 1; }
 echo "simulator tour OK: $COUNT screenshots in $SHOTS; recorded and replayed $REFRESHES refreshes"
 rm -r "$DATA"
