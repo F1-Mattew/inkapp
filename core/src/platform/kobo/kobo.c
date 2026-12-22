@@ -209,9 +209,17 @@ static void open_inputs(void)
 			int ap = test_bit(absbits, ABS_MT_PRESSURE) ? ABS_MT_PRESSURE : ABS_PRESSURE;
 			if (ioctl(fd, EVIOCGABS(ap), &ai) == 0) d->pmax = ai.maximum;
 		}
-		if (ioctl(fd, EVIOCGRAB, 1) != 0) LOG_WARN("could not grab %s", path);
-		LOG_INFO("input %s \"%s\": %s%s x=[%d,%d] y=[%d,%d] p=%d", path, name, touch ? "touch " : "", keys ? "keys" : "",
-		         d->xmin, d->xmax, d->ymin, d->ymax, d->pmax);
+		/* The power button alone ("bd71828-pwrkey") is read without grabbing it:
+		 * Nickel must keep it to put the device to sleep. On 4.46 Nickel holds
+		 * it exclusively anyway (measured: the grab always failed), and where
+		 * it does not, a grab would stop the Kobo from ever sleeping. */
+		bool page_keys  = test_bit(keybits, 193) || test_bit(keybits, 194) || test_bit(keybits, KEY_PAGEUP) ||
+		                  test_bit(keybits, KEY_PAGEDOWN);
+		bool power_only = keys && !touch && !page_keys;
+		const char *grab = "read only";
+		if (!power_only) grab = ioctl(fd, EVIOCGRAB, 1) == 0 ? "grabbed" : "held by another process (Nickel)";
+		LOG_INFO("input %s \"%s\": %s%s x=[%d,%d] y=[%d,%d] p=%d, %s", path, name, touch ? "touch " : "",
+		         keys ? "keys" : "", d->xmin, d->xmax, d->ymin, d->ymax, d->pmax, grab);
 	}
 }
 
@@ -389,7 +397,18 @@ static void keep_nickel_awake(void)
 	uint32_t now = time_ms();
 	if (g_poke_off || g_away || (g_last_poke_ms && now - g_last_poke_ms < 60000)) return;
 	g_last_poke_ms = now ? now : 1;
-	int fd = open("/tmp/nickel-hardware-status", O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+	/* FW 4.x creates the FIFO in /tmp; later firmware set-ups use /run/kobo/udev. */
+	static const char *const fifos[] = { "/tmp/nickel-hardware-status", "/run/kobo/udev/fifo" };
+	static const char       *fifo;
+	int                      fd = -1;
+	for (int i = 0; i < 2 && fd < 0; i++) {
+		if (fifo && fifo != fifos[i]) continue;
+		fd = open(fifos[i], O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+		if (fd >= 0 && !fifo) {
+			fifo = fifos[i];
+			LOG_INFO("keep awake: using Nickel's FIFO %s", fifo);
+		}
+	}
 	if (fd < 0) {
 		LOG_WARN("keep awake: cannot open Nickel's FIFO (%s): auto-sleep may interrupt", strerror(errno));
 		g_poke_off = true;
@@ -503,6 +522,32 @@ static void handle_raw(Dev *d, int dev_index, const RawEvent *ev)
 	}
 }
 
+/* Firmware version and model id from .kobo/version, for logs: what changed
+ * after a firmware update is the first question when something breaks.
+ * The line is "serial,kernel,firmware,...,model": the serial is never logged. */
+static void log_firmware(void)
+{
+	char  line[256] = "";
+	FILE *f         = fopen("/mnt/onboard/.kobo/version", "r");
+	if (!f || !fgets(line, sizeof line, f)) {
+		LOG_WARN("firmware: .kobo/version not readable");
+		if (f) fclose(f);
+		return;
+	}
+	fclose(f);
+	line[strcspn(line, "\r\n")] = 0;
+	char *field[8] = { 0 };
+	int   n        = 0;
+	for (char *p = line; p && n < 8; n++) {
+		field[n] = p;
+		p        = strchr(p, ',');
+		if (p) *p++ = 0;
+	}
+	const char *model = n >= 6 ? field[n - 1] : "?";
+	const char *id    = strrchr(model, '-');
+	LOG_INFO("firmware %s, kernel %s, model id %s", n > 2 ? field[2] : "?", n > 1 ? field[1] : "?", id ? id + 1 : model);
+}
+
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
 	(void) argc;
@@ -521,6 +566,7 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	g_w          = (int) g_state.screen_width;
 	g_h          = (int) g_state.screen_height;
 	g_canon_rota = fbink_rota_native_to_canonical(g_state.current_rota);
+	log_firmware();
 	LOG_INFO("screen %dx%d dpi %d rota native %u canonical %u, device %s (%s), touch swap=%d mx=%d my=%d", g_w, g_h,
 	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
 	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
@@ -607,7 +653,10 @@ static void blit(const uint8_t *src, const uint8_t *tint, int stride, Rect r, Re
 		return;
 	}
 	cfg.no_refresh  = false;
-	cfg.is_flashing = mode == REFRESH_FULL;
+	/* The Kaleido colour waveforms (GCC16, GLRC16) must be sent as FULL
+	 * updates on MediaTek Kobos (FBInk's note in fbink.c; KOReader does the
+	 * same in framebuffer_mxcfb.lua). GLRC16 itself does not flash. */
+	cfg.is_flashing = mode == REFRESH_FULL || (color && mode != REFRESH_FAST);
 	if (mode == REFRESH_FAST) cfg.wfm_mode = WFM_DU;
 	else if (color) cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GCC16 : WFM_GLRC16; /* Kaleido colour waveforms */
 	else cfg.wfm_mode = mode == REFRESH_FULL ? WFM_GC16 : WFM_GL16;
