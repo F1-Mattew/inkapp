@@ -53,7 +53,7 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 
 A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed one". A problem is a lab, a level and a seed. The same three always give the same problem, so there is no list of exercises to run out of, and a recorded session replays exactly. The seed comes from the card, the date and the number of answers given so far.
 
-What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
+What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). Some labs have cells to fill in instead (`cells`): each one is a number typed on the keypad, empty until then, and only the wrong ones are crossed out. `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
 
 While something is dragged, only the view is redrawn and sent, at most every 110 ms, with the fast black-and-white waveform; the clean picture comes when the pen lifts. The −/+ buttons do everything a drag can do to an exact value.
 

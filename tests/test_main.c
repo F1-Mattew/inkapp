@@ -878,8 +878,9 @@ static void test_labs(void)
 				bad += !lab_load(&m, text) || memcmp(l.t, m.t, sizeof l.t) || m.level != level || m.seed != seed;
 				/* its answer is right, also once snapped to what the steppers give */
 				m = l;
+				bad += (lab_cells(&l) > 0) != (lab_blank(&l) >= 0); /* cells start empty */
 				d->solve(&l, m.p);
-				bad += !lab_right(&m);
+				bad += !lab_right(&m) || lab_blank(&m) >= 0;
 				for (int k = 0; d->nparams && k < d->nparams(&m); k++) m.p[k] = lab_snap(m.p[k], &d->params[k]);
 				bad += !lab_right(&m);
 				/* some other problem's answer is rarely right */
@@ -896,9 +897,9 @@ static void test_labs(void)
 					unreachable += !rect_contains(rect_make(0, 0, 1164, d->height), cx, cy) || lab_spot_at(&v, cx, cy) < 0;
 				}
 				bool steps = d->nparams && d->nparams(&l) > 0;
-				unreachable += !steps && v.nspots == 0;
+				unreachable += !steps && v.nspots < MB_MAX(1, lab_cells(&l));
 			}
-			/* few answers to choose from (4 points, 9 rates), or 1 in 6 */
+			/* few answers to choose from (4 points, 8 kernels, 9 rates), or 1 in 6 */
 			int most = d->tap || d->params[0].max == 8 ? 330 : 167;
 			if (bad || unreachable || lucky > most)
 				fprintf(stderr, "  lab %s level %d: %d bad, %d right by luck, %d out of reach\n", d->id, level, bad, lucky, unreachable);
@@ -917,6 +918,35 @@ static void test_labs(void)
 	CHECK(lab_step(&l, 0, 1) && near(l.p[0], 2));
 	l.p[0] = 6;
 	CHECK(!lab_step(&l, 0, 1) && near(l.p[0], 6));
+	/* cells: the next empty one is after the current one; only the wrong ones are marked */
+	lab_new(&l, lab_find("graph-backward"), 1, 3, false);
+	CHECK(lab_cells(&l) == 4 && lab_blank(&l) == 0);
+	double right[LAB_P];
+	l.def->solve(&l, right);
+	l.cell = 2;
+	l.p[1] = right[1];
+	CHECK(lab_blank(&l) == 2);
+	l.p[2] = right[2];
+	l.p[3] = right[3] + 1;
+	CHECK(lab_blank(&l) == 0);
+	char half[256]; /* left half filled: the empty cells are still empty when it is opened again */
+	Lab  back;
+	lab_save(&l, half, sizeof half);
+	CHECK(lab_load(&back, half) && isnan(back.p[0]) && near(back.p[1], right[1]) && lab_wrong_cells(&back) == lab_wrong_cells(&l));
+	l.p[0] = right[0];
+	CHECK(lab_blank(&l) == -1 && lab_wrong_cells(&l) == 1u << 3 && !lab_right(&l));
+	l.p[3] = right[3];
+	CHECK(lab_right(&l));
+	/* the slopes of the graph are the derivatives of the loss */
+	for (uint32_t seed = 0; seed < 50; seed++) {
+		lab_new(&l, lab_find("graph-backward"), 2, seed, false);
+		l.def->solve(&l, right);
+		double x = l.t[1], w = l.t[2], b = l.t[3], t = l.t[4], h = 1e-5;
+#define LOSS(w, b) (((w) * x + (b) - t) * ((w) * x + (b) - t))
+		CHECK(fabs((LOSS(w, b + h) - LOSS(w, b - h)) / (2 * h) - right[2]) < 1e-3);
+		CHECK(fabs((LOSS(w + h, b) - LOSS(w - h, b)) / (2 * h) - right[4]) < 1e-3);
+#undef LOSS
+	}
 	canvas_free(c);
 }
 

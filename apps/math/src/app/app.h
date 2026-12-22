@@ -93,7 +93,7 @@ typedef struct {
 	unsigned wrong_mask; /* choices answered wrong */
 	int      chosen;
 	char     input[32];
-	bool     keypad;
+	bool     keypad; /* for the answer of a number question, or a cell of a lab */
 	bool     solution_open;
 	bool     collapsed;
 	bool     translated; /* this card is shown in the other language (the translate button) */
@@ -211,6 +211,7 @@ void lesson_outcome(App *a, bool success);      /* the exercise is over: score, 
 void labcard_enter(App *a, const ItemState *st);  /* a new problem, or the one left in st */
 int  labcard_draw(App *a, int x, int y, int w);   /* returns its height */
 bool labcard_tap(App *a, int id);                 /* true if the id was one of its buttons */
+bool labcard_ready(App *a);                       /* something new to check, and no cell empty */
 bool labcard_event(App *a, const Event *ev);      /* true if consumed; NULL = nothing for a while */
 /* scratch paper (notebook.c) */
 void nb_settings_load(App *a);

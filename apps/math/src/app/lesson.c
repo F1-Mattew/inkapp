@@ -472,7 +472,7 @@ static Action primary_action(App *a)
 	case ITEM_NUMBER: return r->done ? (Action) { ID_CONTINUE, S.continue_ } : (Action) { ID_ANSWER, S.answer };
 	case ITEM_LAB:
 		if (r->done) return (Action) { ID_CONTINUE, S.continue_ };
-		return (Action) { r->lab_moves ? ID_LAB_CHECK : 0, S.check }; /* nothing new to check: off */
+		return (Action) { labcard_ready(a) ? ID_LAB_CHECK : 0, S.check };
 	case ITEM_WRITE:
 		if (r->done) return (Action) { ID_CONTINUE, S.continue_ };
 		if (!r->solution_open) return (Action) { ID_SOLUTION, S.solution };
@@ -981,7 +981,9 @@ static void draw_keypad(App *a, Rect kp)
 			} else if (k[0] == 'x') {
 				ui_button(ui, ID_KEY_CLOSE, r, S.quit, BTN_QUIET);
 			} else if (k[0] == '=') {
-				ui_button(ui, ID_KEY_CHECK, r, S.check, a->run.input[0] ? BTN_PRIMARY : BTN_DISABLED);
+				const Lab *l = &a->run.lab;
+				if (l->cell) ui_button(ui, ID_KEY_CHECK, r, lab_blank(l) < 0 ? S.check : S.next, isnan(l->p[l->cell - 1]) ? BTN_DISABLED : BTN_PRIMARY);
+				else ui_button(ui, ID_KEY_CHECK, r, S.check, a->run.input[0] ? BTN_PRIMARY : BTN_DISABLED);
 			} else {
 				int  id = ID_KEY_BASE + k[0];
 				bool pr = ui->pressed == id;
