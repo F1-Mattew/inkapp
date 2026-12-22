@@ -26,6 +26,7 @@ typedef enum {
 	MN_ACCENT,
 	MN_DELIM,   /* \left( ... \right) */
 	MN_BOXED,
+	MN_MATRIX,  /* \mat{a & b \\ c & d}: kids row by row, extra1 = columns */
 	MN_SPACE,
 } NodeKind;
 
@@ -215,6 +216,31 @@ static MathNode *parse_arg(Parser *p)
 	return parse_atom(p);
 }
 
+/* \mat{a & b \\ c & d}: every row must have as many cells as the first. */
+static MathNode *parse_matrix(Parser *p)
+{
+	MathNode *n = node_new(MN_MATRIX);
+	int       cols = 0, col = 0;
+	skip_ws(p);
+	if (*p->s != '{') {
+		perr(p, "expected '{'", NULL);
+		return n;
+	}
+	do {
+		p->s++; /* '{', '&' or the second backslash */
+		row_add(n, parse_row(p, '&'));
+		col++;
+		bool end = *p->s != '&';
+		if (end && cols && col != cols) perr(p, "rows of different lengths in \\mat", NULL);
+		if (end) cols = col, col = 0;
+		if (*p->s == '\\') p->s++;
+		else if (*p->s != '&' && *p->s != '}') perr(p, "missing '}'", NULL);
+	} while (!p->err && *p->s != '}');
+	if (*p->s == '}') p->s++;
+	n->extra1 = cols;
+	return n;
+}
+
 /* Raw text argument for \text{...}. */
 static char *parse_raw_group(Parser *p)
 {
@@ -285,6 +311,8 @@ static MathNode *parse_command(Parser *p)
 		            : (name[0] == 'v')                 ? ACC_VEC
 		                                               : ACC_DOT;
 		n->a = parse_arg(p);
+	} else if (!strcmp(name, "mat")) {
+		n = parse_matrix(p);
 	} else if (!strcmp(name, "boxed")) {
 		n    = node_new(MN_BOXED);
 		n->a = parse_arg(p);
@@ -449,6 +477,7 @@ static MathNode *parse_row(Parser *p, char terminator)
 		skip_ws(p);
 		if (!*p->s || p->err) break;
 		if (terminator && *p->s == terminator) break;
+		if (terminator == '&' && (*p->s == '}' || str_starts_with(p->s, "\\\\"))) break; /* a matrix cell */
 		if (*p->s == '}' && terminator != '}') {
 			perr(p, "unexpected '}'", NULL);
 			break;
@@ -726,6 +755,32 @@ void layout(MathNode *n, int px, bool display)
 		break;
 	}
 
+	case MN_MATRIX: {
+		int cols = n->extra1, rows = n->nkids / cols, gap = px * 6 / 10, x = px * 4 / 10;
+		int asc = px * 7 / 10, desc = px / 4, ax = axis_height(px);
+		for (int i = 0; i < n->nkids; i++) {
+			layout(n->kids[i], px, false);
+			asc  = MB_MAX(asc, n->kids[i]->asc);
+			desc = MB_MAX(desc, n->kids[i]->desc);
+		}
+		int rh = asc + desc + px / 5, h = rows * rh; /* centred on the axis */
+		for (int k = 0; k < cols; k++) {
+			int w = 0;
+			for (int r = 0; r < rows; r++) w = MB_MAX(w, n->kids[r * cols + k]->w);
+			for (int r = 0; r < rows; r++) {
+				MathNode *cell = n->kids[r * cols + k];
+				cell->ox       = x + (w - cell->w) / 2;
+				cell->oy       = -ax - h / 2 + r * rh + px / 10 + asc;
+			}
+			x += w + (k + 1 < cols ? gap : 0);
+		}
+		n->rule_t = rule_thickness(px);
+		n->w      = x + px * 4 / 10;
+		n->asc    = ax + h / 2;
+		n->desc   = h - h / 2 - ax;
+		break;
+	}
+
 	case MN_DELIM: {
 		layout(n->a, px, display);
 		int ax     = axis_height(px);
@@ -865,6 +920,17 @@ static void draw(Canvas *c, const MathNode *n, int x, int y, uint8_t v)
 		int t = n->rule_t;
 		canvas_stroke_rect(c, rect_make(x, y - n->asc, n->w, n->asc + n->desc), t, v);
 		draw(c, n->a, x, y, v);
+		break;
+	}
+	case MN_MATRIX: {
+		int t = n->rule_t, lip = n->px / 5, pad = n->px / 12, h = n->asc + n->desc, top = y - n->asc;
+		for (int side = 0; side < 2; side++) {
+			int bar = side ? x + n->w - pad - t : x + pad, in = side ? x + n->w - pad - lip : x + pad;
+			canvas_fill_rect(c, rect_make(bar, top, t, h), v);
+			canvas_fill_rect(c, rect_make(in, top, lip, t), v);
+			canvas_fill_rect(c, rect_make(in, top + h - t, lip, t), v);
+		}
+		for (int i = 0; i < n->nkids; i++) draw(c, n->kids[i], x, y, v);
 		break;
 	}
 	case MN_DELIM: {

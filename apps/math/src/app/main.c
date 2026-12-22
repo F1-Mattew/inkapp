@@ -108,6 +108,9 @@ int main(int argc, char **argv)
 	app_settings_load(&app);
 	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
+	char *mastery = path_join(app.data_dir, "mastery.txt");
+	app.mastery   = mastery_load(mastery);
+	free(mastery);
 
 	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date here */
 	app.today = today_days();
@@ -135,6 +138,7 @@ int main(int argc, char **argv)
 	session_record_stop();
 	platform_shutdown();
 	progress_free(app.prog);
+	mastery_free(app.mastery);
 	library_free(&app.lib);
 	canvas_free(app.canvas);
 	canvas_free(app.shown);

@@ -22,6 +22,8 @@ typedef struct {
 	const char *correct;
 	const char *not_quite;
 	const char *try_again;
+	const char *another;       /* one more problem of the same kind */
+	const char *skip;
 	const char *the_answer_is;
 	const char *hint;
 	const char *why;

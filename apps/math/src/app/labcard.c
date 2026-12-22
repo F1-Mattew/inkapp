@@ -1,0 +1,251 @@
+/*
+ * labcard.c - the card of an interactive exercise (lab/lab.h): the view, the
+ * steppers under it, dragging, checking, and "another one".
+ *
+ * E-ink rules: while something is dragged, only the view is refreshed, at
+ * most every DRAG_MS and with the fast black-and-white waveform; the clean
+ * picture comes when the pen lifts. Whatever can be dragged to an exact
+ * value can also be stepped with the buttons.
+ */
+#include "app.h"
+#include "strings.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define MAX_TRIES 3
+#define DRAG_MS   110
+
+static const Item *lab_item(App *a)
+{
+	const SeqEntry *e  = &a->run.seq[a->run.pos];
+	const Item     *it = &e->lesson->items[e->item];
+	return it->lab ? it : NULL;
+}
+
+/* A new problem. The seed comes from the card, the day and the answers given
+ * so far: no hidden randomness, so a recorded session replays the same. */
+static void new_problem(App *a, int level)
+{
+	Run            *r  = &a->run;
+	const SeqEntry *e  = &r->seq[r->pos];
+	const Item     *it = lab_item(a);
+	char           *k  = progress_key(e->course->id, e->lesson->id, it->id);
+	uint32_t        h  = 2166136261u; /* FNV-1a */
+	for (const char *p = k; *p; p++) h = (h ^ (uint8_t) *p) * 16777619u;
+	free(k);
+	h ^= (uint32_t) a->today * 2654435761u ^ (uint32_t) mastery_lab(a->mastery, it->lab->id)->tries * 40503u;
+	lab_new(&r->lab, it->lab, level, h, it->kind == ITEM_PLAY);
+	r->lab_start = time_ms();
+	r->lab_moves = 0;
+}
+
+void labcard_enter(App *a, const ItemState *st)
+{
+	Run        *r  = &a->run;
+	const Item *it = lab_item(a);
+	r->view        = (LabView) { 0 };
+	r->lab         = (Lab) { 0 };
+	r->lab_held    = 0;
+	r->lab_pending = r->lab_again = false;
+	if (!it) return;
+	if (st && st->visited && st->lab.def == it->lab) {
+		r->lab       = st->lab;
+		r->lab_again = st->lab_again;
+		r->lab_start = time_ms();
+		r->lab_moves = 1; /* it may have been moved before leaving */
+		return;
+	}
+	/* a review is as hard as the learner can take; a lesson goes at its own pace */
+	int level = it->level;
+	if (r->review) level = MB_MAX(level, mastery_lab(a->mastery, it->lab->id)->level);
+	new_problem(a, level);
+	if (it->kind == ITEM_PLAY) r->done = true;
+}
+
+/* ---- drawing ------------------------------------------------------------------ */
+
+static int steppers(const Lab *l) { return l->def->nparams ? l->def->nparams(l) : 0; }
+
+static void draw_steppers(App *a, int x, int y, int w, int h)
+{
+	UI  *ui  = &a->ui;
+	Run *r   = &a->run;
+	int  n   = steppers(&r->lab), gap = dp(ui, 16);
+	bool off = r->done && !r->lab.play;
+	int  cw  = MB_MIN((w - (n - 1) * gap) / n, dp(ui, 420)), bw = MB_MIN(dp(ui, 120), cw * 30 / 100);
+	x += (w - n * cw - (n - 1) * gap) / 2;
+	for (int i = 0; i < n; i++, x += cw + gap) {
+		char val[32], text[64];
+		ui_button(ui, off ? 0 : ID_LAB_STEP_BASE + 2 * i, rect_make(x, y, bw, h), "\xE2\x88\x92", off ? BTN_DISABLED : BTN_SECONDARY);
+		ui_button(ui, off ? 0 : ID_LAB_STEP_BASE + 2 * i + 1, rect_make(x + cw - bw, y, bw, h), "+", off ? BTN_DISABLED : BTN_SECONDARY);
+		lab_param_text(&r->lab, i, val, sizeof val);
+		snprintf(text, sizeof text, "%s = %s", r->lab.def->params[i].name, val);
+		draw_text_centered(a->canvas, FONT_SERIF_ITALIC, dp(ui, n > 3 ? FS_SMALL : FS_BODY), rect_make(x + bw, y, cw - 2 * bw, h), text, GRAY_BLACK);
+	}
+}
+
+int labcard_draw(App *a, int x, int y, int w)
+{
+	UI  *ui  = &a->ui;
+	Run *r   = &a->run;
+	int  vh  = dp(ui, r->lab.def->height), sh = dp(ui, 104), gap = dp(ui, 16);
+	int  h   = vh + (steppers(&r->lab) ? gap + sh : 0);
+	if (rect_empty(a->canvas->clip)) return h; /* only measuring */
+	bool answered = r->done && !r->lab.play;
+	r->lab_area   = rect_make(x, y, w, h);
+	lab_draw(&r->lab, &r->view, ui, rect_make(x, y, w, vh), answered && !lab_right(&r->lab), answered);
+	if (steppers(&r->lab)) draw_steppers(a, x, y + vh + gap, w, sh);
+	return h;
+}
+
+/* Something moved: draw the lab again, and nothing else. */
+static void repaint(App *a)
+{
+	Rect area = a->run.lab_area;
+	int  hits = a->ui.nhits;
+	canvas_set_clip(a->canvas, area);
+	canvas_fill_rect(a->canvas, area, GRAY_WHITE);
+	labcard_draw(a, area.x, area.y, area.w);
+	canvas_reset_clip(a->canvas);
+	a->ui.nhits = hits; /* the buttons were already there */
+	app_present_changes(a, area, REFRESH_FAST);
+}
+
+/* ---- answers ------------------------------------------------------------------- */
+
+/* data/attempts.log, one line per answer: what is too easy, too hard or too
+ * slow. It never leaves the Kobo. */
+static void log_attempt(App *a, double error)
+{
+	Run            *r    = &a->run;
+	const SeqEntry *e    = &r->seq[r->pos];
+	char           *path = path_join(a->data_dir, "attempts.log");
+	FILE           *f    = fopen(path, "a");
+	free(path);
+	if (!f) return;
+	char      when[32];
+	time_t    now = time(NULL);
+	struct tm tm;
+	strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%S", localtime_r(&now, &tm));
+	fprintf(f, "%s lab=%s level=%d seed=%u try=%d right=%d err=%.2f ms=%u moves=%d hints=%d card=%s/%s/%s\n", when, r->lab.def->id, r->lab.level,
+	        r->lab.seed, r->attempts + 1, error <= 1, error, time_ms() - r->lab_start, r->lab_moves, r->hints, e->course->id, e->lesson->id,
+	        e->lesson->items[e->item].id);
+	fclose(f);
+}
+
+static void check(App *a)
+{
+	Run        *r   = &a->run;
+	const Item *it  = lab_item(a);
+	double      err = r->lab.def->error(&r->lab);
+	LabMastery *ma  = mastery_lab(a->mastery, it->lab->id);
+	log_attempt(a, err);
+	r->lab_moves = 0;
+	ma->tries++;
+	r->lab.shown = true;
+	if (err <= 1) {
+		bool first = r->attempts == 0 && r->hints == 0;
+		mastery_record(ma, r->lab.level, it->lab->levels, first);
+		lesson_feedback(a, S.correct);
+		lesson_outcome(a, first);
+	} else if (++r->attempts >= MAX_TRIES) {
+		mastery_record(ma, r->lab.level, it->lab->levels, false);
+		lesson_feedback(a, S.not_quite);
+		lesson_outcome(a, false);
+	} else {
+		char *m = xasprintf("%s %s", S.not_quite, S.try_again);
+		lesson_feedback(a, m);
+		free(m);
+		if (r->hints < it->nhints) r->hints++;
+	}
+	mastery_save(a->mastery);
+}
+
+/* The same exercise with other numbers, at the learner's level. The card
+ * already has its result: this is extra practice. */
+static void another(App *a)
+{
+	Run *r       = &a->run;
+	r->lab_again = true;
+	r->done = r->correct = false;
+	r->attempts = r->hints = 0;
+	lesson_feedback(a, NULL);
+	new_problem(a, mastery_lab(a->mastery, r->lab.def->id)->level);
+}
+
+bool labcard_tap(App *a, int id)
+{
+	Run *r = &a->run;
+	if (!lab_item(a)) return false;
+	if (id == ID_LAB_CHECK) check(a);
+	else if (id == ID_LAB_AGAIN) another(a);
+	else if (id >= ID_LAB_STEP_BASE && id < ID_LAB_STEP_BASE + 2 * LAB_P) {
+		id -= ID_LAB_STEP_BASE;
+		if (lab_step(&r->lab, id / 2, id % 2 ? 1 : -1)) r->lab_moves++, r->lab.shown = false;
+	} else return false;
+	return true;
+}
+
+/* ---- pen and finger --------------------------------------------------------------- */
+
+static void drag_to(App *a, int x, int y)
+{
+	Run        *r = &a->run;
+	const Plot *p = &r->view.plot;
+	r->lab.shown  = false;
+	r->lab.def->drag(&r->lab, r->lab_held - 1, plot_wx(p, (float) (x + r->lab_dx)), plot_wy(p, (float) (y + r->lab_dy)));
+	r->lab_pending = false;
+	r->last_flush  = time_ms();
+}
+
+bool labcard_event(App *a, const Event *ev)
+{
+	Run *r = &a->run;
+	if (!r->seq || !lab_item(a)) return false;
+	if (!ev) { /* the pen rests: show where it is */
+		if (r->lab_pending) {
+			drag_to(a, r->lab_x, r->lab_y);
+			repaint(a);
+		}
+		return false;
+	}
+	switch (ev->type) {
+	case EV_PEN_DOWN:
+	case EV_TOUCH_DOWN: {
+		if (r->collapsed || r->menu != MENU_NONE || r->lab_held) return false;
+		int i = lab_spot_at(&r->view, ev->x, ev->y);
+		if (i < 0) return false;
+		const LabSpot *s = &r->view.spots[i];
+		r->lab_held      = s->id + 1;
+		r->lab_drags     = s->drag;
+		r->lab_dx        = s->r.x + s->r.w / 2 - ev->x; /* it does not jump under the pen */
+		r->lab_dy        = s->r.y + s->r.h / 2 - ev->y;
+		return true;
+	}
+	case EV_PEN_MOVE:
+	case EV_TOUCH_MOVE:
+		if (!r->lab_held) return false;
+		if (!r->lab_drags) return true;
+		r->lab_x       = ev->x;
+		r->lab_y       = ev->y;
+		r->lab_pending = true;
+		if (time_ms() - r->last_flush >= DRAG_MS) {
+			drag_to(a, ev->x, ev->y);
+			repaint(a);
+		}
+		return true;
+	case EV_PEN_UP:
+	case EV_TOUCH_UP:
+		if (!r->lab_held) return false;
+		if (r->lab_pending) drag_to(a, r->lab_x, r->lab_y);
+		else if (!r->lab_drags && r->lab.def->tap) r->lab.def->tap(&r->lab, r->lab_held - 1), r->lab.shown = false;
+		r->lab_held = 0;
+		r->lab_moves++;
+		app_refresh(a, REFRESH_UI);
+		return true;
+	default: return false;
+	}
+}

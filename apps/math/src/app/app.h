@@ -12,6 +12,7 @@
 
 #include "../content/content.h"
 #include "ink/ink.h"
+#include "../learn/mastery.h"
 #include "../learn/progress.h"
 #include "platform/session.h"
 #include "ui/ui.h"
@@ -26,6 +27,7 @@ enum {
 	ID_SEL_DONE, ID_SEL_CONVERT, ID_SEL_TEXT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE, ID_SEE_COURSE, ID_BACK_TO_LESSON,
+	ID_LAB_CHECK, ID_LAB_AGAIN,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
@@ -33,7 +35,8 @@ enum {
 	ID_PEN_TYPE_BASE  = 9000, /* + InkPen */
 	ID_PEN_SIZE_BASE  = 9010, /* + size index */
 	ID_PEN_COLOR_BASE = 9020, /* + colour index */
-	ID_LANG_BASE      = 9100  /* + Lang */
+	ID_LANG_BASE      = 9100, /* + Lang */
+	ID_LAB_STEP_BASE  = 9200, /* + 2 * parameter, + 1 for the + button */
 };
 
 typedef struct {
@@ -68,6 +71,8 @@ typedef struct {
 	int      chosen;
 	char     input[32];
 	char    *feedback;
+	Lab      lab;
+	bool     lab_again;
 } ItemState;
 
 typedef struct {
@@ -93,6 +98,18 @@ typedef struct {
 	bool     collapsed;
 	bool     translated; /* this card is shown in the other language (the translate button) */
 	char    *feedback; /* short message under the question */
+
+	/* interactive exercise (labcard.c) */
+	Lab      lab;
+	LabView  view;             /* what the last drawing left to grab */
+	Rect     lab_area;         /* view and steppers on screen */
+	int      lab_held;         /* spot under the pen + 1, 0 = none */
+	bool     lab_drags;        /* ... and it follows the pen */
+	bool     lab_pending;      /* the pen moved since the last drawing */
+	bool     lab_again;        /* extra practice: the card has its result already */
+	int      lab_x, lab_y, lab_dx, lab_dy;
+	uint32_t lab_start;
+	int      lab_moves;        /* since the last check */
 
 	/* scratch paper */
 	InkDoc  *ink;
@@ -136,6 +153,7 @@ typedef struct App {
 	UI           ui;
 	Library      lib;
 	Progress    *prog;
+	Mastery     *mastery;
 	char        *data_dir;
 	ScreenId     screen;
 	int          course;      /* selected course index */
@@ -161,6 +179,7 @@ void app_refresh(App *a, RefreshMode mode);
 void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 void app_present_rect(App *a, Rect r, RefreshMode mode);
+void app_present_changes(App *a, Rect area, RefreshMode mode); /* only what changed inside area */
 void app_present_ink(App *a, Rect r); /* fresh pen ink: fast waveform, no settling needed */
 void app_save(App *a);
 
@@ -186,6 +205,13 @@ void lesson_start(App *a, Course *c, int lesson_index);
 void review_start(App *a);
 void lesson_leave(App *a); /* save scratch work, free state */
 void lesson_save(App *a);  /* save everything (going to sleep), stay in the lesson */
+void lesson_feedback(App *a, const char *msg);  /* the line under the exercise, NULL to clear */
+void lesson_outcome(App *a, bool success);      /* the exercise is over: score, review date, save */
+/* interactive exercises (labcard.c) */
+void labcard_enter(App *a, const ItemState *st);  /* a new problem, or the one left in st */
+int  labcard_draw(App *a, int x, int y, int w);   /* returns its height */
+bool labcard_tap(App *a, int id);                 /* true if the id was one of its buttons */
+bool labcard_event(App *a, const Event *ev);      /* true if consumed; NULL = nothing for a while */
 /* scratch paper (notebook.c) */
 void nb_settings_load(App *a);
 void nb_settings_save(App *a);

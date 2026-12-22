@@ -20,11 +20,10 @@ CORE        := core/src
 MATH        := apps/math
 CORE_SRC    := $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c $(CORE)/recog/*.c)
 CORE_HDR    := $(wildcard $(CORE)/*/*.h $(CORE)/*.h)
-MATH_LIB    := $(MATH)/src/expr/expr.c $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c)
 MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 # Sources in the order the single-command builds compile them.
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
-               $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(CORE)/recog/*.c)
+               $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(MATH)/src/lab/*.c $(CORE)/recog/*.c)
 APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
@@ -90,7 +89,7 @@ $(LAUNCHER_BIN): $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/
 	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c -lm
 
 check-boundaries:
-	@! grep -rn -E '#include "[^"]*(apps/|content/|learn/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
+	@! grep -rn -E '#include "[^"]*(apps/|content/|learn/|lab/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
 
 check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)

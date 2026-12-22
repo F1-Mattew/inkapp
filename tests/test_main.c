@@ -12,6 +12,8 @@
 #include "../core/src/recog/seq.h"
 #include "../core/src/gfx/palette.h"
 #include "../core/src/platform/platform.h"
+#include "../apps/math/src/lab/lab.h"
+#include "../apps/math/src/learn/mastery.h"
 #include "../apps/math/src/learn/progress.h"
 
 #include <math.h>
@@ -62,7 +64,7 @@ static void test_math_parse(void)
 		"\\hat{b}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}",
 		"f'(a) = -4(7-2a)", "\\Var(aX + bY) = a^2 \\Var(X)", "\\left( \\frac{1}{n} \\right)^2",
 		"\\sqrt{x}", "x^{2}_{i}", "\\text{if } x \\ne 0", "\\boxed{a = 3.5}", "\\sum_{i=1}^{n} x_i",
-		"x'^2", "",
+		"x'^2", "", "\\mat{a & b \\\\ -2 & \\frac{1}{2}}\\mat{x \\\\ y}", "\\mat{1 & 2}",
 	};
 	for (size_t i = 0; i < sizeof ok / sizeof *ok; i++) {
 		char     *err = NULL;
@@ -72,7 +74,7 @@ static void test_math_parse(void)
 		math_free(n);
 		free(err);
 	}
-	const char *bad[] = { "\\frac{1}{", "\\unknowncommand", "x}", "\\left( x" };
+	const char *bad[] = { "\\frac{1}{", "\\unknowncommand", "x}", "\\left( x", "\\mat{1 & 2 \\\\ 3}", "\\mat{1 & 2" };
 	for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
 		char     *err = NULL;
 		MathNode *n   = math_parse(bad[i], &err);
@@ -135,6 +137,23 @@ static void test_see(void)
 	CHECK(!strcmp(item_see(&L, &L.items[0]), "c/full"));  /* the lesson's */
 	CHECK(!strcmp(item_see(&L, &L.items[1]), "c/other")); /* the item's own */
 	CHECK(L.items[1].text && !strcmp(L.items[1].text, "b?"));
+	lesson_free(&L);
+	content_errors_free(&errs);
+}
+
+static void test_lab_cards(void)
+{
+	const char *src = "id: s\ntitle: T\n\n== play\nq: Move it.\nlab: match-curve\n\n== lab\nq: Match it.\nlab: match-curve\nlevel: 2\nhint: h\n";
+	Lesson        L;
+	ContentErrors errs = { 0 };
+	CHECK(lesson_parse(&L, src, "lab.lesson", &errs) && errs.n == 0 && L.nitems == 2);
+	CHECK(L.items[0].kind == ITEM_PLAY && !item_is_exercise(&L.items[0]) && L.items[0].level == 1);
+	CHECK(L.items[1].kind == ITEM_LAB && item_is_exercise(&L.items[1]) && L.items[1].level == 2);
+	CHECK(L.items[1].lab == lab_find("match-curve"));
+	lesson_free(&L);
+	/* unknown lab, no such level, no lab, a lab on another kind of card */
+	const char *bad = "id: s\ntitle: T\n\n== lab\nq: a\nlab: nothing\n\n== lab\nq: a\nlab: steepest\nlevel: 3\n\n== play\nq: a\n\n== read\na\nlab: steepest\n";
+	CHECK(!lesson_parse(&L, bad, "lab.lesson", &errs) && errs.n == 5);
 	lesson_free(&L);
 	content_errors_free(&errs);
 }
@@ -832,6 +851,105 @@ static void test_jobs(void)
 	job_set_replay(false);
 }
 
+/* Every lab, at every level, over many seeds: the problem has an answer, does
+ * not start on it, is not solved by luck, and can be reached with the pen. */
+static void test_labs(void)
+{
+	CHECK(lab_find("match-curve") && !lab_find("nothing"));
+	CHECK(fonts_init("core/assets/fonts"));
+	Canvas *c  = canvas_new(1164, 600);
+	UI      ui = { .c = c, .dpi = 300 };
+	for (int i = 0; i < LAB_COUNT; i++) {
+		const LabDef *d = LABS[i];
+		for (int level = 1; level <= d->levels; level++) {
+			int bad = 0, lucky = 0, drawn = 0, unreachable = 0;
+			for (uint32_t seed = 0; seed < 1000; seed++) {
+				Lab l, m;
+				lab_new(&l, d, level, seed, false);
+				bad += lab_right(&l);
+				/* the same seed is the same problem, and it survives being saved */
+				char text[256];
+				lab_save(&l, text, sizeof text);
+				bad += !lab_load(&m, text) || memcmp(l.t, m.t, sizeof l.t) || m.level != level || m.seed != seed;
+				/* its answer is right, also once snapped to what the steppers give */
+				m = l;
+				d->solve(&l, m.p);
+				bad += !lab_right(&m);
+				for (int k = 0; d->nparams && k < d->nparams(&m); k++) m.p[k] = lab_snap(m.p[k], &d->params[k]);
+				bad += !lab_right(&m);
+				/* some other problem's answer is rarely right */
+				Lab other;
+				lab_new(&other, d, level, seed + 5000, false);
+				d->solve(&other, m.p);
+				lucky += lab_right(&m);
+				if (seed % 50) continue;
+				LabView v;
+				lab_draw(&l, &v, &ui, rect_make(0, 0, 1164, d->height), false, false);
+				drawn++;
+				for (int k = 0; k < v.nspots; k++) {
+					int cx = v.spots[k].r.x + v.spots[k].r.w / 2, cy = v.spots[k].r.y + v.spots[k].r.h / 2;
+					unreachable += !rect_contains(rect_make(0, 0, 1164, d->height), cx, cy) || lab_spot_at(&v, cx, cy) < 0;
+				}
+				bool steps = d->nparams && d->nparams(&l) > 0;
+				unreachable += !steps && v.nspots == 0;
+			}
+			/* few answers to choose from (4 points, 9 rates), or 1 in 6 */
+			int most = d->tap || d->params[0].max == 8 ? 330 : 167;
+			if (bad || unreachable || lucky > most)
+				fprintf(stderr, "  lab %s level %d: %d bad, %d right by luck, %d out of reach\n", d->id, level, bad, lucky, unreachable);
+			CHECK(bad == 0);
+			CHECK(unreachable == 0);
+			CHECK(lucky <= most);
+			CHECK(drawn == 20);
+		}
+	}
+	Lab l;
+	CHECK(!lab_load(&l, "nothing 1 2 0 0 0 0 0 0 0") && !lab_load(&l, "steepest 1"));
+	/* dragging: the handle goes where the pen is, on the steppers' grid */
+	lab_new(&l, lab_find("match-curve"), 1, 3, false);
+	l.def->drag(&l, 0, 1.62, -0.9);
+	CHECK(near(l.p[0], 1.5) && near(l.p[1], -1));
+	CHECK(lab_step(&l, 0, 1) && near(l.p[0], 2));
+	l.p[0] = 6;
+	CHECK(!lab_step(&l, 0, 1) && near(l.p[0], 6));
+	canvas_free(c);
+}
+
+static void test_mastery(void)
+{
+	char dir[] = "/tmp/mb-ma-XXXXXX";
+	CHECK(mkdtemp(dir) != NULL);
+	char    *path = path_join(dir, "mastery.txt");
+	Mastery *m    = mastery_load(path);
+	LabMastery *l = mastery_lab(m, "match-curve");
+	CHECK(l->level == 1);
+	mastery_record(l, 1, 3, true);
+	CHECK(l->level == 1);
+	mastery_record(l, 1, 3, true);
+	CHECK(l->level == 2 && l->streak == 0);
+	mastery_record(l, 1, 3, true); /* too easy to count */
+	CHECK(l->level == 2 && l->streak == 0);
+	mastery_record(l, 3, 3, false); /* too hard to count against */
+	CHECK(l->level == 2 && l->misses == 0);
+	mastery_record(l, 2, 3, false);
+	mastery_record(l, 2, 3, false);
+	CHECK(l->level == 1);
+	mastery_record(l, 3, 3, true);
+	mastery_record(l, 3, 3, true);
+	mastery_record(l, 3, 3, true);
+	CHECK(l->level == 3); /* never past the last one */
+	l->tries = 9;
+	CHECK(mastery_save(m));
+	mastery_free(m);
+	m = mastery_load(path);
+	l = mastery_lab(m, "match-curve");
+	CHECK(m->n == 1 && l->level == 3 && l->tries == 9);
+	mastery_free(m);
+	unlink(path);
+	rmdir(dir);
+	free(path);
+}
+
 int main(void)
 {
 	test_expr();
@@ -839,6 +957,9 @@ int main(void)
 	test_math_parse();
 	test_lesson_parse();
 	test_see();
+	test_lab_cards();
+	test_labs();
+	test_mastery();
 	test_progress();
 	test_ink();
 	test_shapes();

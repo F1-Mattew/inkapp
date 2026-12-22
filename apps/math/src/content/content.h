@@ -10,6 +10,7 @@
 #define MB_CONTENT_H
 
 #include "../expr/expr.h"
+#include "../lab/lab.h"
 #include "util/util.h"
 
 /* Languages. Course files are written in English; a translation of
@@ -24,6 +25,8 @@ typedef enum {
 	ITEM_CHOICE, /* multiple choice */
 	ITEM_NUMBER, /* type a number on a keypad */
 	ITEM_WRITE,  /* work it out on paper, then compare with the solution */
+	ITEM_PLAY,   /* a lab to explore: move things and look, no question */
+	ITEM_LAB,    /* a lab as an exercise (lab/lab.h): a new problem each time */
 } ItemKind;
 
 typedef enum {
@@ -74,6 +77,8 @@ typedef struct {
 	char    *answer;    /* ITEM_NUMBER: expression as written */
 	double   answer_value;
 	double   tolerance;
+	const LabDef *lab;  /* ITEM_PLAY, ITEM_LAB */
+	int      level;     /* ITEM_LAB: 1 = the easiest */
 	char   **hints;
 	int      nhints;
 	char    *why;       /* shown after answering */
