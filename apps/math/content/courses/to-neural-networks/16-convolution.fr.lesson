@@ -1,0 +1,119 @@
+id: convolution
+title: Cours : réseaux convolutifs
+summary: Noyaux, tailles, canaux, pooling, et comment un noyau apprend
+minutes: 30
+
+== read picture
+title: Une image est un tableau de nombres
+Une image grise de $28 \times 28$ pixels est un tableau de $784$ nombres, une luminosité par pixel. Une image en couleur a trois tableaux : rouge, vert et bleu. On les appelle des **canaux**.
+
+Une couche ordinaire mettrait ces nombres en ligne et oublierait quels pixels sont voisins. Or, dans une image, le voisinage compte : les bords, les coins et les textures sont locaux. Une convolution garde le tableau et en regarde de petits morceaux.
+
+== read operation
+title: L'opération
+Soit $X$ l'image et $K$ un **noyau** de $3 \times 3$ poids. Le résultat $Y$ est
+$$Y_{r,c} = \sum_{m=0}^{2} \sum_{n=0}^{2} K_{m,n}\,X_{r+m,\,c+n}$$
+On pose le noyau avec son coin en haut à gauche sur le pixel $(r, c)$, on multiplie les paires, on additionne. Puis, en général, un biais et une ReLU.
+
+Un détail : en mathématiques, une convolution fait aussi faire un demi-tour au noyau. Les réseaux de neurones s'en passent, puisque les poids sont appris de toute façon.
+
+== play slide
+title: Regarde
+q: Fais glisser la fenêtre. Vérifie une des sommes à la main.
+lab: convolution
+
+== steps example
+title: Exemple : un noyau $2 \times 2$ sur une image $3 \times 3$
+- $X = \mat{1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1}$ et $K = \mat{1 & 0 \\ 0 & -1}$.
+- En haut à gauche : $1 \times 1 - 1 \times 1 = 0$. En haut à droite : $1 \times 2 - 1 \times 3 = -1$.
+- En bas à gauche : $1 \times 0 - 1 \times 0 = 0$. En bas à droite : $1 \times 1 - 1 \times 1 = 0$.
+- $Y = \mat{0 & -1 \\ 0 & 0}$ : un noyau $2 \times 2$ a $2$ places sur $3$ pixels.
+
+== read detectors
+title: Un noyau est un détecteur
+La somme est un produit scalaire entre le noyau et un petit morceau de l'image : elle est grande là où ce morceau **ressemble au noyau**.
+- $\mat{1 & 0 & -1 \\ 1 & 0 & -1 \\ 1 & 0 & -1}$ : grand à gauche, petit à droite. Il trouve les bords verticaux.
+- Des poids dont la somme est $0$ ignorent les zones unies.
+- Des poids égaux additionnent les voisins : avec $\frac{1}{9}$ partout, un flou.
+
+Le résultat s'appelle une **carte de caractéristiques** : elle dit où se trouve le motif.
+
+== read size
+title: La taille du résultat
+Image de $N$ pixels de large, noyau de $K$ de large :
+- la fenêtre a $N - K + 1$ places ;
+- un **remplissage** (*padding*) $P$ ajoute $P$ rangées de zéros tout autour : $N$ devient $N + 2P$ ;
+- un **pas** (*stride*) $S$ fait sauter la fenêtre de $S$ pixels.
+$$\text{taille} = \frac{N + 2P - K}{S} + 1$$
+Si la division ne tombe pas juste, on arrondit son résultat vers le bas. Avec $S = 1$ et $P = \frac{K - 1}{2}$, la taille ne change pas.
+
+== number check-size
+q: $N = 32$, $K = 5$, $P = 0$, $S = 1$. Quelle est la taille du résultat ?
+answer: 28
+why: $32 - 5 + 1 = 28$.
+
+== number check-stride
+q: $N = 32$, $K = 4$, $P = 1$, $S = 2$. Quelle est la taille du résultat ?
+answer: 16
+why: $\frac{32 + 2 - 4}{2} + 1 = 15 + 1 = 16$ : un pas de $2$ divise la taille par deux.
+
+== read channels
+title: Les canaux
+Un noyau regarde **tous** les canaux de son entrée à la fois. Pour $C$ canaux d'entrée, il a $K \times K \times C$ poids, et un biais. Il donne une seule carte.
+
+Une couche a plusieurs noyaux. Avec $F$ noyaux, le résultat a $F$ canaux, et la couche apprend
+$$F \times (K^2 \times C + 1) \text{ nombres}$$
+La taille de l'image n'est pas dans cette formule : les mêmes poids servent partout.
+
+== number check-params
+q: Image en couleur ($3$ canaux), $16$ noyaux de $3 \times 3$. Combien de nombres la couche apprend-elle ?
+answer: 448
+why: $16 \times (9 \times 3 + 1) = 16 \times 28 = 448$.
+
+== read sharing
+title: Pourquoi cela marche si bien sur les images
+- **Peu de poids** : un noyau de $10$ nombres en remplace des centaines de milliers. Il faut moins d'exemples.
+- **Le même détecteur partout** : un objet appris à gauche est aussi trouvé à droite. Si l'image se décale, la carte se décale avec elle.
+- **Les couches s'appuient les unes sur les autres** : des bords, puis des coins et des textures, puis des parties, puis des objets.
+
+== read pooling
+title: Le pooling
+Le **max pooling** $2 \times 2$ garde le plus grand nombre de chaque bloc de quatre. Le résultat est deux fois moins large et deux fois moins haut, sans rien à apprendre.
+- Il y a moins à calculer ensuite.
+- Un petit décalage de l'image ne change que peu le résultat.
+- Les noyaux suivants voient une plus grande partie de l'image de départ.
+
+Le **pooling moyen** garde la moyenne à la place.
+
+== read field
+title: Le champ réceptif
+De quelle partie de l'image un nombre dépend-il ?
+- Après une couche $3 \times 3$ : $3 \times 3$ pixels.
+- Après deux : $5 \times 5$. Après trois : $7 \times 7$. Chaque couche ajoute $2$.
+- Après un pooling $2 \times 2$, chaque couche suivante ajoute deux fois plus.
+
+Voilà pourquoi les réseaux sont profonds : de petits noyaux, mais les dernières couches voient l'objet entier.
+
+== choice check-field
+q: Combien de couches $3 \times 3$ à la suite (sans pooling) faut-il pour voir $9 \times 9$ pixels ?
+- [ ] $3$
+- [x] $4$
+- [ ] $6$
+- [ ] $9$
+hint: $3$, $5$, $7$...
+why: $1 + 2n = 9$ donne $n = 4$.
+
+== read learning
+title: Comment un noyau apprend
+Ses poids sont des poids comme les autres : la rétropropagation donne leurs pentes. Une seule chose est nouvelle : chaque poids sert à **toutes** les places de la fenêtre. On **additionne** donc les pentes de toutes les places :
+$$\frac{\partial L}{\partial K_{m,n}} = \sum_{r,c} \frac{\partial L}{\partial Y_{r,c}}\,X_{r+m,\,c+n}$$
+Le max pooling envoie la pente au pixel qui a gagné, et $0$ aux trois autres.
+
+== steps architecture
+title: Un petit réseau pour les chiffres
+- Entrée $28 \times 28 \times 1$.
+- $8$ noyaux $3 \times 3$, ReLU : $26 \times 26 \times 8$. $80$ nombres à apprendre.
+- Max pooling : $13 \times 13 \times 8$.
+- $16$ noyaux $3 \times 3 \times 8$, ReLU : $11 \times 11 \times 16$. $16 \times 73 = 1168$ nombres.
+- Max pooling : $5 \times 5 \times 16 = 400$ nombres en ligne, puis une couche de $10$ neurones : $4010$ nombres.
+- En tout, $5258$ nombres à apprendre. Il lit correctement presque tous les chiffres manuscrits.

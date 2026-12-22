@@ -27,3 +27,13 @@ unit: 4. Gradient descent
 lesson: 10-descent.lesson
 lesson: 11-descent-ex1.lesson
 lesson: 12-descent-ex2.lesson
+
+unit: 5. Neural networks and backpropagation
+lesson: 13-backpropagation.lesson
+lesson: 14-backpropagation-ex1.lesson
+lesson: 15-backpropagation-ex2.lesson
+
+unit: 6. Convolutional networks
+lesson: 16-convolution.lesson
+lesson: 17-convolution-ex1.lesson
+lesson: 18-convolution-ex2.lesson

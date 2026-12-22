@@ -1,0 +1,107 @@
+id: backprop
+title: Backpropagation: who is to blame?
+summary: One pass from right to left gives the slope for every weight
+minutes: 15
+see: to-neural-networks/backpropagation
+
+== play explore
+title: Two rows of numbers
+q: Top row: the values, from the input $x$ to the loss $L$. Bottom row: how fast $L$ changes when each number grows. Change $w$ and $b$ until $L = 0$. What happens to the bottom row?
+lab: graph-backward
+
+== read idea
+title: Blame, passed from right to left
+The loss is too big. Which weight must change, and by how much? We need one slope for each weight: $\frac{\partial L}{\partial w}$, $\frac{\partial L}{\partial b}$...
+
+A network is a chain of very simple steps. For one step, the slope is easy. So start at the end, where $\frac{\partial L}{\partial L} = 1$, and go back one step at a time:
+
+**slope of an input = slope of the output $\times$ local slope**
+
+This is the chain rule, and nothing else.
+
+== steps first
+title: One full round trip
+- The model: $y = wx + b$, with $x = 2$, $w = 3$, $b = 1$. The right answer is $t = 5$.
+- Forward: $u = 3 \times 2 = 6$, $y = 6 + 1 = 7$, $e = 7 - 5 = 2$, $L = 2^2 = 4$.
+- Back through the square: its local slope is $2e = 4$. So $\frac{\partial L}{\partial e} = 1 \times 4 = 4$.
+- Back through $-$ and $+$: the local slope is $1$. So $y$, $b$ and $u$ all get $4$.
+- Back through $\times$: $u = wx$ grows $x$ times as fast as $w$. So $\frac{\partial L}{\partial w} = 4 \times 2 = 8$.
+
+== lab forward
+q: First the way forward: fill in the values from left to right.
+lab: graph-forward
+hint: Each circle does one thing to the number that comes in.
+hint: $u = w \times x$, then $y = u + b$, $e = y - t$ and $L = e^2$.
+why: The way back needs these values: do not throw them away.
+
+== lab back
+q: Now the way back: fill in the slopes from right to left. The first one is done.
+lab: graph-backward
+hint: $+$ and $-$ pass the slope on without changing it.
+hint: For $w$: multiply the slope that arrives by $x$.
+why: $+$ passes the slope on. $\times$ multiplies it by the **other** number.
+
+== read gates
+title: Three gates to know
+- **Sum**: passes the slope on to both inputs, unchanged.
+- **Product**: gives each input the slope times the *other* input. For $u = wx$: $w$ gets $x$, and $x$ gets $w$.
+- **ReLU**, $\max(0, u)$: an open or closed door. If $u > 0$ the slope goes through. If $u < 0$ it is stopped: everything behind gets $0$.
+
+== lab all
+q: All the slopes are missing now. Start with the square.
+lab: graph-backward
+level: 2
+hint: The square: $\frac{\partial L}{\partial e} = 2e$.
+hint: Then $-$, $+$ and $\times$, one at a time, towards the left.
+why: $\frac{\partial L}{\partial e} = 2e$, then the sums pass it on, and $w$ gets it multiplied by $x$.
+
+== number update
+q: Back to the round trip: $w = 3$ with slope $8$, $b = 1$ with slope $4$. Take one step of gradient descent with $\eta = 0.1$. What is the new $w$?
+answer: 2.2
+hint: $w - \eta \times \frac{\partial L}{\partial w}$
+why: $w = 3 - 0.8 = 2.2$, and $b = 1 - 0.4 = 0.6$. The model now says $2.2 \times 2 + 0.6 = 5$: exactly right. A lucky $\eta$, usually it takes many steps.
+see: to-neural-networks/descent
+
+== lab sam
+q: Sam filled in the slopes. One step is wrong, and the ones after it build on it. Tap the first wrong slope.
+lab: graph-mistake
+hint: Check from right to left. Does the square give $2e$?
+hint: A sum changes nothing. For $w$, look for the slope of $u$ times $x$.
+why: The usual mistakes: forgetting the $2$, multiplying at a sum, adding at a product, or taking the wrong factor.
+
+== choice off
+q: A neuron computes $u = w_1 x = -4$, then $\max(0, u)$. What is the slope of the loss for $w_1$?
+- [x] $0$: the door is closed
+- [ ] $-4$
+- [ ] It depends on the loss
+- [ ] $1$
+hint: If $w_1$ changes a little, does $\max(0, u)$ change?
+why: $u$ stays negative, so the output stays at $0$ and the loss does not move. This neuron learns nothing from this example.
+
+== lab network
+q: Two layers and a ReLU: a real little network. Fill in all the slopes.
+lab: graph-backward
+level: 3
+hint: $e$ and $y$ as before. Then the product by $w_2$: $w_2$ gets $h$, and $h$ gets $w_2$.
+hint: The ReLU: look at the sign of $u$. Then the product by $w_1$.
+why: The same three gates, whatever the size of the network.
+
+== lab sam-network
+q: Sam again, on the two layers. Tap the first wrong slope.
+lab: graph-mistake
+level: 2
+hint: At a product, each input gets the *other* one.
+hint: At the ReLU, is $u$ positive or negative?
+why: Follow the slope from right to left and check each gate on its own.
+
+== read why
+title: Why backwards?
+We could also test each weight: change it a little, run the network again, and see how the loss moves. With a million weights, that is a million runs for a single step.
+
+One round trip gives **all** the slopes, for about the price of two or three runs. Without this, no large network could be trained.
+
+== read keep
+title: What to keep
+- Forward: compute the values and keep them. Backward: start from $1$ at the loss and multiply by the local slopes.
+- $+$ passes on, $\times$ gives the other factor, ReLU opens or closes.
+- Then each weight takes one step of gradient descent. That is a training step.

@@ -5,3 +5,5 @@ unit: 1. Transformations de fonctions
 unit: 2. Vecteurs et matrices
 unit: 3. Plusieurs variables et gradient
 unit: 4. Descente de gradient
+unit: 5. Réseaux de neurones et rétropropagation
+unit: 6. Réseaux convolutifs

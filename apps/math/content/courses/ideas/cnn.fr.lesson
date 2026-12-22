@@ -1,0 +1,113 @@
+id: cnn
+title: Un réseau qui voit : convolution
+summary: Une petite fenêtre glisse sur l'image et cherche une seule chose
+minutes: 15
+see: to-neural-networks/convolution
+
+== play kernels
+title: Huit petites fenêtres
+q: À gauche, une image : le noir compte $1$, le blanc $0$. À droite, ce qui en sort : foncé là où la réponse est forte. Change $k$ pour essayer huit *noyaux*. Lesquels trouvent un bord droit ? Un bord haut ? Le contour ?
+lab: which-kernel
+
+== play slide
+title: Que calcule-t-il ?
+q: Fais glisser la fenêtre grise sur l'image. Les neuf nombres qu'elle couvre sont multipliés par le noyau et additionnés. La somme va dans la case encadrée.
+lab: convolution
+
+== read rule
+title: Glisser, multiplier, additionner
+Un **noyau** est un petit tableau de poids, ici $3 \times 3$. Pour obtenir un nombre du résultat :
+- on pose le noyau sur un morceau $3 \times 3$ de l'image ;
+- on multiplie chaque pixel par le poids posé dessus ;
+- on additionne les neuf produits.
+
+Puis on glisse d'un pixel et on recommence. C'est une **convolution**. Ce n'est rien d'autre que le produit scalaire que tu connais, fait à chaque endroit.
+
+== lab first
+q: Remplis les deux cases vides. La fenêtre grise montre où regarder.
+lab: convolution
+hint: Seuls les uns du noyau comptent : additionne les pixels qui sont dessous.
+hint: Touche une case : la fenêtre montre ses neuf pixels.
+why: Les zéros du noyau éteignent des pixels, les uns les additionnent.
+see: to-neural-networks/matrices
+
+== choice flat
+q: Le noyau $\mat{-1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1}$ est posé sur un morceau d'image où tous les pixels valent $7$. Que sort-il ?
+- [x] $0$
+- [ ] $7$
+- [ ] $63$
+- [ ] $21$
+hint: Additionne les poids du noyau.
+why: $-3 \times 7 + 3 \times 7 = 0$ : rien ne change ici, donc il n'y a rien à signaler. Il ne répond que là où la gauche et la droite sont différentes : à un bord.
+
+== lab detective
+q: Quel noyau a transformé l'image de gauche en celle de droite ? Choisis $k$, puis vérifie.
+lab: which-kernel
+hint: Foncé = réponse forte. Est-ce à droite, à gauche, en haut ou en bas de la forme ?
+hint: Un noyau avec ses uns à gauche et ses moins uns à droite répond là où la forme s'arrête à droite.
+why: Le noyau répond là où l'image lui ressemble : noire sous ses uns, blanche sous ses moins uns.
+
+== lab minus
+q: Maintenant avec des signes moins, et sans fenêtre pour t'aider. Remplis les quatre cases.
+lab: convolution
+level: 2
+hint: La case de la ligne $1$, colonne $2$ du résultat regarde les lignes $1$ à $3$ et les colonnes $2$ à $4$ de l'image.
+hint: Additionne les pixels sous les uns, puis enlève ceux sous les moins uns.
+why: La place dans le résultat dit où commence la fenêtre.
+
+== number size
+q: Un noyau $3 \times 3$ glisse sur une image de $28 \times 28$ pixels. Combien de pixels de large fait le résultat ?
+answer: 26
+hint: Sur une ligne de $5$ pixels, la fenêtre a $3$ places. Et sur une ligne de $28$ ?
+why: La fenêtre peut commencer aux colonnes $1$ à $26$ : $28 - 3 + 1 = 26$.
+
+== steps saving
+title: Pourquoi pas une couche ordinaire ?
+- Image de $28 \times 28 = 784$ pixels, résultat de $26 \times 26 = 676$ nombres.
+- Une couche ordinaire relie tout à tout : $784 \times 676 = 529\,984$ poids.
+- Une convolution utilise les mêmes neuf poids partout : $9$ poids, et un biais.
+- De plus, elle n'apprend un bord qu'une seule fois : elle le trouve ensuite n'importe où dans l'image.
+
+== lab pool
+q: Étape suivante : rétrécir l'image. Pour chaque bloc de quatre nombres, garde seulement le plus grand.
+lab: pooling
+hint: Quatre blocs, quatre cases, aux mêmes places.
+why: Le *max pooling* garde « oui, il y avait un bord par ici » et oublie l'endroit exact. L'image est deux fois plus petite de chaque côté.
+
+== steps follow
+title: Suivre un chiffre dans un petit CNN
+- Entrée : une image de $28 \times 28$.
+- $8$ noyaux de $3 \times 3$ : huit résultats de $26 \times 26$, un par noyau. Puis une ReLU.
+- Max pooling $2 \times 2$ : huit résultats de $13 \times 13$.
+- On met tout en ligne : $8 \times 13 \times 13 = 1352$ nombres.
+- Une couche ordinaire de $10$ neurones, un par chiffre. Le plus grand gagne.
+
+== number params
+q: Combien de nombres la couche de $8$ noyaux apprend-elle, avec un biais par noyau ?
+answer: 80
+hint: Un noyau : $3 \times 3$ poids et $1$ biais.
+why: $8 \times (9 + 1) = 80$. La dernière couche en a $1352 \times 10 + 10 = 13\,530$ : la plupart des poids sont là.
+
+== lab detective-frame
+q: Une autre forme, les huit noyaux. Lequel était-ce ?
+lab: which-kernel
+level: 2
+hint: Regarde aussi l'intérieur de la forme : il a des bords, lui aussi.
+hint: Flou partout ? Alors tous les poids sont égaux.
+why: Bords dans une direction, contour, flou, copie ou décalage : le tableau de neuf nombres dit tout.
+
+== choice who
+q: Qui choisit les neuf nombres de chaque noyau dans un vrai CNN ?
+- [ ] Les personnes qui conçoivent le réseau, pour chaque sorte d'objet
+- [x] La descente de gradient : ce sont des poids comme les autres
+- [ ] Ils sont tirés au hasard et le restent
+- [ ] Ce sont toujours des détecteurs de bords
+hint: Que change l'entraînement dans un réseau ?
+why: Ils partent du hasard. La rétropropagation donne la pente de chacun, et l'entraînement les rend utiles. Dans la première couche, des détecteurs de bords apparaissent souvent tout seuls.
+see: to-neural-networks/backpropagation
+
+== read keep
+title: À retenir
+- Une convolution fait glisser un petit noyau partout : peu de poids, et elle trouve son motif à n'importe quel endroit.
+- Plusieurs noyaux donnent plusieurs résultats. La couche suivante y cherche des motifs : des bords, puis des coins, puis des formes.
+- Le pooling rétrécit le résultat, et une couche ordinaire décide à la fin.

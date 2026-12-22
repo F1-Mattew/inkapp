@@ -1,0 +1,119 @@
+id: convolution
+title: Lesson: convolutional networks
+summary: Kernels, sizes, channels, pooling, and how kernels learn
+minutes: 30
+
+== read picture
+title: A picture is a table of numbers
+A grey picture of $28 \times 28$ pixels is a table of $784$ numbers, one brightness for each pixel. A colour picture has three tables: red, green and blue. They are called **channels**.
+
+An ordinary layer would put these numbers in a row and forget which pixels are neighbours. But in a picture, neighbours matter: edges, corners and textures are local. A convolution keeps the table and looks at small parts of it.
+
+== read operation
+title: The operation
+Let $X$ be the picture and $K$ a **kernel** of $3 \times 3$ weights. The result $Y$ is
+$$Y_{r,c} = \sum_{m=0}^{2} \sum_{n=0}^{2} K_{m,n}\,X_{r+m,\,c+n}$$
+Put the kernel with its top left corner on pixel $(r, c)$, multiply the pairs, add. Then usually a bias, and a ReLU.
+
+A detail: in mathematics, a convolution also turns the kernel by half a turn. Neural networks do not bother, because the weights are learned anyway.
+
+== play slide
+title: See it
+q: Drag the window. Check one of the sums by hand.
+lab: convolution
+
+== steps example
+title: Example: a $2 \times 2$ kernel on a $3 \times 3$ picture
+- $X = \mat{1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1}$ and $K = \mat{1 & 0 \\ 0 & -1}$.
+- Top left: $1 \times 1 - 1 \times 1 = 0$. Top right: $1 \times 2 - 1 \times 3 = -1$.
+- Bottom left: $1 \times 0 - 1 \times 0 = 0$. Bottom right: $1 \times 1 - 1 \times 1 = 0$.
+- $Y = \mat{0 & -1 \\ 0 & 0}$: a $2 \times 2$ kernel has $2$ places on $3$ pixels.
+
+== read detectors
+title: A kernel is a detector
+The sum is a dot product between the kernel and a small part of the picture: it is large where that part **looks like the kernel**.
+- $\mat{1 & 0 & -1 \\ 1 & 0 & -1 \\ 1 & 0 & -1}$: large on the left, small on the right. It finds vertical edges.
+- Weights that add up to $0$ ignore flat areas.
+- Equal weights add up the neighbours: with $\frac{1}{9}$ everywhere, a blur.
+
+The result is called a **feature map**: it says where the pattern is.
+
+== read size
+title: The size of the result
+Picture $N$ pixels wide, kernel $K$ wide:
+- the window has $N - K + 1$ places;
+- **padding** $P$ adds $P$ rows of zeros all around: $N$ becomes $N + 2P$;
+- a **stride** $S$ makes the window jump by $S$ pixels.
+$$\text{size} = \frac{N + 2P - K}{S} + 1$$
+If the division is not exact, round it down. With $S = 1$ and $P = \frac{K - 1}{2}$, the size does not change.
+
+== number check-size
+q: $N = 32$, $K = 5$, $P = 0$, $S = 1$. What is the size of the result?
+answer: 28
+why: $32 - 5 + 1 = 28$.
+
+== number check-stride
+q: $N = 32$, $K = 4$, $P = 1$, $S = 2$. What is the size of the result?
+answer: 16
+why: $\frac{32 + 2 - 4}{2} + 1 = 15 + 1 = 16$: a stride of $2$ halves the picture.
+
+== read channels
+title: Channels
+A kernel looks at **all** the channels of its input at once. For $C$ input channels it has $K \times K \times C$ weights, and one bias. It gives one feature map.
+
+A layer has several kernels. With $F$ kernels, the result has $F$ channels, and the layer learns
+$$F \times (K^2 \times C + 1) \text{ numbers}$$
+The size of the picture is not in this formula: the same weights are used everywhere.
+
+== number check-params
+q: Colour picture ($3$ channels), $16$ kernels of $3 \times 3$. How many numbers does the layer learn?
+answer: 448
+why: $16 \times (9 \times 3 + 1) = 16 \times 28 = 448$.
+
+== read sharing
+title: Why it works so well on pictures
+- **Few weights**: a kernel of $10$ numbers replaces hundreds of thousands. Fewer examples are needed.
+- **The same detector everywhere**: an object learned at the left is also found at the right. If the picture moves, the feature map moves with it.
+- **Layers build on each other**: edges, then corners and textures, then parts, then objects.
+
+== read pooling
+title: Pooling
+**Max pooling** $2 \times 2$ keeps the largest number of each block of four. The result is half as wide and half as high, with nothing to learn.
+- Less to compute afterwards.
+- A small move of the picture changes the result only a little.
+- The next kernels see a larger part of the original picture.
+
+**Average pooling** keeps the mean instead.
+
+== read field
+title: The receptive field
+How much of the picture does one number depend on?
+- After one $3 \times 3$ layer: $3 \times 3$ pixels.
+- After two: $5 \times 5$. After three: $7 \times 7$. Each layer adds $2$.
+- After a $2 \times 2$ pooling, each further layer adds twice as much.
+
+This is why networks are deep: small kernels, but the last layers see the whole object.
+
+== choice check-field
+q: How many $3 \times 3$ layers in a row (no pooling) are needed to see $9 \times 9$ pixels?
+- [ ] $3$
+- [x] $4$
+- [ ] $6$
+- [ ] $9$
+hint: $3$, $5$, $7$...
+why: $1 + 2n = 9$ gives $n = 4$.
+
+== read learning
+title: How a kernel learns
+Its weights are weights like any others: backpropagation gives their slopes. One thing is new: each weight is used at **every** place of the window. So the slopes from all the places are **added**:
+$$\frac{\partial L}{\partial K_{m,n}} = \sum_{r,c} \frac{\partial L}{\partial Y_{r,c}}\,X_{r+m,\,c+n}$$
+Max pooling sends the slope to the pixel that won, and $0$ to the three others.
+
+== steps architecture
+title: A small network for digits
+- Input $28 \times 28 \times 1$.
+- $8$ kernels $3 \times 3$, ReLU: $26 \times 26 \times 8$. $80$ numbers to learn.
+- Max pooling: $13 \times 13 \times 8$.
+- $16$ kernels $3 \times 3 \times 8$, ReLU: $11 \times 11 \times 16$. $16 \times 73 = 1168$ numbers.
+- Max pooling: $5 \times 5 \times 16 = 400$ numbers in a row, then a layer with $10$ neurons: $4010$ numbers.
+- In all, $5258$ numbers to learn. It reads almost all handwritten digits correctly.

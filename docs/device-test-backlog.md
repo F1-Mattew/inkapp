@@ -27,8 +27,10 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 13 | Dragging in Math Lab | **From curves to neural networks**, first card of the first three lessons: drag the handles slowly, then fast, with the stylus and with a finger. In the fourth, tap − and + quickly. | The view follows about 8 times a second and is clean once the pen lifts; nothing outside the view flickers. Trace: `present … fast` lines at least 110 ms apart; note the time between `ev pen-move` and `present`. If it lags, the −/+ buttons must feel instant. |
 | 14 | Handles under the pen | Grab the two handles of **Two handles** when they are close together, and the tip of a gradient arrow. | The nearest one follows and does not jump under the pen. If it is hard to grab, note which. |
 | 15 | Redirect after three misses | In **Move a curve**, miss an exercise three times, tap **Too hard? Full course**, then **Back to: …**. | The chapter is outlined in the full course; the way back finds the same card with its answer shown. |
-| 16 | Levels too easy or too hard | Do the four short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
+| 16 | Levels too easy or too hard | Do the short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
 | 17 | Exercise back to its lesson | In **Maths for neural networks**, miss an exercise of a set, tap **Stuck? Read the lesson**, then **Back to: …**. | The lesson of the same chapter is outlined; the way back finds the same card. |
+| 18 | Typing in cells | In **Backpropagation: who is to blame?**, fill in the slopes: tap a cell, type, **Next**. Leave one wrong and check. | The framed cell is easy to hit with a finger and with the stylus; each digit shows at once; only the wrong cell is crossed out. |
+| 19 | Dragging the convolution window | In **How a network sees: convolution**, second card, drag the grey window across the picture. | The window jumps from cell to cell with the pen and the framed result follows; greys stay readable after the pen lifts. |
 
 ## Watch for
 

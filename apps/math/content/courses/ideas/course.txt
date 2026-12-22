@@ -16,3 +16,5 @@ lesson: gradient.lesson
 
 unit: 4. Optimisation and neural networks
 lesson: gradient-descent.lesson
+lesson: backprop.lesson
+lesson: cnn.lesson

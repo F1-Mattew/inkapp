@@ -1,0 +1,81 @@
+id: convolution-ex2
+title: Exercices 2 : convolution
+see: to-neural-networks/convolution
+summary: Entraînement : réseaux entiers, poids partagés, choix de conception
+minutes: 30
+
+== write e1
+q: $X = \mat{0 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 1}$ et $K = \mat{-1 & 1 \\ -1 & 1}$. Calcule le résultat. Que trouve ce noyau ?
+hint: Le résultat est $2 \times 2$.
+solution:
+- En haut à gauche : $-0 + 1 - 0 + 1 = 2$.
+- En haut à droite : $-1 + 1 - 1 + 1 = 0$.
+- Les deux lignes sont identiques : $Y = \mat{2 & 0 \\ 2 & 0}$.
+- Il trouve un bord vertical, de petit à gauche vers grand à droite, et ne dit rien sur la partie unie.
+
+== lab e2
+q: Une nouvelle forme. Quel noyau était-ce ?
+lab: which-kernel
+level: 2
+hint: Regarde le trou ou les barres de la forme : ils ont leurs propres bords.
+why: Compare la direction des bandes foncées avec les uns du noyau.
+
+== number e3
+q: Image de $100 \times 100$, noyau $7 \times 7$, remplissage $3$, pas $2$. Quelle est la largeur du résultat ?
+answer: 50
+hint: $\frac{100 + 6 - 7}{2} = 49.5$, arrondi vers le bas.
+why: $49 + 1 = 50$.
+
+== write e4
+q: Entrée $32 \times 32 \times 3$. Couche 1 : $16$ noyaux $3 \times 3$ avec un remplissage de $1$, puis max pooling $2 \times 2$. Couche 2 : $32$ noyaux $3 \times 3$ avec un remplissage de $1$, puis max pooling. Donne la taille après chaque étape et les nombres à apprendre dans chaque couche.
+hint: Un remplissage de $1$ avec un noyau $3 \times 3$ garde la taille.
+solution:
+- Après la couche 1 : $32 \times 32 \times 16$. Après le pooling : $16 \times 16 \times 16$.
+- La couche 1 apprend $16 \times (9 \times 3 + 1) = 448$ nombres.
+- Après la couche 2 : $16 \times 16 \times 32$. Après le pooling : $8 \times 8 \times 32$.
+- La couche 2 apprend $32 \times (9 \times 16 + 1) = 4640$ nombres.
+
+== number e5
+q: Le résultat $8 \times 8 \times 32$ du réseau précédent entre dans une couche ordinaire de $10$ neurones, avec biais. Combien de nombres cette dernière couche apprend-elle ?
+answer: 20490
+hint: $8 \times 8 \times 32 = 2048$ entrées.
+why: $2048 \times 10 + 10 = 20\,490$ : plus que toutes les convolutions réunies.
+
+== write e6
+q: Une dimension : $x = (1, 2, 3)$ et le noyau $k = (a, b)$, donc $y_1 = a + 2b$ et $y_2 = 2a + 3b$. Les pentes qui reviennent sont $\frac{\partial L}{\partial y_1} = 4$ et $\frac{\partial L}{\partial y_2} = -1$. Calcule $\frac{\partial L}{\partial a}$ et $\frac{\partial L}{\partial b}$.
+hint: $a$ sert à deux endroits : additionne les deux pentes.
+solution:
+- $a$ multiplie $1$ dans $y_1$ et $2$ dans $y_2$ : $4 \times 1 + (-1) \times 2 = 2$.
+- $b$ multiplie $2$ dans $y_1$ et $3$ dans $y_2$ : $4 \times 2 + (-1) \times 3 = 5$.
+- $\frac{\partial L}{\partial a} = 2$ et $\frac{\partial L}{\partial b} = 5$.
+
+== choice e7
+q: Laquelle voit $5 \times 5$ pixels avec le moins de poids (un canal, sans biais) ?
+- [ ] Une couche $5 \times 5$
+- [x] Deux couches $3 \times 3$ à la suite
+- [ ] Une couche ordinaire
+- [ ] Elles en ont toutes autant
+hint: Compte : $5 \times 5$ contre $2 \times 3 \times 3$.
+why: $18$ poids au lieu de $25$, et une ReLU de plus entre les deux : elle peut dessiner des frontières plus compliquées.
+
+== number e8
+q: Le bloc $\mat{3 & 8 \\ 1 & 5}$ passe dans un max pooling. La pente qui revient est $6$. Quelle pente reçoit le pixel $5$ ?
+answer: 0
+hint: Le résultat changerait-il si $5$ devenait $5.1$ ?
+why: Seul le plus grand, $8$, reçoit la pente $6$. Les trois autres reçoivent $0$.
+
+== choice e9
+q: Tu entraînes un CNN sur des photos où le chat est toujours à gauche. Sur une nouvelle photo, le chat est à droite. Que font les couches de convolution ?
+- [ ] Elles le ratent : elles n'y ont jamais vu de chat
+- [x] Elles réagissent de la même façon, plus à droite
+- [ ] Elles retournent l'image
+why: Les mêmes noyaux glissent partout. Mais la couche ordinaire de la fin a un poids pour chaque place : elle peut encore être surprise. Décaler les photos pendant l'entraînement aide.
+
+== write e10
+q: Conception : des chiffres de $28 \times 28$ pixels, une couche de convolution, un max pooling $2 \times 2$, une couche ordinaire de $10$ neurones, et moins de $5000$ nombres à apprendre. Combien de noyaux $3 \times 3$ peux-tu prendre (sans remplissage) ?
+hint: Avec $F$ noyaux : $10F$ nombres dans la convolution, et $13 \times 13 \times F$ entrées pour la dernière couche.
+solution:
+- Convolution : $F \times (9 + 1) = 10F$.
+- Après le pooling : $13 \times 13 \times F = 169F$ nombres. Dernière couche : $1690F + 10$.
+- En tout : $1700F + 10 < 5000$, donc $F < 2.94$.
+- Au plus $2$ noyaux : $3410$ nombres. Une deuxième convolution et un pooling avant la dernière couche en feraient un meilleur usage.

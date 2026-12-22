@@ -1,0 +1,107 @@
+id: backprop
+title: Rétropropagation : à qui la faute ?
+summary: Un seul passage de droite à gauche donne la pente de chaque poids
+minutes: 15
+see: to-neural-networks/backpropagation
+
+== play explore
+title: Deux lignes de nombres
+q: En haut : les valeurs, de l'entrée $x$ à la perte $L$. En bas : la vitesse à laquelle $L$ change quand chaque nombre augmente. Change $w$ et $b$ jusqu'à $L = 0$. Que devient la ligne du bas ?
+lab: graph-backward
+
+== read idea
+title: La faute, transmise de droite à gauche
+La perte est trop grande. Quel poids faut-il changer, et de combien ? Il nous faut une pente par poids : $\frac{\partial L}{\partial w}$, $\frac{\partial L}{\partial b}$...
+
+Un réseau est une chaîne d'étapes très simples. Pour une seule étape, la pente est facile. On part donc de la fin, où $\frac{\partial L}{\partial L} = 1$, et on remonte une étape à la fois :
+
+**pente d'une entrée = pente de la sortie $\times$ pente locale**
+
+C'est la règle de la chaîne, et rien d'autre.
+
+== steps first
+title: Un aller-retour complet
+- Le modèle : $y = wx + b$, avec $x = 2$, $w = 3$, $b = 1$. La bonne réponse est $t = 5$.
+- Aller : $u = 3 \times 2 = 6$, $y = 6 + 1 = 7$, $e = 7 - 5 = 2$, $L = 2^2 = 4$.
+- Retour par le carré : sa pente locale est $2e = 4$. Donc $\frac{\partial L}{\partial e} = 1 \times 4 = 4$.
+- Retour par $-$ et $+$ : la pente locale est $1$. Donc $y$, $b$ et $u$ reçoivent tous $4$.
+- Retour par $\times$ : $u = wx$ augmente $x$ fois plus vite que $w$. Donc $\frac{\partial L}{\partial w} = 4 \times 2 = 8$.
+
+== lab forward
+q: D'abord l'aller : remplis les valeurs de gauche à droite.
+lab: graph-forward
+hint: Chaque rond fait une seule chose au nombre qui arrive.
+hint: $u = w \times x$, puis $y = u + b$, $e = y - t$ et $L = e^2$.
+why: Le retour a besoin de ces valeurs : il ne faut pas les jeter.
+
+== lab back
+q: Maintenant le retour : remplis les pentes de droite à gauche. La première est faite.
+lab: graph-backward
+hint: $+$ et $-$ transmettent la pente sans la changer.
+hint: Pour $w$ : multiplie la pente qui arrive par $x$.
+why: $+$ transmet la pente. $\times$ la multiplie par l'**autre** nombre.
+
+== read gates
+title: Trois portes à connaître
+- **Somme** : elle transmet la pente aux deux entrées, sans la changer.
+- **Produit** : il donne à chaque entrée la pente fois l'*autre* entrée. Pour $u = wx$ : $w$ reçoit $x$, et $x$ reçoit $w$.
+- **ReLU**, $\max(0, u)$ : une porte ouverte ou fermée. Si $u > 0$, la pente passe. Si $u < 0$, elle est arrêtée : tout ce qui est derrière reçoit $0$.
+
+== lab all
+q: Toutes les pentes manquent maintenant. Commence par le carré.
+lab: graph-backward
+level: 2
+hint: Le carré : $\frac{\partial L}{\partial e} = 2e$.
+hint: Puis $-$, $+$ et $\times$, un par un, vers la gauche.
+why: $\frac{\partial L}{\partial e} = 2e$, puis les sommes la transmettent, et $w$ la reçoit multipliée par $x$.
+
+== number update
+q: Reprenons l'aller-retour : $w = 3$ avec la pente $8$, $b = 1$ avec la pente $4$. Fais un pas de descente de gradient avec $\eta = 0.1$. Que vaut le nouveau $w$ ?
+answer: 2.2
+hint: $w - \eta \times \frac{\partial L}{\partial w}$
+why: $w = 3 - 0.8 = 2.2$, et $b = 1 - 0.4 = 0.6$. Le modèle dit maintenant $2.2 \times 2 + 0.6 = 5$ : exactement juste. Un $\eta$ chanceux : d'habitude, il faut beaucoup de pas.
+see: to-neural-networks/descent
+
+== lab sam
+q: Sam a rempli les pentes. Une étape est fausse, et les suivantes s'appuient dessus. Touche la première pente fausse.
+lab: graph-mistake
+hint: Vérifie de droite à gauche. Le carré donne-t-il $2e$ ?
+hint: Une somme ne change rien. Pour $w$, cherche la pente de $u$ fois $x$.
+why: Les fautes habituelles : oublier le $2$, multiplier à une somme, additionner à un produit, ou prendre le mauvais facteur.
+
+== choice off
+q: Un neurone calcule $u = w_1 x = -4$, puis $\max(0, u)$. Quelle est la pente de la perte pour $w_1$ ?
+- [x] $0$ : la porte est fermée
+- [ ] $-4$
+- [ ] Cela dépend de la perte
+- [ ] $1$
+hint: Si $w_1$ change un peu, est-ce que $\max(0, u)$ change ?
+why: $u$ reste négatif, donc la sortie reste à $0$ et la perte ne bouge pas. Ce neurone n'apprend rien de cet exemple.
+
+== lab network
+q: Deux couches et une ReLU : un vrai petit réseau. Remplis toutes les pentes.
+lab: graph-backward
+level: 3
+hint: $e$ et $y$ comme avant. Puis le produit par $w_2$ : $w_2$ reçoit $h$, et $h$ reçoit $w_2$.
+hint: La ReLU : regarde le signe de $u$. Puis le produit par $w_1$.
+why: Les mêmes trois portes, quelle que soit la taille du réseau.
+
+== lab sam-network
+q: Encore Sam, sur les deux couches. Touche la première pente fausse.
+lab: graph-mistake
+level: 2
+hint: À un produit, chaque entrée reçoit l'*autre*.
+hint: À la ReLU, $u$ est-il positif ou négatif ?
+why: Suis la pente de droite à gauche et vérifie chaque porte séparément.
+
+== read why
+title: Pourquoi à l'envers ?
+On pourrait aussi tester chaque poids : le changer un peu, relancer le réseau, et regarder comment la perte bouge. Avec un million de poids, cela fait un million de calculs pour un seul pas.
+
+Un seul aller-retour donne **toutes** les pentes, pour le prix de deux ou trois calculs environ. Sans cela, on ne pourrait entraîner aucun grand réseau.
+
+== read keep
+title: À retenir
+- Aller : on calcule les valeurs et on les garde. Retour : on part de $1$ à la perte et on multiplie par les pentes locales.
+- $+$ transmet, $\times$ donne l'autre facteur, la ReLU ouvre ou ferme.
+- Ensuite, chaque poids fait un pas de descente de gradient. C'est cela, un pas d'entraînement.
