@@ -22,7 +22,7 @@ util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by ev
 
 Two more apps use the core:
 
-- **Échecs** (`apps/chess/`) adds its own engine (`moteur.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Annuler* can stop it. Its moves are recorded with the session, so a game against the bot replays exactly.
+- **Chess** (`apps/chess/`) adds its own engine (`engine.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Undo* can stop it. Its moves are recorded with the session, so a game against the bot replays exactly.
 - **The launcher** (`apps/launcher/`) shows `apps.txt` and prints the chosen command. `inkapp.sh` runs that command, then shows the list again. Only one program holds the screen and the input devices at a time.
 
 Both link the core without the recogniser.

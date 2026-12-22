@@ -17,7 +17,7 @@
    To record sessions for debugging, add a second entry that runs `mathbook.sh --record` (see [recording.md](recording.md)).
 4. Eject the Kobo and open the app from the menu.
 
-## Échecs and the app list (inkapp)
+## Chess and the app list (inkapp)
 
 `make package-apps` (or the `kobo-inkapp` artifact of a CI run) gives an `inkapp/` folder:
 
@@ -25,7 +25,7 @@
 - `inkapp-traced`: the system trace's watcher ([tracing.md](tracing.md));
 - `apps.txt`: the list it shows;
 - `fonts/`: shared by the apps;
-- `chess/`: Échecs.
+- `chess/`: Chess.
 
 1. Copy the folder to `.adds/inkapp/` on the Kobo drive.
 2. Add a NickelMenu entry (`.adds/nm/inkapp`). The `experimental` line names the
@@ -36,9 +36,9 @@
    menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
    ```
 
-   The **inkapp** list shows Math Workbook (from its own folder, `.adds/mathbook/`) and Échecs. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
+   The **inkapp** list shows Math Workbook (from its own folder, `.adds/mathbook/`) and Chess. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
 
-To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Échecs can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
+To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. Chess can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
 
 ## Using it
 

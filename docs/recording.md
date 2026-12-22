@@ -54,4 +54,4 @@ The replay starts from a temporary copy of `start-data/`, pins the clock and the
 - A replay is exact only with the same app version, fonts, courses and models: they are not stored in the recording. Re-record after a change you mean to make, and keep the old recording to see what changed.
 - Inside the handling of one event, the replayed clock stands still. Code that measures time while it works (rather than between events) could behave differently in a replay; a difference report will show it.
 - What Nickel draws over the app is not recorded: the platform layer repaints it without the app knowing. Sleep and wake are recorded as the `suspend` and `resume` events the app receives.
-- Raw kernel input (before the platform layer decodes it) is not recorded yet. That would let the simulator test `kobo.c` itself; the probe scripts in `tools/probe/` capture it for analysis.
+- Raw kernel input (before the platform layer decodes it) is not recorded yet. That would let the simulator test `kobo.c` itself. The trace already has every raw input frame (`in` lines, docs/tracing.md).

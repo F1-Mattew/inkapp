@@ -38,9 +38,9 @@ TEST_BIN   := build/host/tests
 UI_CORE_SRC := $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c) \
                $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 CHESS       := apps/chess
-CHESS_SRC   := $(CHESS)/src/chess.c $(CHESS)/src/moteur.c
+CHESS_SRC   := $(CHESS)/src/chess.c $(CHESS)/src/engine.c
 CHESS_BIN   := build/host/chess
-ENGINE_TEST := build/host/moteur_test
+ENGINE_TEST := build/host/engine_test
 
 FBINK_DIR  := third_party/FBInk
 KOBO_TARGET := arm-linux-musleabihf
@@ -70,15 +70,15 @@ $(CORE_LIB): $(CORE_OBJ)
 build/host/core/%.o: $(CORE)/%.c $(CORE_HDR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(WARN) -c $< -o $@
-# Échecs (apps/chess): the engine is kept as it was written, warnings and all
+# Chess (apps/chess): the engine is compact, search-heavy C; one warning is off
 CHESS_WARN := $(WARN) -Wno-unused-but-set-variable
 chess: $(CHESS_BIN) $(ENGINE_TEST)
-$(CHESS_BIN): $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR) $(CHESS)/src/moteur.h
+$(CHESS_BIN): $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR) $(CHESS)/src/engine.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -DMB_SIM -o $@ $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c -lm
-$(ENGINE_TEST): $(CHESS)/tests/moteur_test.c $(CHESS)/src/moteur.c $(CHESS)/src/moteur.h
+$(ENGINE_TEST): $(CHESS)/tests/engine_test.c $(CHESS)/src/engine.c $(CHESS)/src/engine.h
 	@mkdir -p $(dir $@)
-	$(CC) -O2 $(CHESS_WARN) -o $@ $(CHESS)/tests/moteur_test.c $(CHESS)/src/moteur.c
+	$(CC) -O2 $(CHESS_WARN) -o $@ $(CHESS)/tests/engine_test.c $(CHESS)/src/engine.c
 
 # Launcher (apps/launcher): the app list shown by inkapp.sh
 LAUNCHER     := apps/launcher
@@ -181,7 +181,7 @@ KOBO_LINK := $(ZIG) cc
 endif
 
 KOBO_OBJS := $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o
-$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/ml-$(ML)
+$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/.ml-$(ML)
 ifeq ($(ML),executorch)
 	@mkdir -p build/kobo/c-objs
 	cd build/kobo/c-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) $(addprefix -I$(CURDIR)/,$(patsubst -I%,%,$(INC)) $(FBINK_DIR)) -c $(addprefix $(CURDIR)/,$(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c)
@@ -190,7 +190,7 @@ else
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
 endif
 
-# Échecs and the launcher for the Kobo, packaged together in build/kobo/inkapp
+# Chess and the launcher for the Kobo, packaged together in build/kobo/inkapp
 # (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, fonts/, chess/.
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
@@ -208,8 +208,8 @@ package-apps: kobo-apps
 	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"
 
 # rebuild the binary when ML changes
-build/kobo/ml-$(ML):
-	@mkdir -p build/kobo && rm -f build/kobo/ml-* && touch $@
+build/kobo/.ml-$(ML):
+	@mkdir -p build/kobo && rm -f build/kobo/.ml-* && touch $@
 
 package: $(KOBO_BIN) build/kobo/inkapp-traced check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
 	rm -rf build/kobo/mathbook

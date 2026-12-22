@@ -1,5 +1,5 @@
 # Apps shown by the launcher: name|icon|description|command
 # A command is run by /bin/sh from this folder. Apps that are not installed
 # (first word is a missing path) are shown greyed out.
-Math Workbook|∑|Cours et exercices de maths, à l'encre|/mnt/onboard/.adds/mathbook/mathbook.sh
-Échecs|♚|Deux joueurs, ou contre un bot de six niveaux|chess/chess.sh
+Math Workbook|∑|Maths courses and exercises, in ink|/mnt/onboard/.adds/mathbook/mathbook.sh
+Chess|♚|Two players, or against a bot with six levels|chess/chess.sh

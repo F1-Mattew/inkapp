@@ -40,16 +40,6 @@ void canvas_fill_rect(Canvas *c, Rect r, uint8_t v)
 	}
 }
 
-void canvas_fill_tint(Canvas *c, Rect r, uint8_t v, uint8_t tint)
-{
-	r = rect_intersect(r, c->clip);
-	if (rect_empty(r)) return;
-	for (int y = r.y; y < r.y + r.h; y++) {
-		memset(&c->px[y * c->w + r.x], v, (size_t) r.w);
-		memset(&c->tint[y * c->w + r.x], tint, (size_t) r.w);
-	}
-}
-
 bool canvas_has_tint(const Canvas *c, Rect r)
 {
 	r = rect_intersect(r, rect_make(0, 0, c->w, c->h));
@@ -86,10 +76,6 @@ void canvas_vline(Canvas *c, int x, int y0, int y1, int t, uint8_t v)
 		y1    = s;
 	}
 	canvas_fill_rect(c, rect_make(x - t / 2, y0, t, y1 - y0 + 1), v);
-}
-void canvas_dashed_hline(Canvas *c, int x0, int x1, int y, int t, int dash, uint8_t v)
-{
-	for (int x = x0; x < x1; x += 2 * dash) canvas_hline(c, x, MB_MIN(x + dash, x1), y, t, v);
 }
 
 /* Coverage of a pixel by a rounded rectangle, sampled 4x4. */
@@ -196,11 +182,6 @@ static void line_impl(Canvas *c, float x0, float y0, float x1, float y1, float w
 void canvas_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
 {
 	line_impl(c, x0, y0, x1, y1, width, v, false, -1);
-}
-
-void canvas_line_darken(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v)
-{
-	line_impl(c, x0, y0, x1, y1, width, v, true, -1);
 }
 
 void canvas_ink_line(Canvas *c, float x0, float y0, float x1, float y1, float width, uint8_t v, uint8_t tint, bool darken_only)

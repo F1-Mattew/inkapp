@@ -1,6 +1,6 @@
 #!/bin/sh
-# Start Échecs on a Kobo. Run from inkapp.sh (the launcher), or alone:
-#   menu_item :main :Échecs :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/chess/chess.sh
+# Start Chess on a Kobo. Run from inkapp.sh (the launcher), or alone:
+#   menu_item :main :Chess :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/chess/chess.sh
 # --record records the session (docs/recording.md) into chess/data/sessions/.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$DIR")" # fonts are shared: ROOT/fonts
