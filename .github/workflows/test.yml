@@ -6,3 +6,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make test
+
+  kobo:
+    # Cross-compiles the static ARM binary and the package for the device.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: FBInk sources
+        run: |
+          git submodule update --init third_party/FBInk
+          git -C third_party/FBInk submodule update --init stb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Zig
+        run: python -m pip install ziglang==0.17.1
+      - run: make package ZIG="python -m ziglang"
+      - name: Check the binary
+        run: file build/kobo/mathbook-bin | grep -q "ARM, EABI5.*statically linked"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kobo-package
+          path: build/kobo/mathbook
+          retention-days: 14

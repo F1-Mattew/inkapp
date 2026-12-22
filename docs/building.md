@@ -31,7 +31,7 @@ build/host/mathbook --root build/root --data /tmp/mb --sim my-script.txt --shots
 
 ## Kobo (cross-compilation)
 
-You need [Zig](https://ziglang.org) 0.17 or newer, which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
+You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
 
 ```sh
 git submodule update --init third_party/FBInk
