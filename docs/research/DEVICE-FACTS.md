@@ -231,3 +231,17 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 | Watcher outlived its 60 s tail | The device slept 146 s of the 189 s after the launcher closed; the tail counted awake time | The tail counts real time (CLOCK_BOOTTIME). |
 | The system log exists | `syslogd -C500` runs; `/sbin/logread` | The watcher follows `logread -f` (`syslog` lines). |
 | Power button and cover | Not readable as input (Nickel holds them), but the kernel logs them: `gpio-keys … LINE = N, state: N` | Visible in the trace through `kernel` lines. |
+
+## Part 9: files lost after sharing the storage, 22 Dec 2026 (third test)
+
+**What was seen.** After the third test, every file the Kobo had written since the previous USB session read back, on the Mac, as fragments of our old binaries: the trace, the apps' logs, `progress.txt`, `chess.txt`, `ml-compare.txt`, and Nickel's `Kobo eReader.conf` and `Analytics.conf`. `fsck_msdos -n` found the FAT itself consistent (no cross-links, no orphan clusters). The binaries installed in that session, the books and `KoboReader.sqlite` (not written during the test) were intact. The 2nd test's logs also had one such block, at the end of the 1st test's lines.
+
+**Cause, as far as the evidence goes.** Test 2's trace ends with the cable (`online: 0 -> 2` at 19:18:29), Nickel closing its databases at 19:18:33 to share the storage, and `inkapp-traced` still running: it did not know `2` meant plugged, and it ran from `.adds/` with the trace open. With the storage busy, Nickel could not unmount it cleanly; the Mac then wrote the new install while the Kobo still had it mounted, and what the Kobo wrote afterwards never reached the places the disk's FAT points to. The stale blocks are those the install freed.
+
+**Recovery.** A restart made Nickel write its settings again from memory (readable afterwards; `KoboReader.sqlite` passes `quick_check`). The apps' data came back from the backup made before the test; the 3rd test's own results are lost. The `._*` files the Mac had left in `.adds/` were removed.
+
+**Rules since.**
+- Every inkapp program quits when any charger `online` value changes to non-zero, gives Nickel its screen back and stops `inkapp.sh` (`INKAPP_USB_FLAG`).
+- `inkapp-traced` stops on the cable and when Nickel closes `KoboReader.sqlite`; tested in `tests/run_trace.sh`.
+- ML compare runs from a copy in `/tmp` and writes its result with a sync.
+- The trace file is not inherited by programs we start.

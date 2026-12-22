@@ -21,6 +21,21 @@ grep -q "old line" "$T" && { cat "$T"; echo "trace: old syslog lines copied"; ex
 for want in "traced start" "syslog following the system log (2 older" "syslog Dec 22 nickel: new line" "KoboReader.sqlite-wal created" "proc exec .* sleep 2" "no inkapp program for 1 s: stopping"; do
 	grep -q "$want" "$T" || { cat "$T"; echo "trace: missing '$want'"; exit 1; }
 done
+# plugging in a computer (charger "online" 0 -> 2, as on the Libra Colour)
+# stops the watcher at once, even while an inkapp program still runs
+mkdir -p "$TMP/sys/class/power_supply/ac"
+echo 0 > "$TMP/sys/class/power_supply/ac/online"
+( sleep 1; echo 2 > "$TMP/sys/class/power_supply/ac/online" ) &
+: > "$T.usb"
+START=$(date +%s)
+INKAPP_SYSFS="$TMP/sys" PATH="$TMP/bin:$PATH" build/host/inkapp-traced --trace "$T.usb" --onboard "$TMP/onboard" --lock "$TMP/lock" --while "sleep 30" --tail 60 &
+WP=$!
+sleep 30 &
+SP=$!
+wait $WP
+kill $SP 2> /dev/null || true
+[ $(($(date +%s) - START)) -le 5 ] || { cat "$T.usb"; echo "trace: the watcher did not stop on the cable"; exit 1; }
+grep -q "a cable was plugged in: stopping" "$T.usb" || { cat "$T.usb"; echo "trace: no cable line"; exit 1; }
 # a second watcher with the same lock exits at once (one at a time)
 flock "$TMP/lock" build/host/inkapp-traced --trace "$T" --lock "$TMP/lock" --for 5 || true
 

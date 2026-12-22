@@ -60,6 +60,14 @@ The scratch paper works like the Kobo Advanced Notebook:
 
 Everything the app saves lives in `.adds/mathbook/data/`: progress, scratch work and a log. Delete this folder to start from scratch. Keep it when you update the app. When updating, copy `mathbook-bin`, `content/` and `models/` (the handwriting recognition models and word lists, about 3 MB); without `core/models/` the app falls back to its older, less accurate recogniser.
 
+## USB cable
+
+Plugging in a cable quits inkapp (and any inkapp program) within a second
+and puts Nickel's screen back, with its "connect" dialog. That is on
+purpose: Nickel can share the storage with the computer only if nothing
+runs from it. Do not share the storage while an inkapp program runs by some
+other route (SSH, a script): files written by the Kobo can be lost.
+
 ## Troubleshooting
 
 - **Nothing happens when launching:** read `.adds/mathbook/data/launch.log` and `mathbook.log`.

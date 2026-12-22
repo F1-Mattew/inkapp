@@ -18,6 +18,10 @@ export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
 # (no flash of the home screen between two programs).
 export INKAPP_CHAIN=/tmp/inkapp-nickel-screen
 rm -f "$INKAPP_CHAIN"
+# A program that sees a USB cable quits and leaves this file: then stop
+# here too, so that nothing of inkapp holds the storage Nickel shares.
+export INKAPP_USB_FLAG=/tmp/inkapp-usb
+rm -f "$INKAPP_USB_FLAG"
 trace() {
 	[ "$INKAPP_TRACE" = off ] || echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) inkapp.sh[$$] script $*" >> "$INKAPP_TRACE"
 }
@@ -28,12 +32,17 @@ fi
 trace "start (parent $PPID)"
 while CMD=$("$DIR/launcher-bin" --root "$DIR" 2>> "$DIR/data/launch.log"); do
 	[ -n "$CMD" ] || break
+	[ -e "$INKAPP_USB_FLAG" ] && break
 	echo "$(date '+%H:%M:%S') inkapp: $CMD" >> "$DIR/data/launch.log"
 	trace "running: $CMD"
 	/bin/sh -c "$CMD" >> "$DIR/data/launch.log" 2>&1
 	RC=$?
 	trace "ended with code $RC: $CMD"
 	[ "$RC" -ge 128 ] && echo "$(date '+%H:%M:%S') inkapp: $CMD died of signal $((RC - 128))" >> "$DIR/data/launch.log"
+	if [ -e "$INKAPP_USB_FLAG" ]; then
+		trace "USB cable: stopping"
+		break
+	fi
 done
 rm -f "$INKAPP_CHAIN"
 trace "back to Nickel"
