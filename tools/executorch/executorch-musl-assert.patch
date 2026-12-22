@@ -1,0 +1,14 @@
+diff --git a/runtime/core/portable_type/c10/torch/headeronly/macros/Macros.h b/runtime/core/portable_type/c10/torch/headeronly/macros/Macros.h
+index 67d9158..e0500e2 100644
+--- a/runtime/core/portable_type/c10/torch/headeronly/macros/Macros.h
++++ b/runtime/core/portable_type/c10/torch/headeronly/macros/Macros.h
+@@ -556,6 +556,9 @@ extern SYCL_EXTERNAL void __assert_fail(
+     const char* file,
+     unsigned int line,
+     const char* func);
++#elif defined(__linux__) && !defined(__GLIBC__) && !defined(__ANDROID__)
++// musl: same signature as musl's assert.h (no noexcept, int line)
++void __assert_fail(const char*, const char*, int, const char*);
+ #elif (defined(__EMSCRIPTEN__))
+ // As defined in assert.h in the Emscripten stdlib
+ _Noreturn void __assert_fail(

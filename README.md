@@ -46,8 +46,8 @@ See [docs/content-format.md](docs/content-format.md). `make check` validates eve
 ## Building
 
 ```sh
-git clone --recursive https://github.com/F1-Mattew/math_kobo_app.git
-cd math_kobo_app
+git clone --recursive https://github.com/F1-Mattew/inkapp.git
+cd inkapp
 make test        # unit tests, content check, simulator tour (desktop, no Kobo needed)
 make kobo        # cross-compile for Kobo with Zig
 make package     # build/kobo/mathbook/, ready to copy to the device
@@ -71,11 +71,12 @@ src/ui        e-ink widget kit
 src/app       screens (home, course, lesson, summary)
 src/platform  kobo/ (FBInk + evdev) and sim/ (headless simulator)
 content/      courses (plain text)
-docs/         documentation
+docs/         documentation; docs/research/ holds the platform research and device measurements
 tests/        unit tests and simulator scripts
+tools/        recogniser training, device probes (tools/probe), ExecuTorch armv7 build (tools/executorch)
 ```
 
-The design is explained in [docs/architecture.md](docs/architecture.md).
+The design is explained in [docs/architecture.md](docs/architecture.md). This repository is becoming **InkApp**, a shared core with several apps; the plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).
 
 ## Contributing
 
