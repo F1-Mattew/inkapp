@@ -245,3 +245,14 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 - `inkapp-traced` stops on the cable and when Nickel closes `KoboReader.sqlite`; tested in `tests/run_trace.sh`.
 - ML compare runs from a copy in `/tmp` and writes its result with a sync.
 - The trace file is not inherited by programs we start.
+
+## Part 10: fourth test, 22 Dec 2026 22:14–22:20
+
+| Finding | Evidence | Status |
+|---|---|---|
+| **ExecuTorch runs on the Kobo** (the cpuinfo fix, part 8) | `ml-compare: both backends agree`, max difference ≤ 2.3e-5, same text everywhere. Math model: n=64 120 → 34 ms, n=250 426 → 113 ms, n=512 870 → 236 ms (3.7×). Text model: n=512 1110 → 215 ms (5.2×). n=3: 7 → 26 ms (fixed cost). n=600 is beyond the 512-point export and falls back to C. Peak memory 45.8 MB. The run lasted 3 min 20 s, the device suspending 5 times, from its copy in `/tmp`. | Works. ExecuTorch is faster from about 17 points; below that the C network is. |
+| **USB is now safe** | Cable at 22:20:05.621: the watcher stopped in the same millisecond, Échecs quit 0.55 s later (`power …/online: 0 -> 2`), `inkapp.sh` stopped (`USB cable: stopping`). Every file the Kobo wrote read back as text. | Works. |
+| No square of the list on the next app | Each hand-off: `screen flashed white`, then the app's first frame; nothing reported. | Works. |
+| **NickelMenu's menu stays faintly on the list** | Starting inkapp: Nickel's last refresh of its menu area (`736,800 528x624`) 115 ms before the launcher started and 350 ms before its full refresh: one flash over a refresh still running on the panel. | Fixed: a program started from Nickel waits until the framebuffer is still for 250 ms (at most 1.5 s) and for `fbink_wait_for_any_complete`, saves Nickel's screen (now without the menu), flashes white, then draws. |
+| The home-screen button read "Mes apps" | `.adds/nm/mesapps`, from the older launcher: `experimental:menu_main_15505_label:Mes apps` | Renamed to "inkapp" on the device; the label line is in `installing.md`. |
+| `PM: Device 14000000.hwtcon failed to suspend: error -1` | Kernel, at each suspend attempt during and after ML compare. | Nothing of ours was drawing then; to watch. |

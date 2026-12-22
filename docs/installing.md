@@ -28,9 +28,11 @@
 - `chess/`: Échecs.
 
 1. Copy the folder to `.adds/inkapp/` on the Kobo drive.
-2. Add a NickelMenu entry:
+2. Add a NickelMenu entry (`.adds/nm/inkapp`). The `experimental` line names the
+   NickelMenu button on Nickel's home screen; only one file in `.adds/nm/` should set it:
 
    ```
+   experimental:menu_main_15505_label:inkapp
    menu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh
    ```
 

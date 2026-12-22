@@ -677,6 +677,55 @@ static void release_inputs(void)
 	g_ndevs = 0;
 }
 
+/* One flash to white before our first frame, which flashes again: a single
+ * flash leaves a shadow of what was there on this panel (the list's black
+ * icons, NickelMenu's menu: seen on the Libra Colour, 22 Dec 2026). */
+static void flash_white(const char *why)
+{
+	FBInkConfig cfg = g_cfg;
+	cfg.is_flashing = true;
+	cfg.wfm_mode    = WFM_GC16;
+	fbink_cls(g_fbfd, &cfg, NULL, false);
+	fbink_wait_for_complete(g_fbfd, LAST_MARKER);
+	trace_line("app", "screen flashed white (%s)", why);
+}
+
+/* A cheap fingerprint of the framebuffer: one pixel in 16 each way. */
+static uint32_t fb_fingerprint(const uint8_t *fb, size_t size)
+{
+	uint32_t h      = 2166136261u;
+	size_t   stride = g_state.scanline_stride, bpp = g_state.bpp / 8 ? g_state.bpp / 8 : 1;
+	for (size_t y = 0; y < (size_t) g_h; y += 16)
+		for (size_t x = 0; x < (size_t) g_w; x += 16) {
+			size_t o = y * stride + x * bpp;
+			if (o + bpp > size) return h;
+			for (size_t k = 0; k < bpp; k++) h = (h ^ fb[o + k]) * 16777619u;
+		}
+	return h;
+}
+
+/* Until Nickel has stopped drawing (250 ms without a change, at most 1.5 s)
+ * and the panel has finished its refreshes. */
+static void wait_for_nickel_screen(void)
+{
+	size_t         size = 0;
+	const uint8_t *fb   = fbink_get_fb_pointer(g_fbfd, &size);
+	long long      t0 = clock_ms(CLOCK_MONOTONIC), still_since = t0;
+	if (fb && size) {
+		uint32_t last = fb_fingerprint(fb, size);
+		while (clock_ms(CLOCK_MONOTONIC) - still_since < 250 && clock_ms(CLOCK_MONOTONIC) - t0 < 1500) {
+			struct timespec ts = { 0, 50 * 1000000L };
+			nanosleep(&ts, NULL);
+			uint32_t now = fb_fingerprint(fb, size);
+			if (now != last) still_since = clock_ms(CLOCK_MONOTONIC);
+			last = now;
+		}
+	}
+	int rc = fbink_wait_for_any_complete(g_fbfd); /* MediaTek only: every pending refresh, Nickel's too */
+	trace_line("app", "waited %lld ms for Nickel to finish drawing%s", clock_ms(CLOCK_MONOTONIC) - t0,
+	           rc == 0 ? " and refreshing" : "");
+}
+
 /* Nickel's screen in a file, for the programs that follow inside inkapp. */
 #define DUMP_MAGIC 0x494e4b31u /* "INK1" */
 typedef struct {
@@ -839,19 +888,16 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	const char *chain = getenv("INKAPP_CHAIN");
 	if (chain && *chain && load_dump(chain)) {
 		LOG_INFO("inkapp: Nickel's screen comes from %s", chain);
-		/* The previous program's last frame is on screen. One flash to white
-		 * first, then our first frame flashes again: a single flash leaves a
-		 * shadow of dark areas (the list's black icons) on this panel. Before
-		 * chaining, putting Nickel's screen back gave that second flash. */
-		FBInkConfig cfg = g_cfg;
-		cfg.is_flashing = true;
-		cfg.wfm_mode    = WFM_GC16;
-		fbink_cls(g_fbfd, &cfg, NULL, false);
-		fbink_wait_for_complete(g_fbfd, LAST_MARKER);
-		trace_line("app", "screen flashed white (the previous inkapp program's frame was on it)");
+		flash_white("the previous inkapp program's frame was on it");
 	} else {
+		/* Started from Nickel: NickelMenu is still taking its menu off the
+		 * screen (seen in the trace: its last refresh 100-350 ms before our
+		 * first frame). Let Nickel finish, so that the screen we save has no
+		 * menu on it and our first frame does not race Nickel's refresh. */
+		wait_for_nickel_screen();
 		g_have_dump = fbink_dump(g_fbfd, &g_dump) == 0;
 		if (chain && *chain && g_have_dump) save_dump(chain);
+		flash_white("Nickel's screen, and its menu's shadow, were on it");
 	}
 	g_keep_screen = chain && *chain;
 	usb_watch_init();
