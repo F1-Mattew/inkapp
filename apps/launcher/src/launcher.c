@@ -104,21 +104,24 @@ static void render(Screen *s, UI *ui)
 	for (int i = 0; i < g_napps && y + h < c->h; i++, y += h + gap) {
 		AppEntry *a  = &g_apps[i];
 		Rect      r  = rect_make(m, y, c->w - 2 * m, h);
-		uint8_t   fg = a->installed ? GRAY_BLACK : GRAY_MID;
-		canvas_round_rect(c, r, dp(ui, 24), GRAY_WHITE, dp(ui, a->installed ? 4 : 2), a->installed ? GRAY_BLACK : GRAY_LIGHT);
+		/* pressed (the tap that opens it): inverted, the classic e-ink feedback */
+		bool      pr = ui->pressed == ID_APP + i;
+		uint8_t   bg = pr ? GRAY_BLACK : GRAY_WHITE;
+		uint8_t   fg = pr ? GRAY_WHITE : a->installed ? GRAY_BLACK : GRAY_MID;
+		canvas_round_rect(c, r, dp(ui, 24), bg, dp(ui, a->installed ? 4 : 2), a->installed ? GRAY_BLACK : GRAY_LIGHT);
 		Rect ic = rect_make(r.x + dp(ui, 25), r.y + dp(ui, 25), h - dp(ui, 50), h - dp(ui, 50));
-		canvas_round_rect(c, ic, dp(ui, 20), a->installed ? GRAY_BLACK : GRAY_LIGHT, 0, 0);
+		canvas_round_rect(c, ic, dp(ui, 20), pr ? GRAY_WHITE : a->installed ? GRAY_BLACK : GRAY_LIGHT, 0, 0);
 		const char *ip = a->icon;
 		uint32_t    cp = utf8_next(&ip);
 		char        one[8] = { 0 };
 		utf8_encode(cp, one);
-		draw_text_centered(c, FONT_SANS_BOLD, ic.h * 6 / 10, ic, one, GRAY_WHITE);
+		draw_text_centered(c, FONT_SANS_BOLD, ic.h * 6 / 10, ic, one, pr ? GRAY_BLACK : GRAY_WHITE);
 		int   tx   = ic.x + ic.w + dp(ui, 35), tw = r.x + r.w - tx - dp(ui, 25);
 		char *name = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_HEADING), a->name, tw);
 		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), tx, r.y + dp(ui, 90), name, fg);
 		free(name);
 		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), a->installed ? a->desc : "Pas installée", tw);
-		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, a->installed ? GRAY_DARK : GRAY_MID);
+		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, pr ? GRAY_WHITE : a->installed ? GRAY_DARK : GRAY_MID);
 		free(desc);
 		if (a->installed) ui_hit(ui, ID_APP + i, r);
 	}
@@ -182,10 +185,13 @@ int main(int argc, char **argv)
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: {
 			int id = ui_hit_test(&ui, ev.x, ev.y);
-			if (id == ID_CLOSE) quit = true;
-			else if (id >= ID_APP && id < ID_APP + g_napps) {
-				chosen = id - ID_APP;
-				quit   = true;
+			if (id == ID_CLOSE || (id >= ID_APP && id < ID_APP + g_napps)) {
+				/* show the tap at once: the next screen takes a moment */
+				ui.pressed = id;
+				render(&s, &ui);
+				screen_update(&s, REFRESH_FAST);
+				quit = true;
+				if (id != ID_CLOSE) chosen = id - ID_APP;
 			}
 			break;
 		}

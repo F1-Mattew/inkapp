@@ -639,7 +639,10 @@ static void  crash_cleanup(void)
  * the rest of that tap went to Nickel, which saw the stylus lift and took it
  * as its own tap on whatever is under it (a book on its home screen).
  * A hovering stylus is waited for a little longer, then let go. */
-static void release_inputs(void)
+/* Gives the panel back to Nickel once nothing touches it. hover_ms: how
+ * long to wait, after the last contact, for a hovering stylus to go away
+ * (the Libra Colour's stylus is seen up to about 1 cm above the glass). */
+static void release_inputs(uint32_t hover_ms)
 {
 	uint32_t start = time_ms(), lifted = 0;
 	bool     waited = false;
@@ -649,7 +652,7 @@ static void release_inputs(void)
 		if (touching) lifted = 0;
 		else if (!lifted) lifted = now;
 		if (!near) break;
-		if (!touching && now - lifted >= 600) break;
+		if (!touching && now - lifted >= hover_ms) break;
 		if (now - start >= 5000) {
 			LOG_WARN("input: still touching after 5 s, releasing anyway");
 			break;
@@ -675,6 +678,20 @@ static void release_inputs(void)
 	}
 	if (g_ndevs) trace_line("input", "released %d device(s)", g_ndevs);
 	g_ndevs = 0;
+}
+
+/* Reads what the panel sent while we were not listening, keeping the slot
+ * state right, and drops the events: the screen was not ours to tap yet. */
+static void drain_inputs(void)
+{
+	for (int i = 0; i < g_ndevs; i++) {
+		RawEvent buf[64];
+		ssize_t  got;
+		while ((got = read(g_devs[i].fd, buf, sizeof buf)) > 0)
+			for (size_t k = 0; k < (size_t) got / sizeof(RawEvent); k++) handle_raw(&g_devs[i], i, &buf[k]);
+	}
+	if (g_qh != g_qt) LOG_INFO("input: %u event(s) from before our first frame dropped", (unsigned) (g_qt - g_qh));
+	g_qh = g_qt;
 }
 
 /* One flash to white before our first frame, which flashes again: a single
@@ -722,8 +739,10 @@ static void wait_for_nickel_screen(void)
 		}
 	}
 	int rc = fbink_wait_for_any_complete(g_fbfd); /* MediaTek only: every pending refresh, Nickel's too */
-	trace_line("app", "waited %lld ms for Nickel to finish drawing%s", clock_ms(CLOCK_MONOTONIC) - t0,
-	           rc == 0 ? " and refreshing" : "");
+	/* the fifth test: rc != 0 every time, so the panel's own wait is not
+	 * available here; the 250 ms of stillness did the job (no shadow seen) */
+	trace_line("app", "waited %lld ms for Nickel to finish drawing (panel wait: %s)", clock_ms(CLOCK_MONOTONIC) - t0,
+	           rc == 0 ? "done" : strerror(-rc));
 }
 
 /* Nickel's screen in a file, for the programs that follow inside inkapp. */
@@ -882,6 +901,12 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
 	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
 
+	/* Take the panel first: the waits and the white flash below take up to
+	 * 0.8 s, and in the sixth test the stylus, still hovering after the
+	 * NickelMenu tap, reached Nickel during that time (65 events). */
+	open_inputs();
+	if (g_ndevs == 0) LOG_WARN("no input device found");
+
 	/* Save what Nickel is showing so we can put it back when we quit. Inside
 	 * inkapp the first program saves it to a file; the next ones find the
 	 * screen showing the previous program, so they take Nickel's from there. */
@@ -901,9 +926,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	}
 	g_keep_screen = chain && *chain;
 	usb_watch_init();
+	drain_inputs(); /* what was touched before our first frame is not for us */
 
-	open_inputs();
-	if (g_ndevs == 0) LOG_WARN("no input device found");
 
 	/* screen guard (32bpp framebuffers in the usual layout only) */
 	g_fbmem = fbink_get_fb_pointer(g_fbfd, &g_fbsize);
@@ -1232,7 +1256,7 @@ bool platform_wait_event(Event *ev, int timeout_ms)
 void platform_shutdown(void)
 {
 	alarm(0);
-	release_inputs();
+	if (g_keep_screen) release_inputs(600); /* the next program grabs the panel at once */
 	if (g_fbfd >= 0 && g_keep_screen) {
 		/* inside inkapp: the next program draws over our last frame, once the
 		 * panel has finished showing it */
@@ -1257,6 +1281,11 @@ void platform_shutdown(void)
 		fbink_close(g_fbfd);
 		g_fbfd = -1;
 	}
+	/* Nickel's screen first, the panel after: the closing tap shows at once,
+	 * and a second tap made meanwhile (seen in the fifth test: the stylus
+	 * touched again 350 ms after the release, on Nickel's top bar) is ours
+	 * to swallow, as long as the stylus stays near the glass (2 s at most). */
+	if (!g_keep_screen) release_inputs(2000);
 	free(g_tmp);
 	g_tmp = NULL;
 	free(g_shadow);
