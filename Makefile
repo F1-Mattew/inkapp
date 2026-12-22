@@ -49,7 +49,7 @@ KOBO_BIN   := build/kobo/mathbook-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test check kobo package clean screenshots preview check-boundaries chess launcher kobo-apps package-apps
+.PHONY: all core test check kobo package clean screenshots preview check-boundaries ml-compare chess launcher kobo-apps package-apps
 
 all: $(HOST_BIN)
 
@@ -125,9 +125,54 @@ build/kobo/qimagescale.o: $(FBINK_DIR)/qimagescale/qimagescale.c
 
 kobo: $(KOBO_BIN)
 
+# Optional ExecuTorch backend for the line recogniser (docs/ml.md):
+#   make package ML=executorch ET_BUILD=<runtime build> ET_SRC=<executorch checkout> PTE_DIR=<.pte folder>
+# The runtime comes from tools/executorch/build-runtime.sh, the programs from
+# tools/executorch/convert_seq.py. Without ML=executorch nothing changes.
+ML ?= c
+ifeq ($(ML),executorch)
+ifeq ($(ET_BUILD),)
+$(error ML=executorch needs ET_BUILD=<folder made by tools/executorch/build-runtime.sh>)
+endif
+ET_SRC  ?= ../executorch
+PTE_DIR ?= build/pte
+ET_OBJ  := build/kobo/seq_et.o
+ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a $(ET_BUILD)/libexecutorch_selected_kernels.a -Wl,--no-whole-archive \
+	$(ET_BUILD)/backends/xnnpack/libxnnpack_profiler.a \
+	$(ET_BUILD)/extension/module/libextension_module_static.a $(ET_BUILD)/extension/data_loader/libextension_data_loader.a \
+	$(ET_BUILD)/extension/flat_tensor/libextension_flat_tensor.a $(ET_BUILD)/extension/named_data_map/libextension_named_data_map.a \
+	$(ET_BUILD)/extension/tensor/libextension_tensor.a $(ET_BUILD)/extension/threadpool/libextension_threadpool.a \
+	$(ET_BUILD)/kernels/portable/libportable_kernels.a $(ET_BUILD)/kernels/portable/cpu/util/libkernels_util_all_deps.a \
+	$(ET_BUILD)/libexecutorch.a $(ET_BUILD)/libexecutorch_core.a \
+	$(ET_BUILD)/backends/xnnpack/third-party/XNNPACK/libXNNPACK.a $(ET_BUILD)/backends/xnnpack/third-party/XNNPACK/libxnnpack-microkernels-prod.a \
+	$(ET_BUILD)/backends/xnnpack/third-party/pthreadpool/libpthreadpool.a $(ET_BUILD)/backends/xnnpack/third-party/cpuinfo/libcpuinfo.a \
+	$(ET_BUILD)/third-party/flatcc/lib/libflatccrt.a -lpthread
+KOBO_ML_DEFS := -DINKAPP_EXECUTORCH
+KOBO_LINK    := $(ZIG) c++
+$(ET_OBJ): $(CORE)/ml/seq_et.cpp $(CORE)/ml/seq_et.h
+	@mkdir -p $(dir $@)
+	$(ZIG) c++ $(KOBO_CFLAGS) -Os -std=c++17 -DNDEBUG -DC10_USING_CUSTOM_GENERATED_MACROS \
+		-I$(ET_SRC)/.. -I$(ET_SRC)/runtime/core/portable_type/c10 -I$(ET_BUILD) -c $< -o $@
+
+# tests/ml_compare.c on the Kobo (or qemu-arm): both backends must agree
+ml-compare: build/kobo/ml-compare
+build/kobo/ml-compare: tests/ml_compare.c $(CORE)/recog/seq.c $(CORE)/util/util.c $(CORE)/util/utf8.c $(ET_OBJ)
+	@mkdir -p build/kobo/ml-objs
+	cd build/kobo/ml-objs && $(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(filter %.c,$^))
+	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/ml-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
+else
+KOBO_LINK := $(ZIG) cc
+endif
+
 KOBO_OBJS := $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o
-$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS)
+$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/ml-$(ML)
+ifeq ($(ML),executorch)
+	@mkdir -p build/kobo/c-objs
+	cd build/kobo/c-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) $(addprefix -I$(CURDIR)/,$(patsubst -I%,%,$(INC)) $(FBINK_DIR)) -c $(addprefix $(CURDIR)/,$(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c)
+	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/c-objs/*.o $(KOBO_OBJS) $(ET_OBJ) $(ET_LIBS) -lm
+else
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
+endif
 
 # Échecs and the launcher for the Kobo, packaged together in build/kobo/inkapp
 # (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, fonts/, chess/.
@@ -146,7 +191,11 @@ package-apps: kobo-apps
 	cp LICENSE build/kobo/inkapp/
 	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"
 
-package: $(KOBO_BIN) check
+# rebuild the binary when ML changes
+build/kobo/ml-$(ML):
+	@mkdir -p build/kobo && rm -f build/kobo/ml-* && touch $@
+
+package: $(KOBO_BIN) check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
 	rm -rf build/kobo/mathbook
 	mkdir -p build/kobo/mathbook/fonts
 	cp $(KOBO_BIN) build/kobo/mathbook/mathbook-bin
@@ -155,6 +204,10 @@ package: $(KOBO_BIN) check
 	cp -r $(CONTENT) build/kobo/mathbook/content
 	mkdir -p build/kobo/mathbook/models
 	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathbook/models/
+ifeq ($(ML),executorch)
+	cp $(PTE_DIR)/*.pte build/kobo/mathbook/models/
+	cp build/kobo/ml-compare tools/executorch/ml-compare.sh build/kobo/mathbook/
+endif
 	cp LICENSE build/kobo/mathbook/
 	@echo "Package ready in build/kobo/mathbook (see docs/installing.md)"
 

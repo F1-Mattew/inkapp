@@ -1,5 +1,7 @@
 # ExecuTorch on 32-bit ARMv7 (Kobo Libra Colour): reproducible test
 
+> **Using it in the app:** see [docs/ml.md](../../docs/ml.md). There, `convert_seq.py` turns the app's own `.seq` models into ExecuTorch programs and checks they compute the same, and `build-runtime.sh` builds the runtime with the app's toolchain. The rest of this page is the research build and benchmarks that came first.
+
 Built on 2026-12-21 from `pytorch/executorch` main @ `98f16d5` (version.txt 1.8.0). Python exporter: `executorch` 1.6.0 from PyPI, torch 2.15.0, Python 3.12.
 
 ## Results

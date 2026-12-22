@@ -29,5 +29,15 @@ Install the package from the last branch (`make package`, or the `kobo-package` 
 - [ ] Power button during a game, then wake: the game is still there.
 - [ ] `.adds/inkapp/chess/data/chess.log`: no `warn` or `error` line.
 
-## 5. Regression check
+## 5. ExecuTorch backend (optional build, `make package ML=executorch`, docs/ml.md)
+Install this build of Math Workbook only for this step, then put the normal build back.
+- [ ] Run the **ML compare** NickelMenu entry (`ml-compare.sh`), then read `.adds/mathbook/data/ml-compare.txt`:
+  - it must end with `both backends agree`;
+  - it gives the C and ExecuTorch times for each length, and the peak memory.
+
+  These numbers decide whether ExecuTorch becomes the default. Note them in `DEVICE-FACTS.md`.
+- [ ] `mathbook.log` says `math.pte: ExecuTorch backend, inks up to 512 points` (and the same for `text.pte`).
+- [ ] Convert a handwritten formula and a line of text: same results as with the normal build.
+
+## 6. Regression check
 - [ ] Open the app from the normal entry: progress, notebooks and settings from before the update are all there.
