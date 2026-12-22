@@ -84,7 +84,7 @@ apps/chess/           Échecs: two players, or against a bot of six levels
 apps/launcher/        "Mes apps": the app list, and inkapp.sh, which runs the chosen app
 docs/                 documentation; docs/research/ holds the platform research and device measurements
 tests/                unit tests, simulator tours (Math Workbook, Échecs, launcher) and session replay
-tools/                recogniser training, device probes (tools/probe), ExecuTorch armv7 build (tools/executorch)
+tools/                recogniser training, device probes (tools/probe), ExecuTorch: model converter and armv7 runtime build (tools/executorch, docs/ml.md)
 ```
 
 The design is explained in [docs/architecture.md](docs/architecture.md). This repository is **InkApp**: a shared core and apps built on it. Apps include only core headers, and `make core` builds the core alone to keep it that way. The plan is in [docs/research/REPO-STRUCTURE.md](docs/research/REPO-STRUCTURE.md).

@@ -6,6 +6,9 @@
 
 #include "../util/utf8.h"
 #include "../util/util.h"
+#ifdef INKAPP_EXECUTORCH
+#include "../ml/seq_et.h"
+#endif
 
 #include <math.h>
 #include <stdint.h>
@@ -152,6 +155,9 @@ struct SeqModel {
 	Mat    conv1, conv2, out;
 	Mat   *wih, *whh; /* [layer * 2 + direction] */
 	char  *blob;
+#ifdef INKAPP_EXECUTORCH
+	SeqEt *et; /* same network through ExecuTorch, if a .pte sits beside the .seq */
+#endif
 };
 
 static bool take(const char **p, const char *end, size_t n)
@@ -252,12 +258,28 @@ SeqModel *seq_load(const char *path)
 		seq_free(m);
 		return NULL;
 	}
+#ifdef INKAPP_EXECUTORCH
+	/* INKAPP_ML=c turns the ExecuTorch backend off (comparisons, fallback) */
+	const char *want = getenv("INKAPP_ML");
+	size_t      len  = strlen(path);
+	if (!(want && !strcmp(want, "c")) && len > 4 && !strcmp(path + len - 4, ".seq")) {
+		char *pte = xstrdup(path);
+		memcpy(pte + len - 4, ".pte", 4);
+		m->et = seq_et_load(pte);
+		if (m->et) LOG_INFO("%s: ExecuTorch backend, inks up to %d points", pte, seq_et_max_points(m->et));
+		else LOG_INFO("%s: no ExecuTorch program, using the C network", pte);
+		free(pte);
+	}
+#endif
 	return m;
 }
 
 void seq_free(SeqModel *m)
 {
 	if (!m) return;
+#ifdef INKAPP_EXECUTORCH
+	if (m->et) seq_et_free(m->et);
+#endif
 	for (int k = 0; k < m->nvocab; k++) free(m->tok ? m->tok[k] : NULL);
 	free(m->tok), free(m->wih), free(m->whh), free(m->blob), free(m);
 }
@@ -338,6 +360,13 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 {
 	*tout = 0;
 	if (n <= 0) return NULL;
+#ifdef INKAPP_EXECUTORCH
+	if (m->et && n <= seq_et_max_points(m->et)) {
+		float *lp = seq_et_run(m->et, feat, n, m->nvocab, tout);
+		if (lp) return lp;
+		LOG_WARN("ExecuTorch run failed (%d points): using the C network", n);
+	}
+#endif
 	int    t1, t2;
 	float *a = conv(&m->conv1, feat, n, m->nfeat, 1, &t1);
 	float *b = conv(&m->conv2, a, t1, m->c1, 2, &t2);
