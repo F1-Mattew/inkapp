@@ -256,3 +256,11 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 | **NickelMenu's menu stays faintly on the list** | Starting inkapp: Nickel's last refresh of its menu area (`736,800 528x624`) 115 ms before the launcher started and 350 ms before its full refresh: one flash over a refresh still running on the panel. | Fixed: a program started from Nickel waits until the framebuffer is still for 250 ms (at most 1.5 s) and for `fbink_wait_for_any_complete`, saves Nickel's screen (now without the menu), flashes white, then draws. |
 | The home-screen button read "Mes apps" | `.adds/nm/mesapps`, from the older launcher: `experimental:menu_main_15505_label:Mes apps` | Renamed to "inkapp" on the device; the label line is in `installing.md`. |
 | `PM: Device 14000000.hwtcon failed to suspend: error -1` | Kernel, at each suspend attempt during and after ML compare. | Nothing of ours was drawing then; to watch. |
+
+## Part 11: fifth test, 22 Dec 2026 22:28–22:30
+
+| Finding | Evidence | Status |
+|---|---|---|
+| No shadow of NickelMenu's menu, nothing reported | Each start from NickelMenu: `waited 254 ms for Nickel to finish drawing`, `screen flashed white`, then the list. `fbink_wait_for_any_complete` failed every time (the trace now says why); the 250 ms of stillness was enough. | Works. |
+| Hand-offs and USB | 5 hand-offs as in part 10; cable at 22:30:52.167, the watcher stopped in 7 ms; every file reads back as text. | Works. |
+| **A stylus tap reached Nickel after closing the list** | Close tapped at 22:30:37.519 (pen-down on the ✕). The stylus then hovered 740 ms, the grab was released at 38.400 with it still hovering, Nickel's screen came back at 38.499, and the stylus touched again at 38.750 on the same spot, Nickel's top bar (Nickel redrew 12.5% of its screen at 40.0). Most likely a second tap: nothing had changed on screen for 1 s. | Fixed: closing now puts Nickel's screen back first and releases the panel once the stylus has left (up to 2 s), swallowing taps meanwhile; the list shows each tap at once (the card or ✕ inverted). |
