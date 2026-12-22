@@ -25,7 +25,7 @@ MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 # Sources in the order the single-command builds compile them.
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
                $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(CORE)/recog/*.c)
-APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c $(CORE)/platform/job.c
+APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
 MODELS      := core/models
@@ -34,6 +34,14 @@ CONTENT     := $(MATH)/content/courses
 HOST_BIN   := build/host/mathbook
 TEST_BIN   := build/host/tests
 
+# Apps other than Math Workbook link only the core (no recogniser).
+UI_CORE_SRC := $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c) \
+               $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c
+CHESS       := apps/chess
+CHESS_SRC   := $(CHESS)/src/chess.c $(CHESS)/src/moteur.c
+CHESS_BIN   := build/host/chess
+ENGINE_TEST := build/host/moteur_test
+
 FBINK_DIR  := third_party/FBInk
 KOBO_TARGET := arm-linux-musleabihf
 KOBO_CFLAGS := -target $(KOBO_TARGET) -mcpu=cortex_a7 -O2 -static
@@ -41,7 +49,7 @@ KOBO_BIN   := build/kobo/mathbook-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test check kobo package clean screenshots preview check-boundaries
+.PHONY: all core test check kobo package clean screenshots preview check-boundaries chess launcher kobo-apps package-apps
 
 all: $(HOST_BIN)
 
@@ -55,23 +63,43 @@ $(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE)/platform/job.c $(CORE_HDR) 
 
 # The core compiles on its own: it never includes an app.
 CORE_LIB   := build/host/libinkapp-core.a
-CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/session.c $(CORE)/platform/job.c)
+CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c)
 core: $(CORE_LIB) check-boundaries
 $(CORE_LIB): $(CORE_OBJ)
 	ar rcs $@ $^
 build/host/core/%.o: $(CORE)/%.c $(CORE_HDR)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(WARN) -c $< -o $@
+# Échecs (apps/chess): the engine is kept as it was written, warnings and all
+CHESS_WARN := $(WARN) -Wno-unused-but-set-variable
+chess: $(CHESS_BIN) $(ENGINE_TEST)
+$(CHESS_BIN): $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR) $(CHESS)/src/moteur.h
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -DMB_SIM -o $@ $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c -lm
+$(ENGINE_TEST): $(CHESS)/tests/moteur_test.c $(CHESS)/src/moteur.c $(CHESS)/src/moteur.h
+	@mkdir -p $(dir $@)
+	$(CC) -O2 $(CHESS_WARN) -o $@ $(CHESS)/tests/moteur_test.c $(CHESS)/src/moteur.c
+
+# Launcher (apps/launcher): the app list shown by inkapp.sh
+LAUNCHER     := apps/launcher
+LAUNCHER_BIN := build/host/launcher
+launcher: $(LAUNCHER_BIN)
+$(LAUNCHER_BIN): $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c $(CORE_HDR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c -lm
+
 check-boundaries:
 	@! grep -rn -E '#include "[^"]*(apps/|content/|learn/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
 
 check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
-test: $(TEST_BIN) $(HOST_BIN) core
+test: $(TEST_BIN) $(HOST_BIN) core chess launcher
 	$(TEST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 	./tests/run_sim.sh $(HOST_BIN)
+	$(ENGINE_TEST)
+	./tests/run_apps.sh
 
 preview: $(HOST_BIN)
 	@mkdir -p build/root && ln -sfn ../../$(FONTS) build/root/fonts && ln -sfn ../../$(CONTENT) build/root/content && ln -sfn ../../$(MODELS) build/root/models
@@ -97,8 +125,26 @@ build/kobo/qimagescale.o: $(FBINK_DIR)/qimagescale/qimagescale.c
 
 kobo: $(KOBO_BIN)
 
-$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o
-	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o -lm
+KOBO_OBJS := $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o
+$(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS)
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
+
+# Échecs and the launcher for the Kobo, packaged together in build/kobo/inkapp
+# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, fonts/, chess/.
+KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
+build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
+	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
+build/kobo/launcher-bin: $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS)
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS) -lm
+kobo-apps: build/kobo/chess-bin build/kobo/launcher-bin
+package-apps: kobo-apps
+	rm -rf build/kobo/inkapp
+	mkdir -p build/kobo/inkapp/fonts build/kobo/inkapp/chess
+	cp build/kobo/launcher-bin $(LAUNCHER)/packaging/inkapp.sh $(LAUNCHER)/packaging/apps.txt build/kobo/inkapp/
+	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/inkapp/fonts/
+	cp build/kobo/chess-bin $(CHESS)/packaging/chess.sh build/kobo/inkapp/chess/
+	cp LICENSE build/kobo/inkapp/
+	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"
 
 package: $(KOBO_BIN) check
 	rm -rf build/kobo/mathbook

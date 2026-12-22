@@ -19,5 +19,15 @@ Install the package from the last branch (`make package`, or the `kobo-package` 
 - [ ] Quit. A folder `.adds/mathbook/data/sessions/<date-time>/` holds `session.rec` and `start-data/`.
 - [ ] On the computer: `tests/replay.sh build/host/mathbook <that folder>` prints `0 difference(s)`.
 
-## 4. Regression check
+## 4. Échecs and the app list (`make package-apps`, copied to `.adds/inkapp/`)
+- [ ] The **inkapp** NickelMenu entry shows **Mes apps** with Math Workbook and Échecs, both in black (installed).
+- [ ] Math Workbook opens from the list; quitting it brings the list back; the close button returns to Nickel.
+- [ ] Échecs, **Deux joueurs**: pieces are drawn clearly (white pieces outlined, black pieces solid) on both square colours; tap a piece, its moves show as dots; play a few moves; *Annuler*, *Tourner*.
+- [ ] **Contre le bot**, *Difficile*, playing black: the board turns, the bot opens; while it thinks (about 2 s) the screen still answers (*Annuler* stops it). *Expert* thinks up to 10 s.
+- [ ] After 12 moves the screen does one clean (flashing) refresh: no ghosting left.
+- [ ] Quit and reopen Échecs: **Reprendre la partie** continues the same game.
+- [ ] Power button during a game, then wake: the game is still there.
+- [ ] `.adds/inkapp/chess/data/chess.log`: no `warn` or `error` line.
+
+## 5. Regression check
 - [ ] Open the app from the normal entry: progress, notebooks and settings from before the update are all there.

@@ -77,6 +77,7 @@ void     today_set(int days); /* session replay and tests: pin the date */
 
 /* Logging (stderr, and optionally a log file on device). */
 void log_open_file(const char *path);
+void log_set_name(const char *name); /* tag of each line, "mathbook" by default */
 void log_msg(const char *level, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 #define LOG_INFO(...) log_msg("info", __VA_ARGS__)
 #define LOG_WARN(...) log_msg("warn", __VA_ARGS__)

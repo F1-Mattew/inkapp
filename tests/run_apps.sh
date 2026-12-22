@@ -1,0 +1,41 @@
+#!/bin/sh
+# Runs Échecs and the launcher in the headless simulator.
+# usage: tests/run_apps.sh [SHOTS_DIR]
+set -e
+SHOTS="${1:-build/shots-apps}"
+ROOT=build/root-apps
+mkdir -p "$ROOT" "$SHOTS"
+rm -f "$SHOTS"/*.png
+ln -sfn ../../core/assets/fonts "$ROOT/fonts"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+# Échecs: a full scripted run, recorded
+build/host/chess --root "$ROOT" --data "$TMP/chess" --sim tests/sim/chess.txt --shots "$SHOTS" --record "$TMP/rec" 2> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
+grep -q "^mode bot" "$TMP/chess/chess.txt" || { cat "$TMP/chess/chess.txt"; echo "chess: bot game not saved"; exit 1; }
+grep -q "^human b" "$TMP/chess/chess.txt" || { echo "chess: colour not saved"; exit 1; }
+# the bot opened, black answered e7e5, the bot replied: 3 moves, the second is e7e5
+awk '/^moves/ { if (NF != 4 || $3 != "e7e5") exit 1 }' "$TMP/chess/chess.txt" || { cat "$TMP/chess/chess.txt"; echo "chess: unexpected moves against the bot"; exit 1; }
+# the recording replays identically: the bot's moves come from the recording
+cp -R "$TMP/rec/start-data" "$TMP/replay-data"
+build/host/chess --root "$ROOT" --data "$TMP/replay-data" --replay "$TMP/rec" --shots "$TMP/replay-shots" 2> "$TMP/replay.log" || { cat "$TMP/replay.log"; echo "chess: recording does not replay identically"; exit 1; }
+JOBS=$(grep -c "^E .* job " "$TMP/rec/session.rec")
+[ "$JOBS" -ge 2 ] || { echo "chess: bot moves not recorded ($JOBS)"; exit 1; }
+# a second run resumes the saved game
+printf 'tap 632 490\nshot chess-09-resumed\n' > "$TMP/resume.txt"
+build/host/chess --root "$ROOT" --data "$TMP/chess" --sim "$TMP/resume.txt" --shots "$SHOTS" 2>> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
+grep -q "game resumed: 3 move(s)" "$TMP/chess.log" || { tail "$TMP/chess.log"; echo "chess: game not resumed"; exit 1; }
+
+# launcher: a missing app is shown as not installed; a tap prints the command
+mkdir -p "$TMP/apps/chess" && touch "$TMP/apps/chess/chess.sh"
+ln -sfn "$(pwd)/core/assets/fonts" "$TMP/apps/fonts"
+printf '# test list\nMath Workbook|∑|Maths à l'"'"'encre|/nonexistent/mathbook.sh\nÉchecs|♚|Deux joueurs ou contre un bot|chess/chess.sh --x\nbad line\n' > "$TMP/apps/apps.txt"
+OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim tests/sim/launcher.txt --shots "$SHOTS" 2> "$TMP/launcher.log") || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
+[ "$OUT" = "chess/chess.sh --x" ] || { echo "launcher printed: $OUT"; exit 1; }
+grep -q "2 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
+grep -q "line ignored" "$TMP/launcher.log" || { echo "launcher: bad line not reported"; exit 1; }
+# the close button prints nothing and exits 1
+set +e; OUT=$(printf 'tap 1185 75\n' > "$TMP/close.txt"; build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/close.txt" 2>/dev/null); RC=$?; set -e
+[ "$RC" = 1 ] && [ -z "$OUT" ] || { echo "launcher: close gave $RC '$OUT'"; exit 1; }
+COUNT=$(ls "$SHOTS"/*.png | wc -l)
+echo "apps OK: chess ($JOBS bot moves recorded and replayed), launcher; $COUNT screenshots in $SHOTS"
