@@ -8,7 +8,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | gfx | `core/src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
 | ink | `core/src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
 | recog | `core/src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `core/models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
-| ml | `core/src/ml` | Optional: the same line network through ExecuTorch (`seq_et.cpp`, the only C++), built with `ML=executorch`. See [ml.md](ml.md). |
+| ml | `core/src/ml` | Optional: the same line network through ExecuTorch (`seq_et.cpp`, the only C++), built with `ML=executorch`. See [executorch.md](executorch.md). |
 | content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
 | ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
@@ -68,7 +68,10 @@ Grayscale refreshes use GL16 (GC16 when flashing) and ink uses DU. Regions with 
 
 Safety nets:
 
-- The framebuffer is saved with `fbink_dump` at start and restored at exit, followed by one full refresh.
+- **Start.** The app grabs the panel at once, so a pen still hovering after the NickelMenu tap does not reach Nickel. It then waits until Nickel has stopped drawing (the framebuffer unchanged for 250 ms, at most 1.5 s), saves Nickel's screen with `fbink_dump`, and flashes the panel white once. Without the flash, the e-ink would keep a faint shadow of Nickel's menu.
+- **Quit.** Nickel's screen comes back first. The grab is released only once the pen has left the panel (at most 2 s), so the tap that closed the app does not land in Nickel.
+- **Between apps.** Inside the inkapp list (`INKAPP_CHAIN`), Nickel's screen is saved once to `/tmp/inkapp-nickel-screen`. Programs hand over to each other without restoring it, and each one flashes white before its first frame. Nickel's screen comes back only when the list closes.
+- **USB.** When a power supply comes online (a cable is plugged in), the app saves and quits within a second, and `inkapp.sh` stops. Nickel can then share the storage cleanly.
 - A 30-second watchdog (`alarm`) exits if the main loop gets stuck. Exiting releases the input grabs, so the Kobo stays usable.
 - Nickel keeps running behind the app and sometimes draws on the screen (Wi-Fi pop-ups, its status bar). The platform keeps a copy of what it showed and, when no input arrived for 0.4 s, samples the framebuffer every 0.7 s. Whatever differs is repainted with a non-flashing refresh. If the framebuffer doesn't match right after the first refresh, the layout is unknown and the guard turns itself off. We do not pause Nickel: its freeze watchdog (`sickel`) can reboot the Kobo when Nickel stops answering.
 - **Sleep stays Nickel's job.** Nickel keeps the power button and its auto-sleep timer. When the guard sees most of the screen change at once, that is Nickel's sleep screen: the guard leaves it alone, and the app saves everything (`EV_SUSPEND`). The same happens if a power or sleep-cover key reaches us, or just before auto-sleep (below). Two seconds after the sleep screen is up, the app keeps a sample of it. While asleep, the device wakes up for a moment about every 80 s with the screen off ("dark" wake-ups, seen in the logs as clock jumps); these are only logged. The app comes back on the same card (`EV_RESUME`) when the screen moves away from the sampled sleep screen (Nickel redraws on a real wake), or on a touch. Nickel also suspends the CPU for a few seconds at a time when idle ("light suspend"), which is only logged too. Log lines carry the time of day.

@@ -2,7 +2,7 @@
 
 Date: 21 December 2026 (corrected 22 December with measurements from your device, see DEVICE-FACTS.md). Reviewed: `F1-Mattew/math_kobo_app` (now `F1-Mattew/inkapp`) @ `2592a69`.
 
-> **Status (22 Dec 2026):** this is the original review, kept as written apart from marked corrections. Names are superseded: `libkink`/`kink` became **InkApp** (`core/` + `apps/`, see [REPO-STRUCTURE.md](REPO-STRUCTURE.md)). Measurements from the device are in [DEVICE-FACTS.md](DEVICE-FACTS.md) and replace the estimates here.
+> **Status (22 Dec 2026):** this is the original review, kept as written apart from marked corrections. Names are superseded: `libkink`/`kink` became **InkApp** (`core/` + `apps/`, see [../architecture.md](../architecture.md)). Measurements from the device are in [DEVICE-FACTS.md](DEVICE-FACTS.md) and replace the estimates here.
 
 Evidence labels used throughout:
 

@@ -136,7 +136,7 @@ build/kobo/qimagescale.o: $(FBINK_DIR)/qimagescale/qimagescale.c
 
 kobo: $(KOBO_BIN)
 
-# Optional ExecuTorch backend for the line recogniser (docs/ml.md):
+# Optional ExecuTorch backend for the line recogniser (docs/executorch.md):
 #   make package ML=executorch ET_BUILD=<runtime build> ET_SRC=<executorch checkout> PTE_DIR=<.pte folder>
 # The runtime comes from tools/executorch/build-runtime.sh, the programs from
 # tools/executorch/convert_seq.py. Without ML=executorch nothing changes.
