@@ -680,6 +680,20 @@ static void release_inputs(uint32_t hover_ms)
 	g_ndevs = 0;
 }
 
+/* Reads what the panel sent while we were not listening, keeping the slot
+ * state right, and drops the events: the screen was not ours to tap yet. */
+static void drain_inputs(void)
+{
+	for (int i = 0; i < g_ndevs; i++) {
+		RawEvent buf[64];
+		ssize_t  got;
+		while ((got = read(g_devs[i].fd, buf, sizeof buf)) > 0)
+			for (size_t k = 0; k < (size_t) got / sizeof(RawEvent); k++) handle_raw(&g_devs[i], i, &buf[k]);
+	}
+	if (g_qh != g_qt) LOG_INFO("input: %u event(s) from before our first frame dropped", (unsigned) (g_qt - g_qh));
+	g_qh = g_qt;
+}
+
 /* One flash to white before our first frame, which flashes again: a single
  * flash leaves a shadow of what was there on this panel (the list's black
  * icons, NickelMenu's menu: seen on the Libra Colour, 22 Dec 2026). */
@@ -887,6 +901,12 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	         g_state.screen_dpi, g_state.current_rota, g_canon_rota, g_state.device_name, g_state.device_codename,
 	         g_state.touch_swap_axes, g_state.touch_mirror_x, g_state.touch_mirror_y);
 
+	/* Take the panel first: the waits and the white flash below take up to
+	 * 0.8 s, and in the sixth test the stylus, still hovering after the
+	 * NickelMenu tap, reached Nickel during that time (65 events). */
+	open_inputs();
+	if (g_ndevs == 0) LOG_WARN("no input device found");
+
 	/* Save what Nickel is showing so we can put it back when we quit. Inside
 	 * inkapp the first program saves it to a file; the next ones find the
 	 * screen showing the previous program, so they take Nickel's from there. */
@@ -906,9 +926,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 	}
 	g_keep_screen = chain && *chain;
 	usb_watch_init();
+	drain_inputs(); /* what was touched before our first frame is not for us */
 
-	open_inputs();
-	if (g_ndevs == 0) LOG_WARN("no input device found");
 
 	/* screen guard (32bpp framebuffers in the usual layout only) */
 	g_fbmem = fbink_get_fb_pointer(g_fbfd, &g_fbsize);
