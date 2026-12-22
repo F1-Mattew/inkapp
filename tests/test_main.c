@@ -85,6 +85,12 @@ static void test_math_parse(void)
 	CHECK(rich_validate("Text with $x^2$ and **bold**.", &err));
 	CHECK(!rich_validate("Unclosed $x^2", &err));
 	free(err);
+	/* French punctuation never starts a line: "mot :" moves down as a whole */
+	int       two = (int) text_width(FONT_SERIF, 40, "mot mot") + 2;
+	RichStyle st  = { .px = 40, .font = FONT_SERIF, .width = two };
+	RichText *rt  = rich_layout("mot mot :", st, NULL);
+	CHECK(rt && rich_width(rt) < two - 2 && rich_height(rt) > 60);
+	rich_free(rt);
 }
 
 static const char *LESSON = "id: demo\n"
@@ -856,7 +862,6 @@ static void test_jobs(void)
 static void test_labs(void)
 {
 	CHECK(lab_find("match-curve") && !lab_find("nothing"));
-	CHECK(fonts_init("core/assets/fonts"));
 	Canvas *c  = canvas_new(1164, 600);
 	UI      ui = { .c = c, .dpi = 300 };
 	for (int i = 0; i < LAB_COUNT; i++) {
@@ -952,6 +957,7 @@ static void test_mastery(void)
 
 int main(void)
 {
+	CHECK(fonts_init("core/assets/fonts"));
 	test_expr();
 	test_jobs();
 	test_math_parse();

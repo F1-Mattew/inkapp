@@ -77,11 +77,13 @@ static void draw_steppers(App *a, int x, int y, int w, int h)
 	bool off = r->done && !r->lab.play;
 	int  cw  = MB_MIN((w - (n - 1) * gap) / n, dp(ui, 420)), bw = MB_MIN(dp(ui, 120), cw * 30 / 100);
 	x += (w - n * cw - (n - 1) * gap) / 2;
+	Lab shown = r->lab;
+	if (off && !lab_right(&shown)) shown.def->solve(&r->lab, shown.p); /* missed: the view and the numbers show the answer */
 	for (int i = 0; i < n; i++, x += cw + gap) {
 		char val[32], text[64];
 		ui_button(ui, off ? 0 : ID_LAB_STEP_BASE + 2 * i, rect_make(x, y, bw, h), "\xE2\x88\x92", off ? BTN_DISABLED : BTN_SECONDARY);
 		ui_button(ui, off ? 0 : ID_LAB_STEP_BASE + 2 * i + 1, rect_make(x + cw - bw, y, bw, h), "+", off ? BTN_DISABLED : BTN_SECONDARY);
-		lab_param_text(&r->lab, i, val, sizeof val);
+		lab_param_text(&shown, i, val, sizeof val);
 		snprintf(text, sizeof text, "%s = %s", r->lab.def->params[i].name, val);
 		draw_text_centered(a->canvas, FONT_SERIF_ITALIC, dp(ui, n > 3 ? FS_SMALL : FS_BODY), rect_make(x + bw, y, cw - 2 * bw, h), text, GRAY_BLACK);
 	}

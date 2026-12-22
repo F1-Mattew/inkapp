@@ -1,0 +1,99 @@
+id: move-a-curve
+title: Déplacer une courbe sans la redessiner
+summary: Trois nombres pour décaler, monter et étirer une courbe
+minutes: 10
+see: school-courses/lines
+
+== play explore
+title: Deux poignées
+q: Fais glisser le bas de la courbe, puis la deuxième poignée. Quel nombre de la formule suit chaque mouvement ?
+lab: match-curve
+
+== read rule
+title: Trois nombres, trois mouvements
+Prends n'importe quelle courbe $y = f(x)$. Alors
+$$y = a\,f(x - h) + k$$
+est la même courbe, déplacée :
+- $h$ la décale sur le côté : vers la **droite** quand $h$ est positif,
+- $k$ la monte : vers le haut quand $k$ est positif,
+- $a$ l'étire en s'éloignant de l'axe, et la retourne quand $a$ est négatif.
+
+On ne redessine jamais la courbe. On change seulement trois nombres.
+
+== lab place
+q: Place ta courbe sur la courbe en pointillés.
+lab: match-curve
+hint: Regarde le point le plus bas de la courbe en pointillés. Le point le plus bas de la tienne doit s'y trouver.
+hint: Le point le plus bas est en $(h, k)$ : lis $h$ sur l'axe horizontal et $k$ sur l'axe vertical.
+why: $(x - h)^2$ n'est jamais négatif et ne vaut $0$ qu'en $x = h$. Le point le plus bas de $y = (x - h)^2 + k$ est donc $(h, k)$.
+
+== steps minus
+title: Pourquoi le signe moins décale-t-il vers la droite ?
+- Compare $y = f(x)$ et $y = f(x - 3)$ à un endroit : $x = 5$.
+- La nouvelle courbe calcule $f(5 - 3) = f(2)$. En $5$, elle a la hauteur que l'ancienne avait en $2$.
+- C'est pareil partout : chaque hauteur arrive $3$ unités plus tard. La courbe est donc $3$ unités plus à droite.
+- Pour $y = f(x + 3)$, chaque hauteur arrive $3$ unités plus tôt : la courbe part vers la gauche.
+
+== choice sign
+q: Où est le point le plus bas de $y = (x + 2)^2 - 1$ ?
+- [ ] $(2, -1)$
+- [x] $(-2, -1)$
+- [ ] $(-1, 2)$
+- [ ] $(-2, 1)$
+hint: Quel $x$ rend le carré égal à $0$ ?
+why: $x + 2 = x - (-2)$, donc $h = -2$. Le carré vaut $0$ en $x = -2$, et il reste $-1$.
+
+== lab stretch
+q: Cette fois, la courbe en pointillés est aussi étirée ou retournée. Trouve les trois nombres.
+lab: match-curve
+level: 2
+hint: Place d'abord le point le plus bas (ou le plus haut). Regarde ensuite une unité plus à droite.
+hint: Une unité à droite de ce point, la courbe s'est déplacée d'exactement $a$.
+why: En $x = h + 1$, le carré vaut $1$, donc la courbe est en $k + a$. Un pas de côté suffit pour lire $a$.
+
+== read neuron
+title: Un neurone est une courbe déplacée
+La brique la plus utilisée des réseaux de neurones est la **ReLU**, $f(x) = \max(0, x)$ : plate, puis une rampe de pente $1$.
+Un neurone calcule par exemple $y = \max(0, 2x - 6)$. Mets $2$ en facteur : $2x - 6 = 2(x - 3)$, donc
+$$y = 2\,f(x - 3)$$
+C'est la ReLU, qui démarre $3$ plus à droite et monte deux fois plus vite.
+figure:
+  axes -2 7 -1 6
+  xlabel x
+  ylabel y
+  curve (x + abs(x)) / 2
+  curve (x - 3) + abs(x - 3)
+  point 3 0 démarre en 3
+  height 460
+
+== number neuron-start
+q: Un neurone calcule $y = \max(0, 4x - 10)$. À partir de quelle valeur de $x$ commence-t-il à monter ?
+answer: 2.5
+hint: Il commence à monter là où l'intérieur vaut exactement $0$.
+hint: Résous $4x - 10 = 0$.
+why: $4x - 10 = 4(x - 2.5)$ : la ReLU décalée de $2.5$ vers la droite, puis $4$ fois plus raide. Le $-10$ s'appelle le *biais* du neurone. Il décide où le neurone s'allume.
+see: school-courses/equations
+
+== choice sam
+q: Sam veut décaler $y = x^2$ de $3$ vers la droite et doubler sa hauteur. Sam écrit $y = (2x - 3)^2$. Que fallait-il écrire ?
+- [ ] La formule de Sam est juste
+- [x] $y = 2(x - 3)^2$
+- [ ] $y = 2(x + 3)^2$
+- [ ] $y = (x - 3)^2 + 2$
+hint: Où est le point le plus bas de la courbe de Sam ? Il devrait être en $x = 3$.
+why: La courbe de Sam a son point le plus bas là où $2x - 3 = 0$, en $1.5$. Pour doubler la hauteur, on multiplie le **résultat** par $2$, à l'extérieur du carré.
+
+== lab blind
+q: Une autre courbe, les trois mêmes mouvements. Ta courbe n'apparaît que quand tu vérifies : trouve les nombres avant.
+lab: match-curve
+level: 3
+hint: La courbe fine est $f$ elle-même. Suis son coin (ou son point de départ) jusqu'à la courbe en pointillés : cela donne $h$ et $k$.
+hint: Une unité à droite du coin, $f$ vaut $1$. De combien la courbe en pointillés a-t-elle bougé à cet endroit ? C'est $a$.
+why: Rien ici ne dépend du carré. Les trois nombres agissent pareil sur toutes les courbes.
+
+== read keep
+title: À retenir
+- À l'intérieur des parenthèses, on change **quand** les choses arrivent : $x - h$ décale de $h$ vers la droite.
+- À l'extérieur, on change **la hauteur** : $+ k$ monte, $\times a$ étire.
+
+Un réseau de neurones additionne beaucoup de copies d'une même courbe simple, chacune avec ses trois nombres. L'entraînement consiste à chercher ces nombres.

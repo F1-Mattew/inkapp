@@ -24,6 +24,10 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 10 | Repository clean-up | Use Chess and the list after the clean-up PR is installed. | Same behaviour; texts now in English (the clean-up translates the user interface). |
 | 11 | Math Lab beside Math Workbook | Install `mathlab/` and `inkapp/`, leave `.adds/mathbook/` alone, open Math Lab, then **Math Workbook (archive)**. | Math Lab opens with the stars of the full courses already there (`launch.log`: `progress imported from Math Workbook`); the archive opens as before, its own progress unchanged. |
 | 12 | NickelMenu entry for recordings | Point **Math Lab (record)** and **ML compare** at `.adds/mathlab/`. | Both start from the new folder. |
+| 13 | Dragging in Math Lab | **From curves to neural networks**, first card of the first three lessons: drag the handles slowly, then fast, with the stylus and with a finger. In the fourth, tap − and + quickly. | The view follows about 8 times a second and is clean once the pen lifts; nothing outside the view flickers. Trace: `present … fast` lines at least 110 ms apart; note the time between `ev pen-move` and `present`. If it lags, the −/+ buttons must feel instant. |
+| 14 | Handles under the pen | Grab the two handles of **Two handles** when they are close together, and the tip of a gradient arrow. | The nearest one follows and does not jump under the pen. If it is hard to grab, note which. |
+| 15 | Redirect after three misses | In **Move a curve**, miss an exercise three times, tap **Too hard? Full course**, then **Back to: …**. | The chapter is outlined in the full course; the way back finds the same card with its answer shown. |
+| 16 | Levels too easy or too hard | Do the four short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
 
 ## Watch for
 

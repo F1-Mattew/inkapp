@@ -1070,7 +1070,7 @@ void lesson_render(App *a)
  * Renders every item twice (as first shown, and with everything revealed) and
  * reports panels that do not fit on the screen. Used by `make preview`.
  */
-int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir)
+int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir, const char *only)
 {
 	int overflow = 0;
 	dir_ensure(dir);
@@ -1078,6 +1078,7 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 	for (int lang = 0; lang < LANG_COUNT; lang++)
 	for (int ci = 0; ci < a->lib.ncourses; ci++) {
 		Course *c = &a->lib.courses[ci];
+		if (only && strcmp(c->id, only)) continue;
 		for (int li = 0; li < c->nlessons; li++) {
 			if (!lesson_has(&c->lessons[li], (Lang) lang)) continue;
 			a->lang = (Lang) lang;

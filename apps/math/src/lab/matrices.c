@@ -46,10 +46,15 @@ static void plain_grid(LabView *v)
 
 static void moved_grid(LabView *v, const double *m, uint8_t shade)
 {
-	for (int k = -8; k <= 8; k++) {
-		image_line(v, m, k, -12, k, 12, 2, false, shade);
-		image_line(v, m, -12, k, 12, k, 2, false, shade);
+	/* the lines that cross the view: its corner, seen from the moved grid */
+	double det = fabs(m[0] * m[3] - m[1] * m[2]), hx = v->plot.xmax, hy = v->plot.ymax;
+	int    nu = 8, nv = 8;
+	if (det > 0) {
+		nu = (int) MB_MIN(40, (fabs(m[3]) * hx + fabs(m[1]) * hy) / det) + 1;
+		nv = (int) MB_MIN(40, (fabs(m[2]) * hx + fabs(m[0]) * hy) / det) + 1;
 	}
+	for (int k = -nu; k <= nu; k++) image_line(v, m, k, -nv, k, nv, 2, false, shade);
+	for (int k = -nv; k <= nv; k++) image_line(v, m, -nu, k, nu, k, 2, false, shade);
 }
 
 /* The unit square with an F in it: the F tells a turn from a flip. */

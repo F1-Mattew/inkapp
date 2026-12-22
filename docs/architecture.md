@@ -10,7 +10,8 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | recog | `core/src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `core/models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
 | ml | `core/src/ml` | Optional: the same line network through ExecuTorch (`seq_et.cpp`, the only C++), built with `ML=executorch`. See [executorch.md](executorch.md). |
 | content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
-| learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak. |
+| lab | `apps/math/src/lab` | Interactive exercises: the kit (`lab.c`), plots (`plot.c`) and one file of labs per part of the programme. Knows nothing of lessons or progress. |
+| learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak; the level reached in each lab (`mastery.c`). |
 | ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
 | platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)). |
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
@@ -18,7 +19,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 
 `platform/screen.c` is the screen helper apps other than Math Lab use: draw everything into a canvas, then `screen_update` sends only the bands that changed.
 
-util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, learn, app and expr belong to Math Lab (`apps/math/`).
+util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, lab, learn, app and expr belong to Math Lab (`apps/math/`).
 
 Two more apps use the core:
 
@@ -48,9 +49,19 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 
 **The notebook** (`app/notebook.c`) holds the tools, menus, lasso and gestures of the scratch paper. Their values (pen sizes in mm, colours, eraser radius, how the stylus buttons behave) come from the Kobo Advanced Notebook in firmware 4.46, so the paper feels the same as the notebook people already know.
 
+## Interactive exercises
+
+A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed one". A problem is a lab, a level and a seed. The same three always give the same problem, so there is no list of exercises to run out of, and a recorded session replays exactly. The seed comes from the card, the date and the number of answers given so far.
+
+What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
+
+While something is dragged, only the view is redrawn and sent, at most every 110 ms, with the fast black-and-white waveform; the clean picture comes when the pen lifts. The −/+ buttons do everything a drag can do to an exact value.
+
+To add a lab: write a `LabDef` in the file of its part, declare it in `labs.h` and list it in `LABS[]`. The unit tests then try it at every level over 1000 seeds: the problem never starts solved, its solution is accepted, other problems' solutions rarely are, and its handles can be reached.
+
 ## The formula engine
 
-`math.c` parses a LaTeX subset into a tree (rows, symbols, scripts, fractions, roots, accents, delimiters), lays it out into boxes using the real glyph metrics, and draws it. Spacing between atoms follows TeX classes (ordinary, binary, relation, punctuation), and a leading minus is treated as unary. Fractions are centred on the math axis, and delimiters grow to fit their content. Missing glyphs fall back to DejaVu Sans, which covers the symbols.
+`math.c` parses a LaTeX subset into a tree (rows, symbols, scripts, fractions, roots, accents, delimiters, matrices), lays it out into boxes using the real glyph metrics, and draws it. Spacing between atoms follows TeX classes (ordinary, binary, relation, punctuation), and a leading minus is treated as unary. Fractions are centred on the math axis, and delimiters grow to fit their content. Missing glyphs fall back to DejaVu Sans, which covers the symbols.
 
 ## Display on the Kobo
 
@@ -85,21 +96,23 @@ They live in `data/`, next to the binary:
 |------|---------|
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
 | `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
-| `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts. Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
+| `mastery.txt` | The level reached in each lab: `lab <id> <level> <streak> <misses> <tries>`. |
+| `attempts.log` | One line per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. It never leaves the Kobo, and recorded sessions leave it out. |
+| `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts (and the problem, for a lab). Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathlab.log` | Log, useful to debug on the device. |
 
-Every file is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.
+Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.
 
 ## Adding a new item kind
 
 1. Add it to `ItemKind` and to `item_kind_name` in `apps/math/src/content/content.c`, and validate its fields in `validate_item`.
 2. Render it in `panel_content()` and give it a main action in `primary_action()` (`apps/math/src/app/lesson.c`).
-3. Record its outcome with `record_outcome()`.
+3. Record its outcome with `lesson_outcome()`.
 4. Document it in `docs/content-format.md` and add a test in `tests/test_main.c`.
 
 ## Testing
 
 - `make test` runs the unit tests (`tests/test_main.c`), validates all content, and runs the guided simulator tour (`tests/sim/tour.txt`). The tour taps, writes and erases, and checks that progress was saved.
-- `make preview` renders every card and reports overflow.
+- `make preview` renders every card and reports overflow. `build/host/mathlab --root build/root --data /tmp/x --only COURSE-ID --preview DIR` renders one course.
 - `make screenshots` updates `docs/screenshots`.

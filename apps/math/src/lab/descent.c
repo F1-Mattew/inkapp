@@ -126,6 +126,12 @@ static double rate(const Lab *l) { return RATES[(int) l->p[0]]; }
 
 static void dr_show(const Lab *l, int param, char *buf, size_t n) { plot_number(buf, n, rate(l)); }
 
+static void dr_solve(const Lab *l, double *p)
+{
+	for (int i = 0; i < (int) MB_ARRAY_LEN(RATES); i++)
+		if (fabs(RATES[i] * l->t[C] - 1) < 1e-9) p[0] = i;
+}
+
 static void dr_make(Lab *l, uint32_t *rng)
 {
 	static const double cs[] = { 0.2, 0.5, 1, 2, 5 };
@@ -137,12 +143,10 @@ static void dr_make(Lab *l, uint32_t *rng)
 	if (fabs(t[X0]) > 5.5) t[X0] = t[M] - d;
 	if (valley(l)) t[X0] = d > 0 ? 5 : -5;
 	l->p[0] = lab_rand(rng, 0, 8);
-}
-
-static void dr_solve(const Lab *l, double *p)
-{
-	for (int i = 0; i < (int) MB_ARRAY_LEN(RATES); i++)
-		if (fabs(RATES[i] * l->t[C] - 1) < 1e-9) p[0] = i;
+	if (l->play) { /* explore from steps that creep */
+		dr_solve(l, l->p);
+		l->p[0] = MB_MAX(0, l->p[0] - 3);
+	}
 }
 
 /* How far from the bottom the last step is, in units of the marked zone. */

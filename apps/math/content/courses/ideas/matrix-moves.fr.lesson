@@ -1,0 +1,101 @@
+id: matrix-moves
+title: Une matrice déplace tout le plan
+summary: Lire une matrice par ses colonnes, puis l'appliquer à un point
+minutes: 12
+see: school-courses/lines
+
+== play explore
+title: Deux flèches déplacent tout
+q: La flèche $i$ part de $(1, 0)$ et la flèche $j$ de $(0, 1)$. Fais glisser leurs pointes : toute la grille suit.
+lab: matrix-grid
+
+== read columns
+title: Lire une matrice par ses colonnes
+$$\mat{a & b \\ c & d}$$
+- La **première colonne** est l'endroit où arrive $i$ : $(a, c)$.
+- La **deuxième colonne** est l'endroit où arrive $j$ : $(b, d)$.
+
+Une matrice ne dit rien d'autre, et cela suffit. Les lignes restent droites et régulièrement espacées et l'origine ne bouge pas : deux flèches décident donc où va chaque point.
+
+== lab place
+q: Amène la lettre F sur celle en pointillés.
+lab: matrix-grid
+hint: Regarde la boîte en pointillés à partir de l'origine. Le F commence au coin qui reste à l'origine.
+hint: Au départ, $i$ longe le bas du F et $j$ longe son dos. Retrouve ces deux côtés sur la boîte en pointillés.
+why: Les deux côtés de la boîte qui partent de l'origine sont les images de $i$ et de $j$ : les deux colonnes.
+
+== steps point
+title: Où va le point $(2, 1)$ ?
+- Prends la matrice $\mat{2 & -1 \\ 1 & 1}$. Donc $i$ arrive en $(2, 1)$ et $j$ en $(-1, 1)$.
+- Le point $(2, 1)$, c'est deux flèches $i$ et une flèche $j$.
+- Après le déplacement, c'est toujours deux $i$ et un $j$, avec les nouvelles flèches : $2\,(2, 1) + 1\,(-1, 1)$.
+- On additionne : $(4, 2) + (-1, 1) = (3, 3)$.
+- C'est ce que veut dire $\mat{2 & -1 \\ 1 & 1}\,\mat{2 \\ 1} = \mat{3 \\ 3}$.
+
+== lab send
+q: Place le point là où la matrice l'envoie.
+lab: matrix-point
+hint: Les nombres de droite disent combien de flèches $i$ et combien de flèches $j$ il faut prendre.
+hint: Pars de l'origine. Avance le long de la flèche $i$ ce nombre de fois, puis le long de $j$.
+why: Une matrice fois un vecteur est une marche : le premier nombre fois la première colonne, plus le deuxième nombre fois la deuxième colonne.
+
+== choice quarter
+q: Quelle matrice fait tourner le plan d'un quart de tour vers la gauche ?
+- [ ] $\mat{0 & 1 \\ 1 & 0}$
+- [x] $\mat{0 & -1 \\ 1 & 0}$
+- [ ] $\mat{-1 & 0 \\ 0 & 1}$
+- [ ] $\mat{0 & 1 \\ -1 & 0}$
+hint: Après un quart de tour vers la gauche, $i$ pointe vers le haut. Vers où pointe $j$ ?
+why: $i$ arrive en $(0, 1)$ et $j$ en $(-1, 0)$ : les colonnes. La première matrice est un miroir.
+
+== lab any
+q: Pareil, avec une boîte penchée. Quel côté vient de $i$, et lequel vient de $j$ ?
+lab: matrix-grid
+level: 2
+hint: Le F te le dit : son pied est du côté de $i$, et son dos suit $j$.
+hint: Essaie. Si le F sort comme dans un miroir, échange les deux flèches.
+why: On peut atteindre la même boîte de deux façons, dont une retournée. L'ordre des colonnes compte.
+
+== choice sam
+q: Sam calcule $\mat{1 & 2 \\ 3 & 4}\,\mat{1 \\ 2}$ et trouve $\mat{7 \\ 10}$. La bonne réponse est $\mat{5 \\ 11}$. Qu'a fait Sam ?
+- [ ] Sam s'est trompé dans une addition
+- [x] Sam a pris les lignes comme flèches au lieu des colonnes
+- [ ] Sam a échangé les deux nombres du vecteur
+hint: Calcule $1\,(1, 2) + 2\,(3, 4)$.
+why: $1\,(1, 2) + 2\,(3, 4) = (7, 10)$ : Sam a pris les lignes. Avec les colonnes, $1\,(1, 3) + 2\,(2, 4) = (5, 11)$.
+
+== read layer
+title: Une couche de neurones est une matrice
+Deux entrées arrivent dans une couche de deux neurones. Chaque neurone multiplie les entrées par ses propres poids et additionne :
+$$\mat{3 & 1 \\ -2 & 4}\,\mat{x_1 \\ x_2} = \mat{3x_1 + x_2 \\ -2x_1 + 4x_2}$$
+Chaque **ligne** contient les poids d'un neurone et donne donc une sortie. On lit par lignes pour calculer une sortie. On lit par colonnes pour voir le déplacement. C'est la même matrice.
+
+== number layer-output
+q: Les entrées sont $(2, -1)$. Quelle est la sortie du deuxième neurone, dans $\mat{3 & 1 \\ -2 & 4}\,\mat{2 \\ -1}$ ?
+answer: -8
+hint: Le deuxième neurone utilise la deuxième ligne : $-2$ et $4$.
+hint: $-2 \times 2 + 4 \times (-1)$
+why: $-2 \times 2 + 4 \times (-1) = -4 - 4 = -8$. Le premier neurone donne $3 \times 2 + 1 \times (-1) = 5$.
+see: school-courses/signed-numbers
+
+== lab numbers
+q: Maintenant avec les nombres seulement. Place le point là où la matrice l'envoie.
+lab: matrix-point
+level: 2
+hint: Lis les colonnes : ce sont les images de $i$ et de $j$. Pose le calcul en dessous si cela t'aide.
+hint: Le premier nombre fois la première colonne, plus le deuxième nombre fois la deuxième colonne.
+why: Le premier nombre fois la première colonne, plus le deuxième nombre fois la deuxième colonne. Le dessin montre les deux parties de la marche.
+
+== lab read
+q: Place les deux flèches à partir des nombres. La grille apparaît quand tu vérifies.
+lab: matrix-grid
+level: 3
+hint: Première colonne : la pointe de $i$, d'abord sur le côté, puis vers le haut.
+hint: Deuxième colonne : la pointe de $j$. Attention à ne pas lire les lignes.
+why: Deux colonnes, deux flèches, et tout le plan suit.
+
+== read keep
+title: À retenir
+- Les colonnes d'une matrice sont les endroits où arrivent $i$ et $j$.
+- Une matrice fois un vecteur : tant de fois la première colonne, plus tant de fois la deuxième.
+- Une couche d'un réseau de neurones est un déplacement de ce genre, suivi d'une courbe simple comme la ReLU.

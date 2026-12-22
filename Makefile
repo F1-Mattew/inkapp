@@ -127,7 +127,7 @@ preview: $(HOST_BIN)
 
 screenshots: $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN) build/shots
-	@echo "README images (docs/screenshots) are downscaled copies of build/shots/01-home.png, 08-ink.png and a preview figure."
+	@echo "README images (docs/screenshots) are downscaled copies: 08-ink.png for ink.png, a lab card of the real courses for lab.png."
 
 $(FBINK_OBJ): $(FBINK_DIR)/fbink.c
 	@test -f $(FBINK_DIR)/stb/stb_image.h || (echo "Run: git submodule update --init --recursive (see docs/building.md)"; exit 1)

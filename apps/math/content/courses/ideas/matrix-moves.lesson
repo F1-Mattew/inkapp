@@ -1,0 +1,101 @@
+id: matrix-moves
+title: A matrix moves the whole plane
+summary: Read a matrix by its columns, then use it on any point
+minutes: 12
+see: school-courses/lines
+
+== play explore
+title: Two arrows move everything
+q: The arrow $i$ starts at $(1, 0)$ and the arrow $j$ at $(0, 1)$. Drag their tips: the whole grid follows.
+lab: matrix-grid
+
+== read columns
+title: Read a matrix by its columns
+$$\mat{a & b \\ c & d}$$
+- The **first column** is where $i$ lands: $(a, c)$.
+- The **second column** is where $j$ lands: $(b, d)$.
+
+That is all a matrix says, and it is enough. Lines stay straight and evenly spaced and the origin stays in place, so two arrows decide where every point goes.
+
+== lab place
+q: Move the letter F onto the dashed one.
+lab: matrix-grid
+hint: Look at the dashed box from the origin. The F starts at the corner that stays at the origin.
+hint: In the plain picture, $i$ runs along the bottom of the F and $j$ along its back. Find these two sides on the dashed box.
+why: The two sides of the box that start at the origin are the images of $i$ and $j$: the two columns.
+
+== steps point
+title: Where does the point $(2, 1)$ go?
+- Take the matrix $\mat{2 & -1 \\ 1 & 1}$. So $i$ lands on $(2, 1)$ and $j$ on $(-1, 1)$.
+- The point $(2, 1)$ is two arrows $i$ and one arrow $j$.
+- After the move, it is still two $i$ and one $j$, with the new arrows: $2\,(2, 1) + 1\,(-1, 1)$.
+- Add them: $(4, 2) + (-1, 1) = (3, 3)$.
+- This is what $\mat{2 & -1 \\ 1 & 1}\,\mat{2 \\ 1} = \mat{3 \\ 3}$ means.
+
+== lab send
+q: Put the point where the matrix sends it.
+lab: matrix-point
+hint: The numbers on the right say how many arrows $i$ and how many arrows $j$ to take.
+hint: Start from the origin. Walk along the arrow $i$ that many times, then along $j$.
+why: A matrix times a vector is a walk: first number times the first column, plus second number times the second column.
+
+== choice quarter
+q: Which matrix turns the plane a quarter turn to the left?
+- [ ] $\mat{0 & 1 \\ 1 & 0}$
+- [x] $\mat{0 & -1 \\ 1 & 0}$
+- [ ] $\mat{-1 & 0 \\ 0 & 1}$
+- [ ] $\mat{0 & 1 \\ -1 & 0}$
+hint: After a quarter turn to the left, $i$ points up. Where does $j$ point?
+why: $i$ lands on $(0, 1)$ and $j$ on $(-1, 0)$: the columns. The first matrix is a mirror.
+
+== lab any
+q: The same, with a slanted box. Which side comes from $i$, and which from $j$?
+lab: matrix-grid
+level: 2
+hint: The F tells you: its foot is on the side of $i$, and its back follows $j$.
+hint: Try one. If the F comes out as in a mirror, swap the two arrows.
+why: The same box can be reached in two ways, one of them flipped. The order of the columns matters.
+
+== choice sam
+q: Sam computes $\mat{1 & 2 \\ 3 & 4}\,\mat{1 \\ 2}$ and finds $\mat{7 \\ 10}$. The right answer is $\mat{5 \\ 11}$. What did Sam do?
+- [ ] Sam made a mistake in an addition
+- [x] Sam used the rows as arrows instead of the columns
+- [ ] Sam swapped the two numbers of the vector
+hint: Compute $1\,(1, 2) + 2\,(3, 4)$.
+why: $1\,(1, 2) + 2\,(3, 4) = (7, 10)$: Sam took the rows. With the columns, $1\,(1, 3) + 2\,(2, 4) = (5, 11)$.
+
+== read layer
+title: A layer of neurons is a matrix
+Two inputs enter a layer with two neurons. Each neuron multiplies the inputs by its own weights and adds:
+$$\mat{3 & 1 \\ -2 & 4}\,\mat{x_1 \\ x_2} = \mat{3x_1 + x_2 \\ -2x_1 + 4x_2}$$
+Each **row** holds the weights of one neuron, so it gives one output. Reading by rows is how you compute one output. Reading by columns is how you see the move. It is the same matrix.
+
+== number layer-output
+q: The inputs are $(2, -1)$. What is the output of the second neuron, in $\mat{3 & 1 \\ -2 & 4}\,\mat{2 \\ -1}$?
+answer: -8
+hint: The second neuron uses the second row: $-2$ and $4$.
+hint: $-2 \times 2 + 4 \times (-1)$
+why: $-2 \times 2 + 4 \times (-1) = -4 - 4 = -8$. The first neuron gives $3 \times 2 + 1 \times (-1) = 5$.
+see: school-courses/signed-numbers
+
+== lab numbers
+q: Now with numbers only. Put the point where the matrix sends it.
+lab: matrix-point
+level: 2
+hint: Read the columns: they are the images of $i$ and $j$. Work it out below if it helps.
+hint: First number times the first column, plus second number times the second column.
+why: First number times the first column, plus second number times the second column. The picture shows the two parts of the walk.
+
+== lab read
+q: Place the two arrows from the numbers. The grid appears when you check.
+lab: matrix-grid
+level: 3
+hint: First column: the tip of $i$, across then up.
+hint: Second column: the tip of $j$. Take care not to read the rows.
+why: Two columns, two arrows, and the whole plane follows.
+
+== read keep
+title: What to keep
+- The columns of a matrix are the places where $i$ and $j$ land.
+- A matrix times a vector: so many first columns, plus so many second columns.
+- A layer of a neural network is one such move, followed by a simple curve like the ReLU.

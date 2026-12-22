@@ -1,0 +1,102 @@
+id: gradient-descent
+title: La descente de gradient
+summary: Une seule règle entraîne tous les réseaux. Tout dépend de la longueur du pas
+minutes: 12
+see: school-courses/variations
+
+== play explore
+title: Quelle longueur pour un pas ?
+q: À partir du point 0, chaque pas descend. Change $\eta$ et observe les pas. Quand traînent-ils ? Quand sautent-ils par-dessus le fond, ou s'envolent-ils ?
+lab: descent-rate
+
+== read rule
+title: Une seule règle
+Tu es en $x$. La dérivée $f'(x)$ dit de quel côté ça monte, et avec quelle pente. On part donc à l'opposé :
+$$x_{\text{nouveau}} = x - \eta\,f'(x)$$
+- Le signe moins fait **descendre** : si la pente est positive, $x$ diminue.
+- $\eta$ (*êta*) est le **taux d'apprentissage** : il règle la longueur du pas.
+- Près du fond la pente est faible, donc les pas raccourcissent tout seuls.
+
+== lab step
+q: Place le point là où arrive le prochain pas.
+lab: descent-step
+hint: Le pas vaut $\eta \times f'(x_0)$. On le soustrait ensuite à $x_0$.
+hint: Soustraire un nombre négatif fait avancer vers la droite.
+why: $x_1 = x_0 - \eta\,f'(x_0)$. Une pente positive envoie à gauche, une pente négative à droite : toujours vers le bas.
+
+== steps three
+title: Trois pas sur $f(x) = (x - 3)^2$
+- La pente est $f'(x) = 2(x - 3)$. On part de $x_0 = 0$ avec $\eta = 0.25$.
+- $f'(0) = -6$, donc $x_1 = 0 - 0.25 \times (-6) = 1.5$.
+- $f'(1.5) = -3$, donc $x_2 = 1.5 + 0.75 = 2.25$.
+- $f'(2.25) = -1.5$, donc $x_3 = 2.25 + 0.375 = 2.625$.
+- La distance à $3$ vaut $3$, $1.5$, $0.75$, $0.375$ : chaque pas la divise par deux.
+
+== lab formula
+q: Cette fois, trouve la pente toi-même, puis place le prochain pas.
+lab: descent-step
+level: 2
+hint: Dérive : la pente de $c(x - m)^2$ est $2c(x - m)$.
+hint: Mets $x_0$ dans la dérivée, multiplie par $\eta$, et soustrais à $x_0$.
+why: Dériver, calculer en $x_0$, multiplier par $\eta$, soustraire. Un pas d'entraînement ne fait rien d'autre.
+see: school-courses/derivative-functions
+
+== choice loss-grows
+q: Pendant l'entraînement, le coût vaut $5$, $9$, $17$, $33$. Qu'essaies-tu en premier ?
+- [ ] Plus de pas
+- [x] Un taux d'apprentissage plus petit
+- [ ] Un taux d'apprentissage plus grand
+- [ ] Rien : il va redescendre
+hint: Chaque pas arrive plus haut qu'il n'est parti. Que fait un pas trop long ?
+why: Les pas sautent par-dessus le fond et arrivent plus haut de l'autre côté, encore et encore. Plus de pas aggravent la situation. Diviser $\eta$ par $10$ est le premier essai habituel.
+
+== lab rate
+q: Choisis $\eta$ pour que le dernier pas arrive dans la zone marquée.
+lab: descent-rate
+hint: Trop petit : les pas traînent. Trop grand : ils sautent d'un côté à l'autre.
+hint: Cherche la valeur pour laquelle le premier pas arrive déjà près du fond.
+why: Le meilleur $\eta$ dépend de la courbure de la cuvette : plus elle est courbée, plus $\eta$ doit être petit.
+
+== number bounce
+q: $f(x) = x^2$, $x_0 = 3$ et $\eta = 1$. Calcule $x_1$, puis $x_2$. Que vaut $x_2$ ?
+answer: 3
+hint: $f'(x) = 2x$, donc $x_1 = 3 - 1 \times 6$.
+hint: $x_1 = -3$. Recommence à partir de là.
+why: $x_1 = 3 - 6 = -3$, puis $x_2 = -3 + 6 = 3$ : retour au départ. Il rebondit sans fin entre $3$ et $-3$ et n'apprend rien.
+
+== steps train
+title: Entraîner un modèle à un seul poids
+- Le modèle prédit $w x$. Données : $x = 1$ donne $2$, et $x = 2$ donne $4$. Le bon poids est $2$, mais le modèle ne le sait pas.
+- Erreur quadratique moyenne : $L(w) = \frac{(w - 2)^2 + (2w - 4)^2}{2} = 2.5(w - 2)^2$.
+- Pente : $L'(w) = 5(w - 2)$. On part de $w = 0$ avec $\eta = 0.1$.
+- $L'(0) = -10$, donc $w = 0 + 1 = 1$.
+- $L'(1) = -5$, donc $w = 1 + 0.5 = 1.5$. Le modèle apprend.
+
+== number train-next
+q: Continue : $L'(w) = 5(w - 2)$, $\eta = 0.1$, et maintenant $w = 1.5$. Que vaut $w$ après le pas suivant ?
+answer: 1.75
+hint: Calcule d'abord $L'(1.5)$.
+hint: $L'(1.5) = -2.5$, et le pas vaut $0.1 \times (-2.5)$.
+why: $w = 1.5 - 0.1 \times (-2.5) = 1.75$. La distance à $2$ est encore divisée par deux : $2$, $1$, $0.5$, $0.25$.
+
+== lab blind-rate
+q: Choisis $\eta$ à partir de la formule seule. Les pas apparaissent quand tu vérifies.
+lab: descent-rate
+level: 2
+hint: Pour $c(x - m)^2$, la pente est $2c(x - m)$. Un seul pas mène au fond quand $\eta \times 2c = 1$.
+hint: Prends le nombre devant le carré, double-le, puis divise $1$ par le résultat.
+why: Un pas multiplie la distance au fond par $1 - 2c\eta$. Elle devient $0$ quand $\eta = \frac{1}{2c}$.
+
+== lab valley
+q: Une longue vallée, avec deux variables. Un seul $\eta$ doit convenir aux deux. Arrive dans la zone en pointillés.
+lab: descent-rate
+level: 3
+hint: En travers de la vallée, c'est raide : un $\eta$ trop grand rebondit d'une paroi à l'autre.
+hint: Le long de la vallée, c'est presque plat : un $\eta$ trop petit n'arrive jamais.
+why: La direction raide limite $\eta$, et l'autre avance alors lentement. Les réseaux ont des milliers de vallées de ce genre. *Momentum* et *Adam* servent à y avancer plus vite.
+
+== read keep
+title: À retenir
+- Une seule règle : $x_{\text{nouveau}} = x - \eta\,f'(x)$. Avec beaucoup de poids, le gradient remplace $f'$.
+- $\eta$ trop petit : c'est lent. Trop grand : ça rebondit, puis le coût explose.
+- Un réseau d'un million de poids s'entraîne avec cette même règle. Il reste à trouver la pente pour chaque poids : c'est la rétropropagation.

@@ -6,6 +6,9 @@ The app reuses mechanics from popular maths and language apps that are backed by
 |----------|---------|-------------------|
 | Bite-sized lessons | Duolingo, Brilliant | 5 to 12 cards, 5 to 10 minutes, with one idea per card. |
 | Learning by doing | Brilliant | Each explanation is followed right away by an exercise on the same idea. |
+| Touch the idea first | Brilliant, 3Blue1Brown | A short lesson opens on a `play` card: move the thing and see what follows, before any rule is stated. |
+| Problems that never run out | Khan Academy | `lab` cards make a new problem each time. "Another one" gives one more, at the learner's level. |
+| Levels that follow the learner | Duolingo, Math Academy | Each lab has 2 or 3 levels. Two problems in a row solved at the first try open the next one, two misses in a row go back. Later levels take the picture away and leave the numbers. |
 | Worked examples, revealed step by step | Math Academy, textbooks | `steps` cards show one step per tap, so the learner can predict the next step before seeing it. |
 | Immediate feedback with an explanation | Khan Academy, Brilliant | Right or wrong, the `why:` is shown at once. |
 | Hint ladders | Khan Academy | Hints go from a nudge to almost the answer. Using one means the answer does not count as a first-try success. |
@@ -18,7 +21,7 @@ The app reuses mechanics from popular maths and language apps that are backed by
 
 ## Two sides
 
-- **One idea at a time** (`kind: short`): a lesson takes one idea and makes you use it, with figures, a worked example and applied exercises. It is quick, but one exercise can mix several skills.
+- **One idea at a time** (`kind: short`): a lesson takes one idea and makes you use it, with figures, a worked example and applied exercises. It is quick, but one exercise can mix several skills. The plan of a short lesson: explore, the rule, a first problem to move, a worked example, a mistake to spot (Sam's), an application to a neuron or a model, then a problem without the picture.
 - **The full courses** (`kind: full`): one chapter per topic, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and two sets of exercises: set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
 
 Every short lesson names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is what keeps the short side short without leaving anyone stuck.

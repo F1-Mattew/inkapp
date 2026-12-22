@@ -1,0 +1,102 @@
+id: gradient-descent
+title: Gradient descent, step by step
+summary: One rule trains every network. Its step size makes or breaks it
+minutes: 12
+see: school-courses/variations
+
+== play explore
+title: How long should a step be?
+q: From point 0, each step goes downhill. Change $\eta$ and watch the steps. When do they creep? When do they jump over the bottom, or fly away?
+lab: descent-rate
+
+== read rule
+title: One rule
+Stand at $x$. The derivative $f'(x)$ says which way is up and how steep it is. So walk the other way:
+$$x_{\text{new}} = x - \eta\,f'(x)$$
+- The minus sign goes **down**: if the slope is positive, $x$ decreases.
+- $\eta$ (*eta*) is the **learning rate**: it scales the step.
+- Near the bottom the slope is small, so the steps shrink by themselves.
+
+== lab step
+q: Put the point where the next step lands.
+lab: descent-step
+hint: The step is $\eta \times f'(x_0)$. Then subtract it from $x_0$.
+hint: Subtracting a negative number moves you to the right.
+why: $x_1 = x_0 - \eta\,f'(x_0)$. A positive slope sends you left, a negative one sends you right: always down.
+
+== steps three
+title: Three steps on $f(x) = (x - 3)^2$
+- The slope is $f'(x) = 2(x - 3)$. Start at $x_0 = 0$ with $\eta = 0.25$.
+- $f'(0) = -6$, so $x_1 = 0 - 0.25 \times (-6) = 1.5$.
+- $f'(1.5) = -3$, so $x_2 = 1.5 + 0.75 = 2.25$.
+- $f'(2.25) = -1.5$, so $x_3 = 2.25 + 0.375 = 2.625$.
+- The distance to $3$ goes $3$, $1.5$, $0.75$, $0.375$: each step halves it.
+
+== lab formula
+q: This time, find the slope yourself, then place the next step.
+lab: descent-step
+level: 2
+hint: Differentiate: the slope of $c(x - m)^2$ is $2c(x - m)$.
+hint: Put $x_0$ into the derivative, multiply by $\eta$, and subtract from $x_0$.
+why: Differentiate, evaluate at $x_0$, multiply by $\eta$, subtract. Nothing else happens in one training step.
+see: school-courses/derivative-functions
+
+== choice loss-grows
+q: During training the loss goes $5$, $9$, $17$, $33$. What do you try first?
+- [ ] More steps
+- [x] A smaller learning rate
+- [ ] A bigger learning rate
+- [ ] Nothing: it will come down again
+hint: Each step ends higher than it started. What does a step that is too long do?
+why: The steps jump over the bottom and land higher on the other side, again and again. More steps make it worse. Dividing $\eta$ by $10$ is the usual first try.
+
+== lab rate
+q: Choose $\eta$ so that the last step lands in the marked zone.
+lab: descent-rate
+hint: Too small: the steps creep. Too big: they jump from side to side.
+hint: Look for the value where the first step already lands near the bottom.
+why: The best $\eta$ depends on how curved the bowl is: the more curved, the smaller $\eta$ must be.
+
+== number bounce
+q: $f(x) = x^2$, $x_0 = 3$ and $\eta = 1$. Compute $x_1$, then $x_2$. What is $x_2$?
+answer: 3
+hint: $f'(x) = 2x$, so $x_1 = 3 - 1 \times 6$.
+hint: $x_1 = -3$. Now do it again from there.
+why: $x_1 = 3 - 6 = -3$, then $x_2 = -3 + 6 = 3$: back at the start. It bounces for ever between $3$ and $-3$ and learns nothing.
+
+== steps train
+title: Train a model with one weight
+- The model predicts $w x$. Data: $x = 1$ gives $2$, and $x = 2$ gives $4$. The right weight is $2$, but the model does not know it.
+- Mean squared error: $L(w) = \frac{(w - 2)^2 + (2w - 4)^2}{2} = 2.5(w - 2)^2$.
+- Slope: $L'(w) = 5(w - 2)$. Start at $w = 0$ with $\eta = 0.1$.
+- $L'(0) = -10$, so $w = 0 + 1 = 1$.
+- $L'(1) = -5$, so $w = 1 + 0.5 = 1.5$. The model is learning.
+
+== number train-next
+q: Continue: $L'(w) = 5(w - 2)$, $\eta = 0.1$, and now $w = 1.5$. What is $w$ after the next step?
+answer: 1.75
+hint: Compute $L'(1.5)$ first.
+hint: $L'(1.5) = -2.5$, and the step is $0.1 \times (-2.5)$.
+why: $w = 1.5 - 0.1 \times (-2.5) = 1.75$. The distance to $2$ is halved again: $2$, $1$, $0.5$, $0.25$.
+
+== lab blind-rate
+q: Choose $\eta$ from the formula alone. The steps appear when you check.
+lab: descent-rate
+level: 2
+hint: For $c(x - m)^2$ the slope is $2c(x - m)$. One step brings you to the bottom when $\eta \times 2c = 1$.
+hint: Find the number in front of the square, double it, and take $1$ over the result.
+why: One step multiplies the distance to the bottom by $1 - 2c\eta$. It is $0$ when $\eta = \frac{1}{2c}$.
+
+== lab valley
+q: A long valley, with two variables. One $\eta$ must do for both. Land inside the dashed zone.
+lab: descent-rate
+level: 3
+hint: Across the valley it is steep: too big an $\eta$ bounces from wall to wall.
+hint: Along the valley it is almost flat: too small an $\eta$ never gets there.
+why: The steep direction limits $\eta$, and the flat one then goes slowly. Networks have thousands of such valleys. *Momentum* and *Adam* are ways to go faster along them.
+
+== read keep
+title: What to keep
+- One rule: $x_{\text{new}} = x - \eta\,f'(x)$. With many weights, the gradient takes the place of $f'$.
+- $\eta$ too small: slow. Too big: it bounces, then the loss explodes.
+- A network with a million weights is trained with this same rule. What is left to find is the slope for each weight: that is backpropagation.
