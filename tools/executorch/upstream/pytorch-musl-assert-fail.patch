@@ -1,0 +1,18 @@
+diff --git a/torch/headeronly/macros/Macros.h b/torch/headeronly/macros/Macros.h
+index 67d9158..30d816a 100644
+--- a/torch/headeronly/macros/Macros.h
++++ b/torch/headeronly/macros/Macros.h
+@@ -563,6 +563,13 @@ _Noreturn void __assert_fail(
+     const char* file,
+     int line,
+     const char* func);
++#elif defined(__linux__) && !defined(__GLIBC__) && !defined(__ANDROID__)
++// As defined in assert.h in musl, which has no macro to identify itself
++void __assert_fail(
++    const char* expr,
++    const char* file,
++    int line,
++    const char* func) __attribute__((__noreturn__));
+ #else // __SYCL_DEVICE_ONLY__
+ #if (defined(__CUDA_ARCH__) && !(defined(__clang__) && defined(__CUDA__)))
+ // CUDA supports __assert_fail function which are common for both device
