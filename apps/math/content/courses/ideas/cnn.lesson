@@ -1,0 +1,113 @@
+id: cnn
+title: How a network sees: convolution
+summary: One small window slides over the picture and looks for one thing
+minutes: 15
+see: to-neural-networks/convolution
+
+== play kernels
+title: Eight small windows
+q: Left, a picture: black counts $1$, white $0$. Right, what comes out: dark where the answer is strong. Change $k$ to try eight *kernels*. Which ones find a right edge? A top edge? The outline?
+lab: which-kernel
+
+== play slide
+title: What is it computing?
+q: Drag the grey window over the picture. The nine numbers under it are multiplied by the kernel and added up. The sum goes into the framed cell.
+lab: convolution
+
+== read rule
+title: Slide, multiply, add
+A **kernel** is a small table of weights, here $3 \times 3$. To get one number of the result:
+- put the kernel on a $3 \times 3$ part of the picture;
+- multiply each pixel by the weight above it;
+- add up the nine products.
+
+Then slide by one pixel and do it again. This is a **convolution**. It is nothing but the dot product you know, done at every place.
+
+== lab first
+q: Fill in the two empty cells. The grey window shows where to look.
+lab: convolution
+hint: Only the ones of the kernel count: add up the pixels under them.
+hint: Tap a cell: the window shows its nine pixels.
+why: Zeros in the kernel switch pixels off, ones add them up.
+see: to-neural-networks/matrices
+
+== choice flat
+q: The kernel $\mat{-1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1}$ is on a part of the picture where all the pixels are equal to $7$. What comes out?
+- [x] $0$
+- [ ] $7$
+- [ ] $63$
+- [ ] $21$
+hint: Add up the weights of the kernel.
+why: $-3 \times 7 + 3 \times 7 = 0$: nothing changes here, so there is nothing to report. It answers only where the left and the right are different: at an edge.
+
+== lab detective
+q: Which kernel turned the left picture into the right one? Choose $k$, then check.
+lab: which-kernel
+hint: Dark = strong answer. Is it on the right, the left, the top or the bottom of the shape?
+hint: A kernel with its ones on the left and its minus ones on the right answers where the shape stops on the right.
+why: The kernel answers where the picture looks like it: black under its ones, white under its minus ones.
+
+== lab minus
+q: Now with minus signs, and no window to help you. Fill in the four cells.
+lab: convolution
+level: 2
+hint: The cell in row $1$, column $2$ of the result looks at rows $1$ to $3$ and columns $2$ to $4$ of the picture.
+hint: Add the pixels under the ones, then take away those under the minus ones.
+why: The place in the result tells you where the window starts.
+
+== number size
+q: A $3 \times 3$ kernel slides over a picture of $28 \times 28$ pixels. How many pixels wide is the result?
+answer: 26
+hint: On a row of $5$ pixels, the window has $3$ places. And on a row of $28$?
+why: The window can start in columns $1$ to $26$: $28 - 3 + 1 = 26$.
+
+== steps saving
+title: Why not an ordinary layer?
+- Picture of $28 \times 28 = 784$ pixels, result of $26 \times 26 = 676$ numbers.
+- An ordinary layer links everything to everything: $784 \times 676 = 529\,984$ weights.
+- A convolution uses the same nine weights everywhere: $9$ weights, and one bias.
+- It also has to learn an edge only once: it then finds it anywhere in the picture.
+
+== lab pool
+q: Next step: make the picture smaller. For each block of four numbers, keep only the largest.
+lab: pooling
+hint: Four blocks, four cells, in the same places.
+why: *Max pooling* keeps "yes, there was an edge around here" and forgets exactly where. The picture is twice as small on each side.
+
+== steps follow
+title: Follow a digit through a small CNN
+- Input: one picture of $28 \times 28$.
+- $8$ kernels of $3 \times 3$: eight results of $26 \times 26$, one for each kernel. Then a ReLU.
+- Max pooling $2 \times 2$: eight results of $13 \times 13$.
+- Put everything in a row: $8 \times 13 \times 13 = 1352$ numbers.
+- An ordinary layer with $10$ neurons, one for each digit. The largest one wins.
+
+== number params
+q: How many numbers does the layer with $8$ kernels learn, with one bias for each kernel?
+answer: 80
+hint: One kernel: $3 \times 3$ weights and $1$ bias.
+why: $8 \times (9 + 1) = 80$. The last layer has $1352 \times 10 + 10 = 13\,530$: most weights are there.
+
+== lab detective-frame
+q: Another shape, all eight kernels. Which one was it?
+lab: which-kernel
+level: 2
+hint: Look at the inside of the shape too: it also has edges.
+hint: Blurred all over? Then all the weights are equal.
+why: Edges in one direction, outline, blur, copy or shift: the table of nine numbers says it all.
+
+== choice who
+q: Who chooses the nine numbers of each kernel in a real CNN?
+- [ ] The people who design the network, for each kind of object
+- [x] Gradient descent: they are weights like the others
+- [ ] They are random and stay random
+- [ ] They are always edge detectors
+hint: What does training change in a network?
+why: They start at random. Backpropagation gives the slope for each one, and training makes them useful. In the first layer, edge detectors usually appear by themselves.
+see: to-neural-networks/backpropagation
+
+== read keep
+title: What to keep
+- A convolution slides one small kernel everywhere: few weights, and it finds its pattern at any place.
+- Several kernels give several results. The next layer looks for patterns in those: edges, then corners, then shapes.
+- Pooling shrinks the result, and an ordinary layer decides at the end.

@@ -9,7 +9,9 @@
 #include <string.h>
 
 const LabDef *const LABS[] = { &LAB_MATCH_CURVE, &LAB_MATRIX_GRID, &LAB_MATRIX_POINT, &LAB_GRADIENT_ARROW,
-	                           &LAB_STEEPEST, &LAB_DESCENT_STEP, &LAB_DESCENT_RATE };
+	                           &LAB_STEEPEST, &LAB_DESCENT_STEP, &LAB_DESCENT_RATE,
+	                           &LAB_GRAPH_FORWARD, &LAB_GRAPH_BACKWARD, &LAB_GRAPH_MISTAKE,
+	                           &LAB_CONVOLUTION, &LAB_WHICH_KERNEL, &LAB_POOLING };
 const int LAB_COUNT = (int) MB_ARRAY_LEN(LABS);
 
 const LabDef *lab_find(const char *id)
@@ -43,8 +45,10 @@ void lab_new(Lab *l, const LabDef *def, int level, uint32_t seed, bool play)
 	uint32_t rng = seed * 2654435761u + (uint32_t) l->level * 40503u;
 	if (!rng) rng = 1;
 	for (int i = 0; i < 4; i++) rand_next(&rng);
-	do def->make(l, &rng);
-	while (!play && lab_right(l)); /* never start on the answer */
+	do {
+		def->make(l, &rng);
+		for (int i = 0; i < lab_cells(l); i++) l->p[i] = NAN;
+	} while (!play && lab_right(l)); /* never start on the answer */
 }
 
 bool lab_right(const Lab *l) { return l->def->error(l) <= 1.0; }
@@ -69,6 +73,32 @@ void lab_param_text(const Lab *l, int param, char *buf, size_t n)
 	if (l->def->show) l->def->show(l, param, buf, n);
 	else plot_number(buf, n, l->p[param]);
 }
+
+/* ---- cells ------------------------------------------------------------------ */
+
+int lab_cells(const Lab *l) { return l->def && l->def->cells ? l->def->cells(l) : 0; }
+
+int lab_blank(const Lab *l)
+{
+	int n = lab_cells(l);
+	for (int i = 0; i < n; i++)
+		if (isnan(l->p[(l->cell + i) % n])) return (l->cell + i) % n;
+	return -1;
+}
+
+unsigned lab_wrong_cells(const Lab *l)
+{
+	double   p[LAB_P];
+	unsigned w = 0;
+	l->def->solve(l, p);
+	for (int i = 0; i < lab_cells(l); i++)
+		if (!(fabs(l->p[i] - p[i]) < 0.006)) w |= 1u << i; /* also true for NAN */
+	return w;
+}
+
+double lab_cells_error(const Lab *l) { return lab_wrong_cells(l) ? 2 : 0; }
+
+/* ---- saving ----------------------------------------------------------------- */
 
 /* "id level seed play p0 p1 ..." */
 void lab_save(const Lab *l, char *buf, size_t n)
@@ -144,11 +174,21 @@ void lab_plot_square(LabView *v, double unit)
 	lab_plot(v, -hx, hx, -hy, hy);
 }
 
+void lab_plot_page(LabView *v)
+{
+	double u = dp(v->ui, 1000) / 1000.0;
+	lab_plot(v, 0, v->plot.box.w / u, v->plot.box.h / u, 0);
+}
+
+void lab_spot(LabView *v, int id, Rect r, bool drag)
+{
+	if (v->nspots < LAB_SPOTS && !v->locked) v->spots[v->nspots++] = (LabSpot) { id, drag, r };
+}
+
 static void spot(LabView *v, int id, double x, double y, bool drag)
 {
-	if (v->nspots >= LAB_SPOTS || v->locked) return;
-	int s                 = dp(v->ui, 130);
-	v->spots[v->nspots++] = (LabSpot) { id, drag, rect_make((int) plot_x(&v->plot, x) - s / 2, (int) plot_y(&v->plot, y) - s / 2, s, s) };
+	int s = dp(v->ui, 130);
+	lab_spot(v, id, rect_make((int) plot_x(&v->plot, x) - s / 2, (int) plot_y(&v->plot, y) - s / 2, s, s), drag);
 }
 
 void lab_handle(LabView *v, int id, double x, double y)
@@ -198,6 +238,48 @@ void lab_math(LabView *v, const char *tex)
 	canvas_fill_rect(ui->c, rect_make(x - dp(ui, 8), y - dp(ui, 4), rich_width(rt) + dp(ui, 16), rich_height(rt) + dp(ui, 8)), GRAY_WHITE);
 	rich_draw(ui->c, rt, x, y, GRAY_BLACK);
 	rich_free(rt);
+}
+
+Rect lab_box(const LabView *v, double cx, double cy, double w, double h)
+{
+	int W = dp(v->ui, (int) w), H = dp(v->ui, (int) h);
+	return rect_make((int) plot_x(&v->plot, cx) - W / 2, (int) plot_y(&v->plot, cy) - H / 2, W, H);
+}
+
+void lab_number(LabView *v, Rect r, double value, FontStyle f, uint8_t shade)
+{
+	char buf[24];
+	plot_number(buf, sizeof buf, round(value * 1000) / 1000);
+	draw_text_centered(v->ui->c, f, dp(v->ui, FS_BODY), r, buf, shade);
+}
+
+void lab_label(LabView *v, double cx, double cy, const char *tex)
+{
+	RichStyle st = { .px = dp(v->ui, FS_BODY), .font = FONT_SERIF, .width = v->plot.box.w };
+	RichText *rt = rich_layout(tex, st, NULL);
+	if (!rt) return;
+	rich_draw(v->ui->c, rt, (int) plot_x(&v->plot, cx) - rich_width(rt) / 2, (int) plot_y(&v->plot, cy) - rich_height(rt) / 2, GRAY_BLACK);
+	rich_free(rt);
+}
+
+void lab_cell(LabView *v, const Lab *l, int k, Rect r, double right)
+{
+	UI  *ui    = v->ui;
+	bool on    = l->cell == k + 1 && !v->locked;
+	bool miss  = v->reveal && !(fabs(l->p[k] - right) < 0.006); /* the learner had it wrong: stands out */
+	bool wrong = !v->locked && (l->wrong >> k & 1);
+	canvas_round_rect(ui->c, r, dp(ui, 12), GRAY_WHITE, dp(ui, on || miss ? 6 : 3), on || miss ? GRAY_BLACK : GRAY_MID);
+	if (on && l->typing[0]) {
+		char shown[24]; /* with a real minus sign */
+		bool neg = l->typing[0] == '-';
+		snprintf(shown, sizeof shown, "%s%s", neg ? "\xE2\x88\x92" : "", l->typing + neg);
+		draw_text_centered(ui->c, FONT_SERIF, dp(ui, FS_BODY), r, shown, GRAY_BLACK);
+	}
+	else if (v->reveal) lab_number(v, r, right, miss ? FONT_SERIF_BOLD : FONT_SERIF, GRAY_BLACK);
+	else if (!isnan(l->p[k])) lab_number(v, r, l->p[k], FONT_SERIF, wrong ? GRAY_MID : GRAY_BLACK);
+	if (wrong) canvas_line(ui->c, (float) r.x + 6, (float) (r.y + r.h - 6), (float) (r.x + r.w - 6), (float) r.y + 6, (float) dp(ui, 4), GRAY_BLACK);
+	int s = dp(ui, 130), w = MB_MAX(s, r.w), h = MB_MAX(s, r.h);
+	lab_spot(v, k, rect_make(r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h), false);
 }
 
 /* Marching squares. Every other line is drawn stronger, like on a map. */

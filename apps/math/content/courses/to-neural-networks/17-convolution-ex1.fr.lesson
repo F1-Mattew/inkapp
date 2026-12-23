@@ -1,0 +1,78 @@
+id: convolution-ex1
+title: Exercices 1 : convolution
+see: to-neural-networks/convolution
+summary: Application directe : sommes, tailles, poids, pooling
+minutes: 18
+
+== number e1
+q: Le morceau $\mat{2 & 0 \\ 1 & 3}$ d'une image est sous le noyau $\mat{1 & 1 \\ 0 & 2}$. Que sort-il ?
+answer: 8
+why: $2 \times 1 + 0 \times 1 + 1 \times 0 + 3 \times 2 = 8$.
+
+== lab e2
+q: Remplis les deux cases vides.
+lab: convolution
+hint: La fenêtre montre les neuf pixels de la case que tu touches.
+why: On additionne les pixels sous les uns.
+
+== lab e3
+q: Avec des poids négatifs, et sans fenêtre.
+lab: convolution
+level: 2
+hint: La place de la case dans le résultat est celle du coin en haut à gauche de la fenêtre.
+why: Les pixels sous les uns, moins ceux sous les moins uns.
+
+== choice e4
+q: Quel noyau donne $0$ sur toute zone unie ?
+- [ ] $\mat{1 & 1 \\ 1 & 1}$
+- [x] $\mat{1 & -1 \\ 1 & -1}$
+- [ ] $\mat{0 & 1 \\ 0 & 0}$
+- [ ] $\mat{1 & 0 \\ 0 & 1}$
+hint: Additionne les poids.
+why: C'est le seul dont la somme des poids vaut $0$.
+
+== lab e5
+q: Quel noyau a donné ce résultat ?
+lab: which-kernel
+hint: Où le résultat est-il foncé : de quel côté de la forme ?
+why: Le résultat est fort là où l'image ressemble au noyau.
+
+== number e6
+q: Un noyau $5 \times 5$ sur une image de $64$ pixels de large, sans remplissage, pas de $1$. Quelle est la largeur du résultat ?
+answer: 60
+why: $64 - 5 + 1 = 60$.
+
+== number e7
+q: Quel remplissage garde la taille avec un noyau $5 \times 5$ et un pas de $1$ ?
+answer: 2
+hint: $P = \frac{K - 1}{2}$
+why: $\frac{5 - 1}{2} = 2$ : $64 + 4 - 5 + 1 = 64$.
+
+== number e8
+q: Un canal d'entrée, $4$ noyaux de $5 \times 5$, un biais chacun. Combien de nombres la couche apprend-elle ?
+answer: 104
+why: $4 \times (25 + 1) = 104$.
+
+== lab e9
+q: Max pooling : garde le plus grand nombre de chaque bloc.
+lab: pooling
+hint: Un bloc à la fois.
+why: Quatre blocs, quatre nombres.
+
+== lab e10
+q: Pooling moyen : la moyenne de chaque bloc.
+lab: pooling
+level: 2
+hint: Additionne les quatre nombres, puis divise par $4$.
+why: Chaque pixel compte, pas seulement le plus grand.
+
+== number e11
+q: Une carte de $24 \times 24$ passe dans un max pooling $2 \times 2$. Combien de nombres reste-t-il ?
+answer: 144
+why: $12 \times 12 = 144$ : quatre fois moins que $576$.
+
+== number e12
+q: Deux couches $3 \times 3$ à la suite. De combien de pixels de l'image un nombre du résultat dépend-il ?
+answer: 25
+hint: $5$ pixels de large.
+why: $5 \times 5 = 25$.

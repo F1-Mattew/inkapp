@@ -14,6 +14,7 @@ typedef struct {
 	const char *continue_;
 	const char *start;
 	const char *next_step;
+	const char *next; /* on the keypad: the next empty cell */
 	const char *answer;
 	const char *check;
 	const char *solution;

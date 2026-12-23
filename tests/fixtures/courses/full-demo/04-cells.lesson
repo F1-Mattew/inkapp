@@ -1,0 +1,17 @@
+id: cells
+title: Cells to fill
+summary: Typed answers inside a picture
+minutes: 3
+
+== lab back
+q: Fill in the slopes, from right to left.
+lab: graph-backward
+hint: A sum passes the slope on.
+hint: A product multiplies it by the other number.
+why: The slope of each input is the slope of the output times the local slope.
+see: full-demo/powers
+
+== lab blur
+q: Fill in the two empty cells.
+lab: convolution
+why: Multiply what is under the kernel, and add up.

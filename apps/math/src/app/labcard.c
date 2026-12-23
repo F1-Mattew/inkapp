@@ -6,10 +6,14 @@
  * most every DRAG_MS and with the fast black-and-white waveform; the clean
  * picture comes when the pen lifts. Whatever can be dragged to an exact
  * value can also be stepped with the buttons.
+ *
+ * Cells are filled with the same keypad as the number questions: tap one,
+ * type, "Next" goes to the following empty one. Check marks each wrong cell.
  */
 #include "app.h"
 #include "strings.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,6 +57,7 @@ void labcard_enter(App *a, const ItemState *st)
 	if (!it) return;
 	if (st && st->visited && st->lab.def == it->lab) {
 		r->lab       = st->lab;
+		r->lab.cell  = 0;
 		r->lab_again = st->lab_again;
 		r->lab_start = time_ms();
 		r->lab_moves = 1; /* it may have been moved before leaving */
@@ -148,6 +153,9 @@ static void check(App *a)
 	r->lab_moves = 0;
 	ma->tries++;
 	r->lab.shown = true;
+	r->lab.wrong = lab_cells(&r->lab) ? lab_wrong_cells(&r->lab) : 0;
+	r->lab.cell  = 0;
+	r->keypad    = false;
 	if (err <= 1) {
 		bool first = r->attempts == 0 && r->hints == 0;
 		mastery_record(ma, r->lab.level, it->lab->levels, first);
@@ -178,11 +186,49 @@ static void another(App *a)
 	new_problem(a, mastery_lab(a->mastery, r->lab.def->id)->level);
 }
 
+bool labcard_ready(App *a)
+{
+	Run *r = &a->run;
+	return r->lab_moves > 0 && lab_blank(&r->lab) < 0;
+}
+
+/* ---- cells ------------------------------------------------------------------------ */
+
+static void open_cell(App *a, int k)
+{
+	Run *r             = &a->run;
+	r->lab.cell        = k + 1;
+	r->lab.typing[0]   = 0;
+	r->keypad          = true;
+}
+
+/* A key of the keypad: what is typed replaces the cell. */
+static void cell_key(App *a, int id)
+{
+	Lab   *l = &a->run.lab;
+	size_t n = strlen(l->typing);
+	if (id == ID_KEY_BACKSPACE) l->typing[n ? n - 1 : 0] = 0;
+	else if (n + 1 < sizeof l->typing) l->typing[n] = (char) (id - ID_KEY_BASE), l->typing[n + 1] = 0;
+	double v = 0;
+	bool   ok             = expr_eval_const(l->typing, &v, NULL);
+	l->p[l->cell - 1]     = ok ? v : NAN;
+	l->wrong &= ~(1u << (l->cell - 1));
+	l->shown = false;
+	a->run.lab_moves++;
+}
+
 bool labcard_tap(App *a, int id)
 {
 	Run *r = &a->run;
 	if (!lab_item(a)) return false;
-	if (id == ID_LAB_CHECK) check(a);
+	if (r->lab.cell && (id == ID_KEY_BACKSPACE || (id >= ID_KEY_BASE && id < ID_CHOICE_BASE))) cell_key(a, id);
+	else if (r->lab.cell && id == ID_KEY_CLOSE) r->lab.cell = 0, r->keypad = false;
+	else if (r->lab.cell && id == ID_KEY_CHECK) {
+		int next = lab_blank(&r->lab);
+		if (next >= 0) open_cell(a, next);
+		else if (labcard_ready(a)) check(a);
+		else r->lab.cell = 0, r->keypad = false;
+	} else if (id == ID_LAB_CHECK) check(a);
 	else if (id == ID_LAB_AGAIN) another(a);
 	else if (id >= ID_LAB_STEP_BASE && id < ID_LAB_STEP_BASE + 2 * LAB_P) {
 		id -= ID_LAB_STEP_BASE;
@@ -243,9 +289,12 @@ bool labcard_event(App *a, const Event *ev)
 	case EV_TOUCH_UP:
 		if (!r->lab_held) return false;
 		if (r->lab_pending) drag_to(a, r->lab_x, r->lab_y);
-		else if (!r->lab_drags && r->lab.def->tap) r->lab.def->tap(&r->lab, r->lab_held - 1), r->lab.shown = false;
+		if (!r->lab_drags && lab_cells(&r->lab)) open_cell(a, r->lab_held - 1);
+		else {
+			if (!r->lab_drags && r->lab.def->tap) r->lab.def->tap(&r->lab, r->lab_held - 1), r->lab.shown = false;
+			r->lab_moves++;
+		}
 		r->lab_held = 0;
-		r->lab_moves++;
 		app_refresh(a, REFRESH_UI);
 		return true;
 	default: return false;

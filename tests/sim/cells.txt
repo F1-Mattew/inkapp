@@ -1,0 +1,30 @@
+# Cells filled with the keypad, in the full demo (tests/run_sim.sh, with a
+# fixed date: the problems depend on it).
+tap 600 1180
+tap 600 790
+# the slope of y: -6, then "Next" walks through the empty cells
+tap 631 577
+tap 1100 1305
+tap 788 1154
+shot 39-cell-typing
+tap 1100 1456
+# b: 6 is wrong, u: -6, w: -18; the last "Next" is "Check"
+tap 788 1154
+tap 1100 1456
+tap 1100 1305
+tap 788 1154
+tap 1100 1456
+tap 1100 1305
+tap 164 1305
+tap 476 1003
+shot 40-cells-full
+tap 1100 1456
+# only b is crossed out: type it again
+shot 41-cell-wrong
+tap 510 737
+tap 1100 1305
+tap 788 1154
+tap 1100 1456
+shot 42-cells-right
+tap 1080 1610
+shot 43-convolution

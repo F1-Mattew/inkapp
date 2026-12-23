@@ -111,6 +111,14 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 | `steepest` | taps the point where the slope is steepest | 1: one hill; 2: a hill and a basin |
 | `descent-step` | puts the point where the next step lands | 1: the slope is given; 2: only the formula; 3: two steps ahead |
 | `descent-rate` | chooses the learning rate | 1: the steps follow; 2: they show only once checked; 3: a long valley, two variables |
+| `graph-forward` | types the values of a small network, left to right (exploring: changes `w` and `b`) | 1: `L = (wx + b - t)^2`; 2: two weights and a ReLU |
+| `graph-backward` | types the slopes, right to left (exploring: changes `w` and `b`) | 1: the first slope is given; 2: none is; 3: two weights and a ReLU |
+| `graph-mistake` | taps the first wrong slope | 1: one weight and a bias; 2: two weights and a ReLU |
+| `convolution` | types the empty cells of the result (exploring: drags the window) | 1: two cells, weights 0 and 1, the window is shown; 2: four cells, negative weights, no window |
+| `which-kernel` | finds which of eight kernels gave the result (exploring: tries them) | 1: simple shapes; 2: shapes with a hole or bars |
+| `pooling` | types the four numbers left | 1: the largest of each block; 2: the mean |
+
+In a lab with empty cells, a tap on a cell opens the keypad and **Next** goes to the following one. Once checked, the wrong cells are crossed out and the right ones stay.
 
 In a review, a lab comes back at the level the learner has reached, never below the one in the file. Two problems in a row solved at the first try open the next level, two missed in a row go back one.
 

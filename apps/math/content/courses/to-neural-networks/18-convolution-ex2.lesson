@@ -1,0 +1,81 @@
+id: convolution-ex2
+title: Exercises 2: convolution
+see: to-neural-networks/convolution
+summary: Practice: whole networks, shared weights, choices of design
+minutes: 30
+
+== write e1
+q: $X = \mat{0 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 1}$ and $K = \mat{-1 & 1 \\ -1 & 1}$. Compute the result. What does this kernel find?
+hint: The result is $2 \times 2$.
+solution:
+- Top left: $-0 + 1 - 0 + 1 = 2$.
+- Top right: $-1 + 1 - 1 + 1 = 0$.
+- The two rows are the same: $Y = \mat{2 & 0 \\ 2 & 0}$.
+- It finds a vertical edge, from small on the left to large on the right, and says nothing on the flat part.
+
+== lab e2
+q: A new shape. Which kernel was it?
+lab: which-kernel
+level: 2
+hint: Look at the hole or at the bars of the shape: they have edges of their own.
+why: Compare the direction of the dark bands with the ones of the kernel.
+
+== number e3
+q: Picture of $100 \times 100$, kernel $7 \times 7$, padding $3$, stride $2$. How wide is the result?
+answer: 50
+hint: $\frac{100 + 6 - 7}{2} = 49.5$, rounded down.
+why: $49 + 1 = 50$.
+
+== write e4
+q: Input $32 \times 32 \times 3$. Layer 1: $16$ kernels $3 \times 3$ with padding $1$, then max pooling $2 \times 2$. Layer 2: $32$ kernels $3 \times 3$ with padding $1$, then max pooling. Give the size after each stage and the numbers to learn in each layer.
+hint: Padding $1$ with a $3 \times 3$ kernel keeps the size.
+solution:
+- After layer 1: $32 \times 32 \times 16$. After pooling: $16 \times 16 \times 16$.
+- Layer 1 learns $16 \times (9 \times 3 + 1) = 448$ numbers.
+- After layer 2: $16 \times 16 \times 32$. After pooling: $8 \times 8 \times 32$.
+- Layer 2 learns $32 \times (9 \times 16 + 1) = 4640$ numbers.
+
+== number e5
+q: The result $8 \times 8 \times 32$ of the previous network goes into an ordinary layer with $10$ neurons, with biases. How many numbers does this last layer learn?
+answer: 20490
+hint: $8 \times 8 \times 32 = 2048$ inputs.
+why: $2048 \times 10 + 10 = 20\,490$: more than all the convolutions together.
+
+== write e6
+q: One dimension: $x = (1, 2, 3)$ and the kernel $k = (a, b)$, so $y_1 = a + 2b$ and $y_2 = 2a + 3b$. The slopes that come back are $\frac{\partial L}{\partial y_1} = 4$ and $\frac{\partial L}{\partial y_2} = -1$. Compute $\frac{\partial L}{\partial a}$ and $\frac{\partial L}{\partial b}$.
+hint: $a$ is used in two places: add the two slopes.
+solution:
+- $a$ multiplies $1$ in $y_1$ and $2$ in $y_2$: $4 \times 1 + (-1) \times 2 = 2$.
+- $b$ multiplies $2$ in $y_1$ and $3$ in $y_2$: $4 \times 2 + (-1) \times 3 = 5$.
+- $\frac{\partial L}{\partial a} = 2$ and $\frac{\partial L}{\partial b} = 5$.
+
+== choice e7
+q: Which one sees $5 \times 5$ pixels with the fewest weights (one channel, no biases)?
+- [ ] One $5 \times 5$ layer
+- [x] Two $3 \times 3$ layers in a row
+- [ ] An ordinary layer
+- [ ] They all have the same number
+hint: Count: $5 \times 5$ against $2 \times 3 \times 3$.
+why: $18$ weights instead of $25$, and one more ReLU in between: it can draw more complicated boundaries.
+
+== number e8
+q: The block $\mat{3 & 8 \\ 1 & 5}$ goes through max pooling. The slope that comes back is $6$. What slope does the pixel $5$ get?
+answer: 0
+hint: Would the result change if $5$ became $5.1$?
+why: Only the largest, $8$, gets the slope $6$. The three others get $0$.
+
+== choice e9
+q: You train a CNN on photos where the cat is always on the left. On a new photo, the cat is on the right. What do the convolution layers do?
+- [ ] They miss it: they have never seen a cat there
+- [x] They react to it in the same way, further to the right
+- [ ] They turn the picture over
+why: The same kernels slide everywhere. But the ordinary layer at the end has a weight for each place: it can still be surprised. Moving the photos during training helps.
+
+== write e10
+q: Design: digits of $28 \times 28$ pixels, one convolution layer, one max pooling $2 \times 2$, one ordinary layer with $10$ neurons, and fewer than $5000$ numbers to learn. Find how many $3 \times 3$ kernels you can take (no padding).
+hint: With $F$ kernels: $10F$ numbers in the convolution, and $13 \times 13 \times F$ inputs for the last layer.
+solution:
+- Convolution: $F \times (9 + 1) = 10F$.
+- After pooling: $13 \times 13 \times F = 169F$ numbers. Last layer: $1690F + 10$.
+- In all: $1700F + 10 < 5000$, so $F < 2.94$.
+- At most $2$ kernels: $3410$ numbers. A second convolution and pooling before the last layer would be a better use of them.

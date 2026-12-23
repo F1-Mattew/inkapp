@@ -48,6 +48,11 @@ grep -q "full course full-demo/signed-numbers opened from card 3" "$DATA/redirec
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/labs/attempts.log" | tr '\n' ';')" = "lab=match-curve level=1 try=1 right=0;lab=match-curve level=1 try=2 right=0;lab=match-curve level=1 try=3 right=1;lab=steepest level=1 try=1 right=1;" ] || { cat "$DATA/labs/attempts.log"; echo "wrong answers logged"; exit 1; }
 grep -q "^lab steepest 1 1 0 1" "$DATA/labs/mastery.txt" || { cat "$DATA/labs/mastery.txt"; echo "mastery not saved"; exit 1; }
 grep -q "^item full-demo/labs/tap " "$DATA/labs/progress.txt" || { cat "$DATA/labs/progress.txt"; echo "lab result not saved"; exit 1; }
+# cells typed with the keypad: one wrong, corrected; the values are kept
+"$BIN" --root "$ROOT" --data "$DATA/cells" --today 20000 --sim tests/sim/cells.txt --shots "$SHOTS" --record "$DATA/cells-rec" 2> "$DATA/cells.log" || { cat "$DATA/cells.log"; exit 1; }
+[ "$(cut -d' ' -f2,3,5,6 "$DATA/cells/attempts.log" | tr '\n' ';')" = "lab=graph-backward level=1 try=1 right=0;lab=graph-backward level=1 try=2 right=1;" ] || { cat "$DATA/cells/attempts.log"; echo "wrong cells logged"; exit 1; }
+grep -q "graph-backward 1 [0-9]* 0 -6 -6 -6 -18 " "$DATA"/cells/runs/full-demo/cells.txt || { cat "$DATA"/cells/runs/full-demo/*.txt; echo "cells not saved"; exit 1; }
+./tests/replay.sh "$BIN" "$DATA/cells-rec" "$DATA/cells-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "typing in cells does not replay identically"; exit 1; }
 ./tests/replay.sh "$BIN" "$DATA/labs-rec" "$DATA/labs-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "interactive session does not replay identically"; exit 1; }
 echo "simulator tour OK: $COUNT screenshots in $SHOTS; recorded and replayed $REFRESHES refreshes"
 rm -r "$DATA"

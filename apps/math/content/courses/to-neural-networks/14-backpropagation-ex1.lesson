@@ -1,0 +1,77 @@
+id: backpropagation-ex1
+title: Exercises 1: backpropagation
+see: to-neural-networks/backpropagation
+summary: Direct application: neurons, local slopes, small graphs
+minutes: 18
+
+== number e1
+q: Compute $\max(0, -3) + \max(0, 5)$.
+answer: 5
+why: The first one is off: $0 + 5 = 5$.
+
+== number e2
+q: A ReLU neuron has the weights $(1, 3)$ and the bias $2$. What does it give for the input $(-1, -2)$?
+answer: 0
+why: $-1 - 6 + 2 = -5$, and $\max(0, -5) = 0$.
+
+== number e3
+q: Compute $\sigma(0)$, where $\sigma(u) = \frac{1}{1 + e^{-u}}$.
+answer: 0.5
+why: $e^0 = 1$, so $\sigma(0) = \frac{1}{2}$.
+
+== number e4
+q: What is the slope of $\sigma$ at $0$?
+answer: 0.25
+hint: The slope is $\sigma(u)\,(1 - \sigma(u))$.
+why: $0.5 \times 0.5 = 0.25$: this is the steepest point of the curve.
+
+== lab e5
+q: Forward pass: fill in the values.
+lab: graph-forward
+hint: Left to right, one circle at a time.
+why: Product, sum, difference, square.
+
+== lab e6
+q: Forward pass with two weights and a ReLU.
+lab: graph-forward
+level: 2
+hint: $h = \max(0, u)$: look at the sign of $u$.
+why: If $u$ is negative, $h$ and $y$ are $0$.
+
+== choice e7
+q: $z = a \times b$ with $a = 5$ and $b = 2$. The slope of the loss for $z$ is $3$. What is the slope for $a$?
+- [ ] $15$
+- [x] $6$
+- [ ] $3$
+- [ ] $5$
+hint: Each input of a product gets the *other* one.
+why: $3 \times b = 3 \times 2 = 6$. And $b$ gets $3 \times 5 = 15$.
+
+== number e8
+q: $\frac{\partial L}{\partial u} = 3$ and $u = -2x + 7$. Compute $\frac{\partial L}{\partial x}$.
+answer: -6
+why: The local slope is $-2$: $3 \times (-2) = -6$.
+
+== lab e9
+q: The way back. The first slope is given.
+lab: graph-backward
+hint: The sums pass it on. The product multiplies it.
+why: $y$, $b$ and $u$ get the same slope, and $w$ gets it times $x$.
+
+== lab e10
+q: The whole way back.
+lab: graph-backward
+level: 2
+hint: $\frac{\partial L}{\partial e} = 2e$
+why: Square, difference, sum, product: one local slope each.
+
+== number e11
+q: $a$ goes into two circles. The slopes that come back are $1.5$ and $2$. What is $\frac{\partial L}{\partial a}$?
+answer: 3.5
+why: Several paths: the slopes add up.
+
+== lab e12
+q: One slope is wrong. Tap the first one, from right to left.
+lab: graph-mistake
+hint: Compute each slope from the one on its right, as it is written.
+why: Everything before the mistake is right, and what comes after only follows it.

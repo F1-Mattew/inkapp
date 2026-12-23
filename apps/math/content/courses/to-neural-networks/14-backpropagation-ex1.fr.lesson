@@ -1,0 +1,77 @@
+id: backpropagation-ex1
+title: Exercices 1 : rétropropagation
+see: to-neural-networks/backpropagation
+summary: Application directe : neurones, pentes locales, petits graphes
+minutes: 18
+
+== number e1
+q: Calcule $\max(0, -3) + \max(0, 5)$.
+answer: 5
+why: Le premier est éteint : $0 + 5 = 5$.
+
+== number e2
+q: Un neurone ReLU a les poids $(1, 3)$ et le biais $2$. Que donne-t-il pour l'entrée $(-1, -2)$ ?
+answer: 0
+why: $-1 - 6 + 2 = -5$, et $\max(0, -5) = 0$.
+
+== number e3
+q: Calcule $\sigma(0)$, où $\sigma(u) = \frac{1}{1 + e^{-u}}$.
+answer: 0.5
+why: $e^0 = 1$, donc $\sigma(0) = \frac{1}{2}$.
+
+== number e4
+q: Quelle est la pente de $\sigma$ en $0$ ?
+answer: 0.25
+hint: La pente est $\sigma(u)\,(1 - \sigma(u))$.
+why: $0.5 \times 0.5 = 0.25$ : c'est le point le plus raide de la courbe.
+
+== lab e5
+q: Passe avant : remplis les valeurs.
+lab: graph-forward
+hint: De gauche à droite, un rond à la fois.
+why: Produit, somme, différence, carré.
+
+== lab e6
+q: Passe avant avec deux poids et une ReLU.
+lab: graph-forward
+level: 2
+hint: $h = \max(0, u)$ : regarde le signe de $u$.
+why: Si $u$ est négatif, $h$ et $y$ valent $0$.
+
+== choice e7
+q: $z = a \times b$ avec $a = 5$ et $b = 2$. La pente de la perte pour $z$ est $3$. Quelle est la pente pour $a$ ?
+- [ ] $15$
+- [x] $6$
+- [ ] $3$
+- [ ] $5$
+hint: Chaque entrée d'un produit reçoit l'*autre*.
+why: $3 \times b = 3 \times 2 = 6$. Et $b$ reçoit $3 \times 5 = 15$.
+
+== number e8
+q: $\frac{\partial L}{\partial u} = 3$ et $u = -2x + 7$. Calcule $\frac{\partial L}{\partial x}$.
+answer: -6
+why: La pente locale est $-2$ : $3 \times (-2) = -6$.
+
+== lab e9
+q: Le retour. La première pente est donnée.
+lab: graph-backward
+hint: Les sommes la transmettent. Le produit la multiplie.
+why: $y$, $b$ et $u$ reçoivent la même pente, et $w$ la reçoit fois $x$.
+
+== lab e10
+q: Le retour complet.
+lab: graph-backward
+level: 2
+hint: $\frac{\partial L}{\partial e} = 2e$
+why: Carré, différence, somme, produit : une pente locale à chaque fois.
+
+== number e11
+q: $a$ entre dans deux ronds. Les pentes qui reviennent sont $1.5$ et $2$. Que vaut $\frac{\partial L}{\partial a}$ ?
+answer: 3.5
+why: Plusieurs chemins : les pentes s'ajoutent.
+
+== lab e12
+q: Une pente est fausse. Touche la première, de droite à gauche.
+lab: graph-mistake
+hint: Calcule chaque pente à partir de celle de sa droite, telle qu'elle est écrite.
+why: Tout ce qui précède la faute est juste, et ce qui vient après ne fait que la suivre.

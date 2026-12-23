@@ -1,0 +1,78 @@
+id: convolution-ex1
+title: Exercises 1: convolution
+see: to-neural-networks/convolution
+summary: Direct application: sums, sizes, weights, pooling
+minutes: 18
+
+== number e1
+q: The part $\mat{2 & 0 \\ 1 & 3}$ of a picture is under the kernel $\mat{1 & 1 \\ 0 & 2}$. What comes out?
+answer: 8
+why: $2 \times 1 + 0 \times 1 + 1 \times 0 + 3 \times 2 = 8$.
+
+== lab e2
+q: Fill in the two empty cells.
+lab: convolution
+hint: The window shows the nine pixels of the cell you tap.
+why: Add up the pixels under the ones.
+
+== lab e3
+q: With negative weights, and no window.
+lab: convolution
+level: 2
+hint: The place of the cell in the result is the place of the window's top left corner.
+why: Pixels under the ones, minus pixels under the minus ones.
+
+== choice e4
+q: Which kernel gives $0$ on every flat area?
+- [ ] $\mat{1 & 1 \\ 1 & 1}$
+- [x] $\mat{1 & -1 \\ 1 & -1}$
+- [ ] $\mat{0 & 1 \\ 0 & 0}$
+- [ ] $\mat{1 & 0 \\ 0 & 1}$
+hint: Add up the weights.
+why: Only its weights add up to $0$.
+
+== lab e5
+q: Which kernel gave this result?
+lab: which-kernel
+hint: Where is the result dark: which side of the shape?
+why: The result is strong where the picture looks like the kernel.
+
+== number e6
+q: A $5 \times 5$ kernel on a picture $64$ pixels wide, no padding, stride $1$. How wide is the result?
+answer: 60
+why: $64 - 5 + 1 = 60$.
+
+== number e7
+q: Which padding keeps the size with a $5 \times 5$ kernel and stride $1$?
+answer: 2
+hint: $P = \frac{K - 1}{2}$
+why: $\frac{5 - 1}{2} = 2$: $64 + 4 - 5 + 1 = 64$.
+
+== number e8
+q: One input channel, $4$ kernels of $5 \times 5$, one bias each. How many numbers does the layer learn?
+answer: 104
+why: $4 \times (25 + 1) = 104$.
+
+== lab e9
+q: Max pooling: keep the largest number of each block.
+lab: pooling
+hint: One block at a time.
+why: Four blocks, four numbers.
+
+== lab e10
+q: Average pooling: the mean of each block.
+lab: pooling
+level: 2
+hint: Add the four numbers, then divide by $4$.
+why: Every pixel counts, not only the largest.
+
+== number e11
+q: A feature map of $24 \times 24$ goes through a $2 \times 2$ max pooling. How many numbers are left?
+answer: 144
+why: $12 \times 12 = 144$: four times fewer than $576$.
+
+== number e12
+q: Two $3 \times 3$ layers in a row. On how many pixels of the picture does one number of the result depend?
+answer: 25
+hint: $5$ pixels wide.
+why: $5 \times 5 = 25$.
