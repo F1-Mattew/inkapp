@@ -13,29 +13,11 @@ Written against cpuinfo `0d9e8c7` and PyTorch `16bfae6` (23 Dec 2026). To apply 
 
 ## Pull request 1: pytorch/cpuinfo
 
-**Title:** Use getauxval on 32-bit ARM Linux with musl
+**Title:** Detect NEON on 32-bit ARM Linux with musl
 
-> On 32-bit ARM, `cpuinfo_arm_linux_hwcap_from_getauxval` calls `getauxval` only on glibc >= 2.16 and Android. Built against musl it returns false, `cpuinfo_arm_linux_init` ignores that result outside Android, and the hwcaps stay 0. On a CPU that the kernel reports as "CPU architecture: 7", cpuinfo then finds no VFP and no NEON.
->
-> The visible effect is that XNNPACK refuses to start: `xnn_initialize` returns `xnn_status_unsupported_hardware`. I hit this running ExecuTorch, linked statically with musl, on a Kobo Libra Colour (Cortex-A53, 32-bit userspace).
->
-> musl has `getauxval` but defines no macro to identify itself, so this checks for `<sys/auxv.h>` with `__has_include` when the libc is neither glibc nor Android's. The glibc and Android branches are unchanged. A compiler without `__has_include` keeps the old behaviour.
->
-> **Test plan**
->
-> A small program that calls `cpuinfo_initialize()` and prints the features, built for ARMv7 with `zig cc` 0.17.1 and run with `qemu-arm-static -cpu cortex-a7`:
->
-> | libc | Before | After |
-> |---|---|---|
-> | musl | `neon=0 vfpv3=0 neon_fma=0` | `neon=1 vfpv3=1 neon_fma=1` |
-> | glibc 2.19 target | `neon=1 vfpv3=1 neon_fma=1` | `neon=1 vfpv3=1 neon_fma=1` |
->
-> End to end, an ExecuTorch program using the XNNPACK backend (static, ARMv7, musl), also under `qemu-arm-static -cpu cortex-a7`:
->
-> - before: `Failed to initialize, XNNPACK status: 0x5`, and the backend is not available;
-> - after: the model runs, and its output matches a separate C implementation (largest difference 2.3e-5).
->
-> The fix and this description were prepared with an AI assistant.
+**Description:** the content of [cpuinfo-pull-request.md](cpuinfo-pull-request.md), as it is.
+
+It also fixed a real program: ExecuTorch with XNNPACK (static, ARMv7, musl, under qemu) failed with `XNNPACK status: 0x5` before, and matches the C network after (largest difference 2.3e-5).
 
 [PR 470](https://github.com/pytorch/cpuinfo/pull/470) (open) also edits `hwcap.c`, for another reason. Whichever lands second may need a small rebase.
 
