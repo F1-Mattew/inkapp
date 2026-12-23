@@ -1,9 +1,13 @@
 title: Les maths des réseaux de neurones
-subtitle: Cours et exercices, de la courbe déplacée à l'entraînement d'un modèle
+subtitle: Cours et exercices, des fonctions à l'entraînement d'un modèle
 
-unit: 1. Transformations de fonctions
-unit: 2. Vecteurs et matrices
-unit: 3. Plusieurs variables et gradient
-unit: 4. Descente de gradient
-unit: 5. Réseaux de neurones et rétropropagation
-unit: 6. Réseaux convolutifs
+unit: 1. Fonctions et composition
+unit: 2. Transformations de fonctions
+unit: 3. Exponentielles et logarithmes
+unit: 4. Probabilités
+unit: 5. La loi normale
+unit: 6. Vecteurs et matrices
+unit: 7. Plusieurs variables et gradient
+unit: 8. Descente de gradient
+unit: 9. Réseaux de neurones et rétropropagation
+unit: 10. Réseaux convolutifs

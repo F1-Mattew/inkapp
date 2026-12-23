@@ -1,0 +1,100 @@
+id: probability
+title: Lesson: probability
+summary: Events, independence, conditional probability, distributions
+minutes: 30
+
+== read words
+title: The words
+- An **experiment** has several possible **outcomes**: throwing a die gives $1$, $2$, ... or $6$.
+- An **event** is a set of outcomes: "even" is $\{2, 4, 6\}$.
+- The **probability** $P(A)$ is a number between $0$ and $1$. The probabilities of all the outcomes add up to $1$.
+
+If all the outcomes are equally likely:
+$$P(A) = \frac{\text{outcomes in } A}{\text{all outcomes}}$$
+
+== read frequency
+title: Probability and frequency
+Repeat an experiment $n$ times. The **frequency** of $A$ is the share of the times it happened. When $n$ grows, the frequency comes closer to $P(A)$: this is the **law of large numbers**.
+
+How close? The usual distance is about
+$$\sqrt{\frac{p(1 - p)}{n}}$$
+For $p = 0.5$: $0.16$ with $n = 10$, $0.05$ with $n = 100$, $0.005$ with $n = 10\,000$. To be $10$ times more precise, you need $100$ times more draws.
+
+== play draws
+title: See it
+q: Raise $n$ and watch the frequency settle down.
+lab: frequencies
+
+== read not-or
+title: "Not" and "or"
+- Not $A$: $P(\bar{A}) = 1 - P(A)$.
+- $A$ or $B$: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+
+$A \cap B$ means "both". It is subtracted because it was counted twice. If $A$ and $B$ cannot happen together, the probabilities just add up.
+
+== number check-or
+q: One card out of $52$. $13$ are hearts, $4$ are kings, one is both. What is the probability of a heart or a king? Answer with a fraction.
+answer: 4/13
+hint: Count the king of hearts only once.
+why: $\frac{13 + 4 - 1}{52} = \frac{16}{52} = \frac{4}{13}$.
+
+== read conditional
+title: Knowing something
+$P(A \mid B)$ is the probability of $A$ **when we know that $B$ happened**. Only the outcomes of $B$ are left:
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$$
+A die shows an even number. The probability that it is $6$ is no longer $\frac{1}{6}$ but $\frac{1}{3}$.
+
+Turned around: $P(A \cap B) = P(B) \times P(A \mid B)$.
+
+== read independent
+title: Independence
+$A$ and $B$ are **independent** when knowing one changes nothing for the other: $P(A \mid B) = P(A)$. Then
+$$P(A \cap B) = P(A) \times P(B)$$
+Two throws of a die are independent. The weather today and tomorrow are not.
+
+"At least one" is found from the other side: for $n$ independent tries, $P(\text{at least one}) = 1 - (1 - p)^n$.
+
+== number check-least
+q: Each try works with probability $0.1$. What is the probability that at least one of two independent tries works?
+answer: 0.19
+why: $1 - 0.9^2 = 1 - 0.81 = 0.19$, a little less than $0.2$.
+
+== read bayes
+title: Bayes' formula
+Often we know $P(B \mid A)$ and want $P(A \mid B)$. Write $P(A \cap B)$ in both ways:
+$$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}$$
+with $P(B) = P(B \mid A)\,P(A) + P(B \mid \bar{A})\,P(\bar{A})$.
+
+== steps method-bayes
+title: Example: a rare spam
+- $1\%$ of the messages are spam. A filter catches $90\%$ of the spam, and wrongly stops $5\%$ of the others.
+- A message is stopped. Is it spam? Imagine $10\,000$ messages.
+- $100$ are spam, of which $90$ are stopped.
+- $9900$ are not, of which $495$ are stopped.
+- $P(\text{spam} \mid \text{stopped}) = \frac{90}{90 + 495} \approx 0.15$. Most of the stopped messages are innocent, because spam is rare.
+
+== read distribution
+title: Random variables and distributions
+A **random variable** $X$ is a number that depends on chance. Its **distribution** gives $P(X = x)$ for each value $x$, and these add up to $1$.
+- **Uniform**: $n$ values, each with $\frac{1}{n}$.
+- **Bernoulli**: $1$ with probability $p$, $0$ with $1 - p$. One yes or no.
+- **Binomial**: how many yes in $n$ independent tries.
+
+== steps method-binomial
+title: Example: $3$ tries with $p = 0.8$
+- $X$ counts the successes. $P(X = 3) = 0.8^3 = 0.512$.
+- Exactly two: one failure, which can be the first, the second or the third try.
+- Each of these $3$ ways has the probability $0.8^2 \times 0.2 = 0.128$.
+- $P(X = 2) = 3 \times 0.128 = 0.384$.
+- In general: $P(X = k) = (\text{number of ways}) \times p^k (1 - p)^{n-k}$.
+
+== number check-binomial
+q: Two independent tries with $p = 0.5$. What is the probability of exactly one success?
+answer: 0.5
+why: Two ways, each $0.25$: yes then no, or no then yes.
+
+== read model
+title: What a classifier computes
+A classifier does not answer "cat". It gives a distribution, for instance cat $0.7$, dog $0.2$, fox $0.1$. These are conditional probabilities: $P(\text{class} \mid \text{image})$.
+
+If the examples are independent, the probability of the whole data set is a product. Training looks for the weights that make it as large as possible: the **maximum likelihood**.

@@ -1,0 +1,92 @@
+id: normal
+title: Cours : la loi normale
+summary: Densité, aires, centrer et réduire, sommes, théorème central limite
+minutes: 26
+
+== read density
+title: Des barres à une courbe
+Quand $X$ peut prendre n'importe quelle valeur (une taille, une erreur, un poids), la probabilité d'une valeur exacte est $0$. On s'intéresse donc à des intervalles.
+
+$X$ a une **densité** $f$ : une courbe au-dessus de l'axe telle que
+$$P(a \le X \le b) = \text{aire sous la courbe de } a \text{ à } b$$
+L'aire totale est $1$. La hauteur n'est pas une probabilité : elle peut dépasser $1$.
+
+== read formula
+title: La loi normale
+$X$ suit la **loi normale** $N(\mu, \sigma^2)$ si sa densité est
+$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x - \mu)^2}{2\sigma^2}}$$
+- $e^{-(\ldots)^2}$ fait la cloche : la plus haute là où le carré est nul, elle tombe très vite des deux côtés.
+- $\mu$ est la moyenne, $\sigma$ l'écart type.
+- Le facteur devant rend l'aire égale à $1$ : deux fois plus large, deux fois moins haute.
+
+== play bell
+title: Regarde
+q: Fais glisser le centre et la largeur. Vérifie que la hauteur du sommet est environ $\frac{0.4}{\sigma}$.
+lab: bell
+
+== read rule
+title: La règle $68$ - $95$ - $99.7$
+Pour tous $\mu$ et $\sigma$ :
+- $P(\mu - \sigma \le X \le \mu + \sigma) \approx 0.68$
+- $P(\mu - 2\sigma \le X \le \mu + 2\sigma) \approx 0.95$
+- $P(\mu - 3\sigma \le X \le \mu + 3\sigma) \approx 0.997$
+
+La cloche est symétrique : chaque moitié contient $0.5$. Toutes les aires entre ces repères se déduisent de ces nombres.
+
+== steps method-area
+title: Méthode : $\mu = 20$, $\sigma = 4$, trouver $P(16 \le X \le 28)$
+- $16 = \mu - \sigma$ et $28 = \mu + 2\sigma$.
+- De $16$ à $20$ : la moitié de $0.68$, donc $0.34$.
+- De $20$ à $28$ : la moitié de $0.95$, donc $0.475$.
+- $P(16 \le X \le 28) \approx 0.34 + 0.475 = 0.815$.
+
+== number check-area
+q: $\mu = 20$, $\sigma = 4$. Trouve $P(X \ge 24)$.
+answer: 0.16
+hint: $24 = \mu + \sigma$
+why: $0.5 - 0.34 = 0.16$.
+
+== read standard
+title: Centrer et réduire
+On compte la distance au centre en écarts types :
+$$Z = \frac{X - \mu}{\sigma}$$
+$Z$ suit $N(0, 1)$, la loi normale **centrée réduite**, quels que soient $\mu$ et $\sigma$. Une seule table (ou un programme) de $\Phi(z) = P(Z \le z)$ suffit donc pour toutes.
+- $\Phi(0) = 0.5$, $\Phi(1) \approx 0.84$, $\Phi(2) \approx 0.977$
+- $\Phi(-z) = 1 - \Phi(z)$
+- $P(a \le X \le b) = \Phi\left(\frac{b - \mu}{\sigma}\right) - \Phi\left(\frac{a - \mu}{\sigma}\right)$
+
+== number check-z
+q: $\mu = 100$ et $\sigma = 15$. Quel est le $z$ de $x = 130$ ?
+answer: 2
+why: $\frac{130 - 100}{15} = 2$ : seulement $2.3\%$ environ sont au-dessus.
+
+== read operations
+title: Changer et additionner
+- Si $X$ suit $N(\mu, \sigma^2)$, alors $aX + b$ est normale aussi, de moyenne $a\mu + b$ et d'écart type $|a|\,\sigma$.
+- Si $X$ et $Y$ sont normales et **indépendantes**, $X + Y$ est normale. Les moyennes s'ajoutent, et les **variances** s'ajoutent :
+$$\sigma_{X+Y}^2 = \sigma_X^2 + \sigma_Y^2$$
+Les écarts types ne s'ajoutent pas : $\sigma_X = 3$ et $\sigma_Y = 4$ donnent $\sqrt{9 + 16} = 5$, pas $7$. Les erreurs se compensent en partie.
+
+== read limit
+title: Le théorème central limite
+On prend $n$ tirages indépendants d'une loi **quelconque** de moyenne $\mu$ et d'écart type $\sigma$. Quand $n$ est grand, leur moyenne suit presque une loi normale, de moyenne $\mu$ et d'écart type
+$$\frac{\sigma}{\sqrt{n}}$$
+- Les dés, le bruit, les erreurs : quelle que soit leur allure un par un, leur somme ressemble à une cloche.
+- Pour diviser l'incertitude par deux, il faut quatre fois plus de données.
+
+== number check-mean
+q: Des tirages ont $\sigma = 6$. Quel est l'écart type de la moyenne de $9$ tirages ?
+answer: 2
+why: $\frac{6}{\sqrt{9}} = 2$.
+
+== read noise
+title: Pourquoi des carrés dans la perte ?
+Supposons que la vérité est $t = \text{modèle}(x) + \text{bruit}$, avec un bruit normal. La densité de ce qu'on a vu est
+$$\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(t - y)^2}{2\sigma^2}}$$
+On prend $-\ln$ : seul $\frac{(t - y)^2}{2\sigma^2}$ dépend du modèle. Rendre les données les plus probables possible, c'est donc exactement rendre la **somme des erreurs au carré** la plus petite possible.
+
+== read init
+title: Tirer les premiers poids
+L'entrée d'un neurone est une somme $w_1 x_1 + \ldots + w_n x_n$. Avec des poids indépendants d'écart type $\sigma$ et des entrées de taille environ $1$, les variances s'ajoutent : la somme a un écart type d'environ $\sigma \sqrt{n}$.
+
+Pour la garder près de $1$, on prend $\sigma = \frac{1}{\sqrt{n}}$. Pour des neurones ReLU, la moitié des sommes est coupée à $0$, on utilise donc $\sigma = \sqrt{\frac{2}{n}}$.

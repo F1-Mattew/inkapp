@@ -1,0 +1,81 @@
+id: exponential-ex2
+title: Exercises 2: exponentials and logs
+see: to-neural-networks/exponential
+summary: Practice: models of growth, equations, sigmoid, log loss
+minutes: 28
+
+== lab e1
+q: Two points of $y = a \times b^x$. Find $a$ and $b$.
+lab: growth
+level: 3
+hint: The ratio of the heights is a power of $b$.
+why: Ratio first, then back to $x = 0$.
+
+== write e2
+q: $y = a \times b^x$ goes through $(2, 12)$ and $(5, 1.5)$. Find $a$ and $b$.
+solution:
+- Three units apart: $b^3 = \frac{1.5}{12} = \frac{1}{8}$.
+- $b = \frac{1}{2}$.
+- $a = 12 \times 2^2 = 48$: going back two steps, divide twice by $\frac{1}{2}$.
+- $y = 48 \times \left(\frac{1}{2}\right)^x$.
+
+== write e3
+q: A learning rate starts at $0.1$ and is multiplied by $0.9$ every epoch. After how many epochs is it below $0.01$? Use $\ln 10 \approx 2.303$ and $\ln 0.9 \approx -0.105$.
+hint: $0.1 \times 0.9^n < 0.01$
+solution:
+- $0.9^n < 0.1$.
+- Take $\ln$: $n \ln 0.9 < \ln 0.1 = -\ln 10$.
+- Divide by $\ln 0.9$, which is negative: the sign turns, $n > \frac{2.303}{0.105} \approx 21.9$.
+- After $22$ epochs.
+
+== choice e4
+q: $\sigma(u) = \frac{1}{1 + e^{-u}}$. What is $\sigma(u) + \sigma(-u)$?
+- [ ] $0$
+- [x] $1$
+- [ ] $2\sigma(u)$
+- [ ] It depends on $u$
+hint: Multiply top and bottom of $\frac{1}{1 + e^{u}}$ by $e^{-u}$.
+why: $\sigma(-u) = \frac{e^{-u}}{e^{-u} + 1}$, and $\frac{1 + e^{-u}}{1 + e^{-u}} = 1$. If one class has probability $\sigma(u)$, the other has $\sigma(-u)$.
+
+== write e5
+q: Find $u$ when $\sigma(u) = p$.
+hint: Turn the fraction over first.
+solution:
+- $\frac{1}{1 + e^{-u}} = p$, so $1 + e^{-u} = \frac{1}{p}$.
+- $e^{-u} = \frac{1}{p} - 1 = \frac{1 - p}{p}$.
+- $-u = \ln \frac{1 - p}{p}$, so $u = \ln \frac{p}{1 - p}$.
+- $u$ is called the *logit* of $p$. For $p = \frac{1}{2}$, $u = 0$.
+
+== number e6
+q: A model gives the probability $\frac{1}{8}$ to the right word. What is the loss $-\log_2 p$?
+answer: 3
+why: $\log_2 \frac{1}{8} = -3$. The loss is $3$ *bits*: as surprising as three heads in a row.
+
+== write e7
+q: Model A gives the right answers the probabilities $0.9$, $0.9$ and $0.01$. Model B gives $0.6$, $0.6$ and $0.6$. Compare their mean losses $-\ln p$. Use $\ln 0.9 \approx -0.105$, $\ln 0.01 \approx -4.605$, $\ln 0.6 \approx -0.511$.
+solution:
+- A: $\frac{0.105 + 0.105 + 4.605}{3} = 1.605$.
+- B: $0.511$.
+- B has the smaller loss, although A is often surer: one answer that is sure and wrong costs more than two good ones bring.
+
+== number e8
+q: A quantity doubles every $3$ hours. By how much is it multiplied in $12$ hours?
+answer: 16
+hint: How many doublings?
+why: $4$ doublings: $2^4 = 16$.
+
+== choice e9
+q: For large $x$, which one is the largest in the end?
+- [ ] $x^{100}$
+- [ ] $1000\,x^2$
+- [x] $1.01^x$
+- [ ] $10^9 \ln x$
+hint: Compare the logarithms: $100 \ln x$ and $x \ln 1.01$.
+why: $x \ln 1.01$ grows like $x$, and $100 \ln x$ much more slowly. An exponential with $b > 1$ passes every power in the end.
+
+== write e10
+q: A gradient goes back through $30$ layers, and each one multiplies it by $0.7$. By which power of $10$ is it divided? Use $\log_{10} 0.7 \approx -0.155$.
+solution:
+- $\log_{10}(0.7^{30}) = 30 \times (-0.155) = -4.65$.
+- $0.7^{30} \approx 10^{-4.65} \approx 0.00002$.
+- It is divided by about $10^{4.65}$, nearly fifty thousand: the first layers learn almost nothing.

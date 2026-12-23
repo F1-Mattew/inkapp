@@ -8,7 +8,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-const LabDef *const LABS[] = { &LAB_MATCH_CURVE, &LAB_MATRIX_GRID, &LAB_MATRIX_POINT, &LAB_GRADIENT_ARROW,
+const LabDef *const LABS[] = { &LAB_MACHINE, &LAB_MATCH_LINE, &LAB_RATE, &LAB_MATCH_CURVE, &LAB_GROWTH, &LAB_LOGS,
+	                           &LAB_FREQUENCIES, &LAB_CASES, &LAB_BALANCE, &LAB_SPREAD, &LAB_BELL, &LAB_BELL_AREA,
+	                           &LAB_MATRIX_GRID, &LAB_MATRIX_POINT, &LAB_GRADIENT_ARROW,
 	                           &LAB_STEEPEST, &LAB_DESCENT_STEP, &LAB_DESCENT_RATE,
 	                           &LAB_GRAPH_FORWARD, &LAB_GRAPH_BACKWARD, &LAB_GRAPH_MISTAKE,
 	                           &LAB_CONVOLUTION, &LAB_WHICH_KERNEL, &LAB_POOLING };

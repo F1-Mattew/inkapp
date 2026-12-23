@@ -1,0 +1,83 @@
+id: chance
+title: Le hasard, tiré et compté
+summary: Ce qu'est une probabilité, et combien de tirages il faut pour la voir
+minutes: 12
+see: to-neural-networks/probability
+
+== play explore
+title: Tirer, encore et encore
+q: Un sac contient $10$ boules, dont $5$ noires. On en tire une, on regarde, on la remet, $n$ fois. La courbe montre la part de noires jusqu'ici. Augmente $n$ doucement : que deviennent les secousses ?
+lab: frequencies
+
+== read rule
+title: Une probabilité est une part, à la longue
+On ne peut pas prévoir un tirage. On peut prévoir la **part** sur beaucoup de tirages : elle se stabilise près d'un nombre, la **probabilité**. C'est la *loi des grands nombres*.
+
+Une probabilité est entre $0$ (jamais) et $1$ (toujours). Quand tous les résultats ont la même chance :
+$$P = \frac{\text{cas favorables}}{\text{tous les cas}}$$
+
+== lab bag
+q: Combien des $10$ boules sont noires ? C'est toi qui choisis combien de tirages tu regardes.
+lab: frequencies
+hint: Avec $n = 10$, la courbe peut être loin du compte. Augmente $n$ jusqu'à ce qu'elle reste à plat.
+hint: Mets la ligne en pointillés sur la fin de la courbe. Sa hauteur est $k$ dixièmes.
+why: Plus il y a de tirages, plus la part est proche de $\frac{k}{10}$. Rien d'autre ne te dit ce qu'il y a dans le sac.
+
+== choice late
+q: Une pièce équilibrée vient de donner pile cinq fois de suite. Quelle est la probabilité de pile au prochain lancer ?
+- [ ] Moins de $\frac{1}{2}$ : c'est au tour de face
+- [x] $\frac{1}{2}$
+- [ ] Plus de $\frac{1}{2}$ : c'est une bonne série
+- [ ] $\frac{1}{64}$
+hint: La pièce s'en souvient-elle ?
+why: Les lancers sont **indépendants** : la pièce n'a pas de mémoire. La part revient vers $\frac{1}{2}$ parce que les cinq piles sont noyées parmi des milliers d'autres lancers, pas parce qu'elles sont rattrapées.
+
+== lab count
+q: Deux dés $A$ et $B$, et leur somme $X$. Combien de cas donnent chacune de ces valeurs ?
+lab: cases
+hint: Chaque case du tableau est un cas, tous de même chance. Compte-les.
+hint: Les sommes égales sont sur une ligne oblique.
+why: Il y a plus de façons de faire une somme moyenne qu'une somme extrême.
+
+== read law
+title: La loi
+$X$ est une **variable aléatoire** : un nombre qui dépend du hasard. La liste de ses valeurs avec leurs probabilités est sa **loi**.
+
+Les probabilités de toutes les valeurs font $1$ en tout : il se passe toujours quelque chose. « Au moins » est donc souvent plus facile par l'autre côté :
+$$P(X \ge 1) = 1 - P(X = 0)$$
+
+== number least
+q: Un détecteur rate $1$ image sur $2$. Il regarde $3$ images indépendantes du même objet. Quelle est la probabilité qu'il voie l'objet au moins une fois ?
+answer: 7/8
+hint: D'abord : la probabilité qu'il rate les trois.
+hint: Indépendantes : on multiplie. $\frac{1}{2} \times \frac{1}{2} \times \frac{1}{2}$.
+why: $1 - \frac{1}{8} = \frac{7}{8} = 0.875$.
+
+== lab rules
+q: D'autres dés, une autre règle pour $X$. Cette fois, tu remplis le tableau dans ta tête, ou sur le papier.
+lab: cases
+level: 2
+hint: Lis la règle en haut : une somme, le plus grand des deux, ou leur écart.
+hint: Deux faces avec le même nombre comptent quand même pour deux cas.
+why: Quelle que soit la règle, la méthode est la même : lister tous les cas, puis compter.
+
+== lab three
+q: Trois couleurs maintenant. $k$ boules sont noires, $j$ sont grises, les autres blanches. Trouve les deux nombres.
+lab: frequencies
+level: 2
+hint: Augmente d'abord $n$. La courbe noire est pour $k$, la grise pour $j$.
+why: Chaque couleur a sa part, et les trois parts font $1$ en tout.
+
+== choice test
+q: Le modèle A a eu juste sur $9$ images de test sur $10$. Le modèle B sur $870$ sur $1000$. Quelle phrase est juste ?
+- [ ] A est meilleur : $0.9 > 0.87$
+- [ ] B est meilleur : il a eu juste plus souvent
+- [x] On ne sait pas encore : $10$ images, c'est trop peu
+hint: Pense à la courbe avec $n = 10$.
+why: Avec $10$ images, une seule réponse chanceuse change la part de $0.1$. Un modèle qui a juste $7$ fois sur $10$ à la longue obtient $9$ ou plus environ un test sur sept. Il faut de grands jeux de test.
+
+== read keep
+title: À retenir
+- Probabilité : la part à la longue. Peu de tirages disent peu de choses.
+- Cas de même chance : on compte et on divise. Événements indépendants : on multiplie.
+- Toutes les probabilités font $1$ en tout. Un classifieur se termine exactement ainsi : par une loi sur les réponses possibles.

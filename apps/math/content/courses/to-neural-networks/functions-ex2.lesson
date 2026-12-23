@@ -1,0 +1,83 @@
+id: functions-ex2
+title: Exercises 2: functions
+see: to-neural-networks/functions
+summary: Practice: whole compositions, small networks as functions
+minutes: 26
+
+== write e1
+q: $f(x) = x^2 - 3x$ and $g(x) = x + 2$. Find the formulas of $f(g(x))$ and $g(f(x))$. For which $x$ are they equal?
+hint: Replace every $x$ of $f$ by $(x + 2)$.
+solution:
+- $f(g(x)) = (x + 2)^2 - 3(x + 2) = x^2 + 4x + 4 - 3x - 6 = x^2 + x - 2$.
+- $g(f(x)) = x^2 - 3x + 2$.
+- Equal when $x - 2 = -3x + 2$, so $4x = 4$ and $x = 1$.
+- Check: both give $0$ at $x = 1$.
+
+== write e2
+q: Find the domain of $f(x) = \frac{\sqrt{6 - 2x}}{x + 1}$.
+hint: Two conditions, both needed.
+solution:
+- The root: $6 - 2x \ge 0$, so $2x \le 6$ and $x \le 3$.
+- The division: $x + 1 \ne 0$, so $x \ne -1$.
+- The domain: all $x \le 3$ except $-1$.
+
+== number e3
+q: Two layers without activation: $u = 3x - 2$, then $y = -2u + 5$. Together they make one line. What is its slope?
+answer: -6
+hint: Replace $u$ in the second formula.
+why: $y = -2(3x - 2) + 5 = -6x + 9$: the slopes are multiplied.
+
+== write e4
+q: Now with an activation: $h = \max(0, 3x - 6)$, then $y = -2h + 5$. Compute $y$ for $x = 0$, $2$ and $4$. Describe the graph.
+hint: Where does $3x - 6$ become positive?
+solution:
+- $x = 0$: $h = 0$ and $y = 5$. $x = 2$: $h = 0$ and $y = 5$.
+- $x = 4$: $h = 6$ and $y = -7$.
+- For $x \le 2$ the graph is flat at height $5$.
+- For $x > 2$: $y = -2(3x - 6) + 5 = -6x + 17$, a line that goes down.
+- One activation, one bend, at $x = 2$.
+
+== write e5
+q: Find the inverse of $f(x) = \frac{2x - 1}{3}$, then check it with $x = 5$.
+solution:
+- $y = \frac{2x - 1}{3}$, so $3y = 2x - 1$.
+- $2x = 3y + 1$, so $f^{-1}(y) = \frac{3y + 1}{2}$.
+- Check: $f(5) = 3$ and $f^{-1}(3) = \frac{10}{2} = 5$.
+
+== choice e6
+q: Which one has an inverse on all numbers?
+- [ ] $x^2$
+- [ ] $|x|$
+- [x] $x^3$
+- [ ] $\max(0, x)$
+hint: Do two different inputs ever give the same output?
+why: The ReLU sends every negative number to $0$: what went in is lost. $x^3$ always climbs, so each output has a single origin.
+
+== number e7
+q: $f(f(x)) = 9x + 8$ and $f(x) = 3x + b$. Find $b$.
+answer: 2
+hint: $f(f(x)) = 3(3x + b) + b$
+why: $9x + 4b = 9x + 8$, so $b = 2$.
+
+== write e8
+q: Write $|x|$ with two ReLUs, then check with $x = -3$ and $x = 5$.
+hint: One ReLU for the positive side, one for the negative side.
+solution:
+- $|x| = \max(0, x) + \max(0, -x)$.
+- $x = -3$: $0 + 3 = 3$. $x = 5$: $5 + 0 = 5$.
+- It is a network with two neurons: input weights $1$ and $-1$, output weights $1$ and $1$.
+
+== choice e9
+q: $f$ takes $3$ numbers and gives $5$. $g$ takes $5$ numbers and gives $2$. Which composition is possible?
+- [x] $g(f(x))$ only
+- [ ] $f(g(x))$ only
+- [ ] Both
+- [ ] Neither
+hint: The output of the first must fit into the second.
+why: $f$ gives $5$ numbers, just what $g$ takes. The result takes $3$ numbers and gives $2$.
+
+== number e10
+q: A temperature in degrees Fahrenheit is $F = 1.8\,C + 32$. At which temperature do both scales show the same number?
+answer: -40
+hint: Solve $f(x) = x$.
+why: $1.8x + 32 = x$ gives $0.8x = -32$, so $x = -40$.

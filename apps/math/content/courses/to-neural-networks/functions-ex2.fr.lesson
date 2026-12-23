@@ -1,0 +1,83 @@
+id: functions-ex2
+title: Exercices 2 : fonctions
+see: to-neural-networks/functions
+summary: Entraînement : compositions entières, petits réseaux vus comme des fonctions
+minutes: 26
+
+== write e1
+q: $f(x) = x^2 - 3x$ et $g(x) = x + 2$. Trouve les formules de $f(g(x))$ et de $g(f(x))$. Pour quels $x$ sont-elles égales ?
+hint: Remplace chaque $x$ de $f$ par $(x + 2)$.
+solution:
+- $f(g(x)) = (x + 2)^2 - 3(x + 2) = x^2 + 4x + 4 - 3x - 6 = x^2 + x - 2$.
+- $g(f(x)) = x^2 - 3x + 2$.
+- Égales quand $x - 2 = -3x + 2$, donc $4x = 4$ et $x = 1$.
+- Vérification : les deux donnent $0$ en $x = 1$.
+
+== write e2
+q: Trouve le domaine de $f(x) = \frac{\sqrt{6 - 2x}}{x + 1}$.
+hint: Deux conditions, toutes les deux nécessaires.
+solution:
+- La racine : $6 - 2x \ge 0$, donc $2x \le 6$ et $x \le 3$.
+- La division : $x + 1 \ne 0$, donc $x \ne -1$.
+- Le domaine : tous les $x \le 3$ sauf $-1$.
+
+== number e3
+q: Deux couches sans activation : $u = 3x - 2$, puis $y = -2u + 5$. Ensemble, elles font une seule droite. Quelle est sa pente ?
+answer: -6
+hint: Remplace $u$ dans la deuxième formule.
+why: $y = -2(3x - 2) + 5 = -6x + 9$ : les pentes se multiplient.
+
+== write e4
+q: Maintenant avec une activation : $h = \max(0, 3x - 6)$, puis $y = -2h + 5$. Calcule $y$ pour $x = 0$, $2$ et $4$. Décris la courbe.
+hint: Où $3x - 6$ devient-il positif ?
+solution:
+- $x = 0$ : $h = 0$ et $y = 5$. $x = 2$ : $h = 0$ et $y = 5$.
+- $x = 4$ : $h = 6$ et $y = -7$.
+- Pour $x \le 2$, la courbe est plate à la hauteur $5$.
+- Pour $x > 2$ : $y = -2(3x - 6) + 5 = -6x + 17$, une droite qui descend.
+- Une activation, un pli, en $x = 2$.
+
+== write e5
+q: Trouve la réciproque de $f(x) = \frac{2x - 1}{3}$, puis vérifie-la avec $x = 5$.
+solution:
+- $y = \frac{2x - 1}{3}$, donc $3y = 2x - 1$.
+- $2x = 3y + 1$, donc $f^{-1}(y) = \frac{3y + 1}{2}$.
+- Vérification : $f(5) = 3$ et $f^{-1}(3) = \frac{10}{2} = 5$.
+
+== choice e6
+q: Laquelle a une réciproque sur tous les nombres ?
+- [ ] $x^2$
+- [ ] $|x|$
+- [x] $x^3$
+- [ ] $\max(0, x)$
+hint: Deux entrées différentes donnent-elles parfois la même sortie ?
+why: La ReLU envoie tous les nombres négatifs sur $0$ : l'entrée est perdue. $x^3$ monte toujours, donc chaque sortie a une seule origine.
+
+== number e7
+q: $f(f(x)) = 9x + 8$ et $f(x) = 3x + b$. Trouve $b$.
+answer: 2
+hint: $f(f(x)) = 3(3x + b) + b$
+why: $9x + 4b = 9x + 8$, donc $b = 2$.
+
+== write e8
+q: Écris $|x|$ avec deux ReLU, puis vérifie avec $x = -3$ et $x = 5$.
+hint: Une ReLU pour le côté positif, une pour le côté négatif.
+solution:
+- $|x| = \max(0, x) + \max(0, -x)$.
+- $x = -3$ : $0 + 3 = 3$. $x = 5$ : $5 + 0 = 5$.
+- C'est un réseau à deux neurones : poids d'entrée $1$ et $-1$, poids de sortie $1$ et $1$.
+
+== choice e9
+q: $f$ prend $3$ nombres et en donne $5$. $g$ prend $5$ nombres et en donne $2$. Quelle composition est possible ?
+- [x] $g(f(x))$ seulement
+- [ ] $f(g(x))$ seulement
+- [ ] Les deux
+- [ ] Aucune
+hint: La sortie de la première doit entrer dans la seconde.
+why: $f$ donne $5$ nombres, juste ce que $g$ prend. Le résultat prend $3$ nombres et en donne $2$.
+
+== number e10
+q: Une température en degrés Fahrenheit est $F = 1.8\,C + 32$. À quelle température les deux échelles affichent-elles le même nombre ?
+answer: -40
+hint: Résous $f(x) = x$.
+why: $1.8x + 32 = x$ donne $0.8x = -32$, donc $x = -40$.

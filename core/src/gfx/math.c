@@ -556,6 +556,9 @@ static int spacing(AtomClass left, AtomClass right)
 	return 0;
 }
 
+/* \left( ... \right), with or without an exponent: opens on its left side, closes on its right one. */
+static bool is_fence(const MathNode *n) { return n->kind == MN_DELIM || (n->kind == MN_SCRIPTS && n->a && n->a->kind == MN_DELIM); }
+
 static void layout_row(MathNode *n, int px, bool display)
 {
 	int       x    = 0;
@@ -574,7 +577,7 @@ static void layout_row(MathNode *n, int px, bool display)
 		x += k->w;
 		n->asc  = MB_MAX(n->asc, k->asc);
 		n->desc = MB_MAX(n->desc, k->desc);
-		if (k->kind != MN_SPACE) prev = cl;
+		if (k->kind != MN_SPACE) prev = is_fence(k) ? CL_CLOSE : cl;
 	}
 	/* A trailing binary operator would also be unary-ish; nothing to do. */
 	n->w = x;

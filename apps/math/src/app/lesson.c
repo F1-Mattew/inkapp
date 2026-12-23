@@ -1071,6 +1071,7 @@ void lesson_render(App *a)
 /* ---- preview (development tool) -------------------------------------------------------------------
  * Renders every item twice (as first shown, and with everything revealed) and
  * reports panels that do not fit on the screen. Used by `make preview`.
+ * `only` limits it to one course ("ideas") or one lesson ("ideas/slope").
  */
 int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir, const char *only)
 {
@@ -1080,8 +1081,10 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 	for (int lang = 0; lang < LANG_COUNT; lang++)
 	for (int ci = 0; ci < a->lib.ncourses; ci++) {
 		Course *c = &a->lib.courses[ci];
-		if (only && strcmp(c->id, only)) continue;
+		size_t  id = strlen(c->id);
+		if (only && (strncmp(c->id, only, id) || (only[id] && only[id] != '/'))) continue;
 		for (int li = 0; li < c->nlessons; li++) {
+			if (only && only[id] && strcmp(c->lessons[li].id, only + id + 1)) continue;
 			if (!lesson_has(&c->lessons[li], (Lang) lang)) continue;
 			a->lang = (Lang) lang;
 			strings_set_lang(a->lang);

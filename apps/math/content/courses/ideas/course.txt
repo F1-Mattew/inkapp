@@ -6,7 +6,13 @@ title: From curves to neural networks
 subtitle: One idea per lesson: move it, understand it, use it
 
 unit: 1. Foundations
+lesson: functions.lesson
+lesson: slope.lesson
 lesson: move-a-curve.lesson
+lesson: growth.lesson
+lesson: chance.lesson
+lesson: mean-and-spread.lesson
+lesson: bell-curve.lesson
 
 unit: 2. Linear algebra
 lesson: matrix-moves.lesson

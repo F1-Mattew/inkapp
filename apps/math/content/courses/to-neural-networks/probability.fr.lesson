@@ -1,0 +1,100 @@
+id: probability
+title: Cours : probabilités
+summary: Événements, indépendance, probabilité conditionnelle, lois
+minutes: 30
+
+== read words
+title: Les mots
+- Une **expérience** a plusieurs **issues** possibles : lancer un dé donne $1$, $2$, ... ou $6$.
+- Un **événement** est un ensemble d'issues : « pair », c'est $\{2, 4, 6\}$.
+- La **probabilité** $P(A)$ est un nombre entre $0$ et $1$. Les probabilités de toutes les issues font $1$ en tout.
+
+Si toutes les issues ont la même chance :
+$$P(A) = \frac{\text{issues dans } A}{\text{toutes les issues}}$$
+
+== read frequency
+title: Probabilité et fréquence
+On répète une expérience $n$ fois. La **fréquence** de $A$ est la part des fois où il a eu lieu. Quand $n$ grandit, la fréquence se rapproche de $P(A)$ : c'est la **loi des grands nombres**.
+
+À quel point ? La distance habituelle est environ
+$$\sqrt{\frac{p(1 - p)}{n}}$$
+Pour $p = 0.5$ : $0.16$ avec $n = 10$, $0.05$ avec $n = 100$, $0.005$ avec $n = 10\,000$. Pour être $10$ fois plus précis, il faut $100$ fois plus de tirages.
+
+== play draws
+title: Regarde
+q: Augmente $n$ et regarde la fréquence se stabiliser.
+lab: frequencies
+
+== read not-or
+title: « Non » et « ou »
+- Non $A$ : $P(\bar{A}) = 1 - P(A)$.
+- $A$ ou $B$ : $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+
+$A \cap B$ veut dire « les deux ». On l'enlève parce qu'on l'a compté deux fois. Si $A$ et $B$ ne peuvent pas arriver ensemble, les probabilités s'ajoutent simplement.
+
+== number check-or
+q: Une carte parmi $52$. $13$ sont des cœurs, $4$ sont des rois, une est les deux. Quelle est la probabilité d'un cœur ou d'un roi ? Réponds par une fraction.
+answer: 4/13
+hint: Ne compte le roi de cœur qu'une fois.
+why: $\frac{13 + 4 - 1}{52} = \frac{16}{52} = \frac{4}{13}$.
+
+== read conditional
+title: Quand on sait quelque chose
+$P(A \mid B)$ est la probabilité de $A$ **quand on sait que $B$ a eu lieu**. Il ne reste que les issues de $B$ :
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$$
+Un dé montre un nombre pair. La probabilité que ce soit $6$ n'est plus $\frac{1}{6}$ mais $\frac{1}{3}$.
+
+Dans l'autre sens : $P(A \cap B) = P(B) \times P(A \mid B)$.
+
+== read independent
+title: L'indépendance
+$A$ et $B$ sont **indépendants** quand savoir l'un ne change rien pour l'autre : $P(A \mid B) = P(A)$. Alors
+$$P(A \cap B) = P(A) \times P(B)$$
+Deux lancers de dé sont indépendants. Le temps d'aujourd'hui et celui de demain ne le sont pas.
+
+« Au moins un » se trouve par l'autre côté : pour $n$ essais indépendants, $P(\text{au moins un}) = 1 - (1 - p)^n$.
+
+== number check-least
+q: Chaque essai marche avec la probabilité $0.1$. Quelle est la probabilité qu'au moins un de deux essais indépendants marche ?
+answer: 0.19
+why: $1 - 0.9^2 = 1 - 0.81 = 0.19$, un peu moins que $0.2$.
+
+== read bayes
+title: La formule de Bayes
+Souvent, on connaît $P(B \mid A)$ et on veut $P(A \mid B)$. On écrit $P(A \cap B)$ des deux façons :
+$$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}$$
+avec $P(B) = P(B \mid A)\,P(A) + P(B \mid \bar{A})\,P(\bar{A})$.
+
+== steps method-bayes
+title: Exemple : un spam rare
+- $1\%$ des messages sont des spams. Un filtre attrape $90\%$ des spams, et bloque par erreur $5\%$ des autres.
+- Un message est bloqué. Est-ce un spam ? Imagine $10\,000$ messages.
+- $100$ sont des spams, dont $90$ bloqués.
+- $9900$ n'en sont pas, dont $495$ bloqués.
+- $P(\text{spam} \mid \text{bloqué}) = \frac{90}{90 + 495} \approx 0.15$. La plupart des messages bloqués sont innocents, parce que les spams sont rares.
+
+== read distribution
+title: Variables aléatoires et lois
+Une **variable aléatoire** $X$ est un nombre qui dépend du hasard. Sa **loi** donne $P(X = x)$ pour chaque valeur $x$, et leur somme est $1$.
+- **Uniforme** : $n$ valeurs, chacune avec $\frac{1}{n}$.
+- **Bernoulli** : $1$ avec la probabilité $p$, $0$ avec $1 - p$. Un seul oui ou non.
+- **Binomiale** : combien de oui en $n$ essais indépendants.
+
+== steps method-binomial
+title: Exemple : $3$ essais avec $p = 0.8$
+- $X$ compte les succès. $P(X = 3) = 0.8^3 = 0.512$.
+- Exactement deux : un échec, qui peut être le premier, le deuxième ou le troisième essai.
+- Chacune de ces $3$ façons a la probabilité $0.8^2 \times 0.2 = 0.128$.
+- $P(X = 2) = 3 \times 0.128 = 0.384$.
+- En général : $P(X = k) = (\text{nombre de façons}) \times p^k (1 - p)^{n-k}$.
+
+== number check-binomial
+q: Deux essais indépendants avec $p = 0.5$. Quelle est la probabilité d'exactement un succès ?
+answer: 0.5
+why: Deux façons, chacune $0.25$ : oui puis non, ou non puis oui.
+
+== read model
+title: Ce que calcule un classifieur
+Un classifieur ne répond pas « chat ». Il donne une loi, par exemple chat $0.7$, chien $0.2$, renard $0.1$. Ce sont des probabilités conditionnelles : $P(\text{classe} \mid \text{image})$.
+
+Si les exemples sont indépendants, la probabilité de tout le jeu de données est un produit. L'entraînement cherche les poids qui le rendent le plus grand possible : le **maximum de vraisemblance**.

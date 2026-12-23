@@ -104,7 +104,18 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 
 | Lab | The learner | Levels |
 |---|---|---|
+| `machine` | follows a number through machines in a row (exploring: changes `x`, `a` and `b`) | 1: forwards and backwards; 2: finds the two hidden numbers; 3: the same machines in both orders |
+| `match-line` | puts $y = mx + p$ on the dashed line | 1: slopes in halves; 2: in quarters; 3: through two points, shown only once checked |
+| `rate` | works out the average rate between two points of a curve (exploring: drags both) | 1: types the two changes and the rate; 2: places the second point for a given rate |
 | `match-curve` | puts $y = a f(x - h) + k$ on the dashed curve | 1: `h` and `k`; 2: `a` too; 3: another curve, shown only once checked |
+| `growth` | puts $y = a b^x$ on the dashed curve | 1: `b`; 2: `a` too; 3: through two points, shown only once checked |
+| `logs` | types logarithms (exploring: walks along the powers of a base) | 1: with a ruler of powers; 2: from the logs of `A` and `B` only |
+| `frequencies` | finds what is in the bag from as many draws as they like | 1: two colours; 2: three |
+| `cases` | counts the outcomes of two dice | 1: their sum, table filled in; 2: sum, largest or distance, odd dice, empty table |
+| `balance` | puts the support at the mean | 1: equal weights, the beam tilts; 2: probabilities, it does not; 3: only the table |
+| `spread` | types the mean and the spread of some values (exploring: moves four values) | 1: four values, square by square; 2: five values, down to the standard deviation |
+| `bell` | finds the centre and the width of a bell | 1: on the dashed curve; 2: from 400 draws |
+| `bell-area` | links edges and areas under a bell (exploring: drags both edges) | 1: places the edges for 68, 95 or 99.7%; 2: types three areas |
 | `matrix-grid` | drags the images of `i` and `j` | 1: turns, flips, stretches; 2: any small matrix; 3: from the numbers, the grid shows only once checked |
 | `matrix-point` | puts the point where the matrix sends it | 1: with the two arrows drawn; 2: from the numbers |
 | `gradient-arrow` | turns the arrow uphill (exploring: drags the point) | 1: round hills; 2: stretched ones; 3: a hill and a basin |

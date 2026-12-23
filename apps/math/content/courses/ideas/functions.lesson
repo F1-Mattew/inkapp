@@ -1,0 +1,78 @@
+id: functions
+title: A function is a machine
+summary: A number goes in, a number comes out. Then put machines in a row
+minutes: 10
+see: to-neural-networks/functions
+
+== play explore
+title: Turn the handles
+q: The number $x$ goes in on the left, $y$ comes out on the right. Change $x$, then $a$ and $b$. With $x = 0$, which one of $a$ and $b$ no longer matters?
+lab: machine
+
+== read rule
+title: One number in, one number out
+A **function** is a rule that gives exactly one output for each input. We write $y = f(x)$: put $x$ into $f$, get $y$.
+
+$f(x) = 3x - 1$ reads: "take the input, multiply by $3$, subtract $1$". The letter $x$ only holds the place of the input:
+- $f(2) = 3 \times 2 - 1 = 5$
+- $f(t + 1) = 3(t + 1) - 1$
+
+== lab follow
+q: First row: follow the number forwards. Second row: the output is known, go back to the input.
+lab: machine
+hint: To go back, undo the last operation first.
+hint: Undo $+ 5$ with $- 5$, and $\times 3$ with $\div 3$.
+why: Going back is solving an equation: the operations are undone one by one, starting with the last one.
+see: school-courses/equations
+
+== lab find
+q: The machine is hidden. Find it from three examples.
+lab: machine
+level: 2
+hint: Compare two rows: when $x$ goes up by $1$, how much does $y$ go up?
+hint: The change of $y$ divided by the change of $x$ gives the multiplier. Then find what is added.
+why: Finding the numbers inside a function from examples: this is what **training a model** means.
+
+== steps compose
+title: Two machines in a row
+- Take $f(x) = x^2$ and $g(x) = x + 3$.
+- First $f$, then $g$: $x = 2$ gives $4$, then $7$. We write $g(f(2)) = 7$: the machine closest to the number works first.
+- First $g$, then $f$: $2$ gives $5$, then $25$. We write $f(g(2)) = 25$.
+- In general: $g(f(x)) = x^2 + 3$, but $f(g(x)) = (x + 3)^2$.
+
+== lab order
+q: The same two machines, in both orders. Fill in the four numbers.
+lab: machine
+level: 3
+hint: One box at a time, from left to right.
+hint: The square of a negative number is positive.
+why: In general the order matters: squaring then adding is not adding then squaring.
+
+== choice sam
+q: $f(x) = 2x$ and $g(x) = x - 5$. Sam writes $f(g(x)) = 2x - 5$. What is right?
+- [ ] Sam's formula
+- [x] $f(g(x)) = 2(x - 5)$
+- [ ] $f(g(x)) = x - 10$
+- [ ] $f(g(x)) = 2x(x - 5)$
+hint: The whole output of $g$ goes into $f$, not only $x$.
+why: $f$ doubles **everything** it receives: $2(x - 5) = 2x - 10$. Sam computed $g(f(x))$.
+
+== read network
+title: A network is machines in a row
+A neuron is two machines: one multiplies and adds, the other keeps only what is positive.
+$$u = wx + b \qquad y = \max(0, u)$$
+A layer is many such machines side by side, and a network is layers in a row:
+$$y = f_3(f_2(f_1(x)))$$
+"Deep" learning only means: many functions in a row.
+
+== number neuron
+q: $w = 3$ and $b = -4$, then $\max(0, u)$. The output goes into a second neuron with $w = 2$ and $b = 1$. What comes out for $x = 2$?
+answer: 5
+hint: First neuron: $3 \times 2 - 4$.
+why: $u = 2$ is positive, so $2$ goes on: $2 \times 2 + 1 = 5$.
+
+== read keep
+title: What to keep
+- $f(\ldots)$: whatever stands in the brackets goes into the machine, whole.
+- $g(f(x))$: $f$ works first. The order matters.
+- A model is a function with numbers to find. Training finds them from examples.

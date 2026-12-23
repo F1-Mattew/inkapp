@@ -31,6 +31,8 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 17 | Exercise back to its lesson | In **Maths for neural networks**, miss an exercise of a set, tap **Stuck? Read the lesson**, then **Back to: …**. | The lesson of the same chapter is outlined; the way back finds the same card. |
 | 18 | Typing in cells | In **Backpropagation: who is to blame?**, fill in the slopes: tap a cell, type, **Next**. Leave one wrong and check. | The framed cell is easy to hit with a finger and with the stylus; each digit shows at once; only the wrong cell is crossed out. |
 | 19 | Dragging the convolution window | In **How a network sees: convolution**, second card, drag the grey window across the picture. | The window jumps from cell to cell with the pen and the framed result follows; greys stay readable after the pen lifts. |
+| 20 | Many draws | In **Chance, drawn and counted**, first card, tap **+** beside `n` up to 5000. | Each step shows within about a quarter of a second, and the curve is readable. Trace: time between `ev pen-down` and `present`. |
+| 21 | Small steps under the pen | Drag the support in **The centre and the spread** (steps of 0.1) and the two edges in **The bell curve**. | Any value can be reached with the pen alone; if not, note how far off and whether −/+ is enough. |
 
 ## Watch for
 

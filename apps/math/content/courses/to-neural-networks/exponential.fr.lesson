@@ -1,0 +1,126 @@
+id: exponential
+title: Cours : exponentielles et logarithmes
+summary: Croissance par un facteur, le nombre e, les règles des logarithmes
+minutes: 28
+
+== read definition
+title: Les fonctions exponentielles
+Pour une base $b > 0$, la fonction **exponentielle** est $f(x) = b^x$ : la variable est dans l'exposant.
+
+Les règles des puissances sont vraies pour tous les nombres $x$ et $y$ :
+- $b^{x+y} = b^x \times b^y$
+- $b^{-x} = \frac{1}{b^x}$
+- $(b^x)^y = b^{xy}$
+- $b^0 = 1$ et $b^{1/2} = \sqrt{b}$
+
+Ne confonds pas $2^x$ et $x^2$ : pour $x = 10$, $2^{10} = 1024$ mais $10^2 = 100$.
+
+== read shape
+title: L'allure de la courbe
+figure:
+  axes -4 4 -0.5 8
+  xlabel x
+  ylabel y
+  curve 2^x
+  curve 0.5^x
+  point 0 1
+  height 420
+- $b^x$ est toujours positif.
+- Toutes les courbes passent par $(0, 1)$.
+- $b > 1$ : elle monte, de presque $0$ jusqu'aussi haut qu'on veut. $0 < b < 1$ : la même courbe dans un miroir, car $\left(\frac{1}{2}\right)^x = 2^{-x}$.
+
+== read model
+title: Croître d'un facteur
+$y = a \times b^x$ part de $a$ et est multiplié par $b$ pour chaque unité de $x$.
+- $+ 5\%$ par an : $b = 1.05$. $- 20\%$ : $b = 0.8$.
+- Deux points suffisent pour la trouver : pour $(x_1, y_1)$ et $(x_2, y_2)$, $b^{x_2 - x_1} = \frac{y_2}{y_1}$.
+
+== steps method-points
+title: Méthode : par $(1, 6)$ et $(3, 54)$
+- Deux unités d'écart : $b^2 = \frac{54}{6} = 9$.
+- $b > 0$, donc $b = 3$.
+- On revient à $x = 0$ : $a = \frac{6}{3} = 2$.
+- $y = 2 \times 3^x$. Vérification : $2 \times 27 = 54$.
+
+== number check-model
+q: Une perte de $16$ est multipliée par $\frac{1}{2}$ tous les $100$ pas d'entraînement. Que vaut-elle après $400$ pas ?
+answer: 1
+why: $16 \times \left(\frac{1}{2}\right)^4 = 1$.
+
+== read number-e
+title: Le nombre $e$
+Parmi toutes les bases, une est particulière : $e \approx 2.71828$.
+
+La pente de la courbe $b^x$ est toujours proportionnelle à sa hauteur. Pour $b = e$, la pente est **égale** à la hauteur :
+$$(e^x)' = e^x$$
+En $x = 0$, la hauteur est $1$ et la pente est $1$. C'est pourquoi $e$ apparaît partout où il y a des dérivées. $e^x$ s'écrit aussi $\exp(x)$.
+
+$e$ est aussi la limite de $\left(1 + \frac{1}{n}\right)^n$ pour $n$ grand : $100\%$ de croissance, découpés en une infinité de petits pas.
+
+== read logarithm
+title: Le logarithme
+Pour $N > 0$, $\log_b N$ est **l'exposant qui donne $N$** :
+$$\log_b N = n \Leftrightarrow b^n = N$$
+- $\log_2 8 = 3$, $\log_{10} 1000 = 3$, $\log_2 \frac{1}{4} = -2$
+- $\log_b 1 = 0$ et $\log_b b = 1$
+- $\ln$ est le logarithme de base $e$.
+
+C'est la fonction réciproque de $b^x$ : $\log_b(b^x) = x$ et $b^{\log_b N} = N$. Un nombre qui n'est pas positif n'a pas de logarithme.
+
+== play ruler
+title: Regarde
+q: Change $n$, puis $b$. Le même endroit de la ligne a deux noms : le nombre au-dessus, son logarithme en dessous.
+lab: logs
+
+== number check-log
+q: Calcule $\log_3 81$.
+answer: 4
+why: $3^4 = 81$.
+
+== read rules
+title: Les règles
+Pour $A > 0$ et $B > 0$, dans toutes les bases :
+- $\log(AB) = \log A + \log B$
+- $\log \frac{A}{B} = \log A - \log B$
+- $\log(A^n) = n \log A$
+
+**Preuve** de la première : soit $A = b^p$ et $B = b^q$. Alors $AB = b^{p+q}$, donc son logarithme est $p + q$.
+
+Changement de base : $\log_b N = \frac{\ln N}{\ln b}$. Tous les logarithmes sont la même fonction, à un facteur près.
+
+== steps method-solve
+title: Méthode : résoudre $5 \times 2^x = 60$
+- On isole d'abord la puissance : $2^x = 12$.
+- On prend $\ln$ des deux côtés : $\ln(2^x) = \ln 12$.
+- L'exposant descend : $x \ln 2 = \ln 12$.
+- $x = \frac{\ln 12}{\ln 2} \approx \frac{2.485}{0.693} \approx 3.58$. Plausible : $2^3 = 8$ et $2^4 = 16$.
+
+== choice check-rules
+q: Lequel est égal à $\ln 12$ ?
+- [ ] $\ln 3 \times \ln 4$
+- [x] $2 \ln 2 + \ln 3$
+- [ ] $\ln 10 + \ln 2$
+- [ ] $(\ln 2)^2 + \ln 3$
+hint: $12 = 2^2 \times 3$
+why: $\ln(2^2 \times 3) = 2 \ln 2 + \ln 3$. $\ln 10 + \ln 2$, c'est $\ln 20$.
+
+== read curve-log
+title: La courbe de $\ln$
+figure:
+  axes -1 8 -3 3
+  xlabel x
+  ylabel y
+  curve ln(x)
+  point 1 0
+  point 2.718 1 (e, 1)
+  height 420
+- Définie seulement pour $x > 0$. Négative avant $1$, positive après.
+- Elle monte toujours, mais de plus en plus lentement : sa pente est $\frac{1}{x}$.
+- Près de $0$, elle descend sans limite.
+
+== read uses
+title: Où tu vas les rencontrer
+- **Sigmoïde** : $\sigma(u) = \frac{1}{1 + e^{-u}}$ change n'importe quel nombre en un nombre entre $0$ et $1$.
+- **Softmax** : $\frac{e^{u_i}}{e^{u_1} + \ldots + e^{u_n}}$ change des scores en probabilités.
+- **Perte logarithmique** : $-\ln p$, où $p$ est la probabilité donnée à la bonne réponse.
+- **Échelles logarithmiques** : on essaie les taux d'apprentissage $0.1$, $0.01$, $0.001$, des pas égaux du logarithme.

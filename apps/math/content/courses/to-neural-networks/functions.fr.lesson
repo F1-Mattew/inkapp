@@ -1,0 +1,122 @@
+id: functions
+title: Cours : fonctions et composition
+summary: Entrée, sortie, domaine, composition, réciproque
+minutes: 25
+
+== read definition
+title: Ce qu'est une fonction
+Une **fonction** $f$ donne à chaque entrée $x$ d'un ensemble $D$ exactement une sortie, notée $f(x)$.
+- $D$ est le **domaine** : les entrées permises.
+- $f(x)$ est l'**image** de $x$ ; $x$ est un **antécédent** de $f(x)$.
+- L'**ensemble image** est l'ensemble de toutes les sorties.
+
+Une entrée n'a jamais deux sorties. Mais deux entrées peuvent partager une sortie : pour $f(x) = x^2$, $f(-3) = f(3) = 9$.
+
+== read domain
+title: Trouver le domaine
+Trois choses sont interdites :
+- diviser par $0$ : $\frac{1}{x - 2}$ demande $x \ne 2$ ;
+- la racine carrée d'un nombre négatif : $\sqrt{x + 5}$ demande $x \ge -5$ ;
+- le logarithme d'un nombre qui n'est pas positif : $\ln(x)$ demande $x > 0$.
+
+== choice check-domain
+q: Quel est le domaine de $f(x) = \frac{\sqrt{x}}{x - 4}$ ?
+- [ ] $x \ne 4$
+- [ ] $x \ge 0$
+- [x] $x \ge 0$ et $x \ne 4$
+- [ ] $x > 4$
+why: La racine demande $x \ge 0$ et la division $x \ne 4$ : les deux à la fois.
+
+== read graph
+title: La courbe
+La **courbe** de $f$ est l'ensemble de tous les points $(x, f(x))$.
+- Lire $f(a)$ : va en $a$ sur l'axe horizontal, puis monte ou descends jusqu'à la courbe.
+- Résoudre $f(x) = k$ : suis la droite horizontale à la hauteur $k$ et lis le $x$ de chaque rencontre.
+
+Une droite verticale rencontre une courbe au plus une fois : sinon une entrée aurait deux sorties.
+
+== number check-graph
+q: Voici la courbe de $f(x) = x^2 - 4x + 3$. Combien de solutions l'équation $f(x) = 3$ a-t-elle ?
+figure:
+  axes -1 5 -2 5
+  xlabel x
+  ylabel y
+  curve x^2 - 4*x + 3
+  hline 3
+  height 420
+answer: 2
+why: La droite à la hauteur $3$ rencontre la courbe en $x = 0$ et en $x = 4$. Vérification : $16 - 16 + 3 = 3$.
+
+== read composition
+title: La composition
+**Composer** $f$ et $g$, c'est mettre la sortie de l'une dans l'autre :
+$$(g \circ f)(x) = g(f(x))$$
+Se lit « $g$ rond $f$ », ou $g$ après $f$ : $f$ travaille en premier, même si elle est écrite en second.
+
+Pour trouver la formule, remplace **chaque** $x$ de $g$ par $f(x)$ en entier, entre parenthèses.
+
+== steps method-compose
+title: Méthode : $f(x) = 2x - 1$ et $g(x) = x^2 + x$
+- $g(f(x)) = (2x - 1)^2 + (2x - 1)$ : les deux $x$ de $g$ sont remplacés.
+- On développe : $4x^2 - 4x + 1 + 2x - 1 = 4x^2 - 2x$.
+- Dans l'autre ordre : $f(g(x)) = 2(x^2 + x) - 1 = 2x^2 + 2x - 1$.
+- Vérification en $x = 1$ : $g(f(1)) = g(1) = 2$ et $4 - 2 = 2$.
+
+== number check-compose
+q: $f(x) = x - 6$ et $g(x) = x^2$. Calcule $f(g(2))$.
+answer: -2
+why: $g$ d'abord : $g(2) = 4$, puis $f(4) = -2$. L'autre ordre donne $g(f(2)) = 16$.
+
+== read decompose
+title: Décomposer une fonction
+L'inverse est tout aussi utile : voir une fonction compliquée comme des fonctions simples à la suite.
+
+$h(x) = (3x + 1)^2$ : d'abord $u = 3x + 1$, puis $u^2$.
+
+$L = (wx + b - t)^2$ : multiplier, ajouter, soustraire, mettre au carré. Quatre étapes simples. La rétropropagation travaille exactement sur cette liste.
+
+Pour trouver les étapes, demande-toi : « si je calcule $h(5)$ à la main, que fais-je d'abord, et ensuite ? »
+
+== read linear
+title: Deux fonctions affines à la suite
+Soit $f(x) = ax + b$ et $g(x) = cx + d$. Alors
+$$g(f(x)) = c(ax + b) + d = (ca)\,x + (cb + d)$$
+C'est encore une fonction affine, de pente $ca$.
+
+**Conséquence.** Des couches affines à la suite n'en valent qu'une. Un réseau doit mettre entre elles quelque chose qui n'est pas affine : l'activation.
+
+== read inverse
+title: La fonction réciproque
+La **réciproque** $f^{-1}$ défait $f$ : si $y = f(x)$, alors $x = f^{-1}(y)$.
+- Elle n'existe que si deux entrées différentes ne donnent jamais la même sortie. $x^2$ n'a pas de réciproque sur tous les nombres ; elle en a une, $\sqrt{x}$, pour $x \ge 0$.
+- Sa courbe est celle de $f$, vue dans un miroir posé sur la droite $y = x$, car l'entrée et la sortie échangent leurs places.
+- Attention : $f^{-1}(x)$ n'est pas $\frac{1}{f(x)}$.
+
+== steps method-inverse
+title: Méthode : la réciproque de $f(x) = \frac{x}{2} + 3$
+- On écrit $y = \frac{x}{2} + 3$ et on cherche $x$.
+- On défait la dernière opération : $y - 3 = \frac{x}{2}$.
+- Puis celle d'avant : $x = 2(y - 3)$.
+- Donc $f^{-1}(y) = 2y - 6$. Vérification : $f(4) = 5$ et $f^{-1}(5) = 4$.
+
+== number check-inverse
+q: $f(x) = 5x - 2$. Calcule $f^{-1}(13)$.
+answer: 3
+why: Quel $x$ donne $13$ ? $5x = 15$, donc $x = 3$.
+
+== read pieces
+title: Fonctions par morceaux
+Une fonction peut suivre une règle ici et une autre là :
+- la **valeur absolue** : $|x| = x$ si $x \ge 0$, et $-x$ si $x < 0$ ;
+- la **ReLU** : $\max(0, x) = x$ si $x > 0$, et $0$ sinon.
+
+On cherche d'abord dans quel morceau est l'entrée, puis on utilise la règle de ce morceau.
+
+== read many
+title: Plusieurs entrées, plusieurs sorties
+Rien n'oblige l'entrée à être un seul nombre.
+- $f(x_1, x_2) = 2x_1 - x_2$ prend deux nombres et en donne un.
+- Un classifieur d'images prend $784$ pixels et donne $10$ scores.
+- Un modèle de langue prend un texte et donne une probabilité pour chaque mot suivant possible.
+
+Ce sont toutes des fonctions, et elles se composent de la même façon. Seule condition : la sortie de la première doit être une entrée possible de la seconde.

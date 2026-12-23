@@ -6,34 +6,54 @@
 id: to-neural-networks
 kind: full
 title: Maths for neural networks
-subtitle: Lessons and exercises, from moving a curve to training a model
+subtitle: Lessons and exercises, from functions to training a model
 
-unit: 1. Transformations of functions
-lesson: 01-transformations.lesson
-lesson: 02-transformations-ex1.lesson
-lesson: 03-transformations-ex2.lesson
+unit: 1. Functions and composition
+lesson: functions.lesson
+lesson: functions-ex1.lesson
+lesson: functions-ex2.lesson
 
-unit: 2. Vectors and matrices
-lesson: 04-matrices.lesson
-lesson: 05-matrices-ex1.lesson
-lesson: 06-matrices-ex2.lesson
+unit: 2. Transformations of functions
+lesson: transformations.lesson
+lesson: transformations-ex1.lesson
+lesson: transformations-ex2.lesson
 
-unit: 3. Several variables and the gradient
-lesson: 07-several-variables.lesson
-lesson: 08-several-variables-ex1.lesson
-lesson: 09-several-variables-ex2.lesson
+unit: 3. Exponentials and logarithms
+lesson: exponential.lesson
+lesson: exponential-ex1.lesson
+lesson: exponential-ex2.lesson
 
-unit: 4. Gradient descent
-lesson: 10-descent.lesson
-lesson: 11-descent-ex1.lesson
-lesson: 12-descent-ex2.lesson
+unit: 4. Probability
+lesson: probability.lesson
+lesson: probability-ex1.lesson
+lesson: probability-ex2.lesson
 
-unit: 5. Neural networks and backpropagation
-lesson: 13-backpropagation.lesson
-lesson: 14-backpropagation-ex1.lesson
-lesson: 15-backpropagation-ex2.lesson
+unit: 5. The normal distribution
+lesson: normal.lesson
+lesson: normal-ex1.lesson
+lesson: normal-ex2.lesson
 
-unit: 6. Convolutional networks
-lesson: 16-convolution.lesson
-lesson: 17-convolution-ex1.lesson
-lesson: 18-convolution-ex2.lesson
+unit: 6. Vectors and matrices
+lesson: matrices.lesson
+lesson: matrices-ex1.lesson
+lesson: matrices-ex2.lesson
+
+unit: 7. Several variables and the gradient
+lesson: several-variables.lesson
+lesson: several-variables-ex1.lesson
+lesson: several-variables-ex2.lesson
+
+unit: 8. Gradient descent
+lesson: descent.lesson
+lesson: descent-ex1.lesson
+lesson: descent-ex2.lesson
+
+unit: 9. Neural networks and backpropagation
+lesson: backpropagation.lesson
+lesson: backpropagation-ex1.lesson
+lesson: backpropagation-ex2.lesson
+
+unit: 10. Convolutional networks
+lesson: convolution.lesson
+lesson: convolution-ex1.lesson
+lesson: convolution-ex2.lesson

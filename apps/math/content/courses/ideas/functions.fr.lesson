@@ -1,0 +1,78 @@
+id: functions
+title: Une fonction est une machine
+summary: Un nombre entre, un nombre sort. Puis on met les machines à la suite
+minutes: 10
+see: to-neural-networks/functions
+
+== play explore
+title: Tourne les boutons
+q: Le nombre $x$ entre à gauche, $y$ sort à droite. Change $x$, puis $a$ et $b$. Avec $x = 0$, lequel de $a$ et $b$ ne compte plus ?
+lab: machine
+
+== read rule
+title: Un nombre entre, un nombre sort
+Une **fonction** est une règle qui donne exactement une sortie pour chaque entrée. On écrit $y = f(x)$ : on met $x$ dans $f$, on obtient $y$.
+
+$f(x) = 3x - 1$ se lit : « prends l'entrée, multiplie par $3$, enlève $1$ ». La lettre $x$ garde seulement la place de l'entrée :
+- $f(2) = 3 \times 2 - 1 = 5$
+- $f(t + 1) = 3(t + 1) - 1$
+
+== lab follow
+q: Première ligne : suis le nombre vers l'avant. Deuxième ligne : la sortie est connue, remonte jusqu'à l'entrée.
+lab: machine
+hint: Pour remonter, défais d'abord la dernière opération.
+hint: On défait $+ 5$ avec $- 5$, et $\times 3$ avec $\div 3$.
+why: Remonter, c'est résoudre une équation : on défait les opérations une par une, en commençant par la dernière.
+see: school-courses/equations
+
+== lab find
+q: La machine est cachée. Trouve-la à partir de trois exemples.
+lab: machine
+level: 2
+hint: Compare deux lignes : quand $x$ augmente de $1$, de combien $y$ augmente-t-il ?
+hint: Le changement de $y$ divisé par le changement de $x$ donne le multiplicateur. Trouve ensuite ce qui est ajouté.
+why: Trouver les nombres d'une fonction à partir d'exemples : c'est cela, **entraîner un modèle**.
+
+== steps compose
+title: Deux machines à la suite
+- On prend $f(x) = x^2$ et $g(x) = x + 3$.
+- D'abord $f$, puis $g$ : $x = 2$ donne $4$, puis $7$. On écrit $g(f(2)) = 7$ : la machine la plus proche du nombre travaille en premier.
+- D'abord $g$, puis $f$ : $2$ donne $5$, puis $25$. On écrit $f(g(2)) = 25$.
+- En général : $g(f(x)) = x^2 + 3$, mais $f(g(x)) = (x + 3)^2$.
+
+== lab order
+q: Les deux mêmes machines, dans les deux ordres. Remplis les quatre nombres.
+lab: machine
+level: 3
+hint: Une boîte à la fois, de gauche à droite.
+hint: Le carré d'un nombre négatif est positif.
+why: En général, l'ordre compte : mettre au carré puis ajouter, ce n'est pas ajouter puis mettre au carré.
+
+== choice sam
+q: $f(x) = 2x$ et $g(x) = x - 5$. Sam écrit $f(g(x)) = 2x - 5$. Qu'est-ce qui est juste ?
+- [ ] La formule de Sam
+- [x] $f(g(x)) = 2(x - 5)$
+- [ ] $f(g(x)) = x - 10$
+- [ ] $f(g(x)) = 2x(x - 5)$
+hint: Toute la sortie de $g$ entre dans $f$, pas seulement $x$.
+why: $f$ double **tout** ce qu'elle reçoit : $2(x - 5) = 2x - 10$. Sam a calculé $g(f(x))$.
+
+== read network
+title: Un réseau, ce sont des machines à la suite
+Un neurone, ce sont deux machines : l'une multiplie et ajoute, l'autre ne garde que ce qui est positif.
+$$u = wx + b \qquad y = \max(0, u)$$
+Une couche, ce sont beaucoup de ces machines côte à côte, et un réseau, ce sont des couches à la suite :
+$$y = f_3(f_2(f_1(x)))$$
+Apprentissage « profond » veut seulement dire : beaucoup de fonctions à la suite.
+
+== number neuron
+q: $w = 3$ et $b = -4$, puis $\max(0, u)$. La sortie entre dans un deuxième neurone avec $w = 2$ et $b = 1$. Que sort-il pour $x = 2$ ?
+answer: 5
+hint: Premier neurone : $3 \times 2 - 4$.
+why: $u = 2$ est positif, donc $2$ continue : $2 \times 2 + 1 = 5$.
+
+== read keep
+title: À retenir
+- $f(\ldots)$ : tout ce qui est dans les parenthèses entre dans la machine, en entier.
+- $g(f(x))$ : $f$ travaille en premier. L'ordre compte.
+- Un modèle est une fonction avec des nombres à trouver. L'entraînement les trouve à partir d'exemples.

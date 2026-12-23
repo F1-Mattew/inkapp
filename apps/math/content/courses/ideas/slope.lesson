@@ -1,0 +1,89 @@
+id: slope
+title: Slope: how fast does it change?
+summary: One number for a line, one number between two points of a curve
+minutes: 12
+see: school-courses/lines
+
+== play explore
+title: Two numbers make a line
+q: Drag the point on the vertical axis, then the other one. Which number of the formula follows each of them? Look at the small dashed step.
+lab: match-line
+
+== read rule
+title: Start, then climb
+$$y = mx + p$$
+- $p$ is where the line starts: its height at $x = 0$.
+- $m$ is the **slope**: how much $y$ changes when $x$ goes up by $1$.
+
+$m > 0$: the line goes up. $m < 0$: it goes down. $m = 0$: it is flat.
+
+== lab place
+q: Put your line on the dashed one.
+lab: match-line
+hint: Start with $p$: where does the dashed line cut the vertical axis?
+hint: From there, go one step to the right. How far up or down is the line? That is $m$.
+why: Two numbers are enough: a starting height and a climb for each step.
+
+== steps points
+title: The slope between two points
+- A line goes through $(1, 5)$ and $(4, -1)$.
+- $x$ changes by $\Delta x = 4 - 1 = 3$. $\Delta$ (*delta*) means "change of".
+- $y$ changes by $\Delta y = -1 - 5 = -6$: arrival minus start, in the same order.
+- $m = \frac{\Delta y}{\Delta x} = \frac{-6}{3} = -2$: down by $2$ for each step.
+- Then $5 = -2 \times 1 + p$ gives $p = 7$: the line is $y = -2x + 7$.
+
+== lab through
+q: Find the line that goes through the two points. It shows only when you check.
+lab: match-line
+level: 3
+hint: First $m = \frac{\Delta y}{\Delta x}$, always in the same order.
+hint: Then put one of the points into $y = mx + p$ to find $p$.
+why: Two points fix one line: $m$ from the changes, then $p$ from either point.
+
+== play curve
+title: And on a curve?
+q: Drag $A$ and $B$. The slope of the line $AB$ depends on where they are. Bring $B$ very close to $A$: what does the line look like?
+lab: rate
+
+== read average
+title: The average rate of change
+A curve has no single slope. But between two of its points we can still ask: how much did $y$ change for each unit of $x$?
+$$\frac{\Delta y}{\Delta x} = \frac{f(b) - f(a)}{b - a}$$
+It is the slope of the line through the two points. An example you know: average speed is the distance covered divided by the time.
+
+== lab rate
+q: Read the two changes, then compute the rate from $A$ to $B$.
+lab: rate
+hint: Follow the dashed lines: first sideways, then up or down.
+hint: If $B$ is lower than $A$, $\Delta y$ is negative.
+why: The two changes, then one division. The sign says up or down.
+see: school-courses/derivative-number
+
+== lab aim
+q: $A$ does not move. Place $B$ so that the rate from $A$ to $B$ is the one written, the slope of the dashed line.
+lab: rate
+level: 2
+hint: The line $AB$ must have the direction of the dashed line.
+hint: Follow the dashed line from $A$ until it meets the curve again.
+why: The rate is the slope of the line through both points, so $B$ is where that line meets the curve again.
+
+== choice flat
+q: From $a$ to $b$ the average rate of a curve is $0$. What do you know for sure?
+- [ ] The curve is flat between $a$ and $b$
+- [x] $f(a) = f(b)$
+- [ ] $f(a) = 0$
+- [ ] The curve has a lowest point between them
+hint: A fraction is $0$ when its top is $0$.
+why: Only the two ends count. In between, the curve can climb and come back down.
+
+== number training
+q: After $200$ training steps the loss is $3.5$. After $600$ steps it is $1.5$. By how much does it change for $100$ steps, on average?
+answer: -0.5
+hint: $\Delta y = 1.5 - 3.5$, for $4$ times $100$ steps.
+why: $\frac{1.5 - 3.5}{4} = -0.5$ for each hundred steps. The minus sign says that it goes down.
+
+== read keep
+title: What to keep
+- Slope: change of $y$ for one unit of $x$. $m = \frac{\Delta y}{\Delta x}$.
+- On a curve, two points give an average rate.
+- When the two points come together, the average rate becomes the slope **at** the point: the derivative.

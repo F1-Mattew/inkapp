@@ -1,0 +1,81 @@
+id: exponential-ex2
+title: Exercices 2 : exponentielles et logs
+see: to-neural-networks/exponential
+summary: Entraînement : modèles de croissance, équations, sigmoïde, perte logarithmique
+minutes: 28
+
+== lab e1
+q: Deux points de $y = a \times b^x$. Trouve $a$ et $b$.
+lab: growth
+level: 3
+hint: Le rapport des hauteurs est une puissance de $b$.
+why: D'abord le rapport, puis retour à $x = 0$.
+
+== write e2
+q: $y = a \times b^x$ passe par $(2, 12)$ et $(5, 1.5)$. Trouve $a$ et $b$.
+solution:
+- Trois unités d'écart : $b^3 = \frac{1.5}{12} = \frac{1}{8}$.
+- $b = \frac{1}{2}$.
+- $a = 12 \times 2^2 = 48$ : en reculant de deux pas, on divise deux fois par $\frac{1}{2}$.
+- $y = 48 \times \left(\frac{1}{2}\right)^x$.
+
+== write e3
+q: Un taux d'apprentissage part de $0.1$ et est multiplié par $0.9$ à chaque époque. Après combien d'époques est-il sous $0.01$ ? Prends $\ln 10 \approx 2.303$ et $\ln 0.9 \approx -0.105$.
+hint: $0.1 \times 0.9^n < 0.01$
+solution:
+- $0.9^n < 0.1$.
+- On prend $\ln$ : $n \ln 0.9 < \ln 0.1 = -\ln 10$.
+- On divise par $\ln 0.9$, qui est négatif : le sens change, $n > \frac{2.303}{0.105} \approx 21.9$.
+- Après $22$ époques.
+
+== choice e4
+q: $\sigma(u) = \frac{1}{1 + e^{-u}}$. Que vaut $\sigma(u) + \sigma(-u)$ ?
+- [ ] $0$
+- [x] $1$
+- [ ] $2\sigma(u)$
+- [ ] Cela dépend de $u$
+hint: Multiplie le haut et le bas de $\frac{1}{1 + e^{u}}$ par $e^{-u}$.
+why: $\sigma(-u) = \frac{e^{-u}}{e^{-u} + 1}$, et $\frac{1 + e^{-u}}{1 + e^{-u}} = 1$. Si une classe a la probabilité $\sigma(u)$, l'autre a $\sigma(-u)$.
+
+== write e5
+q: Trouve $u$ quand $\sigma(u) = p$.
+hint: Retourne d'abord la fraction.
+solution:
+- $\frac{1}{1 + e^{-u}} = p$, donc $1 + e^{-u} = \frac{1}{p}$.
+- $e^{-u} = \frac{1}{p} - 1 = \frac{1 - p}{p}$.
+- $-u = \ln \frac{1 - p}{p}$, donc $u = \ln \frac{p}{1 - p}$.
+- $u$ s'appelle le *logit* de $p$. Pour $p = \frac{1}{2}$, $u = 0$.
+
+== number e6
+q: Un modèle donne la probabilité $\frac{1}{8}$ au bon mot. Que vaut la perte $-\log_2 p$ ?
+answer: 3
+why: $\log_2 \frac{1}{8} = -3$. La perte est de $3$ *bits* : aussi surprenant que trois piles de suite.
+
+== write e7
+q: Le modèle A donne aux bonnes réponses les probabilités $0.9$, $0.9$ et $0.01$. Le modèle B donne $0.6$, $0.6$ et $0.6$. Compare leurs pertes moyennes $-\ln p$. Prends $\ln 0.9 \approx -0.105$, $\ln 0.01 \approx -4.605$, $\ln 0.6 \approx -0.511$.
+solution:
+- A : $\frac{0.105 + 0.105 + 4.605}{3} = 1.605$.
+- B : $0.511$.
+- B a la plus petite perte, même si A est souvent plus sûr : une réponse sûre et fausse coûte plus que deux bonnes ne rapportent.
+
+== number e8
+q: Une quantité double toutes les $3$ heures. Par combien est-elle multipliée en $12$ heures ?
+answer: 16
+hint: Combien de doublements ?
+why: $4$ doublements : $2^4 = 16$.
+
+== choice e9
+q: Pour $x$ grand, lequel finit par être le plus grand ?
+- [ ] $x^{100}$
+- [ ] $1000\,x^2$
+- [x] $1.01^x$
+- [ ] $10^9 \ln x$
+hint: Compare les logarithmes : $100 \ln x$ et $x \ln 1.01$.
+why: $x \ln 1.01$ grandit comme $x$, et $100 \ln x$ bien plus lentement. Une exponentielle avec $b > 1$ finit par dépasser toutes les puissances.
+
+== write e10
+q: Un gradient remonte à travers $30$ couches, et chacune le multiplie par $0.7$. Par quelle puissance de $10$ est-il divisé ? Prends $\log_{10} 0.7 \approx -0.155$.
+solution:
+- $\log_{10}(0.7^{30}) = 30 \times (-0.155) = -4.65$.
+- $0.7^{30} \approx 10^{-4.65} \approx 0.00002$.
+- Il est divisé par environ $10^{4.65}$, presque cinquante mille : les premières couches n'apprennent presque rien.

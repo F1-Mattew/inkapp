@@ -1,0 +1,104 @@
+id: growth
+title: Growing by multiplying
+summary: Exponentials, and logarithms that turn products into sums
+minutes: 14
+see: to-neural-networks/exponential
+
+== play explore
+title: The same factor at every step
+q: Drag the point above $1$. For which $b$ does the curve go down instead of up? Then drag the point on the vertical axis.
+lab: growth
+
+== read rule
+title: Adding or multiplying
+On a line, each step to the right **adds** the same number. On an **exponential** $y = a \times b^x$, each step **multiplies** by the same number $b$:
+- $a$ is the value at $x = 0$, because $b^0 = 1$;
+- $b > 1$: it grows, faster and faster;
+- $0 < b < 1$: it shrinks towards $0$ and never reaches it.
+
+== lab base
+q: Put your curve on the dashed one.
+lab: growth
+hint: The curve is at $1$ when $x = 0$. How high is it at $x = 1$?
+why: From $x = 0$ to $x = 1$, the height is multiplied by $b$ once. So the height at $1$ is $b$ itself.
+
+== lab both
+q: Now the start changes too.
+lab: growth
+level: 2
+hint: First $a$: the height at $x = 0$.
+hint: Then $b$: the height at $1$ divided by the height at $0$.
+why: $a$ is read at $0$. The ratio between two neighbours is $b$, everywhere on the curve.
+
+== number decay
+q: A learning rate starts at $0.8$ and is halved every epoch. What is it after $3$ epochs?
+answer: 0.1
+hint: $0.8 \times 0.5^3$
+why: $0.8 \to 0.4 \to 0.2 \to 0.1$. An *epoch* is one pass over all the examples.
+
+== play ruler
+title: The question turned around
+q: Above the line, the powers of $b$. Below, the exponents. Change $n$, then $b$. The **logarithm** answers: which exponent gives this number?
+lab: logs
+
+== lab read
+q: Fill in the four empty cells.
+lab: logs
+hint: "How many times do I multiply by the base, starting from $1$?"
+hint: For a fraction below $1$, you divide: the exponent is negative.
+why: $\log_b N = n$ and $b^n = N$ say the same thing.
+
+== read log-rules
+title: Products become sums
+$8 \times 4 = 2^3 \times 2^2 = 2^5$: when you multiply, the exponents add up. A logarithm **is** an exponent, so:
+- $\log(A \times B) = \log A + \log B$
+- $\log \frac{A}{B} = \log A - \log B$
+- $\log(A^n) = n \log A$
+
+The base does not matter. The most used one is $e \approx 2.718$: its curve $e^x$ has everywhere a slope equal to its height. Its logarithm is written $\ln$.
+
+== lab rules
+q: You know only $\log A$ and $\log B$. Find the four others.
+lab: logs
+level: 2
+hint: $\times$ becomes $+$, $\div$ becomes $-$.
+hint: $\frac{1}{B^2}$ is $B^{-2}$.
+why: You never needed $A$ and $B$ themselves.
+
+== choice sam
+q: Sam writes: $\ln(A + B) = \ln A + \ln B$. What do you say?
+- [ ] Right for all positive numbers
+- [x] Wrong: this is the rule for $\ln(A \times B)$
+- [ ] Right only for the base $e$
+- [ ] Wrong: it is $\ln A \times \ln B$
+hint: Try $A = B = 1$: $\ln 1 = 0$.
+why: With $A = B = 1$, Sam would get $\ln 2 = 0$, but only $\ln 1$ is $0$. There is no rule for the logarithm of a sum.
+
+== read loss
+title: Why models love logarithms
+A language model gives a probability to each word. The probability of a text is the **product** of all of them. For $1000$ words, this number is so small that a computer rounds it to $0$.
+
+With logarithms the product becomes a sum, and nothing is lost. The usual loss for one answer is $-\ln p$, where $p$ is the probability given to the right one:
+- $p = 1$: loss $0$;
+- $p = 0.5$: loss $0.69$;
+- $p = 0.01$: loss $4.6$.
+
+== number text
+q: A model gives the probabilities $0.1$, $0.01$ and $0.1$ to three words in a row. What is $\log_{10}$ of the probability of the three together?
+answer: -4
+hint: $0.1 = 10^{-1}$ and $0.01 = 10^{-2}$. Add the logarithms.
+why: $-1 - 2 - 1 = -4$: the product is $10^{-4} = 0.0001$.
+
+== lab points
+q: No curve any more, only two of its points. Find $a$ and $b$.
+lab: growth
+level: 3
+hint: Divide one height by the other: how many steps apart are the points?
+hint: Two steps apart: the ratio is $b^2$. Then go back to $x = 0$ to find $a$.
+why: The ratio of the heights is $b$ to the power of the number of steps. Then divide by $b$ as many times as needed to come back to $0$.
+
+== read keep
+title: What to keep
+- $a \times b^x$: start at $a$, multiply by $b$ at each step.
+- $\log$ asks for the exponent, and turns $\times$ into $+$.
+- $-\ln p$ is a small loss when the model was sure and right, a huge one when it was sure and wrong.

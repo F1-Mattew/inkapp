@@ -1,0 +1,92 @@
+id: normal
+title: Lesson: the normal distribution
+summary: Density, areas, standardising, sums, the central limit theorem
+minutes: 26
+
+== read density
+title: From bars to a curve
+When $X$ can take any value (a height, an error, a weight), the probability of one exact value is $0$. We ask for intervals instead.
+
+$X$ has a **density** $f$: a curve above the axis such that
+$$P(a \le X \le b) = \text{area under the curve from } a \text{ to } b$$
+The whole area is $1$. The height itself is not a probability: it can be larger than $1$.
+
+== read formula
+title: The normal distribution
+$X$ follows the **normal distribution** $N(\mu, \sigma^2)$ if its density is
+$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x - \mu)^2}{2\sigma^2}}$$
+- $e^{-(\ldots)^2}$ makes the bell: largest where the square is $0$, falling very fast on both sides.
+- $\mu$ is the mean, $\sigma$ the standard deviation.
+- The factor in front makes the area equal to $1$: twice as wide, half as high.
+
+== play bell
+title: See it
+q: Drag the centre and the width. Check that the height at the top is about $\frac{0.4}{\sigma}$.
+lab: bell
+
+== read rule
+title: The rule $68$ - $95$ - $99.7$
+For every $\mu$ and $\sigma$:
+- $P(\mu - \sigma \le X \le \mu + \sigma) \approx 0.68$
+- $P(\mu - 2\sigma \le X \le \mu + 2\sigma) \approx 0.95$
+- $P(\mu - 3\sigma \le X \le \mu + 3\sigma) \approx 0.997$
+
+The bell is symmetric, so each half holds $0.5$. All the areas between these marks follow from these numbers.
+
+== steps method-area
+title: Method: $\mu = 20$, $\sigma = 4$, find $P(16 \le X \le 28)$
+- $16 = \mu - \sigma$ and $28 = \mu + 2\sigma$.
+- From $16$ to $20$: half of $0.68$, so $0.34$.
+- From $20$ to $28$: half of $0.95$, so $0.475$.
+- $P(16 \le X \le 28) \approx 0.34 + 0.475 = 0.815$.
+
+== number check-area
+q: $\mu = 20$, $\sigma = 4$. Find $P(X \ge 24)$.
+answer: 0.16
+hint: $24 = \mu + \sigma$
+why: $0.5 - 0.34 = 0.16$.
+
+== read standard
+title: Standardising
+Count the distance to the centre in standard deviations:
+$$Z = \frac{X - \mu}{\sigma}$$
+$Z$ follows $N(0, 1)$, the **standard** normal distribution, whatever $\mu$ and $\sigma$ were. So a single table (or the program) of $\Phi(z) = P(Z \le z)$ is enough for all of them.
+- $\Phi(0) = 0.5$, $\Phi(1) \approx 0.84$, $\Phi(2) \approx 0.977$
+- $\Phi(-z) = 1 - \Phi(z)$
+- $P(a \le X \le b) = \Phi\left(\frac{b - \mu}{\sigma}\right) - \Phi\left(\frac{a - \mu}{\sigma}\right)$
+
+== number check-z
+q: $\mu = 100$ and $\sigma = 15$. What is the $z$ of $x = 130$?
+answer: 2
+why: $\frac{130 - 100}{15} = 2$: only about $2.3\%$ are higher.
+
+== read operations
+title: Changing and adding
+- If $X$ is $N(\mu, \sigma^2)$, then $aX + b$ is normal too, with mean $a\mu + b$ and standard deviation $|a|\,\sigma$.
+- If $X$ and $Y$ are normal and **independent**, $X + Y$ is normal. The means add up, and the **variances** add up:
+$$\sigma_{X+Y}^2 = \sigma_X^2 + \sigma_Y^2$$
+Standard deviations do not add up: $\sigma_X = 3$ and $\sigma_Y = 4$ give $\sqrt{9 + 16} = 5$, not $7$. Errors partly cancel each other out.
+
+== read limit
+title: The central limit theorem
+Take $n$ independent draws from **any** distribution with mean $\mu$ and standard deviation $\sigma$. When $n$ is large, their mean follows almost a normal distribution, with mean $\mu$ and standard deviation
+$$\frac{\sigma}{\sqrt{n}}$$
+- The dice, the noise, the errors: whatever they look like one by one, their sum looks like a bell.
+- To halve the uncertainty, you need four times as much data.
+
+== number check-mean
+q: Draws have $\sigma = 6$. What is the standard deviation of the mean of $9$ draws?
+answer: 2
+why: $\frac{6}{\sqrt{9}} = 2$.
+
+== read noise
+title: Why squares in the loss?
+Suppose the truth is $t = \text{model}(x) + \text{noise}$, with normal noise. The density of what we saw is
+$$\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(t - y)^2}{2\sigma^2}}$$
+Take $-\ln$: only $\frac{(t - y)^2}{2\sigma^2}$ depends on the model. So making the data as likely as possible is exactly making the **sum of squared errors** as small as possible.
+
+== read init
+title: Drawing the first weights
+The input of a neuron is a sum $w_1 x_1 + \ldots + w_n x_n$. With independent weights of standard deviation $\sigma$ and inputs of size about $1$, the variances add up: the sum has a standard deviation of about $\sigma \sqrt{n}$.
+
+To keep it near $1$, take $\sigma = \frac{1}{\sqrt{n}}$. For ReLU neurons, half of the sums are cut to $0$, so we use $\sigma = \sqrt{\frac{2}{n}}$.

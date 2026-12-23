@@ -1,0 +1,77 @@
+id: probability-ex1
+title: Exercices 1 : probabilités
+see: to-neural-networks/probability
+summary: Application directe : compter, ou, et, sachant que
+minutes: 18
+
+== number e1
+q: Un lancer de dé. Quelle est la probabilité de faire plus que $4$ ? Réponds par une fraction.
+answer: 1/3
+why: $5$ et $6$ : $\frac{2}{6} = \frac{1}{3}$.
+
+== lab e2
+q: Combien des dix boules sont noires ?
+lab: frequencies
+hint: Augmente $n$ jusqu'à ce que la courbe reste à plat.
+why: La fréquence tend vers la probabilité.
+
+== number e3
+q: $P(A) = 0.35$. Quelle est la probabilité que $A$ n'ait pas lieu ?
+answer: 0.65
+why: $1 - 0.35 = 0.65$.
+
+== lab e4
+q: Compte les cas d'une somme.
+lab: cases
+hint: Compte les cases qui portent ce nombre.
+why: Chaque case a la même chance.
+
+== number e5
+q: $P(A) = 0.5$, $P(B) = 0.4$ et $P(A \cap B) = 0.2$. Calcule $P(A \cup B)$.
+answer: 0.7
+why: $0.5 + 0.4 - 0.2 = 0.7$.
+
+== number e6
+q: Mêmes nombres. Calcule $P(A \mid B)$.
+answer: 0.5
+why: $\frac{0.2}{0.4} = 0.5$.
+
+== choice e7
+q: Toujours les mêmes nombres. $A$ et $B$ sont-ils indépendants ?
+- [x] Oui
+- [ ] Non
+hint: Compare $P(A \mid B)$ et $P(A)$.
+why: $P(A \mid B) = 0.5 = P(A)$. Ou bien : $0.5 \times 0.4 = 0.2$.
+
+== number e8
+q: Trois lancers de pièce indépendants. Quelle est la probabilité de trois piles ? Réponds par une fraction.
+answer: 1/8
+why: $\left(\frac{1}{2}\right)^3 = \frac{1}{8}$.
+
+== lab e9
+q: Une autre règle pour $X$, et le tableau est vide.
+lab: cases
+level: 2
+hint: Remplis d'abord le tableau sur ton papier.
+why: Lister, puis compter.
+
+== number e10
+q: Un classifieur donne $0.45$, $0.3$ et $0.15$ aux trois premières de quatre classes. Combien reçoit la quatrième ?
+answer: 0.1
+why: Le tout fait $1$.
+
+== lab e11
+q: Trois couleurs : trouve $k$ (noires) et $j$ (grises).
+lab: frequencies
+level: 2
+hint: Beaucoup de tirages, puis lis les deux courbes.
+why: Une fréquence par couleur.
+
+== choice e12
+q: Tu testes $100$ fois plus d'images. Comment change l'erreur habituelle du taux de réussite mesuré ?
+- [ ] Divisée par $100$
+- [x] Divisée par $10$
+- [ ] Divisée par $2$
+- [ ] Elle ne change pas
+hint: Il y a une racine : $\sqrt{\frac{p(1-p)}{n}}$.
+why: $\sqrt{100} = 10$.
