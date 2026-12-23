@@ -41,7 +41,7 @@ hint: $z = \frac{x - \mu}{\sigma}$
 why: $\frac{0 - 0.5}{0.25} = -2$. Au moment du test, on garde les mêmes $\mu$ et $\sigma$, ceux des images d'entraînement.
 
 == write e6
-q: Le gradient sur un exemple a un écart type de $8$. Calcule l'écart type du gradient moyen sur un lot de $16$, puis de $64$. Qu'est-ce que cela coûte, et qu'est-ce que cela rapporte ?
+q: Une pente mesurée sur un exemple a un écart type de $8$. Calcule l'écart type de la pente moyenne sur un groupe (un *lot*) de $16$ exemples, puis de $64$. Qu'est-ce que cela coûte, et qu'est-ce que cela rapporte ?
 solution:
 - $16$ exemples : $\frac{8}{4} = 2$. $64$ exemples : $\frac{8}{8} = 1$.
 - Quatre fois plus de travail pour moitié moins de bruit.

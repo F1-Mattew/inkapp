@@ -78,7 +78,7 @@ $g_z$ est une seule **ligne**. Deux façons de calculer :
 - par la droite, $J_2 J_1$ d'abord : une matrice fois une matrice, $n^3$ produits pour $n$ neurones ;
 - par la gauche, $g_z J_2$ d'abord : une ligne fois une matrice, seulement $n^2$.
 
-Avec $n = 1000$, c'est mille fois plus rapide. Partir de la perte, c'est exactement la **rétropropagation**.
+Avec $n = 1000$, c'est mille fois plus rapide. Partir de la perte, c'est l'idée de la *rétropropagation*, qui a son propre chapitre.
 
 == read vector
 title: Remonter à travers une couche

@@ -29,6 +29,7 @@ q: What is $V'(x)$?
 why: $(4x^3)' = 12x^2$, $(-36x^2)' = -72x$, $(80x)' = 80$.
 
 == number e3
+see: school-courses/second-degree
 title: The box
 q: $V'$ is zero at a single value in $]0 ; 4[$. Give it, rounded to two decimal places.
 answer: 1.47

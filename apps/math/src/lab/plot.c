@@ -71,21 +71,35 @@ void plot_axes(UI *ui, const Plot *p, const char *xlabel, const char *ylabel)
 	if (ylabel) draw_text(c, FONT_SERIF_ITALIC, lpx, Xa + dp(ui, 16), (int) Y1 + lpx, ylabel, GRAY_BLACK);
 }
 
+/* the x closest to the edge of the domain between a, where f has a value, and b, where it has none */
+static double domain_edge(double (*f)(const void *arg, double x), const void *arg, double a, double b)
+{
+	for (int k = 0; k < 16; k++) {
+		double m = (a + b) / 2;
+		if (isfinite(f(arg, m))) a = m;
+		else b = m;
+	}
+	return a;
+}
+
 void plot_curve(UI *ui, const Plot *p, double (*f)(const void *arg, double x), const void *arg, int width, int dash, uint8_t v)
 {
-	double yr   = p->ymax - p->ymin;
-	int    n    = 400;
-	float  px   = 0, py = 0;
-	bool   have = false;
-	double len  = 0; /* along the curve, for the dashes */
+	double yr = p->ymax - p->ymin, lo = p->ymin - 10 * yr, hi = p->ymax + 10 * yr;
+	int    n = 400;
+	double xq = 0, yq = NAN; /* the point before */
+	double len = 0;          /* along the curve, for the dashes */
 	for (int k = 0; k <= n; k++) {
 		double xv = p->xmin + (p->xmax - p->xmin) * k / n, yv = f(arg, xv);
-		bool   ok = isfinite(yv) && yv > p->ymin - 10 * yr && yv < p->ymax + 10 * yr;
-		float  X = plot_x(p, xv), Y = plot_y(p, yv);
-		if (ok && have) len += MB_MIN(hypotf(X - px, Y - py), (float) (2 * dash));
-		if (ok && have && (!dash || (int) (len / dash) % 2 == 0)) canvas_line(ui->c, px, py, X, Y, (float) width, v);
-		have = ok;
-		px   = X;
-		py   = Y;
+		double xa = xq, ya = yq, xb = xv, yb = yv;
+		/* a curve such as sqrt(1 - x^2) goes on to the very end of its domain */
+		if (k && isfinite(yq) && !isfinite(yv)) yb = f(arg, xb = domain_edge(f, arg, xq, xv));
+		if (k && !isfinite(yq) && isfinite(yv)) ya = f(arg, xa = domain_edge(f, arg, xv, xq));
+		if (k && ya > lo && ya < hi && yb > lo && yb < hi) { /* false for a NaN */
+			float Xa = plot_x(p, xa), Ya = plot_y(p, ya), Xb = plot_x(p, xb), Yb = plot_y(p, yb);
+			len += MB_MIN(hypotf(Xb - Xa, Yb - Ya), (float) (2 * dash));
+			if (!dash || (int) (len / dash) % 2 == 0) canvas_line(ui->c, Xa, Ya, Xb, Yb, (float) width, v);
+		}
+		xq = xv;
+		yq = yv;
 	}
 }

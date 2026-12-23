@@ -89,7 +89,7 @@ It says what the move does to areas:
 title: The inverse
 When $\det A \ne 0$, one matrix undoes $A$:
 $$A^{-1} = \frac{1}{ad - bc}\,\mat{d & -b \\ -c & a}$$
-Then $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, the matrix that moves nothing.
+Then $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, the matrix that moves nothing: the **identity**, written $I$. $Iv = v$ for every $v$.
 
 If $\det A = 0$, there is no inverse: a flattened plane cannot be unfolded.
 
@@ -115,3 +115,24 @@ A layer of a neural network with $n$ inputs and $m$ neurons is an $m \times n$ m
 q: A layer takes $4$ inputs and has $3$ neurons. How many weights are in its matrix $W$?
 answer: 12
 why: $W$ is $3 \times 4$: one row of $4$ weights for each neuron.
+
+== read transpose
+title: Rows become columns
+The **transpose** of $A$, written $A^T$, has the rows of $A$ as its columns:
+$$\mat{1 & 2 & 3 \\ 4 & 5 & 6}^T = \mat{1 & 4 \\ 2 & 5 \\ 3 & 6}$$
+- An $m \times n$ matrix becomes $n \times m$, and $(A^T)^T = A$.
+- $(AB)^T = B^T A^T$: the order is turned round.
+- $A$ is **symmetric** when $A^T = A$: the same numbers on both sides of the diagonal.
+
+A vector is written as a column. $u^T$ is then a row, and
+- row times column, $u^T v$, is one number: the dot product $u \cdot v$;
+- column times row, $u\,v^T$, is a whole table: the products $u_i v_j$.
+
+== choice check-transpose
+q: $A$ is $5 \times 2$. What is the size of $A^T A$?
+- [x] $2 \times 2$
+- [ ] $5 \times 5$
+- [ ] $2 \times 5$
+- [ ] The product does not exist
+hint: $A^T$ is $2 \times 5$. The inner sizes must be equal, the outer ones are left.
+why: $(2 \times 5)$ times $(5 \times 2)$ gives $2 \times 2$. The other order, $A A^T$, would be $5 \times 5$.

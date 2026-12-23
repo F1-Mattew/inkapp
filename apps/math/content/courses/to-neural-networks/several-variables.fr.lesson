@@ -103,3 +103,27 @@ q: Qu'est-ce que l'origine pour $f(x, y) = x^2 - y^2$ ?
 - [ ] Pas un point critique
 hint: Marche le long de l'axe des $x$, puis le long de l'axe des $y$.
 why: Le gradient $(2x, -2y)$ y est nul. Le long de $x$ la fonction monte, le long de $y$ elle descend.
+
+== read second
+title: La dérivée seconde
+On dérive $f'$ encore une fois : c'est la **dérivée seconde** $f''$. Elle dit à quelle vitesse la pente elle-même change. On l'appelle aussi la **courbure**.
+- $f''(x) > 0$ : la pente augmente, la courbe se plie vers le haut comme un **bol**.
+- $f''(x) < 0$ : la pente diminue, la courbe se plie vers le bas comme un **dôme**.
+
+Donc là où $f'(a) = 0$ : un minimum si $f''(a) > 0$, un maximum si $f''(a) < 0$.
+
+Pour $f(x) = c\,x^2$ : $f'(x) = 2cx$ et $f''(x) = 2c$. Plus la courbure est grande, plus le bol est étroit.
+
+== number check-second
+q: $f(x) = x^3 - 6x^2$. Calcule $f''(1)$.
+answer: -6
+hint: $f'(x) = 3x^2 - 12x$. Dérive encore une fois.
+why: $f''(x) = 6x - 12$, donc $f''(1) = -6$ : un dôme à cet endroit.
+
+== read hessian
+title: Quatre dérivées secondes
+Avec deux variables, chaque dérivée partielle peut être dérivée par rapport à $x$ ou à $y$. Les quatre résultats forment la matrice **hessienne** :
+$$H = \mat{\frac{\partial^2 f}{\partial x^2} & \frac{\partial^2 f}{\partial x \partial y} \\ \frac{\partial^2 f}{\partial y \partial x} & \frac{\partial^2 f}{\partial y^2}}$$
+L'ordre ne compte pas pour les fonctions habituelles : $H$ est symétrique.
+
+Pour $f(x, y) = x^2 - y^2$ : $H = \mat{2 & 0 \\ 0 & -2}$. Un bol le long de $x$, un dôme le long de $y$ : un point selle. Pour $x^2 + y^2$, deux bols : un minimum.

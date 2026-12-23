@@ -29,6 +29,7 @@ q: Que vaut $V'(x)$ ?
 why: $(4x^3)' = 12x^2$, $(-36x^2)' = -72x$, $(80x)' = 80$.
 
 == number e3
+see: school-courses/second-degree
 title: La boîte
 q: $V'$ s'annule sur $]0 ; 4[$ en une seule valeur. Donne-la, arrondie au centième.
 answer: 1.47

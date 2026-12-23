@@ -89,7 +89,7 @@ Il dit ce que le déplacement fait aux aires :
 title: L'inverse
 Quand $\det A \ne 0$, une matrice défait $A$ :
 $$A^{-1} = \frac{1}{ad - bc}\,\mat{d & -b \\ -c & a}$$
-Alors $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, la matrice qui ne déplace rien.
+Alors $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, la matrice qui ne déplace rien : l'**identité**, notée $I$. $Iv = v$ pour tout $v$.
 
 Si $\det A = 0$, il n'y a pas d'inverse : on ne peut pas déplier un plan aplati.
 
@@ -115,3 +115,24 @@ Une couche d'un réseau de neurones avec $n$ entrées et $m$ neurones est une ma
 q: Une couche reçoit $4$ entrées et a $3$ neurones. Combien y a-t-il de poids dans sa matrice $W$ ?
 answer: 12
 why: $W$ est $3 \times 4$ : une ligne de $4$ poids par neurone.
+
+== read transpose
+title: Les lignes deviennent des colonnes
+La **transposée** de $A$, notée $A^T$, a pour colonnes les lignes de $A$ :
+$$\mat{1 & 2 & 3 \\ 4 & 5 & 6}^T = \mat{1 & 4 \\ 2 & 5 \\ 3 & 6}$$
+- Une matrice $m \times n$ devient $n \times m$, et $(A^T)^T = A$.
+- $(AB)^T = B^T A^T$ : l'ordre est inversé.
+- $A$ est **symétrique** quand $A^T = A$ : les mêmes nombres des deux côtés de la diagonale.
+
+Un vecteur s'écrit en colonne. $u^T$ est alors une ligne, et
+- ligne fois colonne, $u^T v$, est un seul nombre : le produit scalaire $u \cdot v$ ;
+- colonne fois ligne, $u\,v^T$, est tout un tableau : les produits $u_i v_j$.
+
+== choice check-transpose
+q: $A$ est de taille $5 \times 2$. Quelle est la taille de $A^T A$ ?
+- [x] $2 \times 2$
+- [ ] $5 \times 5$
+- [ ] $2 \times 5$
+- [ ] Le produit n'existe pas
+hint: $A^T$ est de taille $2 \times 5$. Les tailles intérieures doivent être égales, les tailles extérieures restent.
+why: $(2 \times 5)$ fois $(5 \times 2)$ donne $2 \times 2$. Dans l'autre ordre, $A A^T$ serait de taille $5 \times 5$.

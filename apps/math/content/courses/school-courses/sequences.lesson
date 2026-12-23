@@ -1,0 +1,122 @@
+id: sequences
+title: Lesson: sequences and limits
+summary: Step by step or directly, adding or multiplying, long sums, limits
+minutes: 24
+
+== read sequence
+title: A sequence
+A **sequence** is a list of numbers in order: $u_0, u_1, u_2, u_3, \ldots$ The small number is the **rank**: $u_3$, read "$u$ three", is the term of rank $3$. It is not a multiplication.
+
+There are two ways to give one:
+- **directly**, by a formula: $u_n = n^2 + 1$ gives $u_4 = 17$ at once;
+- **step by step**: a first term, and the rule from each term to the next. $u_0 = 3$ and $u_{n+1} = 2u_n - 1$.
+
+$u_{n+1}$ is the term **after** $u_n$. It is not $u_n + 1$.
+
+== steps method-steps
+title: Method: $u_0 = 3$ and $u_{n+1} = 2u_n - 1$
+- With $n = 0$: $u_1 = 2u_0 - 1 = 2 \times 3 - 1 = 5$.
+- With $n = 1$: $u_2 = 2u_1 - 1 = 2 \times 5 - 1 = 9$.
+- With $n = 2$: $u_3 = 2 \times 9 - 1 = 17$.
+- Every term needs the one before it: this is what a loop in a program does.
+
+== number check-steps
+q: $u_0 = 10$ and $u_{n+1} = u_n - 3$. What is $u_4$?
+answer: -2
+hint: Four steps, starting from $10$.
+why: $10, 7, 4, 1, -2$. Four times $-3$: $10 - 12 = -2$.
+
+== read arithmetic
+title: Always adding
+A sequence is **arithmetic** when each step adds the same number $r$:
+$$u_{n+1} = u_n + r \qquad u_n = u_0 + n\,r$$
+After $n$ steps, $r$ was added $n$ times. Its points are on a line of slope $r$.
+
+Sum of the first whole numbers: write it forwards and backwards. Each pair adds up to $n + 1$, and there are $n$ pairs, so
+$$1 + 2 + \ldots + n = \frac{n(n + 1)}{2}$$
+
+== read geometric
+title: Always multiplying
+A sequence is **geometric** when each step multiplies by the same number $q$, the **ratio**:
+$$u_{n+1} = q\,u_n \qquad u_n = u_0 \times q^n$$
+- $+5\,\%$ each year: $q = 1.05$. $-10\,\%$ each step: $q = 0.9$.
+- To recognise one, divide each term by the one before: the quotient never changes.
+
+Example: $16, 8, 4, 2, \ldots$ has $q = \frac{1}{2}$, and $u_{10} = 16 \times \left(\frac{1}{2}\right)^{10} = \frac{16}{1024} = \frac{1}{64}$.
+
+== number check-geometric
+q: A geometric sequence has $u_0 = 5$ and $q = -2$. What is $u_3$?
+answer: -40
+hint: $u_3 = 5 \times (-2)^3$
+why: $(-2)^3 = -8$, and $5 \times (-8) = -40$.
+
+== read sum
+title: Adding a geometric sequence
+$$1 + q + q^2 + \ldots + q^n = \sum_{i=0}^{n} q^i = \frac{1 - q^{n+1}}{1 - q} \qquad (q \ne 1)$$
+**Why.** Call the sum $S$. Then $q\,S = q + q^2 + \ldots + q^{n+1}$. In $S - q\,S$ everything cancels but the two ends:
+$$S - q\,S = 1 - q^{n+1} \quad\text{so}\quad (1 - q)\,S = 1 - q^{n+1}$$
+A common factor stays in front: $3 + 3q + 3q^2 = 3\,(1 + q + q^2)$.
+
+== number check-sum
+q: Compute $1 + 2 + 4 + 8 + \ldots + 2^7$.
+answer: 255
+hint: $q = 2$ and $n = 7$.
+why: $\frac{1 - 2^8}{1 - 2} = \frac{-255}{-1} = 255$.
+
+== read limit
+title: The limit of a sequence
+$\frac{1}{n}$ for $n = 1, 10, 100, 1000$: $\;1$, $0.1$, $0.01$, $0.001$. It never is $0$, but it gets as close to $0$ as we like, and stays there. We say that its **limit** is $0$ and write
+$$\frac{1}{n} \to 0 \quad\text{or}\quad \lim_{n \to \infty} \frac{1}{n} = 0$$
+Not every sequence has one:
+- $n^2$ grows beyond any number: it goes to $+\infty$;
+- $(-1)^n$ jumps between $1$ and $-1$ for ever: no limit.
+
+== read powers
+title: The powers of $q$
+Everything depends on the size of $q$:
+- $|q| < 1$: $q^n \to 0$. With $q = 0.9$: $0.9^{10} \approx 0.35$, $0.9^{50} \approx 0.005$;
+- $q = 1$: always $1$;
+- $q > 1$: $q^n \to +\infty$. With $q = 1.1$: $1.1^{50} \approx 117$;
+- $q \le -1$: it changes sign each time and has no limit.
+
+A tiny difference around $1$ decides everything in the long run.
+
+== read endless
+title: A sum that never ends
+If $|q| < 1$, then $q^{n+1} \to 0$ in the formula of the sum, and what is left is
+$$1 + q + q^2 + q^3 + \ldots = \frac{1}{1 - q}$$
+Infinitely many terms, and yet a finite result. With $q = \frac{1}{2}$:
+$$1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \ldots = 2$$
+Each term goes half of the way that is left to $2$.
+
+== number check-endless
+q: Compute $1 + 0.9 + 0.9^2 + 0.9^3 + \ldots$, without end.
+answer: 10
+hint: $q = 0.9$
+why: $\frac{1}{1 - 0.9} = \frac{1}{0.1} = 10$.
+
+== read fixed
+title: Where does it settle?
+For $u_{n+1} = q\,u_n + c$ with $|q| < 1$, the terms go to the number $\ell$ that the rule does not move: $\ell = q\,\ell + c$.
+
+Subtract the two equalities:
+$$u_{n+1} - \ell = q\,(u_n - \ell)$$
+The **distance to the limit** is multiplied by $q$ at each step: it is a geometric sequence.
+
+Example: $u_{n+1} = 0.5\,u_n + 3$. $\ell = 0.5\,\ell + 3$ gives $\ell = 6$, and the distance to $6$ is halved each time.
+
+== read function-limit
+title: The limit of a function
+The same idea works when a number gets closer and closer to a value. Look at
+$$g(h) = \frac{6h + h^2}{h}$$
+At $h = 0$ it does not exist: $\frac{0}{0}$ means nothing. But near $0$: $g(0.1) = 6.1$, $g(0.01) = 6.01$, $g(-0.01) = 5.99$.
+
+For $h \ne 0$ we may simplify: $g(h) = 6 + h$. So $g(h)$ goes to $6$ when $h$ goes to $0$:
+$$\lim_{h \to 0} \frac{6h + h^2}{h} = 6$$
+The next chapter is built on exactly this calculation.
+
+== number check-limit
+q: Find the limit of $\frac{h^2 - 4h}{h}$ when $h$ goes to $0$.
+answer: -4
+hint: Factorise the top by $h$, then simplify.
+why: $\frac{h(h - 4)}{h} = h - 4$, which goes to $-4$.

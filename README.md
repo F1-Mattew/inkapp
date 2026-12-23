@@ -160,4 +160,4 @@ Apps include only core headers. `make core` builds the core alone (`libinkapp-co
 
 ## Contributing and licence
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). The project is GPL-3.0-or-later, because it links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0. The fonts keep their own licences ([core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md)). The school courses in `apps/math/content/courses/school-courses/` are adapted from Sésamath and are under CC BY-SA 2.0 France ([their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md)).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The project is GPL-3.0-or-later, because it links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0. The fonts keep their own licences ([core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md)). The first full course, in `apps/math/content/courses/school-courses/`, is partly adapted from Sésamath and is under CC BY-SA 2.0 France ([their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md)).

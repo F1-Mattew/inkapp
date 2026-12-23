@@ -43,6 +43,7 @@ hint: Follow a point of height $q$ through Sam's two moves.
 why: $q$ becomes $q + 3$, then $2(q + 3) = 2q + 6$. The stretch must come first.
 
 == number e6
+see: school-courses/second-degree
 q: The height of a ball after $t$ seconds is $h(t) = -5(t - 2)^2 + 21$ metres. After its highest point, when is it $1$ metre above the ground?
 answer: 4
 hint: $-5(t - 2)^2 = -20$

@@ -2,7 +2,7 @@ id: chance
 title: Le hasard, tiré et compté
 summary: Ce qu'est une probabilité, et combien de tirages il faut pour la voir
 minutes: 12
-see: to-neural-networks/probability
+see: school-courses/probability
 
 == play explore
 title: Tirer, encore et encore

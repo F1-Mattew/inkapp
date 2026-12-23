@@ -103,3 +103,27 @@ q: What is the origin for $f(x, y) = x^2 - y^2$?
 - [ ] Not a critical point
 hint: Walk along the $x$-axis, then along the $y$-axis.
 why: The gradient $(2x, -2y)$ is zero there. Along $x$ the function rises, along $y$ it falls.
+
+== read second
+title: The second derivative
+Differentiate $f'$ again: this is the **second derivative** $f''$. It says how fast the slope itself changes. It is also called the **curvature**.
+- $f''(x) > 0$: the slope grows, the curve bends upwards like a **bowl**.
+- $f''(x) < 0$: the slope decreases, the curve bends downwards like a **dome**.
+
+So where $f'(a) = 0$: a minimum if $f''(a) > 0$, a maximum if $f''(a) < 0$.
+
+For $f(x) = c\,x^2$: $f'(x) = 2cx$ and $f''(x) = 2c$. The larger the curvature, the narrower the bowl.
+
+== number check-second
+q: $f(x) = x^3 - 6x^2$. Compute $f''(1)$.
+answer: -6
+hint: $f'(x) = 3x^2 - 12x$. Differentiate once more.
+why: $f''(x) = 6x - 12$, so $f''(1) = -6$: a dome there.
+
+== read hessian
+title: Four second derivatives
+With two variables, each partial derivative can be differentiated on $x$ or on $y$. The four results form the **Hessian** matrix:
+$$H = \mat{\frac{\partial^2 f}{\partial x^2} & \frac{\partial^2 f}{\partial x \partial y} \\ \frac{\partial^2 f}{\partial y \partial x} & \frac{\partial^2 f}{\partial y^2}}$$
+The order does not matter for the usual functions: $H$ is symmetric.
+
+For $f(x, y) = x^2 - y^2$: $H = \mat{2 & 0 \\ 0 & -2}$. A bowl along $x$, a dome along $y$: a saddle. For $x^2 + y^2$, two bowls: a minimum.

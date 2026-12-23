@@ -17,7 +17,7 @@ $$y = \varphi(w_1 x_1 + w_2 x_2 + \ldots + b) = \varphi(w \cdot x + b)$$
 title: Three activations and their slopes
 - **ReLU**: $\varphi(u) = \max(0, u)$. Slope: $1$ if $u > 0$, $0$ if $u < 0$. The usual choice today.
 - **Sigmoid**: $\sigma(u) = \frac{1}{1 + e^{-u}}$, between $0$ and $1$. Slope: $\sigma(u)\,(1 - \sigma(u))$, at most $\frac{1}{4}$.
-- **Hyperbolic tangent**: $\operatorname{tanh}(u)$, between $-1$ and $1$. Slope: $1 - \operatorname{tanh}(u)^2$, at most $1$.
+- **Hyperbolic tangent**: $\operatorname{tanh}(u) = \frac{e^u - e^{-u}}{e^u + e^{-u}}$, between $-1$ and $1$. Slope: $1 - \operatorname{tanh}(u)^2$, at most $1$.
 
 At $u = 0$ the ReLU has a corner. Programs simply take $0$ there.
 

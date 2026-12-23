@@ -1,0 +1,75 @@
+id: sequences-ex2
+title: Exercices 2 : suites et limites
+see: school-courses/sequences
+summary: Entraînement : épargne, moitiés, mémoire qui s'efface, démonstrations
+minutes: 22
+
+== number e1
+title: Épargne
+q: $1000$ € rapportent $3\,\%$ par an. Combien y a-t-il après $4$ ans, à l'euro près ?
+answer: 1126
+tolerance: 1
+hint: Multiplie quatre fois par $1.03$.
+why: $1000 \times 1.03^4 \approx 1125.51$. Quatre fois $30$ € ne feraient que $1120$ : les intérêts rapportent aussi.
+
+== write e2
+title: Une formule à partir des pas
+q: $u_0 = 2$ et $u_{n+1} = 0.5\,u_n + 3$. Trouve une formule directe pour $u_n$.
+hint: Trouve $\ell$, puis suis la distance $u_n - \ell$.
+solution:
+- $\ell = 0.5\,\ell + 3$ donne $\ell = 6$.
+- $u_{n+1} - 6 = 0.5\,(u_n - 6)$ : géométrique de raison $0.5$.
+- Au départ la distance est $2 - 6 = -4$, donc $u_n - 6 = -4 \times 0.5^n$.
+- $u_n = 6 - 4 \times 0.5^n$. Vérification : $u_1 = 4$, et $0.5 \times 2 + 3 = 4$.
+
+== number e3
+title: Diviser par deux
+q: On coupe en deux, à chaque pas, une liste de $1000$ noms rangés par ordre alphabétique, en gardant la moitié qui contient le nom cherché. Après combien de pas ne reste-t-il qu'un nom ?
+answer: 10
+hint: $2^{10} = 1024$
+why: $\frac{1000}{2^n} \le 1$ dès que $2^n \ge 1000$ : $2^9 = 512$ ne suffit pas, $2^{10} = 1024$ suffit.
+
+== write e4
+title: Une mémoire qui s'efface
+q: $v_0 = 0$ et $v_{n+1} = 0.9\,v_n + 1$. Calcule $v_1$, $v_2$, $v_3$, puis la limite, de deux façons.
+solution:
+- $v_1 = 1$, $v_2 = 1.9$, $v_3 = 2.71$.
+- Première façon : $\ell = 0.9\,\ell + 1$, donc $0.1\,\ell = 1$ et $\ell = 10$.
+- Seconde façon : $v_3 = 1 + 0.9 + 0.9^2$. Sans fin : $\frac{1}{1 - 0.9} = 10$.
+- Le *momentum*, qui sert à entraîner les réseaux, est cette suite.
+
+== number e5
+title: Un nombre qui ne finit pas
+q: $0.777\ldots = 0.7 + 0.07 + 0.007 + \ldots$ Écris-le sous forme de fraction.
+answer: 7/9
+hint: $0.7 \times (1 + 0.1 + 0.1^2 + \ldots)$
+why: $0.7 \times \frac{1}{1 - 0.1} = \frac{0.7}{0.9} = \frac{7}{9}$.
+
+== choice e6
+title: À la longue
+q: Un signal traverse $50$ étages, et chacun le multiplie par $1.1$. Que devient-il ?
+- [ ] Il ne change presque pas
+- [ ] Il est environ $6$ fois plus grand
+- [x] Il est plus de $100$ fois plus grand
+- [ ] Il s'éteint
+hint: $1.1^{50}$, et non $50 \times 0.1$.
+why: $1.1^{50} \approx 117$. Avec $0.9$ à la place, il n'en resterait que $0.5\,\%$.
+
+== write e7
+title: Démonstration
+q: Montre que la somme des $n$ premiers nombres impairs, $1 + 3 + 5 + \ldots + (2n - 1)$, vaut $n^2$.
+hint: Écris-la avec $\sum$, puis utilise les règles des sommes.
+solution:
+- $\sum_{i=1}^{n} (2i - 1) = 2\sum_{i=1}^{n} i - \sum_{i=1}^{n} 1$
+- $= 2 \times \frac{n(n + 1)}{2} - n$
+- $= n^2 + n - n = n^2$
+- Vérification avec $n = 3$ : $1 + 3 + 5 = 9$.
+
+== write e8
+title: Une limite à la main
+q: Trouve la limite de $\frac{3n + 5}{n + 1}$ quand $n$ tend vers l'infini.
+hint: Divise le haut et le bas par $n$.
+solution:
+- $\frac{3n + 5}{n + 1} = \frac{3 + \frac{5}{n}}{1 + \frac{1}{n}}$
+- $\frac{5}{n} \to 0$ et $\frac{1}{n} \to 0$.
+- La limite est $\frac{3}{1} = 3$. Vérification avec $n = 1000$ : $\frac{3005}{1001} \approx 3.002$.

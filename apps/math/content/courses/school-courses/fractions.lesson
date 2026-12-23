@@ -1,0 +1,123 @@
+id: fractions
+title: Lesson: fractions, percentages, proportion
+summary: Simplify, add, multiply, divide; percentages; the rule of three
+minutes: 18
+
+== read meaning
+title: What a fraction is
+$\frac{a}{b}$ is the number you must multiply by $b$ to get $a$. It is also the result of the division $a \div b$.
+- $a$ is the **numerator**, $b$ the **denominator**. $b$ is never $0$.
+- $\frac{3}{4} = 3 \div 4 = 0.75$
+- $\frac{1}{3} = 0.333\ldots$ never ends: the fraction is exact, the decimal number is only close.
+
+In this app you can type an answer as a fraction: **1/3**.
+
+== read equal
+title: The same number, written differently
+Multiplying (or dividing) the top **and** the bottom by the same non-zero number changes nothing:
+$$\frac{a}{b} = \frac{a \times k}{b \times k}$$
+**Simplifying** is dividing both by a common divisor, until there is none left:
+$$\frac{30}{42} = \frac{30 \div 6}{42 \div 6} = \frac{5}{7}$$
+Careful: this only works with $\times$ and $\div$. Adding the same number to both changes the fraction: $\frac{1}{2} \ne \frac{1 + 1}{2 + 1}$.
+
+== number check-simplify
+q: $\frac{18}{24} = \frac{\ldots}{4}$. Give the missing number.
+answer: 3
+hint: By how much was $24$ divided to get $4$?
+why: $24 \div 6 = 4$, so the top is divided by $6$ too: $18 \div 6 = 3$.
+
+== read add
+title: Adding and subtracting
+Halves and thirds cannot be counted together. First write both fractions with the **same denominator**, then add the tops:
+$$\frac{a}{d} + \frac{b}{d} = \frac{a + b}{d} \qquad \frac{a}{d} - \frac{b}{d} = \frac{a - b}{d}$$
+The product of the two denominators always works. A smaller common multiple makes the numbers easier.
+
+A whole number is a fraction too: $2 = \frac{2}{1} = \frac{6}{3}$.
+
+== steps method-add
+title: Method: $\frac{5}{6} - \frac{3}{4}$
+- A multiple of both $6$ and $4$: $12$.
+- $\frac{5}{6} = \frac{10}{12}$ (times $2$) and $\frac{3}{4} = \frac{9}{12}$ (times $3$).
+- $\frac{10}{12} - \frac{9}{12} = \frac{1}{12}$
+
+== number check-add
+q: Compute $\frac{2}{3} + \frac{1}{4}$, as a fraction.
+answer: 11/12
+hint: Use the denominator $12$.
+why: $\frac{8}{12} + \frac{3}{12} = \frac{11}{12}$.
+
+== read multiply
+title: Multiplying
+Top times top, bottom times bottom. No common denominator is needed:
+$$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d}$$
+Simplify **before** multiplying: $\frac{7}{15} \times \frac{5}{14} = \frac{7 \times 5}{3 \times 5 \times 2 \times 7} = \frac{1}{6}$.
+
+"**Of**" is a multiplication: two thirds **of** $12$ is $\frac{2}{3} \times 12 = 8$.
+
+== read divide
+title: Dividing
+The **reciprocal** of a number is what it must be multiplied by to give $1$. The reciprocal of $\frac{a}{b}$ is $\frac{b}{a}$, the reciprocal of $5$ is $\frac{1}{5}$.
+
+**Dividing by a number is multiplying by its reciprocal:**
+$$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}$$
+A fraction of fractions is only a division: $\frac{2/3}{4} = \frac{2}{3} \times \frac{1}{4} = \frac{1}{6}$.
+
+Do not confuse the reciprocal $\frac{1}{5}$ with the opposite $-5$.
+
+== steps method-divide
+title: Method: $\frac{3}{4} \div \left(-\frac{9}{8}\right)$
+- The sign first: positive divided by negative gives a negative number.
+- Multiply by the reciprocal: $-\frac{3}{4} \times \frac{8}{9}$.
+- $-\frac{3 \times 8}{4 \times 9} = -\frac{24}{36} = -\frac{2}{3}$
+
+== number check-divide
+q: Compute $\frac{2}{3} \div \frac{4}{5}$, as a fraction.
+answer: 5/6
+hint: Multiply by $\frac{5}{4}$.
+why: $\frac{2}{3} \times \frac{5}{4} = \frac{10}{12} = \frac{5}{6}$.
+
+== read signs
+title: Signs and comparing
+The minus sign can go anywhere: $-\frac{3}{5} = \frac{-3}{5} = \frac{3}{-5}$.
+
+To compare two fractions, give them the same positive denominator and compare the tops: $\frac{3}{4} = \frac{21}{28}$ and $\frac{5}{7} = \frac{20}{28}$, so $\frac{3}{4} > \frac{5}{7}$.
+
+With the same positive top, the larger the bottom, the smaller the number: $\frac{1}{100} < \frac{1}{10}$.
+
+== read percent
+title: Percentages
+$p\,\%$ is the fraction $\frac{p}{100}$: $\;35\,\% = \frac{35}{100} = 0.35$.
+- $35\,\%$ **of** $60$: $0.35 \times 60 = 21$.
+- $12$ out of $30$, as a percentage: $\frac{12}{30} = 0.4 = 40\,\%$.
+- **Going up** by $5\,\%$ is multiplying by $1 + 0.05 = 1.05$.
+- **Going down** by $20\,\%$ is multiplying by $1 - 0.2 = 0.8$.
+
+Several changes in a row: multiply the factors, never add the percentages.
+
+== choice check-percent
+q: A price goes up by $20\,\%$, then down by $20\,\%$. What happened in all?
+- [ ] It is back to its first value
+- [x] It went down by $4\,\%$
+- [ ] It went up by $4\,\%$
+hint: Multiply the two factors.
+why: $1.2 \times 0.8 = 0.96$: only $96\,\%$ of the first price is left. The second $20\,\%$ is taken from a larger price.
+
+== read proportion
+title: Proportional quantities
+Two quantities are **proportional** when one is always the other times the same number, the **coefficient**. Then their quotient never changes.
+
+Two quotients are equal exactly when the cross products are:
+$$\frac{a}{b} = \frac{c}{d} \quad\text{means}\quad a \times d = b \times c$$
+Not everything is proportional: twice the age is not twice the height.
+
+== steps method-proportion
+title: Method: $3$ kg cost $7.50$ €. And $5$ kg?
+- The coefficient is the price of $1$ kg: $\frac{7.50}{3} = 2.50$ €.
+- For $5$ kg: $5 \times 2.50 = 12.50$ €.
+- In one line, the "rule of three": $\frac{5 \times 7.50}{3} = 12.50$.
+
+== number check-proportion
+q: A machine makes $90$ parts in $4$ hours. How many in $6$ hours, at the same speed?
+answer: 135
+hint: First find how many in one hour.
+why: $\frac{90}{4} = 22.5$ an hour, and $6 \times 22.5 = 135$.

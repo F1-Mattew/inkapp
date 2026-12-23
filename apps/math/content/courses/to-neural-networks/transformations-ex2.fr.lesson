@@ -43,6 +43,7 @@ hint: Suis un point de hauteur $q$ dans les deux mouvements de Sam.
 why: $q$ devient $q + 3$, puis $2(q + 3) = 2q + 6$. L'étirement doit venir en premier.
 
 == number e6
+see: school-courses/second-degree
 q: La hauteur d'un ballon après $t$ secondes est $h(t) = -5(t - 2)^2 + 21$ mètres. Après son point le plus haut, quand est-il à $1$ mètre du sol ?
 answer: 4
 hint: $-5(t - 2)^2 = -20$

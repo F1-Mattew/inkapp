@@ -1,17 +1,23 @@
-title: Mathématiques : leçons et exercices
-subtitle: Cours et exercices adaptés des manuels libres Sésamath
+title: Cours complet 1 : des nombres aux statistiques
+subtitle: Cours et exercices, en partie adaptés des manuels libres Sésamath
 
 unit: 1. Nombres relatifs et priorités opératoires
-unit: 2. Puissances et racines carrées
-unit: 3. Développer et factoriser
-unit: 4. Équations
-unit: 5. Le symbole somme Σ
-unit: 6. La moyenne
+unit: 2. Fractions, pourcentages et proportionnalité
+unit: 3. Puissances et racines carrées
+unit: 4. Développer et factoriser
+unit: 5. Équations
+unit: 6. Fonctions, courbes et intervalles
 unit: 7. Fonctions affines et droites
-unit: 8. Nombre dérivé et tangente
-unit: 9. Fonctions dérivées
-unit: 10. Variations, minimum et maximum
-unit: 11. Variables aléatoires et espérance
-unit: 12. Variance et écart-type
-unit: 13. Deux variables : covariance et corrélation
-unit: 14. Droite des moindres carrés et prévision
+unit: 8. Deux équations à la fois
+unit: 9. Paraboles et équations du second degré
+unit: 10. La moyenne
+unit: 11. Le symbole somme Σ
+unit: 12. Suites et limites
+unit: 13. Nombre dérivé et tangente
+unit: 14. Fonctions dérivées
+unit: 15. Variations, minimum et maximum
+unit: 16. Probabilités
+unit: 17. Variables aléatoires et espérance
+unit: 18. Variance et écart-type
+unit: 19. Deux variables : covariance et corrélation
+unit: 20. Droite des moindres carrés et prévision

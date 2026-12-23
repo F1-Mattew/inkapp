@@ -123,4 +123,4 @@ title: Where you will meet them
 - **Sigmoid**: $\sigma(u) = \frac{1}{1 + e^{-u}}$ turns any number into a number between $0$ and $1$.
 - **Softmax**: $\frac{e^{u_i}}{e^{u_1} + \ldots + e^{u_n}}$ turns scores into probabilities.
 - **Log loss**: $-\ln p$, where $p$ is the probability given to the right answer.
-- **Logarithmic scales**: learning rates are tried as $0.1$, $0.01$, $0.001$, equal steps of the logarithm.
+- **Logarithmic scales**: the step size of a training, its *learning rate*, is tried as $0.1$, $0.01$, $0.001$, equal steps of the logarithm.

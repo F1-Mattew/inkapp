@@ -1,17 +1,17 @@
-title: Les maths des réseaux de neurones
+title: Cours complet 2 : les maths des réseaux de neurones
 subtitle: Cours et exercices, des fonctions à l'entraînement d'un modèle
 
 unit: 1. Fonctions et composition
 unit: 2. Transformations de fonctions
 unit: 3. Exponentielles et logarithmes
-unit: 4. Probabilités
-unit: 5. La loi normale
+unit: 4. La loi normale
+unit: 5. Distances, angles, cosinus et sinus
 unit: 6. Vecteurs et matrices
-unit: 7. Projections et vecteurs propres
-unit: 8. Dérivées et dérivation en chaîne
-unit: 9. Plusieurs variables et gradient
-unit: 10. La jacobienne
-unit: 11. Descente de gradient
+unit: 7. Dérivées et dérivation en chaîne
+unit: 8. Plusieurs variables et gradient
+unit: 9. La jacobienne
+unit: 10. Descente de gradient
+unit: 11. Projections et vecteurs propres
 unit: 12. Lots, momentum et Adam
 unit: 13. Réseaux de neurones et rétropropagation
 unit: 14. Softmax et entropie croisée

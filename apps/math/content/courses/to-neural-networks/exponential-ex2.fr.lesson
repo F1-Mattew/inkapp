@@ -20,7 +20,7 @@ solution:
 - $y = 48 \times \left(\frac{1}{2}\right)^x$.
 
 == write e3
-q: Un taux d'apprentissage part de $0.1$ et est multiplié par $0.9$ à chaque époque. Après combien d'époques est-il sous $0.01$ ? Prends $\ln 10 \approx 2.303$ et $\ln 0.9 \approx -0.105$.
+q: Dans un entraînement, la taille des pas (le *taux d'apprentissage*) part de $0.1$. Elle est multipliée par $0.9$ après chaque passage sur les données (une *époque*). Après combien d'époques est-elle sous $0.01$ ? Prends $\ln 10 \approx 2.303$ et $\ln 0.9 \approx -0.105$.
 hint: $0.1 \times 0.9^n < 0.01$
 solution:
 - $0.9^n < 0.1$.
@@ -74,7 +74,7 @@ hint: Compare les logarithmes : $100 \ln x$ et $x \ln 1.01$.
 why: $x \ln 1.01$ grandit comme $x$, et $100 \ln x$ bien plus lentement. Une exponentielle avec $b > 1$ finit par dépasser toutes les puissances.
 
 == write e10
-q: Un gradient remonte à travers $30$ couches, et chacune le multiplie par $0.7$. Par quelle puissance de $10$ est-il divisé ? Prends $\log_{10} 0.7 \approx -0.155$.
+q: Un signal remonte à travers les $30$ couches d'un réseau, et chacune le multiplie par $0.7$. Par quelle puissance de $10$ est-il divisé ? Prends $\log_{10} 0.7 \approx -0.155$.
 solution:
 - $\log_{10}(0.7^{30}) = 30 \times (-0.155) = -4.65$.
 - $0.7^{30} \approx 10^{-4.65} \approx 0.00002$.

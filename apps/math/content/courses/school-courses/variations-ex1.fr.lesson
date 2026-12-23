@@ -17,7 +17,7 @@ why: $f'(x) = 6x^2 + 6x = 6x(x + 1)$.
 == choice e2
 title: Signe
 q: Même fonction : sur quel intervalle $f$ est-elle décroissante ?
-- [ ] $]-\infty ; -1]$
+- [ ] $]{-\infty} ; -1]$
 - [x] $[-1 ; 0]$
 - [ ] $[0 ; +\infty[$
 why: $6x(x + 1)$ est négatif entre ses racines $-1$ et $0$.
@@ -35,6 +35,7 @@ answer: -5
 why: Il est atteint en $0$ : $f(0) = -5$.
 
 == choice e5
+see: school-courses/second-degree
 title: Fonction cube
 q: $g(x) = -x^3 + 2x - 3$. Où $g'$ s'annule-t-elle ?
 - [ ] En $0$
@@ -69,7 +70,7 @@ why: Contre-exemple : $x^3$ en $0$.
 
 == choice e10
 title: Tableau de signes
-q: $f'$ est positive sur $]-\infty ; 1]$, négative sur $[1 ; 4]$, positive après $4$. Quels sont les extremums ?
+q: $f'$ est positive sur $]{-\infty} ; 1]$, négative sur $[1 ; 4]$, positive après $4$. Quels sont les extremums ?
 - [x] Maximum local en $1$, minimum local en $4$
 - [ ] Minimum local en $1$, maximum local en $4$
 - [ ] Deux maximums

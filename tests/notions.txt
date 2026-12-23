@@ -1,0 +1,54 @@
+# Which chapter of the full courses teaches which notion. tests/run_notions.sh
+# reads the two courses in order and fails when a chapter uses a notion that a
+# later one teaches. A word that only announces what comes later is written in
+# *italics* in the lesson: the test does not count it.
+#
+# notion | chapter | extended regular expression, searched in the English files
+
+fraction rules          | school-courses/fractions            | common denominator|reciprocal|numerator|cross product
+percentage              | school-courses/fractions            | \\%|percent
+square root             | school-courses/powers               | \\sqrt|square root
+negative exponent       | school-courses/powers               | \^\{-[0-9]
+factorise               | school-courses/expanding            | [Ff]actoris
+inequality              | school-courses/equations            | inequalit
+f(x)                    | school-courses/first-functions      | [fgh]\(x\)|[Ff]unction
+interval                | school-courses/first-functions      | \\in[^a-z]|\\infty|[Ii]nterval
+absolute value          | school-courses/first-functions      | absolute value|\|x\||\|a - b\|
+slope                   | school-courses/lines                | [Ss]lope|intercept
+system of equations     | school-courses/systems              | [Ss]ystem\*\*|[Ss]ystem of|\\text\{and\}
+second degree           | school-courses/second-degree        | [Dd]iscriminant|[Pp]arabola|second[- ]degree|[Qq]uadratic
+mean                    | school-courses/mean                 | \\bar\{|\\overline\{|weighted mean
+sum sign                | school-courses/sigma                | \\sum
+sequence                | school-courses/sequences            | _\{n ?\+ ?1\}|[Ss]equence|[Gg]eometric
+limit                   | school-courses/sequences            | \\to[^a-z]|\\lim|[Ll]imit
+derivative              | school-courses/derivative-number    | [fgh]'|[Dd]erivative|[Tt]angent
+probability             | school-courses/probability          | [Pp]robabilit|P\(
+expectation             | school-courses/expectation          | [Ee]xpectation|E\(X|[Ee]xpected gain
+variance                | school-courses/variance             | [Vv]ariance|[Ss]tandard deviation|\\Var
+covariance              | school-courses/covariance           | [Cc]ovariance|[Cc]orrelation|\\Cov
+least squares           | school-courses/least-squares        | [Ll]east squares|\\hat\{y\}
+
+composition             | to-neural-networks/functions        | \\circ|[Cc]ompos
+ReLU                    | to-neural-networks/functions        | ReLU
+logarithm               | to-neural-networks/exponential      | \\log|e\^
+sigmoid                 | to-neural-networks/exponential      | [Ss]igmoid
+normal distribution     | to-neural-networks/normal           | [Nn]ormal distribution|N\(\\mu|[Dd]ensity
+cosine and sine         | to-neural-networks/distances        | \\cos|\\sin|[Cc]osine|[Rr]adian
+Pythagoras              | to-neural-networks/distances        | Pythagor|[Hh]ypotenuse
+vector                  | to-neural-networks/matrices         | [Vv]ector|\\mat\{
+dot product             | to-neural-networks/matrices         | [Dd]ot product|\\cdot
+determinant, inverse    | to-neural-networks/matrices         | \\det|A\^\{-1\}|[Dd]eterminant
+transpose, identity     | to-neural-networks/matrices         | \^T|[Tt]ranspose|[Ss]ymmetric matri
+dy/dx                   | to-neural-networks/chain-rule       | \\frac\{d[a-zL]\}\{d
+chain rule              | to-neural-networks/chain-rule       | [Cc]hain rule
+partial derivative      | to-neural-networks/several-variables | \\partial|\\nabla|[Pp]artial
+gradient                | to-neural-networks/several-variables | [Gg]radient
+second derivative       | to-neural-networks/several-variables | [Ss]econd derivative|f''|[Hh]essian
+Jacobian                | to-neural-networks/jacobian         | [Jj]acobian
+gradient descent        | to-neural-networks/descent          | \\eta|[Dd]escent|\\leftarrow|[Ll]earning rate
+momentum                | to-neural-networks/descent          | [Mm]omentum|Adam
+eigenvector             | to-neural-networks/eigenvectors     | [Ee]igen|\\lambda
+backpropagation         | to-neural-networks/backpropagation  | [Bb]ackprop
+softmax                 | to-neural-networks/cross-entropy    | [Cc]ross-entropy
+regularisation          | to-neural-networks/training         | [Ww]eight decay|[Oo]verfit|[Dd]ropout
+convolution             | to-neural-networks/convolution      | [Cc]onvolution|[Pp]adding|[Ss]tride

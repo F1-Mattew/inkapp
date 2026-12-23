@@ -71,8 +71,8 @@ q: Compare $C = 12.4 \times 10^3$ et $D = 3.1 \times 10^4$.
 why: $C = 12\,400$ et $D = 31\,000$. Attention, $C$ n'est pas en notation scientifique : $C = 1.24 \times 10^4$.
 
 == number e11
-title: Pythagore
-q: $NIV$ est rectangle en $V$ avec $VI = 4$ et $VN = 5$. Calcule $NI$, arrondi au dixième.
+title: Un triangle rectangle
+q: Dans un triangle rectangle, le carré du plus grand côté est la somme des carrés des deux autres. $NIV$ est rectangle en $V$, avec $VI = 4$ et $VN = 5$. Calcule le plus grand côté $NI$, arrondi au dixième.
 answer: 6.4
 tolerance: 0.05
 why: $NI^2 = 5^2 + 4^2 = 41$, donc $NI = \sqrt{41} \approx 6.4$.

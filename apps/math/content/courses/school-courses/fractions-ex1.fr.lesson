@@ -1,0 +1,88 @@
+id: fractions-ex1
+title: Exercices 1 : fractions et pourcentages
+see: school-courses/fractions
+summary: Application directe : une règle à la fois
+minutes: 15
+
+== number e1
+title: Simplifier
+q: Simplifie $\frac{28}{35}$.
+answer: 4/5
+hint: $7$ divise les deux.
+why: $\frac{28 \div 7}{35 \div 7} = \frac{4}{5}$.
+
+== choice e2
+title: Fractions égales
+q: Laquelle est égale à $\frac{6}{10}$ ?
+- [ ] $\frac{7}{11}$
+- [x] $\frac{9}{15}$
+- [ ] $\frac{3}{6}$
+- [ ] $\frac{12}{25}$
+hint: Simplifie d'abord $\frac{6}{10}$.
+why: $\frac{6}{10} = \frac{3}{5} = \frac{9}{15}$.
+
+== number e3
+title: Additionner
+q: Calcule $\frac{3}{8} + \frac{1}{4}$, sous forme de fraction.
+answer: 5/8
+why: $\frac{1}{4} = \frac{2}{8}$, et $\frac{3}{8} + \frac{2}{8} = \frac{5}{8}$.
+
+== number e4
+title: Soustraire
+q: Calcule $\frac{1}{6} - \frac{5}{9}$, sous forme de fraction.
+answer: -7/18
+hint: $18$ est un multiple de $6$ et de $9$.
+why: $\frac{3}{18} - \frac{10}{18} = -\frac{7}{18}$.
+
+== number e5
+title: Avec un nombre entier
+q: Calcule $2 - \frac{3}{5}$, sous forme de fraction.
+answer: 7/5
+why: $\frac{10}{5} - \frac{3}{5} = \frac{7}{5}$.
+
+== number e6
+title: Multiplier
+q: Calcule $\frac{4}{9} \times \frac{3}{8}$, simplifié.
+answer: 1/6
+why: $\frac{4 \times 3}{9 \times 8} = \frac{12}{72} = \frac{1}{6}$.
+
+== number e7
+title: « De »
+q: Combien font les $\frac{3}{5}$ de $40$ ?
+answer: 24
+why: $\frac{3}{5} \times 40 = \frac{120}{5} = 24$.
+
+== number e8
+title: Diviser
+q: Calcule $\frac{5}{6} \div 10$, sous forme de fraction.
+answer: 1/12
+hint: L'inverse de $10$ est $\frac{1}{10}$.
+why: $\frac{5}{6} \times \frac{1}{10} = \frac{5}{60} = \frac{1}{12}$.
+
+== choice e9
+title: Comparer
+q: Laquelle est la plus grande ?
+- [ ] $\frac{2}{3}$
+- [ ] $\frac{5}{8}$
+- [x] $\frac{17}{24}$
+hint: Écris les trois avec le dénominateur $24$.
+why: $\frac{2}{3} = \frac{16}{24}$ et $\frac{5}{8} = \frac{15}{24}$, toutes deux plus petites que $\frac{17}{24}$.
+
+== number e10
+title: Pourcentage d'un nombre
+q: Calcule $15\,\%$ de $80$.
+answer: 12
+why: $0.15 \times 80 = 12$.
+
+== number e11
+title: Diminuer
+q: Par quel nombre multiplie-t-on un prix qui baisse de $35\,\%$ ?
+answer: 0.65
+why: $1 - 0.35 = 0.65$ : il reste $65\,\%$ du prix.
+
+== number e12
+title: Proportionnalité
+q: $\frac{x}{12} = \frac{5}{8}$. Combien vaut $x$ ?
+answer: 7.5
+hint: Produits en croix : $x \times 8 = 12 \times 5$.
+why: $x = \frac{60}{8} = 7.5$.

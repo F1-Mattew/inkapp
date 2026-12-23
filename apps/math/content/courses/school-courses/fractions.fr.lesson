@@ -1,0 +1,123 @@
+id: fractions
+title: Cours : fractions, pourcentages, proportionnalité
+summary: Simplifier, additionner, multiplier, diviser ; pourcentages ; règle de trois
+minutes: 18
+
+== read meaning
+title: Ce qu'est une fraction
+$\frac{a}{b}$ est le nombre qu'il faut multiplier par $b$ pour obtenir $a$. C'est aussi le résultat de la division $a \div b$.
+- $a$ est le **numérateur**, $b$ le **dénominateur**. $b$ n'est jamais $0$.
+- $\frac{3}{4} = 3 \div 4 = 0.75$
+- $\frac{1}{3} = 0.333\ldots$ ne s'arrête jamais : la fraction est exacte, le nombre décimal est seulement proche.
+
+Dans cette application, tu peux taper une réponse sous forme de fraction : **1/3**.
+
+== read equal
+title: Le même nombre, écrit autrement
+Multiplier (ou diviser) le haut **et** le bas par un même nombre non nul ne change rien :
+$$\frac{a}{b} = \frac{a \times k}{b \times k}$$
+**Simplifier**, c'est diviser les deux par un diviseur commun, jusqu'à ce qu'il n'y en ait plus :
+$$\frac{30}{42} = \frac{30 \div 6}{42 \div 6} = \frac{5}{7}$$
+Attention : cela ne marche qu'avec $\times$ et $\div$. Ajouter le même nombre aux deux change la fraction : $\frac{1}{2} \ne \frac{1 + 1}{2 + 1}$.
+
+== number check-simplify
+q: $\frac{18}{24} = \frac{\ldots}{4}$. Donne le nombre manquant.
+answer: 3
+hint: Par combien a-t-on divisé $24$ pour obtenir $4$ ?
+why: $24 \div 6 = 4$, donc on divise aussi le haut par $6$ : $18 \div 6 = 3$.
+
+== read add
+title: Additionner et soustraire
+On ne peut pas compter ensemble des demis et des tiers. On écrit d'abord les deux fractions avec le **même dénominateur**, puis on additionne les hauts :
+$$\frac{a}{d} + \frac{b}{d} = \frac{a + b}{d} \qquad \frac{a}{d} - \frac{b}{d} = \frac{a - b}{d}$$
+Le produit des deux dénominateurs marche toujours. Un multiple commun plus petit donne des nombres plus simples.
+
+Un nombre entier est aussi une fraction : $2 = \frac{2}{1} = \frac{6}{3}$.
+
+== steps method-add
+title: Méthode : $\frac{5}{6} - \frac{3}{4}$
+- Un multiple de $6$ et de $4$ : $12$.
+- $\frac{5}{6} = \frac{10}{12}$ (fois $2$) et $\frac{3}{4} = \frac{9}{12}$ (fois $3$).
+- $\frac{10}{12} - \frac{9}{12} = \frac{1}{12}$
+
+== number check-add
+q: Calcule $\frac{2}{3} + \frac{1}{4}$, sous forme de fraction.
+answer: 11/12
+hint: Prends le dénominateur $12$.
+why: $\frac{8}{12} + \frac{3}{12} = \frac{11}{12}$.
+
+== read multiply
+title: Multiplier
+Haut fois haut, bas fois bas. Pas besoin de dénominateur commun :
+$$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d}$$
+On simplifie **avant** de multiplier : $\frac{7}{15} \times \frac{5}{14} = \frac{7 \times 5}{3 \times 5 \times 2 \times 7} = \frac{1}{6}$.
+
+« **De** » est une multiplication : les deux tiers **de** $12$, c'est $\frac{2}{3} \times 12 = 8$.
+
+== read divide
+title: Diviser
+L'**inverse** d'un nombre est ce par quoi il faut le multiplier pour obtenir $1$. L'inverse de $\frac{a}{b}$ est $\frac{b}{a}$, l'inverse de $5$ est $\frac{1}{5}$.
+
+**Diviser par un nombre, c'est multiplier par son inverse :**
+$$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}$$
+Une fraction de fractions n'est qu'une division : $\frac{2/3}{4} = \frac{2}{3} \times \frac{1}{4} = \frac{1}{6}$.
+
+Ne confonds pas l'inverse $\frac{1}{5}$ et l'opposé $-5$.
+
+== steps method-divide
+title: Méthode : $\frac{3}{4} \div \left(-\frac{9}{8}\right)$
+- D'abord le signe : positif divisé par négatif donne un nombre négatif.
+- On multiplie par l'inverse : $-\frac{3}{4} \times \frac{8}{9}$.
+- $-\frac{3 \times 8}{4 \times 9} = -\frac{24}{36} = -\frac{2}{3}$
+
+== number check-divide
+q: Calcule $\frac{2}{3} \div \frac{4}{5}$, sous forme de fraction.
+answer: 5/6
+hint: Multiplie par $\frac{5}{4}$.
+why: $\frac{2}{3} \times \frac{5}{4} = \frac{10}{12} = \frac{5}{6}$.
+
+== read signs
+title: Signes et comparaison
+Le signe moins peut se mettre partout : $-\frac{3}{5} = \frac{-3}{5} = \frac{3}{-5}$.
+
+Pour comparer deux fractions, on leur donne le même dénominateur positif et on compare les hauts : $\frac{3}{4} = \frac{21}{28}$ et $\frac{5}{7} = \frac{20}{28}$, donc $\frac{3}{4} > \frac{5}{7}$.
+
+Avec le même haut positif, plus le bas est grand, plus le nombre est petit : $\frac{1}{100} < \frac{1}{10}$.
+
+== read percent
+title: Pourcentages
+$p\,\%$ est la fraction $\frac{p}{100}$ : $\;35\,\% = \frac{35}{100} = 0.35$.
+- $35\,\%$ **de** $60$ : $0.35 \times 60 = 21$.
+- $12$ sur $30$, en pourcentage : $\frac{12}{30} = 0.4 = 40\,\%$.
+- **Augmenter** de $5\,\%$, c'est multiplier par $1 + 0.05 = 1.05$.
+- **Diminuer** de $20\,\%$, c'est multiplier par $1 - 0.2 = 0.8$.
+
+Plusieurs évolutions à la suite : on multiplie les facteurs, on n'additionne jamais les pourcentages.
+
+== choice check-percent
+q: Un prix augmente de $20\,\%$, puis baisse de $20\,\%$. Que s'est-il passé au total ?
+- [ ] Il est revenu à sa première valeur
+- [x] Il a baissé de $4\,\%$
+- [ ] Il a augmenté de $4\,\%$
+hint: Multiplie les deux facteurs.
+why: $1.2 \times 0.8 = 0.96$ : il ne reste que $96\,\%$ du premier prix. Les seconds $20\,\%$ sont pris sur un prix plus grand.
+
+== read proportion
+title: Grandeurs proportionnelles
+Deux grandeurs sont **proportionnelles** quand l'une est toujours l'autre multipliée par le même nombre, le **coefficient**. Leur quotient ne change alors jamais.
+
+Deux quotients sont égaux exactement quand les produits en croix le sont :
+$$\frac{a}{b} = \frac{c}{d} \quad\text{veut dire}\quad a \times d = b \times c$$
+Tout n'est pas proportionnel : deux fois plus âgé, ce n'est pas deux fois plus grand.
+
+== steps method-proportion
+title: Méthode : $3$ kg coûtent $7.50$ €. Et $5$ kg ?
+- Le coefficient est le prix de $1$ kg : $\frac{7.50}{3} = 2.50$ €.
+- Pour $5$ kg : $5 \times 2.50 = 12.50$ €.
+- En une ligne, la « règle de trois » : $\frac{5 \times 7.50}{3} = 12.50$.
+
+== number check-proportion
+q: Une machine fabrique $90$ pièces en $4$ heures. Combien en $6$ heures, à la même vitesse ?
+answer: 135
+hint: Cherche d'abord combien en une heure.
+why: $\frac{90}{4} = 22.5$ par heure, et $6 \times 22.5 = 135$.

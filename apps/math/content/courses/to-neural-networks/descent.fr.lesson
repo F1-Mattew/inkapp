@@ -15,6 +15,8 @@ La descente de gradient n'utilise que cela : regarder la pente, faire un pas ver
 title: L'algorithme
 On choisit un point de départ $x_0$ et un **taux d'apprentissage** $\eta > 0$. Puis on répète :
 $$x_{n+1} = x_n - \eta\,f'(x_n)$$
+Un programme écrit $x \leftarrow x - \eta\,f'(x)$. La flèche se lit « devient » : la nouvelle valeur remplace l'ancienne.
+
 On s'arrête quand la pente est presque nulle, quand $f$ ne baisse plus, ou après un nombre de pas fixé.
 
 **Pourquoi ça descend.** Pour un petit déplacement $h$, $f(x + h) \approx f(x) + f'(x)\,h$. Avec $h = -\eta f'(x)$, la variation est d'environ $-\eta\,f'(x)^2$, qui n'est jamais positif. Ce n'est vrai que pour les **petits** déplacements : voilà pourquoi $\eta$ compte.
@@ -92,6 +94,7 @@ Souvent, $\beta = 0.9$. Dans une vallée, les sauts d'un côté à l'autre s'ann
 **Adam** donne en plus à chaque poids sa propre taille de pas : plus petite là où les gradients ont été grands. C'est le premier choix habituel pour les réseaux de neurones.
 
 == number check-momentum
+see: school-courses/sequences
 q: Avec $\beta = 0.9$ et un gradient qui reste égal à $1$, $v$ augmente vers une limite. Laquelle ?
 answer: 10
 hint: À la limite, $v$ ne change plus : $v = 0.9v + 1$.
