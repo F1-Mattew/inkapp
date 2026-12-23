@@ -1,52 +1,38 @@
 id: moving
-title: 1. Déplacer
-summary: Des poignées, au stylet et au doigt
-minutes: 4
+title: Les graphiques qui bougent
+summary: Cinq choses à faire glisser, et ce que tu vois
+minutes: 3
 
-== read start
-title: Comment ça marche
-Chaque carte propose une chose à essayer, puis des réponses à toucher. Aucune n'est juste ou fausse : dis ce que tu vois. Tu peux changer de réponse, ou continuer sans répondre.
+== ask whole
+q: Fais glisser le sommet de la courbe sur les barres grises, **sans lever** le stylet. Pendant qu'elle bouge, comment est l'image ?
+lab: bell
+- [ ] Entière
+- [ ] Il manque des morceaux
+- [ ] D'anciennes courbes restent
 
-Tu peux t'arrêter quand tu veux : ta place est gardée. À la fin de chaque partie, tes réponses s'affichent ensemble, chacune avec le numéro de sa carte.
-
-== ask pen
-q: Avec le **stylet**, fais glisser la pointe de $v$, lentement puis vite.
+== ask pace
+q: Fais glisser la pointe de $v$, lentement puis vite.
 lab: dot
 - [ ] Elle suit
-- [ ] Elle traîne
-- [ ] Impossible à saisir
+- [ ] Un peu en retard, mais ça va
+- [ ] Trop en retard
 
-== ask finger
-q: Maintenant au **doigt** : fais glisser les pointes de $i$ et $j$.
-lab: determinant
-- [ ] Elles suivent
-- [ ] Elles traînent
-- [ ] Dures à saisir
+== ask dots
+q: Fais glisser la pointe de la flèche : pendant qu'elle bouge, les gris deviennent des points. Arrives-tu encore à lire l'image ?
+lab: neuron
+- [ ] Oui
+- [ ] Avec un effort
+- [ ] Non
 
-== ask close
-q: Rapproche les deux bords de l'aire grise autant que possible, puis éloigne **un seul** des deux. Lequel vient ?
-lab: bell-area
-- [ ] Celui que je voulais
-- [ ] L'autre
-- [ ] Aucun
-
-== ask exact
-q: Avec le stylet seul, sans les boutons, place l'appui à $m = 2.3$.
-lab: balance
-- [ ] Facile
-- [ ] Après plusieurs essais
-- [ ] Impossible
-
-== ask buttons
-q: Touche **+** à côté de $\mu$ dix fois, aussi vite que possible.
-lab: bell
-- [ ] Tout est compté
-- [ ] Compté, mais en retard
-- [ ] Certains sont perdus
-
-== ask clean
+== ask lifted
 q: Fais glisser le point rond très vite, lève le stylet, puis regarde la grille penchée.
 lab: inverse
 - [ ] Nette
 - [ ] Il reste des traces
 - [ ] Peu lisible
+
+== ask worst
+q: Retourne sur le graphique qui s'effritait le plus la dernière fois et fais-le bouger. Puis reviens ici : ta place est gardée. Comment est-il maintenant ?
+- [ ] Bon
+- [ ] Mieux, mais pas encore ça
+- [ ] Pas mieux
