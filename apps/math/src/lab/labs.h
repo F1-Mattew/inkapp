@@ -10,8 +10,10 @@ extern const LabDef LAB_MATCH_CURVE, LAB_MATCH_LINE, LAB_RATE, LAB_GROWTH;
 extern const LabDef LAB_MACHINE, LAB_LOGS;
 /* chance.c */
 extern const LabDef LAB_FREQUENCIES, LAB_CASES, LAB_BALANCE, LAB_SPREAD, LAB_BELL, LAB_BELL_AREA;
+/* vectors.c */
+extern const LabDef LAB_COMBINE, LAB_DOT, LAB_PROJECTION, LAB_EIGEN;
 /* matrices.c */
-extern const LabDef LAB_MATRIX_GRID, LAB_MATRIX_POINT;
+extern const LabDef LAB_MATRIX_GRID, LAB_MATRIX_POINT, LAB_COMPOSE, LAB_DETERMINANT, LAB_INVERSE, LAB_LAYER;
 /* gradients.c */
 extern const LabDef LAB_GRADIENT_ARROW, LAB_STEEPEST;
 /* descent.c */

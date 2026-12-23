@@ -33,6 +33,8 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 19 | Dragging the convolution window | In **How a network sees: convolution**, second card, drag the grey window across the picture. | The window jumps from cell to cell with the pen and the framed result follows; greys stay readable after the pen lifts. |
 | 20 | Many draws | In **Chance, drawn and counted**, first card, tap **+** beside `n` up to 5000. | Each step shows within about a quarter of a second, and the curve is readable. Trace: time between `ev pen-down` and `present`. |
 | 21 | Small steps under the pen | Drag the support in **The centre and the spread** (steps of 0.1) and the two edges in **The bell curve**. | Any value can be reached with the pen alone; if not, note how far off and whether −/+ is enough. |
+| 22 | Dense grids | In **Areas, and the way back**, sixth card, and **A layer is a move of space**, first card, drag the point. | The slanted grid follows without lagging behind the pen, and its lines are clean once the pen lifts. If the greys leave marks, note which card. |
+| 23 | Two handles on one line | In **Do two arrows agree?**, first and ninth cards, move both points, also when they are close. | The nearest one follows; the grey shadow stays visible under the arrow. |
 
 ## Watch for
 

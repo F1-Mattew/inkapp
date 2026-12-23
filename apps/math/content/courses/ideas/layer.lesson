@@ -1,0 +1,63 @@
+id: layer
+title: A layer is a move of space
+summary: Weights turn and stretch, biases shift, ReLU folds
+minutes: 8
+see: to-neural-networks/matrices
+
+== play explore
+title: What does the bias do?
+q: The matrix has already turned and stretched the grid. Drag the point: which part of the picture never changes?
+lab: layer
+
+== read rule
+title: Turn, shift, fold
+$$y = \max(0,\ W x + b)$$
+- $Wx$: the **weights** turn, stretch and slant space. The origin stays.
+- $+ b$: the **biases** shift everything by the same amount.
+- $\max(0, \ldots)$: the **ReLU** replaces each negative number by $0$. It folds space along the axes.
+
+== lab two
+q: Two inputs, two neurons. Fill in from left to right.
+lab: layer
+hint: Each row of $W$ is one neuron. Take its dot product with $x$.
+hint: Then add the bias of that neuron. A negative number becomes $0$.
+why: One of the two neurons is off: it says $0$ for this input. For another input it may be the other one.
+
+== choice rows
+q: A layer has $W$ with $5$ rows and $8$ columns. What does it take and what does it give?
+- [x] It takes $8$ numbers and gives $5$
+- [ ] It takes $5$ numbers and gives $8$
+- [ ] It takes $40$ numbers and gives $1$
+- [ ] It takes $13$ numbers and gives $13$
+hint: One row per neuron, and one weight per input.
+why: Each of the $5$ neurons has $8$ weights, one for each input, and gives one number.
+
+== lab three
+q: Three inputs now, still two neurons.
+lab: layer
+level: 2
+hint: Three products in each row.
+hint: Write the three products on your paper, then add them.
+why: From three numbers to two: the layer keeps a summary.
+
+== number count
+q: A layer takes $100$ numbers and gives $20$. How many weights and biases does it have in all?
+answer: 2020
+hint: $20$ rows of $100$ weights, and one bias per neuron.
+why: $20 \times 100 + 20 = 2020$.
+
+== choice linear
+q: Sam builds $10$ layers without any ReLU. How strong is this network?
+- [ ] Ten times stronger than one layer
+- [x] Exactly as strong as a single layer
+- [ ] It cannot compute anything
+- [ ] It depends on the biases
+hint: What is a product of matrices?
+why: $W_2(W_1 x + b_1) + b_2 = (W_2 W_1)\,x + (W_2 b_1 + b_2)$: one matrix, one shift. Only a fold in between makes something new.
+see: to-neural-networks/functions
+
+== read keep
+title: What to keep
+- Rows of $W$: the neurons. Columns: the inputs.
+- $W$ turns and stretches, $b$ shifts, ReLU folds.
+- A network folds space again and again until the classes can be separated by a line.

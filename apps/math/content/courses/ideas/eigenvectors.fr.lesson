@@ -1,0 +1,77 @@
+id: eigen-idea
+title: Les directions qui ne tournent pas
+summary: Vecteurs propres : là où une matrice ne fait qu'étirer
+minutes: 10
+see: to-neural-networks/eigenvectors
+
+== play explore
+title: Cherche la droite
+q: Promène $v$ tout autour. La flèche grise est $Av$. Presque partout, elle a tourné. Dans quelles directions reste-t-elle sur la droite en pointillés ?
+lab: eigen
+
+== read rule
+title: Seulement étiré
+$$A v = \lambda v$$
+$v$ est un **vecteur propre** de $A$ si $A$ ne le tourne pas, mais l'étire seulement. $\lambda$ (*lambda*) dit de combien : c'est la **valeur propre**.
+- $\lambda = 3$ : trois fois plus long. $\lambda = -1$ : retourné sur la même droite.
+- Si $v$ convient, $2v$ et $-v$ aussi : c'est la direction qui compte.
+
+== lab find
+q: Trouve une flèche $v$ que $A$ ne tourne pas.
+lab: eigen
+hint: Tourne lentement. Parfois $Av$ est en avance sur $v$, parfois en retard. Entre les deux, elle est sur la droite.
+hint: $Av$ peut aussi pointer vers l'arrière : cela compte.
+why: Dans cette direction, la matrice est une simple multiplication par un nombre.
+
+== lab blind
+q: $Av$ est maintenant cachée. Calcule-la pour les flèches que tu veux essayer.
+lab: eigen
+level: 2
+hint: Calcule $A\,\mat{x \\ y}$ et vérifie que c'est un multiple de $\mat{x \\ y}$.
+hint: Essaie des flèches simples : $(1, 1)$, $(1, -1)$, $(2, 1)$, $(1, 2)$, $(2, -1)$, $(1, -2)$, $(3, 1)$...
+why: Les deux coordonnées doivent être multipliées par le même nombre.
+
+== read numbers
+title: Les valeurs propres sans image
+Pour une matrice $2 \times 2$ qui a deux valeurs propres :
+- leur **somme** est $a + d$ ;
+- leur **produit** est le déterminant $ad - bc$.
+
+Pour $\mat{2 & 1 \\ 1 & 2}$ : somme $4$, produit $3$. Les deux nombres sont $1$ et $3$.
+
+== lab values
+q: Trouve les deux valeurs propres, la plus petite d'abord.
+lab: eigen
+level: 3
+hint: Quels deux nombres ont cette somme et ce produit ?
+hint: Un produit négatif : l'un est positif, l'autre négatif.
+why: Deux nombres connus par leur somme et leur produit : les solutions de $\lambda^2 - (a + d)\lambda + (ad - bc) = 0$.
+
+== choice turn
+q: Le quart de tour $\mat{0 & -1 \\ 1 & 0}$ a pour somme $0$ et pour produit $1$. Qu'est-ce que cela dit ?
+- [ ] Ses valeurs propres sont $1$ et $-1$
+- [ ] Toutes les flèches sont des vecteurs propres
+- [x] Aucun nombre réel ne convient : toutes les flèches tournent
+- [ ] Sa seule valeur propre est $0$
+hint: Deux nombres opposés : quel est le signe de leur produit ?
+why: Deux nombres opposés ont un produit négatif ou nul, jamais $1$. Et en effet, un quart de tour ne laisse aucune direction en place.
+
+== read again
+title: Encore et encore
+Applique $A$ dix fois à un vecteur propre : il est multiplié par $\lambda^{10}$.
+- $\lambda = 1.5$ : environ $58$ fois plus long. Les nombres **explosent**.
+- $\lambda = 0.5$ : environ $1000$ fois plus court. Ils **disparaissent**.
+
+C'est ce qui arrive au gradient dans un réseau profond, et c'est pourquoi on choisit les premiers poids avec soin.
+
+== number power
+q: $v$ est un vecteur propre de $A$ avec $\lambda = -2$, et $v = (3, 1)$. Quel est le premier nombre de $A^3 v$ ?
+answer: -24
+hint: $A^3 v = \lambda^3 v$
+why: $(-2)^3 = -8$ et $-8 \times 3 = -24$.
+
+== read keep
+title: À retenir
+- $Av = \lambda v$ : une direction que $A$ ne tourne pas.
+- Somme des valeurs propres : $a + d$. Produit : $ad - bc$.
+- Quand on applique une matrice beaucoup de fois, sa plus grande valeur propre l'emporte.

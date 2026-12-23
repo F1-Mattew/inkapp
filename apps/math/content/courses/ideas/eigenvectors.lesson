@@ -1,0 +1,77 @@
+id: eigen-idea
+title: Directions that do not turn
+summary: Eigenvectors: where a matrix only stretches
+minutes: 10
+see: to-neural-networks/eigenvectors
+
+== play explore
+title: Look for the line
+q: Drag $v$ all around. The grey arrow is $Av$. Almost everywhere it has turned. In which directions does it stay on the dashed line?
+lab: eigen
+
+== read rule
+title: Only stretched
+$$A v = \lambda v$$
+$v$ is an **eigenvector** of $A$ if $A$ does not turn it, only stretches it. $\lambda$ (*lambda*) says by how much: it is the **eigenvalue**.
+- $\lambda = 3$: three times longer. $\lambda = -1$: turned back on the same line.
+- If $v$ works, so do $2v$ and $-v$: what counts is the direction.
+
+== lab find
+q: Find an arrow $v$ that $A$ does not turn.
+lab: eigen
+hint: Go around slowly. Sometimes $Av$ is ahead of $v$, sometimes behind. In between it is on the line.
+hint: $Av$ may also point backwards: that counts too.
+why: Along this direction, the matrix is a simple multiplication by a number.
+
+== lab blind
+q: $Av$ is hidden now. Compute it for the arrows you want to try.
+lab: eigen
+level: 2
+hint: Compute $A\,\mat{x \\ y}$ and check that it is a multiple of $\mat{x \\ y}$.
+hint: Try simple arrows: $(1, 1)$, $(1, -1)$, $(2, 1)$, $(1, 2)$, $(2, -1)$, $(1, -2)$, $(3, 1)$...
+why: Both coordinates must be multiplied by the same number.
+
+== read numbers
+title: The eigenvalues without a picture
+For a $2 \times 2$ matrix with two eigenvalues:
+- their **sum** is $a + d$;
+- their **product** is the determinant $ad - bc$.
+
+For $\mat{2 & 1 \\ 1 & 2}$: sum $4$, product $3$. The two numbers are $1$ and $3$.
+
+== lab values
+q: Find the two eigenvalues, the smaller one first.
+lab: eigen
+level: 3
+hint: Which two numbers have this sum and this product?
+hint: A negative product: one is positive, the other negative.
+why: Two numbers known by their sum and their product: the solutions of $\lambda^2 - (a + d)\lambda + (ad - bc) = 0$.
+
+== choice turn
+q: The quarter turn $\mat{0 & -1 \\ 1 & 0}$ has sum $0$ and product $1$. What does this say?
+- [ ] Its eigenvalues are $1$ and $-1$
+- [ ] Every arrow is an eigenvector
+- [x] No real number fits: every arrow turns
+- [ ] Its only eigenvalue is $0$
+hint: Two opposite numbers: what is the sign of their product?
+why: Opposite numbers have a product that is negative or zero, never $1$. And indeed a quarter turn leaves no direction in place.
+
+== read again
+title: Again and again
+Apply $A$ ten times to an eigenvector: it is multiplied by $\lambda^{10}$.
+- $\lambda = 1.5$: about $58$ times longer. The numbers **explode**.
+- $\lambda = 0.5$: about $1000$ times shorter. They **vanish**.
+
+This happens to the gradient in a deep network, and it is why first weights are chosen with care.
+
+== number power
+q: $v$ is an eigenvector of $A$ with $\lambda = -2$, and $v = (3, 1)$. What is the first number of $A^3 v$?
+answer: -24
+hint: $A^3 v = \lambda^3 v$
+why: $(-2)^3 = -8$ and $-8 \times 3 = -24$.
+
+== read keep
+title: What to keep
+- $Av = \lambda v$: a direction that $A$ does not turn.
+- Sum of the eigenvalues: $a + d$. Product: $ad - bc$.
+- When a matrix is applied many times, its largest eigenvalue wins.

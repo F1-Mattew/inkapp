@@ -1,0 +1,78 @@
+id: eigenvectors-ex2
+title: Exercises 2: projections, eigenvectors
+see: to-neural-networks/eigenvectors
+summary: Practice: whole methods, powers, valleys, principal directions
+minutes: 32
+
+== write e1
+q: Find the eigenvalues and the eigenvectors of $\mat{1 & 2 \\ 3 & 2}$.
+hint: Trace and determinant first.
+solution:
+- Trace $3$, determinant $2 - 6 = -4$: $\lambda = 4$ and $\lambda = -1$.
+- $\lambda = 4$: $-3x + 2y = 0$, so $v = (2, 3)$.
+- $\lambda = -1$: $2x + 2y = 0$, so $v = (1, -1)$.
+- Check: $A\,(2, 3) = (8, 12) = 4\,(2, 3)$.
+
+== write e2
+q: $A = \mat{2 & 1 \\ 1 & 2}$ has the eigenvectors $(1, 1)$ with $\lambda = 3$ and $(1, -1)$ with $\lambda = 1$. Compute $A^4\,(3, 1)$ without computing $A^4$.
+hint: Write $(3, 1) = s\,(1, 1) + t\,(1, -1)$.
+solution:
+- $s + t = 3$ and $s - t = 1$: $s = 2$ and $t = 1$.
+- $A^4\,(3, 1) = 2 \times 3^4\,(1, 1) + 1 \times 1^4\,(1, -1)$.
+- $= (162, 162) + (1, -1) = (163, 161)$.
+- Almost along $(1, 1)$: the largest eigenvalue has won.
+
+== write e3
+q: Points $(1, 2)$, $(2, 3)$, $(3, 7)$ should lie on a line $y = mx$ through the origin. Put $u = (1, 2, 3)$ and $v = (2, 3, 7)$. Show that the best $m$ is the $t$ of a projection, and compute it.
+hint: The sum of the squared errors is $\|v - m\,u\|^2$.
+solution:
+- The errors are $2 - m$, $3 - 2m$, $7 - 3m$: the vector $v - m\,u$.
+- Its length is the smallest when $m\,u$ is the projection of $v$.
+- $m = \frac{u \cdot v}{u \cdot u} = \frac{2 + 6 + 21}{1 + 4 + 9} = \frac{29}{14} \approx 2.07$.
+- Least squares is a projection, in a space with one dimension per data point.
+
+== number e4
+q: A loss has a bowl with the eigenvalues $20$ and $0.5$. Which learning rate must not be passed?
+answer: 0.1
+hint: $\eta < \frac{2}{\lambda}$ for the largest $\lambda$.
+why: $\frac{2}{20} = 0.1$.
+
+== write e5
+q: Same bowl, with $\eta = 0.05$. By how much is the error multiplied at each step along each axis? How many steps to halve the slow one? Use $\ln 0.5 \approx -0.693$ and $\ln 0.975 \approx -0.0253$.
+solution:
+- Steep axis: $1 - 0.05 \times 20 = 0$: done in one step.
+- Flat axis: $1 - 0.05 \times 0.5 = 0.975$.
+- $0.975^n = 0.5$ gives $n = \frac{0.693}{0.0253} \approx 27$ steps.
+- The ratio $\frac{20}{0.5} = 40$ of the eigenvalues says how hard the valley is.
+
+== write e6
+q: Centred data have $\Var(x) = 5$, $\Var(y) = 5$ and $\Cov(x, y) = 4$. Find the principal directions. Which share of the total variance does the first one keep?
+solution:
+- $C = \mat{5 & 4 \\ 4 & 5}$: trace $10$, determinant $9$, so $\lambda = 9$ and $\lambda = 1$.
+- $\lambda = 9$: $-4x + 4y = 0$, direction $(1, 1)$.
+- $\lambda = 1$: $4x + 4y = 0$, direction $(1, -1)$, at a right angle to the first.
+- Share: $\frac{9}{9 + 1} = 90\%$ with one number instead of two.
+
+== choice e7
+q: $P = \mat{0.8 & 0.4 \\ 0.4 & 0.2}$ projects on the line of $(2, 1)$. What are its eigenvalues?
+- [x] $1$ and $0$
+- [ ] $0.8$ and $0.2$
+- [ ] $2$ and $1$
+- [ ] $1$ and $-1$
+hint: What does the projection do to a point of the line? To a point at a right angle?
+why: A point of the line stays: $\lambda = 1$. A point at a right angle goes to the origin: $\lambda = 0$. Sum $1$, product $0.16 - 0.16 = 0$.
+
+== write e8
+q: Show that the eigenvectors of a symmetric matrix with $\lambda_1 \ne \lambda_2$ are at a right angle. Use: for a symmetric $A$, $(Au) \cdot v = u \cdot (Av)$.
+solution:
+- Let $Au = \lambda_1 u$ and $Av = \lambda_2 v$.
+- $(Au) \cdot v = \lambda_1\,(u \cdot v)$ and $u \cdot (Av) = \lambda_2\,(u \cdot v)$.
+- They are equal, so $(\lambda_1 - \lambda_2)(u \cdot v) = 0$.
+- $\lambda_1 \ne \lambda_2$, so $u \cdot v = 0$.
+
+== number e9
+q: A gradient goes back through $20$ equal layers whose largest eigenvalue is $1.1$. By about how much is it multiplied? Use $1.1^{10} \approx 2.6$.
+answer: 6.76
+tolerance: 0.1
+hint: $1.1^{20} = (1.1^{10})^2$
+why: $2.6^2 = 6.76$. With $1.5$ instead of $1.1$ it would be more than $3000$.

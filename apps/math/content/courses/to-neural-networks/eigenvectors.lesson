@@ -1,0 +1,106 @@
+id: eigenvectors
+title: Lesson: projections and eigenvectors
+summary: The closest point of a line, directions kept by a matrix, principal directions
+minutes: 28
+
+== read projection
+title: Projection on a line
+Let $u \ne 0$ carry a line through the origin. The **projection** of $v$ on this line is its point closest to $v$:
+$$p = t\,u, \qquad t = \frac{u \cdot v}{u \cdot u}$$
+**Why.** The rest $r = v - t\,u$ must be at a right angle to $u$: $u \cdot v - t\,(u \cdot u) = 0$.
+
+Any other point of the line is further away: by Pythagoras, its squared distance is $\|r\|^2$ plus something positive.
+
+== play slide
+title: See it
+q: Move $v$ and the point. Check that the shortest distance is always at the right angle.
+lab: projection
+
+== steps method-projection
+title: Method: $u = (3, 1)$, $v = (4, 8)$
+- $u \cdot v = 12 + 8 = 20$ and $u \cdot u = 9 + 1 = 10$.
+- $t = \frac{20}{10} = 2$, so $p = (6, 2)$.
+- Rest: $r = (4, 8) - (6, 2) = (-2, 6)$.
+- Check: $u \cdot r = -6 + 6 = 0$.
+- Distance from $v$ to the line: $\sqrt{4 + 36} = \sqrt{40} \approx 6.32$.
+
+== number check-t
+q: $u = (1, 2)$ and $v = (5, 5)$. Compute $t$.
+answer: 3
+why: $u \cdot v = 15$ and $u \cdot u = 5$: $t = 3$.
+
+== read unit
+title: With a unit vector
+If $\|u\| = 1$, then $u \cdot u = 1$ and $t = u \cdot v$: the dot product **is** the coordinate of $v$ along $u$.
+
+To make a unit vector from any $u$, divide it by its length: $\frac{u}{\|u\|}$.
+
+A dot product with a fixed vector is a measurement: "how much of $u$ is there in $v$?" Neurons, attention scores and filters all measure in this way.
+
+== read eigen
+title: Eigenvectors and eigenvalues
+A vector $v \ne 0$ is an **eigenvector** of $A$ if there is a number $\lambda$ with
+$$A v = \lambda v$$
+$\lambda$ is the **eigenvalue**. All the multiples of $v$ (except $0$) are eigenvectors with the same $\lambda$.
+
+Example: $\mat{3 & 1 \\ 0 & 2}\,\mat{1 \\ -1} = \mat{2 \\ -2}$: $(1, -1)$ is an eigenvector with $\lambda = 2$.
+
+== choice check-eigen
+q: $A = \mat{4 & 1 \\ 2 & 3}$. Which one is an eigenvector?
+- [ ] $(1, 0)$
+- [ ] $(2, 1)$
+- [x] $(1, 1)$
+- [ ] $(0, 1)$
+hint: Multiply each one by $A$.
+why: $A\,(1, 1) = (5, 5) = 5\,(1, 1)$. But $A\,(2, 1) = (9, 7)$ is not a multiple of $(2, 1)$.
+
+== read characteristic
+title: Finding the eigenvalues
+$Av = \lambda v$ means $(A - \lambda I)\,v = 0$ with $v \ne 0$: the matrix $A - \lambda I$ flattens something, so its determinant is zero.
+$$(a - \lambda)(d - \lambda) - bc = 0$$
+Expand:
+$$\lambda^2 - (a + d)\,\lambda + (ad - bc) = 0$$
+So the **sum** of the eigenvalues is $a + d$ (the *trace*) and their **product** is $\det A$.
+
+== steps method-eigen
+title: Method: $A = \mat{4 & 1 \\ 2 & 3}$
+- Trace $7$, determinant $12 - 2 = 10$.
+- Two numbers with sum $7$ and product $10$: $\lambda = 5$ and $\lambda = 2$.
+- For $\lambda = 5$: $A - 5I = \mat{-1 & 1 \\ 2 & -2}$. First row: $-x + y = 0$, so $v = (1, 1)$.
+- For $\lambda = 2$: $A - 2I = \mat{2 & 1 \\ 2 & 1}$. $2x + y = 0$, so $v = (1, -2)$.
+- Check: $A\,(1, -2) = (2, -4) = 2\,(1, -2)$.
+
+== read cases
+title: Three cases
+The equation $\lambda^2 - (a + d)\lambda + \det A = 0$ has the discriminant $\Delta = (a + d)^2 - 4 \det A$.
+- $\Delta > 0$: two eigenvalues, two directions.
+- $\Delta = 0$: only one eigenvalue.
+- $\Delta < 0$: none among the real numbers: the matrix turns everything.
+
+If $A$ is **symmetric** ($b = c$), then $\Delta = (a - d)^2 + 4b^2 \ge 0$: there are always real eigenvalues, and their directions are at a **right angle**.
+
+== number check-trace
+q: $\mat{6 & 2 \\ 2 & 3}$ has the eigenvalue $7$. What is the other one?
+answer: 2
+why: The sum is $6 + 3 = 9$, so the other one is $2$. Check: $7 \times 2 = 14 = 18 - 4$.
+
+== read powers
+title: Powers of a matrix
+Write any $v$ in the eigenvectors: $v = s\,v_1 + t\,v_2$. Then
+$$A^n v = s\,\lambda_1^n\,v_1 + t\,\lambda_2^n\,v_2$$
+- The term with the largest $|\lambda|$ wins: almost every arrow ends up along its eigenvector.
+- All $|\lambda| < 1$: everything goes to $0$. Some $|\lambda| > 1$: it explodes.
+
+== read hessian
+title: Valleys and learning rates
+Near its minimum, a loss looks like a bowl. The eigenvectors of its matrix of second derivatives are the axes of the bowl, the eigenvalues say how steep it is along each of them.
+
+One step of gradient descent multiplies the error along each axis by $1 - \eta\lambda$. It shrinks only if $|1 - \eta\lambda| < 1$, so $\eta < \frac{2}{\lambda}$ for the **largest** $\lambda$. The smallest one then moves slowly: a long valley.
+
+== read pca
+title: Principal directions
+Take centred data points. Their **covariance matrix** is symmetric:
+$$C = \mat{\Var(x) & \Cov(x, y) \\ \Cov(x, y) & \Var(y)}$$
+Its eigenvector with the largest eigenvalue is the direction in which the data are the most spread out, and the eigenvalue is the variance in that direction.
+
+*Principal component analysis* keeps only the first directions, and projects the data on them: fewer numbers, little lost.

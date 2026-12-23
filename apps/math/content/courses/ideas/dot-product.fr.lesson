@@ -1,0 +1,97 @@
+id: dot-product
+title: Deux flèches d'accord ?
+summary: Le produit scalaire, et l'ombre d'une flèche sur une autre
+minutes: 14
+see: to-neural-networks/matrices
+
+== play explore
+title: Un nombre pour deux flèches
+q: Fais tourner $v$ autour de l'origine. Quand $u \cdot v$ est-il grand, nul, négatif ? La barre grise est l'ombre de $v$ sur la droite de $u$.
+lab: dot
+
+== read rule
+title: Multiplier, puis additionner
+$$u \cdot v = u_1 v_1 + u_2 v_2$$
+Ce nombre dit à quel point les deux flèches sont **d'accord** :
+- positif : elles vont plutôt dans le même sens ;
+- nul : elles sont à angle droit ;
+- négatif : elles s'opposent.
+
+== lab cells
+q: Calcule le produit scalaire, étape par étape.
+lab: dot
+hint: Le nombre du haut fois celui du haut, le bas fois le bas.
+hint: Puis additionne les deux produits, avec leurs signes.
+why: Le signe doit aller avec l'image : un petit angle donne un nombre positif, un grand angle un nombre négatif.
+
+== lab aim
+q: Fais glisser $v$ jusqu'à ce que $u \cdot v$ soit le nombre demandé. Beaucoup de réponses sont justes.
+lab: dot
+level: 3
+hint: Choisis une coordonnée de $v$, puis trouve l'autre.
+hint: Pour $0$ : échange les deux nombres de $u$ et change un signe.
+why: Toutes les bonnes réponses sont sur une droite, à angle droit avec $u$.
+
+== read neuron
+title: C'est ce que fait un neurone
+$w \cdot x + b$ : le neurone compare l'entrée $x$ avec ses poids $w$.
+
+Les entrées où $w \cdot x + b = 0$ sont sur une droite à angle droit avec $w$. D'un côté, le neurone dit oui, de l'autre, non. Cette droite est sa **frontière de décision**.
+
+== read cosine
+title: Seulement la direction
+Une longue flèche donne un grand produit, même si elle n'est pas très d'accord. Pour ne comparer que les directions, on divise par les deux longueurs :
+$$\cos \theta = \frac{u \cdot v}{\|u\|\,\|v\|}$$
+Il va de $1$ (même direction) à $-1$ (direction opposée), en passant par $0$ (angle droit). Les modèles se servent de cette *similarité cosinus* pour comparer des mots, des images ou des chansons.
+
+== lab angle
+q: Le produit, les deux longueurs, puis le cosinus.
+lab: dot
+level: 2
+hint: $\|u\| = \sqrt{u_1^2 + u_2^2}$. Ici, toutes les longueurs sont entières.
+hint: Divise le produit par les deux longueurs.
+why: Quelles que soient les longueurs, le cosinus reste entre $-1$ et $1$.
+
+== play shadow
+title: Le point le plus proche
+q: Fais glisser le point sur la droite de $u$. Où est-il le plus près de $v$ ? Quel angle vois-tu à cet endroit ?
+lab: projection
+
+== steps foot
+title: Trouver l'ombre
+- L'ombre, ou **projeté**, est un point $t\,u$ de la droite. On cherche $t$.
+- Ce qui reste, $v - t\,u$, est à angle droit avec $u$ : $u \cdot (v - t\,u) = 0$.
+- Donc $u \cdot v = t\,(u \cdot u)$ et $t = \frac{u \cdot v}{u \cdot u}$.
+- Exemple : $u = (2, 1)$, $v = (1, 3)$ : $t = \frac{5}{5} = 1$, l'ombre est $u$ lui-même.
+
+== lab place
+q: Mets le point là où la droite est la plus proche de $v$.
+lab: projection
+see: to-neural-networks/eigenvectors
+hint: Le trait en pointillés doit être à angle droit avec la droite de $u$.
+hint: $t = \frac{u \cdot v}{u \cdot u}$
+why: Le chemin le plus court vers une droite est le chemin perpendiculaire.
+
+== lab compute
+q: Maintenant avec la formule, jusqu'au point.
+lab: projection
+level: 2
+see: to-neural-networks/eigenvectors
+hint: $u \cdot u = u_1^2 + u_2^2$
+hint: Les deux dernières cases : $t$ fois chaque nombre de $u$.
+why: Deux produits scalaires, une division, puis on étire $u$.
+
+== choice sam
+q: $u = (1, 1)$ et $v = (-3, 2)$. Sam dit : « $u \cdot v = -1$, donc l'angle est de $-1$ degré. » Qu'est-ce qui est juste ?
+- [ ] Sam a raison
+- [ ] Le produit est $5$
+- [x] Le produit est $-1$ : l'angle est un peu plus grand qu'un angle droit
+- [ ] Le produit est $-1$ : les flèches sont opposées
+hint: Quel angle donne un cosinus un peu en dessous de $0$ ?
+why: $\cos \theta = \frac{-1}{\sqrt{2}\,\sqrt{13}} \approx -0.2$ : environ $101$ degrés. Le produit n'est pas l'angle, son signe dit de quel côté de l'angle droit on est.
+
+== read keep
+title: À retenir
+- $u \cdot v$ : on multiplie nombre par nombre, on additionne. Son signe dit s'ils sont d'accord.
+- $u \cdot v = 0$ : un angle droit.
+- L'ombre de $v$ sur $u$ est $\frac{u \cdot v}{u \cdot u}\,u$ : le point de la droite le plus proche de $v$.

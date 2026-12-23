@@ -1,0 +1,75 @@
+id: eigenvectors-ex1
+title: Exercices 1 : projections, vecteurs propres
+see: to-neural-networks/eigenvectors
+summary: Application directe : points les plus proches, vecteurs propres, somme et produit
+minutes: 18
+
+== lab e1
+q: Place le projeté de $v$ sur la droite de $u$.
+lab: projection
+hint: Un angle droit au point.
+why: $t = \frac{u \cdot v}{u \cdot u}$
+
+== lab e2
+q: La même chose par le calcul.
+lab: projection
+level: 2
+hint: D'abord deux produits scalaires.
+why: $p = t\,u$
+
+== number e3
+q: $u = (0.6, 0.8)$ a pour longueur $1$. Quelle est la coordonnée de $v = (5, 10)$ le long de $u$ ?
+answer: 11
+why: $0.6 \times 5 + 0.8 \times 10 = 3 + 8 = 11$.
+
+== number e4
+q: $u = (2, 0)$ et $v = (3, 4)$. À quelle distance $v$ est-il de la droite de $u$ ?
+answer: 4
+hint: La droite est l'axe horizontal.
+why: Le projeté est $(3, 0)$, le reste $(0, 4)$.
+
+== lab e5
+q: Trouve une direction que $A$ garde.
+lab: eigen
+hint: $Av$ sur la droite de $v$.
+why: $Av = \lambda v$
+
+== number e6
+q: $\mat{2 & 3 \\ 0 & 5}\,\mat{1 \\ 1} = \lambda\,\mat{1 \\ 1}$. Trouve $\lambda$.
+answer: 5
+why: Le produit est $(5, 5)$.
+
+== lab e7
+q: Maintenant sans voir $Av$.
+lab: eigen
+level: 2
+hint: Trouve $\lambda$ avec la somme et le produit, puis résous une ligne de $A - \lambda I$.
+why: Une ligne suffit : l'autre en est un multiple.
+
+== choice e8
+q: Quelles sont les valeurs propres de $\mat{7 & 0 \\ 0 & -2}$ ?
+- [x] $7$ et $-2$
+- [ ] $5$ et $-14$
+- [ ] $0$ et $7$
+- [ ] Elle n'en a pas
+why: Sur une matrice diagonale, on les lit directement ; les vecteurs propres sont $i$ et $j$.
+
+== lab e9
+q: Somme, produit, valeurs propres.
+lab: eigen
+level: 3
+hint: Cherche deux nombres entiers.
+why: La plus petite d'abord.
+
+== number e10
+q: $A$ a pour valeurs propres $3$ et $0.5$. Que vaut $\det A$ ?
+answer: 1.5
+why: Le produit des valeurs propres.
+
+== choice e11
+q: $A$ a pour valeurs propres $0.9$ et $0.2$. Que devient $A^n v$ pour $n$ grand ?
+- [ ] Il explose
+- [x] Il tend vers $0$
+- [ ] Il tourne sans fin
+- [ ] Il ne change pas
+why: Les deux facteurs $0.9^n$ et $0.2^n$ tendent vers $0$.

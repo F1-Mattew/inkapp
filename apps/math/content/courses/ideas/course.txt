@@ -15,7 +15,13 @@ lesson: mean-and-spread.lesson
 lesson: bell-curve.lesson
 
 unit: 2. Linear algebra
+lesson: vectors.lesson
+lesson: dot-product.lesson
 lesson: matrix-moves.lesson
+lesson: matrix-product.lesson
+lesson: determinant.lesson
+lesson: eigenvectors.lesson
+lesson: layer.lesson
 
 unit: 3. Calculus
 lesson: gradient.lesson
