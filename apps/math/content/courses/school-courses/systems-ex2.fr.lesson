@@ -1,0 +1,67 @@
+id: systems-ex2
+title: Exercices 2 : deux équations à la fois
+see: school-courses/systems
+summary: Entraînement : systèmes complets, droite par deux points, problèmes
+minutes: 20
+
+== write e1
+title: Un système complet
+q: Résous $4x - 3y = 18$ et $6x + 5y = 8$.
+hint: Pour enlever $x$, vise $12x$ et $-12x$.
+solution:
+- Première fois $3$ : $12x - 9y = 54$. Seconde fois $-2$ : $-12x - 10y = -16$.
+- On additionne : $-19y = 38$, donc $y = -2$.
+- $4x + 6 = 18$, donc $x = 3$.
+- Vérification : $6 \times 3 + 5 \times (-2) = 8$.
+
+== write e2
+title: Avec des fractions
+q: Résous $\frac{x}{2} + \frac{y}{3} = 4$ et $x - y = 3$.
+hint: Multiplie la première par $6$ pour chasser les fractions.
+solution:
+- $3x + 2y = 24$
+- $x = y + 3$, donc $3(y + 3) + 2y = 24$.
+- $5y = 15$, donc $y = 3$ et $x = 6$.
+- Vérification : $\frac{6}{2} + \frac{3}{3} = 3 + 1 = 4$.
+
+== number e3
+title: Billets
+q: $3$ adultes et $2$ enfants paient $46$ €, $2$ adultes et $4$ enfants paient $44$ €. Quel est le prix d'un adulte, en euros ?
+answer: 12
+hint: Double la première équation, puis soustrais la seconde.
+why: $6a + 4c = 92$ moins $2a + 4c = 44$ donne $4a = 48$. Un enfant paie $5$ €.
+
+== write e4
+title: Une droite par deux points
+q: La droite $y = mx + p$ passe par $(2; 7)$ et $(5; 1)$. Trouve $m$ et $p$ avec un système.
+solution:
+- Chaque point donne une équation : $2m + p = 7$ et $5m + p = 1$.
+- On soustrait : $3m = -6$, donc $m = -2$.
+- $p = 7 + 4 = 11$ : $y = -2x + 11$.
+- Ici, les inconnues sont les nombres **de la droite**, pas $x$ et $y$. On trouve ainsi les poids d'un modèle.
+
+== number e5
+title: Un mélange
+q: On mélange un sirop à $60\,\%$ de sucre et un autre à $20\,\%$ pour obtenir $10$ litres à $44\,\%$. Combien de litres du premier ?
+answer: 6
+hint: $x + y = 10$ et $0.6x + 0.2y = 4.4$.
+why: $0.6x + 0.2(10 - x) = 4.4$, donc $0.4x = 2.4$ et $x = 6$.
+
+== choice e6
+title: Trouve l'erreur
+q: Pour $y = 2x - 1$ et $4x - y = 5$, Sam écrit $4x - 2x - 1 = 5$. Où est l'erreur ?
+- [x] Les parenthèses : il fallait $4x - (2x - 1)$
+- [ ] Il fallait $4x + 2x - 1$
+- [ ] On ne peut pas remplacer $y$ ici
+hint: Le signe moins porte sur tout $y$.
+why: $4x - (2x - 1) = 2x + 1 = 5$, donc $x = 2$ et $y = 3$.
+
+== write e7
+title: Trois inconnues
+q: Résous $x + y + z = 6$, $\;x - y + z = 2$, $\;2x + y - z = 1$.
+hint: Soustrais la seconde équation de la première.
+solution:
+- Première moins seconde : $2y = 4$, donc $y = 2$.
+- Il reste : $x + z = 4$ et $2x - z = -1$.
+- On additionne : $3x = 3$, donc $x = 1$, puis $z = 3$.
+- Vérification dans la troisième : $2 + 2 - 3 = 1$.

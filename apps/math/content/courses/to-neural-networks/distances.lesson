@@ -1,0 +1,117 @@
+id: distances
+title: Lesson: distances, angles, cosine and sine
+summary: Pythagoras, the distance between two points, the unit circle, waves
+minutes: 22
+
+== read pythagoras
+title: Pythagoras
+In a triangle with a **right angle** ($90$ degrees), call $c$ the longest side, the **hypotenuse**: it faces the right angle. Then
+$$a^2 + b^2 = c^2$$
+- Sides $3$ and $4$: $c = \sqrt{9 + 16} = 5$, not $7$.
+- It works backwards too: if $a^2 + b^2 = c^2$, the angle is a right angle.
+
+**Why.** Put four copies of the triangle in the corners of a square of side $a + b$: a tilted square of side $c$ is left in the middle. Its area is $(a + b)^2 - 4 \times \frac{ab}{2} = a^2 + b^2$.
+
+== read distance
+title: The distance between two points
+From $A(x_1, y_1)$ to $B(x_2, y_2)$, go sideways by $x_2 - x_1$, then up by $y_2 - y_1$: these are the two sides of a right triangle, and the distance is its hypotenuse.
+$$AB = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$$
+figure:
+  axes 0 8 0 6
+  height 420
+  points 2 1, 6 4, 6 1
+  point 2 1 A
+  point 6 4 B
+  line -0.5 0.75
+  vline 6
+  hline 1
+Here $AB = \sqrt{4^2 + 3^2} = 5$. The signs of the differences do not matter: they are squared.
+
+== number check-distance
+q: What is the distance between $(-2, 1)$ and $(3, 13)$?
+answer: 13
+hint: $5$ sideways, $12$ up.
+why: $\sqrt{5^2 + 12^2} = \sqrt{169} = 13$.
+
+== read angles
+title: Measuring an angle
+Angles are counted from the horizontal axis, turning **to the left** (against the clock). Two units:
+- **degrees**: a full turn is $360$;
+- **radians**: the length walked along a circle of radius $1$. A full turn is $2\pi \approx 6.28$.
+
+So $180$ degrees $= \pi$, $90$ degrees $= \frac{\pi}{2}$, $60$ degrees $= \frac{\pi}{3}$. To convert, use the proportion:
+$$\text{radians} = \text{degrees} \times \frac{\pi}{180}$$
+A negative angle turns the other way. The letter $\theta$ (theta) is the usual name of an angle.
+
+== read circle
+title: Cosine and sine
+Walk along the circle of radius $1$ up to the angle $\theta$. The point you reach has the coordinates $(\cos\theta, \sin\theta)$: this is what **cosine** and **sine** are.
+figure:
+  axes -2.2 2.2 -1.2 1.2
+  height 565
+  curve sqrt(1 - x^2)
+  curve -sqrt(1 - x^2)
+  line 0 1.3333
+  point 0.6 0.8 (0.6, 0.8)
+- $\cos\theta$ is how far to the right, $\sin\theta$ how high. Both are between $-1$ and $1$.
+- Pythagoras gives, for every angle: $\cos^2\theta + \sin^2\theta = 1$.
+
+== read values
+title: Values to know
+- $0$: $\;\cos = 1$, $\sin = 0$ (to the right)
+- $30$ degrees: $\;\cos = \frac{\sqrt{3}}{2} \approx 0.87$, $\sin = \frac{1}{2}$
+- $45$ degrees: $\;\cos = \sin = \frac{\sqrt{2}}{2} \approx 0.71$
+- $60$ degrees: $\;\cos = \frac{1}{2}$, $\sin = \frac{\sqrt{3}}{2}$
+- $90$ degrees: $\;\cos = 0$, $\sin = 1$ (straight up)
+- $180$ degrees: $\;\cos = -1$, $\sin = 0$ (to the left)
+
+What matters most later: the cosine is **positive below $90$ degrees, zero at $90$, negative above**.
+
+== choice check-cos
+q: Without a calculator: which one is negative?
+- [ ] $\cos 20$ degrees
+- [ ] $\sin 100$ degrees
+- [x] $\cos 100$ degrees
+hint: Where is the point on the circle: to the left or to the right?
+why: At $100$ degrees the point is just past the top: to the left (cosine negative), but high (sine positive).
+
+== read any-length
+title: Any length
+A point at the distance $r$ from the origin, in the direction $\theta$, is $r$ times as far:
+$$(x, y) = (r\cos\theta,\; r\sin\theta)$$
+And the way back, with $r = \sqrt{x^2 + y^2}$:
+$$\cos\theta = \frac{x}{r} \qquad \sin\theta = \frac{y}{r}$$
+In a right triangle: the cosine is the side next to the angle divided by the hypotenuse, the sine is the side facing it divided by the hypotenuse.
+
+== steps method-polar
+title: Method: the direction of $(3, 4)$
+- Distance: $r = \sqrt{9 + 16} = 5$.
+- $\cos\theta = \frac{3}{5} = 0.6$ and $\sin\theta = \frac{4}{5} = 0.8$.
+- Check: $0.6^2 + 0.8^2 = 0.36 + 0.64 = 1$.
+- $0.6$ is a little more than $\frac{1}{2}$, so the angle is a little less than $60$ degrees (about $53$).
+
+== number check-polar
+q: A point is at the distance $10$ from the origin, in the direction of $60$ degrees. What is its $x$?
+answer: 5
+hint: $x = r\cos\theta$
+why: $10 \times \frac{1}{2} = 5$. Its height is $10 \times \frac{\sqrt{3}}{2} \approx 8.7$.
+
+== read quarter
+title: A quarter turn
+Turn $(a, b)$ to the left by a right angle: it becomes $(-b, a)$. For example $(3, 1)$ becomes $(-1, 3)$.
+
+**Why.** What was sideways becomes upwards, and what was upwards becomes "to the left". The length does not change: $\sqrt{b^2 + a^2}$.
+
+So two directions $(a, b)$ and $(c, d)$ are at a right angle exactly when $ac + bd = 0$: here $3 \times (-1) + 1 \times 3 = 0$. The next chapter calls this number the *dot product*.
+
+== read waves
+title: Waves, and their slopes
+Drawn against the angle in radians, sine and cosine are waves that start again every $2\pi$.
+figure:
+  axes 0 12.6 -1.5 1.5
+  height 380
+  curve sin(x)
+  curve cos(x)
+The one that starts at $0$ is the sine. Where the sine climbs fastest, the cosine is largest; at the top of the sine, the cosine is $0$. This is no accident:
+$$(\sin x)' = \cos x \qquad (\cos x)' = -\sin x$$
+This is true only in **radians**: that is why they exist.

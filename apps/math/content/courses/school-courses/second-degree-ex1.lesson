@@ -1,0 +1,77 @@
+id: second-degree-ex1
+title: Exercises 1: second degree
+see: school-courses/second-degree
+summary: Direct application: squares, vertex, discriminant, signs
+minutes: 16
+
+== choice e1
+title: $x^2 = k$
+q: How many solutions does $x^2 + 9 = 0$ have?
+- [ ] Two: $3$ and $-3$
+- [ ] One: $-3$
+- [x] None
+hint: What would $x^2$ have to be?
+why: $x^2 = -9$ is impossible: a square is never negative.
+
+== number e2
+title: With a bracket
+q: $(x + 4)^2 = 49$. What is the **negative** solution?
+answer: -11
+hint: $x + 4 = 7$ or $x + 4 = -7$.
+why: $x = -7 - 4 = -11$. The other solution is $3$.
+
+== number e3
+title: Vertex
+q: At which $x$ is the **highest** point of $f(x) = -x^2 + 10x - 3$?
+answer: 5
+why: $-\frac{b}{2a} = -\frac{10}{-2} = 5$.
+
+== number e4
+title: Smallest value
+q: What is the smallest value of $f(x) = x^2 - 4x + 9$?
+answer: 5
+hint: Find the $x$ of the vertex, then its image.
+why: At $x = 2$: $4 - 8 + 9 = 5$.
+
+== number e5
+title: Discriminant
+q: Compute the discriminant of $3x^2 - 2x + 1$.
+answer: -8
+why: $(-2)^2 - 4 \times 3 \times 1 = 4 - 12 = -8$: no root.
+
+== number e6
+title: Solving
+q: What is the larger solution of $x^2 - 5x - 14 = 0$?
+answer: 7
+hint: $\Delta = 25 + 56 = 81$.
+why: $\frac{5 + 9}{2} = 7$. The other one is $-2$.
+
+== number e7
+title: Solving
+q: What is the smaller solution of $2x^2 + 5x - 3 = 0$?
+answer: -3
+hint: $\Delta = 25 + 24 = 49$.
+why: $\frac{-5 - 7}{4} = -3$. The other one is $\frac{1}{2}$.
+
+== number e8
+title: Without the formula
+q: $x^2 - 8x = 0$. What is the solution that is not $0$?
+answer: 8
+hint: Factorise by $x$.
+why: $x(x - 8) = 0$. No need for $\Delta$ when $c = 0$.
+
+== number e9
+title: Sum and product
+q: $4$ is a root of $x^2 - 7x + 12$. What is the other one?
+answer: 3
+hint: The sum of the roots is $7$.
+why: $7 - 4 = 3$, and $4 \times 3 = 12$.
+
+== choice e10
+title: Sign
+q: Where is $x^2 - 5x + 4$ negative?
+- [x] On $]1 ; 4[$
+- [ ] Before $1$ and after $4$
+- [ ] Nowhere
+hint: The roots have the sum $5$ and the product $4$.
+why: The roots are $1$ and $4$, and $a = 1$ is positive: negative between the roots.

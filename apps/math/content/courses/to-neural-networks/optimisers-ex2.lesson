@@ -5,6 +5,7 @@ summary: Practice: proofs, a valley by hand, choosing a setting
 minutes: 34
 
 == write e1
+see: school-courses/sequences
 q: Show that with a constant slope $g$ and $v_0 = 0$, $v_k = g\,\frac{1 - \beta^k}{1 - \beta}$. After how many steps is $v$ above $90\,\%$ of its limit for $\beta = 0.9$? ($\ln 0.1 \approx -2.303$, $\ln 0.9 \approx -0.105$)
 hint: A geometric sum.
 solution:
@@ -13,6 +14,7 @@ solution:
 - $k > \frac{-2.303}{-0.105} \approx 21.9$: from $22$ steps on.
 
 == write e2
+see: school-courses/sequences
 q: The slope is $g$, then $-g$, then $g$, and so on. Show that the size of $v$ goes to $\frac{g}{1 + \beta}$.
 hint: At the limit, $v$ keeps its size and changes its sign at each step.
 solution:

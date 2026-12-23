@@ -1,0 +1,63 @@
+id: distances-ex2
+title: Exercises 2: distances and angles
+see: to-neural-networks/distances
+summary: Practice: circles, nearest neighbours, three dimensions, directions
+minutes: 20
+
+== write e1
+title: A circle
+q: Write the equation of the circle with centre $(2, -1)$ and radius $5$. Is $(5, 3)$ on it?
+hint: A circle is all the points at the same distance from the centre.
+solution:
+- The distance from $(x, y)$ to the centre is $5$; squared: $(x - 2)^2 + (y + 1)^2 = 25$.
+- For $(5, 3)$: $3^2 + 4^2 = 25$. Yes.
+
+== choice e2
+title: The nearest neighbour
+q: A program gives a new point the label of the nearest known point. The new point is $(3, 3)$. Which label?
+- [ ] "cat", at $(0, 3)$
+- [x] "dog", at $(5, 4)$
+- [ ] "bird", at $(1, 1)$
+hint: Compare the squared distances: no root is needed.
+why: Squared distances: $9$, $4 + 1 = 5$ and $4 + 4 = 8$.
+
+== number e3
+title: Three dimensions
+q: In space, the squares of three differences are added. What is the distance between $(0, 0, 0)$ and $(2, 3, 6)$?
+answer: 7
+why: $\sqrt{4 + 9 + 36} = \sqrt{49} = 7$. The same works with $784$ numbers: it is how two pictures are compared.
+
+== write e4
+title: Turning by any angle
+q: Turn the point $(1, 0)$, then the point $(0, 1)$, to the left by the angle $\theta$. Where do they go?
+hint: $(0, 1)$ stays a quarter turn ahead of $(1, 0)$.
+solution:
+- $(1, 0)$ walks along the circle up to the angle $\theta$: $(\cos\theta, \sin\theta)$.
+- $(0, 1)$ is a quarter turn ahead: $(a, b)$ becomes $(-b, a)$, so it goes to $(-\sin\theta, \cos\theta)$.
+- Check with $\theta = 90$ degrees: $(0, 1)$ and $(-1, 0)$.
+- These two answers are the columns of the *rotation matrix* of the next chapter.
+
+== number e5
+title: A ramp
+q: A ramp $6$ m long makes an angle of $30$ degrees with the ground. How high does it go, in metres?
+answer: 3
+why: $6 \times \sin 30 = 6 \times \frac{1}{2} = 3$.
+
+== choice e6
+title: Same direction
+q: Two arrows make an angle of $\theta$. The number $\cos\theta$ is used to say how much they agree. What does $-1$ mean?
+- [ ] They are at a right angle
+- [x] They point in opposite directions
+- [ ] One of them is negative
+- [ ] They have the same length
+hint: Which angle has the cosine $-1$?
+why: $\cos 180 = -1$: half a turn apart. $1$ means the same direction, $0$ a right angle. The lengths play no part.
+
+== write e7
+title: Where the values come from
+q: Find $\cos 45$ and $\sin 45$ (degrees) with Pythagoras.
+hint: At $45$ degrees the point is as far to the right as it is high.
+solution:
+- $\cos 45 = \sin 45$: call it $c$.
+- $c^2 + c^2 = 1$, so $c^2 = \frac{1}{2}$.
+- The point is on the right: $c = \sqrt{\frac{1}{2}} = \frac{\sqrt{2}}{2} \approx 0.71$.

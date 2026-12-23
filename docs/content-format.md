@@ -5,12 +5,12 @@ Courses are plain UTF-8 text files in `apps/math/content/courses/`. Each course 
 ```
 apps/math/content/courses/school-courses/
   course.txt                  the outline: units and lessons, in order
-  01-signed-numbers.lesson    one file per lesson
-  02-signed-numbers-ex1.lesson
+  signed-numbers.lesson       one file per lesson
+  signed-numbers-ex1.lesson
   ...
 ```
 
-Run `make check` after every change. Errors look like `apps/math/content/courses/x/03-foo.lesson:42: choice needs exactly one correct option '- [x]'`.
+Run `make check` after every change. Errors look like `apps/math/content/courses/x/foo.lesson:42: choice needs exactly one correct option '- [x]'`.
 
 Run `make preview` to render every card into `build/preview/` (as first shown, and with everything revealed). It warns when a card is too tall for the screen.
 
@@ -23,14 +23,20 @@ title: My course
 subtitle: One line shown under the title
 
 unit: 1. Warm-up
-lesson: 01-signs.lesson
-lesson: 02-squares.lesson
+lesson: signs.lesson
+lesson: squares.lesson
 
 unit: 2. Reading formulas
-lesson: 05-sigma.lesson
+lesson: sigma.lesson
 ```
 
 The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names.
+
+The order of the lessons is the order of this file: do not put numbers in the names of the lesson files, so that a chapter can be added in the middle.
+
+### The order of the full courses
+
+The two full courses are read one after the other, `school-courses`, then `to-neural-networks`. A chapter (a lesson and its exercise sets, `x`, `x-ex1`, `x-ex2`) uses only what the chapters before it taught. `tests/run_notions.sh`, part of `make test`, checks it with the list in `tests/notions.txt`: each line gives a notion, the chapter that teaches it, and an expression that finds it. When you add a chapter that teaches something new, add a line. To name a thing before its chapter ("this is called *backpropagation*"), write it in *italics*: the test does not count it. A `see:` of a full course can only point to an earlier chapter.
 
 ## Lesson files
 
@@ -237,8 +243,8 @@ The course files are written in English. A translation sits next to the file it 
 apps/math/content/courses/school-courses/
   course.txt
   course.fr.txt          title, subtitle and unit names in French
-  04-powers.lesson
-  04-powers.fr.lesson    the same lesson in French
+  powers.lesson
+  powers.fr.lesson       the same lesson in French
 ```
 
 - `course.fr.txt` holds `title:`, `subtitle:` and one `unit:` line per unit, in the same order as `course.txt`. Lessons are not listed again.

@@ -1,0 +1,83 @@
+id: sequences-ex1
+title: Exercises 1: sequences and limits
+see: school-courses/sequences
+summary: Direct application: terms, sums, limits
+minutes: 16
+
+== number e1
+title: Directly
+q: $u_n = 3n - n^2$. Compute $u_5$.
+answer: -10
+why: $15 - 25 = -10$.
+
+== number e2
+title: Step by step
+q: $u_0 = 1$ and $u_{n+1} = 3u_n + 2$. Compute $u_3$.
+answer: 53
+hint: $u_1 = 5$
+why: $1 \to 5 \to 17 \to 53$.
+
+== choice e3
+title: Which kind?
+q: $6, 18, 54, 162, \ldots$ is...
+- [ ] arithmetic, $r = 12$
+- [x] geometric, $q = 3$
+- [ ] neither
+hint: Compare the differences, then the quotients.
+why: $\frac{18}{6} = \frac{54}{18} = \frac{162}{54} = 3$. The differences $12$, $36$, $108$ change.
+
+== number e4
+title: Arithmetic
+q: An arithmetic sequence has $u_0 = 7$ and $r = 4$. What is $u_{50}$?
+answer: 207
+why: $7 + 50 \times 4 = 207$.
+
+== number e5
+title: Geometric
+q: A geometric sequence has $u_0 = 48$ and $q = \frac{1}{2}$. What is $u_4$?
+answer: 3
+why: $48 \times \frac{1}{16} = 3$.
+
+== number e6
+title: Whole numbers
+q: Compute $1 + 2 + 3 + \ldots + 40$.
+answer: 820
+why: $\frac{40 \times 41}{2} = 820$.
+
+== number e7
+title: Geometric sum
+q: Compute $1 + 3 + 9 + 27 + 81$.
+answer: 121
+hint: $\frac{1 - 3^5}{1 - 3}$
+why: $\frac{1 - 243}{-2} = \frac{242}{2} = 121$.
+
+== choice e8
+title: Limits
+q: Which sequence has the limit $0$?
+- [ ] $1.01^n$
+- [x] $(-0.8)^n$
+- [ ] $(-1)^n$
+- [ ] $n - 100$
+hint: Look at the size of $q$.
+why: $|{-0.8}| < 1$: it changes sign, but gets smaller and smaller.
+
+== number e9
+title: Without end
+q: Compute $4 + 4 \times 0.2 + 4 \times 0.2^2 + \ldots$, without end.
+answer: 5
+hint: Put $4$ in front.
+why: $4 \times \frac{1}{1 - 0.2} = \frac{4}{0.8} = 5$.
+
+== number e10
+title: Settling down
+q: $u_{n+1} = 0.75\,u_n + 2$. Towards which number do the terms go?
+answer: 8
+hint: Solve $\ell = 0.75\,\ell + 2$.
+why: $0.25\,\ell = 2$, so $\ell = 8$.
+
+== number e11
+title: Limit of a function
+q: Find the limit of $\frac{(2 + h)^2 - 4}{h}$ when $h$ goes to $0$.
+answer: 4
+hint: Expand $(2 + h)^2$ first.
+why: $\frac{4h + h^2}{h} = 4 + h \to 4$.

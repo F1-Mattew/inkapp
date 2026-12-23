@@ -1,82 +1,114 @@
-# Full courses in a school format: for each topic,
-# a lesson (definitions, rules, worked methods), then two sets of exercises
-# (1: direct application, 2: practice and problems). The short courses
-# point here with "see:" when an exercise is too hard.
+# Full course 1. The chapters follow one another: each one uses only what the
+# ones before it taught (tests/run_notions.sh checks it), and full course 2,
+# to-neural-networks, carries on where this one stops.
+# For each topic, a lesson (definitions, rules, worked methods), then two sets
+# of exercises (1: direct application, 2: practice and problems). The short
+# courses point here with "see:" when an exercise is too hard.
 #
-# Units 1-4 and 6-12 are adapted from the free textbooks of the French
-# association Sésamath (maths teachers), licensed CC BY-SA 2.0 fr / GNU FDL.
-# Units 5, 13 and 14 were written for this app. See LICENSE.md.
+# Some chapters are adapted from the free textbooks of the French association
+# Sésamath (maths teachers), licensed CC BY-SA 2.0 fr / GNU FDL; the others were
+# written for this app. LICENSE.md says which.
 id: school-courses
 kind: full
-title: Maths: lessons and exercises
-subtitle: Lessons and exercises adapted from the free Sésamath textbooks
+title: Full course 1: from numbers to statistics
+subtitle: Lessons and exercises, partly adapted from the free Sésamath textbooks
 
 unit: 1. Signed numbers and order of operations
-lesson: 01-signed-numbers.lesson
-lesson: 02-signed-numbers-ex1.lesson
-lesson: 03-signed-numbers-ex2.lesson
+lesson: signed-numbers.lesson
+lesson: signed-numbers-ex1.lesson
+lesson: signed-numbers-ex2.lesson
 
-unit: 2. Powers and square roots
-lesson: 04-powers.lesson
-lesson: 05-powers-ex1.lesson
-lesson: 06-powers-ex2.lesson
+unit: 2. Fractions, percentages and proportion
+lesson: fractions.lesson
+lesson: fractions-ex1.lesson
+lesson: fractions-ex2.lesson
 
-unit: 3. Expanding and factorising
-lesson: 07-expanding.lesson
-lesson: 08-expanding-ex1.lesson
-lesson: 09-expanding-ex2.lesson
+unit: 3. Powers and square roots
+lesson: powers.lesson
+lesson: powers-ex1.lesson
+lesson: powers-ex2.lesson
 
-unit: 4. Equations
-lesson: 10-equations.lesson
-lesson: 11-equations-ex1.lesson
-lesson: 12-equations-ex2.lesson
+unit: 4. Expanding and factorising
+lesson: expanding.lesson
+lesson: expanding-ex1.lesson
+lesson: expanding-ex2.lesson
 
-unit: 5. The sum sign Σ
-lesson: 13-sigma.lesson
-lesson: 14-sigma-ex1.lesson
-lesson: 15-sigma-ex2.lesson
+unit: 5. Equations
+lesson: equations.lesson
+lesson: equations-ex1.lesson
+lesson: equations-ex2.lesson
 
-unit: 6. The mean
-lesson: 16-mean.lesson
-lesson: 17-mean-ex1.lesson
-lesson: 18-mean-ex2.lesson
+unit: 6. Functions, graphs and intervals
+lesson: first-functions.lesson
+lesson: first-functions-ex1.lesson
+lesson: first-functions-ex2.lesson
 
 unit: 7. Linear functions and straight lines
-lesson: 19-lines.lesson
-lesson: 20-lines-ex1.lesson
-lesson: 21-lines-ex2.lesson
+lesson: lines.lesson
+lesson: lines-ex1.lesson
+lesson: lines-ex2.lesson
 
-unit: 8. The derivative at a point and the tangent
-lesson: 22-derivative-number.lesson
-lesson: 23-derivative-number-ex1.lesson
-lesson: 24-derivative-number-ex2.lesson
+unit: 8. Two equations at once
+lesson: systems.lesson
+lesson: systems-ex1.lesson
+lesson: systems-ex2.lesson
 
-unit: 9. Derivative functions
-lesson: 25-derivative-functions.lesson
-lesson: 26-derivative-functions-ex1.lesson
-lesson: 27-derivative-functions-ex2.lesson
+unit: 9. Parabolas and second-degree equations
+lesson: second-degree.lesson
+lesson: second-degree-ex1.lesson
+lesson: second-degree-ex2.lesson
 
-unit: 10. Variations, minimum and maximum
-lesson: 28-variations.lesson
-lesson: 29-variations-ex1.lesson
-lesson: 30-variations-ex2.lesson
+unit: 10. The mean
+lesson: mean.lesson
+lesson: mean-ex1.lesson
+lesson: mean-ex2.lesson
 
-unit: 11. Random variables and expectation
-lesson: 31-expectation.lesson
-lesson: 32-expectation-ex1.lesson
-lesson: 33-expectation-ex2.lesson
+unit: 11. The sum sign Σ
+lesson: sigma.lesson
+lesson: sigma-ex1.lesson
+lesson: sigma-ex2.lesson
 
-unit: 12. Variance and standard deviation
-lesson: 34-variance.lesson
-lesson: 35-variance-ex1.lesson
-lesson: 36-variance-ex2.lesson
+unit: 12. Sequences and limits
+lesson: sequences.lesson
+lesson: sequences-ex1.lesson
+lesson: sequences-ex2.lesson
 
-unit: 13. Two variables: covariance and correlation
-lesson: 37-covariance.lesson
-lesson: 38-covariance-ex1.lesson
-lesson: 39-covariance-ex2.lesson
+unit: 13. The derivative at a point and the tangent
+lesson: derivative-number.lesson
+lesson: derivative-number-ex1.lesson
+lesson: derivative-number-ex2.lesson
 
-unit: 14. Least-squares line and prediction
-lesson: 40-least-squares.lesson
-lesson: 41-least-squares-ex1.lesson
-lesson: 42-least-squares-ex2.lesson
+unit: 14. Derivative functions
+lesson: derivative-functions.lesson
+lesson: derivative-functions-ex1.lesson
+lesson: derivative-functions-ex2.lesson
+
+unit: 15. Variations, minimum and maximum
+lesson: variations.lesson
+lesson: variations-ex1.lesson
+lesson: variations-ex2.lesson
+
+unit: 16. Probability
+lesson: probability.lesson
+lesson: probability-ex1.lesson
+lesson: probability-ex2.lesson
+
+unit: 17. Random variables and expectation
+lesson: expectation.lesson
+lesson: expectation-ex1.lesson
+lesson: expectation-ex2.lesson
+
+unit: 18. Variance and standard deviation
+lesson: variance.lesson
+lesson: variance-ex1.lesson
+lesson: variance-ex2.lesson
+
+unit: 19. Two variables: covariance and correlation
+lesson: covariance.lesson
+lesson: covariance-ex1.lesson
+lesson: covariance-ex2.lesson
+
+unit: 20. Least-squares line and prediction
+lesson: least-squares.lesson
+lesson: least-squares-ex1.lesson
+lesson: least-squares-ex2.lesson

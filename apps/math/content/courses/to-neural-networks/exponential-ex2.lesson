@@ -20,7 +20,7 @@ solution:
 - $y = 48 \times \left(\frac{1}{2}\right)^x$.
 
 == write e3
-q: A learning rate starts at $0.1$ and is multiplied by $0.9$ every epoch. After how many epochs is it below $0.01$? Use $\ln 10 \approx 2.303$ and $\ln 0.9 \approx -0.105$.
+q: In a training, the size of the steps (the *learning rate*) starts at $0.1$. It is multiplied by $0.9$ after each pass over the data (an *epoch*). After how many epochs is it below $0.01$? Use $\ln 10 \approx 2.303$ and $\ln 0.9 \approx -0.105$.
 hint: $0.1 \times 0.9^n < 0.01$
 solution:
 - $0.9^n < 0.1$.
@@ -74,7 +74,7 @@ hint: Compare the logarithms: $100 \ln x$ and $x \ln 1.01$.
 why: $x \ln 1.01$ grows like $x$, and $100 \ln x$ much more slowly. An exponential with $b > 1$ passes every power in the end.
 
 == write e10
-q: A gradient goes back through $30$ layers, and each one multiplies it by $0.7$. By which power of $10$ is it divided? Use $\log_{10} 0.7 \approx -0.155$.
+q: A signal goes back through the $30$ layers of a network, and each one multiplies it by $0.7$. By which power of $10$ is it divided? Use $\log_{10} 0.7 \approx -0.155$.
 solution:
 - $\log_{10}(0.7^{30}) = 30 \times (-0.155) = -4.65$.
 - $0.7^{30} \approx 10^{-4.65} \approx 0.00002$.

@@ -1,0 +1,65 @@
+id: second-degree-ex2
+title: Exercices 2 : second degré
+see: school-courses/second-degree
+summary: Entraînement : inéquations, points de rencontre, problèmes, origine de la formule
+minutes: 22
+
+== write e1
+title: Une inéquation
+q: Résous $2x^2 \ge x + 6$.
+hint: Ramène d'abord tout du même côté.
+solution:
+- $2x^2 - x - 6 \ge 0$, avec $\Delta = 1 + 48 = 49$.
+- Racines : $\frac{1 - 7}{4} = -\frac{3}{2}$ et $\frac{1 + 7}{4} = 2$.
+- $a > 0$ : positif à l'extérieur des racines.
+- $x \le -\frac{3}{2}$ ou $x \ge 2$.
+
+== write e2
+title: Une droite et une parabole
+q: Où $y = x^2$ et $y = x + 2$ se rencontrent-elles ?
+solution:
+- En un point commun, les hauteurs sont égales : $x^2 = x + 2$.
+- $x^2 - x - 2 = 0$ : somme $1$, produit $-2$. Les racines sont $2$ et $-1$.
+- Les points sont $(2; 4)$ et $(-1; 1)$.
+
+== number e3
+title: Un jardin
+q: Un rectangle a une aire de $84$ m² et sa longueur dépasse sa largeur de $5$ m. Quelle est sa largeur, en mètres ?
+answer: 7
+hint: $x(x + 5) = 84$
+why: $x^2 + 5x - 84 = 0$, $\Delta = 25 + 336 = 361 = 19^2$, donc $x = \frac{-5 + 19}{2} = 7$. L'autre racine est négative : une largeur ne peut pas l'être.
+
+== number e4
+title: Une balle
+q: La hauteur d'une balle après $t$ secondes est $h(t) = -5t^2 + 20t + 1$ mètres. Quelle est sa hauteur maximale ?
+answer: 21
+hint: Le sommet est en $t = \frac{20}{10}$.
+why: $h(2) = -20 + 40 + 1 = 21$.
+
+== choice e5
+title: Avec un paramètre
+q: Pour quel $k$ l'équation $x^2 + 6x + k = 0$ a-t-elle une seule solution ?
+- [ ] $k = 6$
+- [x] $k = 9$
+- [ ] $k = 36$
+- [ ] $k = 0$
+hint: Le discriminant doit être nul.
+why: $36 - 4k = 0$ donne $k = 9$, et $x^2 + 6x + 9 = (x + 3)^2$.
+
+== lab e6
+title: Placer la parabole
+q: Mets ta courbe $y = a(x - h)^2 + k$ sur la courbe en pointillés.
+lab: match-curve
+level: 2
+hint: $(h; k)$ est le sommet : place-le d'abord.
+hint: Un pas à droite du sommet, la hauteur est $k + a$.
+why: En $x = h$ le carré est $0$, donc la hauteur est $k$. En $x = h + 1$, elle est $k + a$.
+
+== write e7
+title: D'où vient la formule
+q: Montre que $x^2 + bx + c = 0$ donne $\left(x + \frac{b}{2}\right)^2 = \frac{b^2 - 4c}{4}$, puis trouve les racines.
+solution:
+- $\left(x + \frac{b}{2}\right)^2 = x^2 + bx + \frac{b^2}{4}$, donc $x^2 + bx = \left(x + \frac{b}{2}\right)^2 - \frac{b^2}{4}$.
+- L'équation devient $\left(x + \frac{b}{2}\right)^2 = \frac{b^2}{4} - c = \frac{b^2 - 4c}{4}$.
+- Si $\Delta = b^2 - 4c \ge 0$ : $x + \frac{b}{2} = \frac{\sqrt{\Delta}}{2}$ ou $-\frac{\sqrt{\Delta}}{2}$.
+- $x = \frac{-b + \sqrt{\Delta}}{2}$ ou $x = \frac{-b - \sqrt{\Delta}}{2}$ : la formule, avec $a = 1$.

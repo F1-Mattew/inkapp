@@ -1,0 +1,75 @@
+id: systems-ex1
+title: Exercises 1: two equations at once
+see: school-courses/systems
+summary: Direct application: check, substitute, combine
+minutes: 14
+
+== choice e1
+title: Checking a pair
+q: Which pair is the solution of $x + 2y = 8$ and $3x - y = 3$?
+- [ ] $(4; 2)$
+- [x] $(2; 3)$
+- [ ] $(3; 6)$
+- [ ] $(1; 0)$
+hint: The pair must satisfy **both** equations.
+why: $2 + 6 = 8$ and $6 - 3 = 3$. $(4; 2)$ satisfies only the first, $(3; 6)$ only the second.
+
+== number e2
+title: Reading the crossing point
+q: Two lines are drawn. What is the $x$ of the solution?
+figure:
+  axes -1 6 -2 6
+  height 460
+  line 5 -1
+  line -1 0.5
+answer: 4
+why: They cross at $(4; 1)$: $y = 5 - x$ and $y = \frac{x}{2} - 1$ both give $1$.
+
+== number e3
+title: Substitution
+q: $x = 3y$ and $x + y = 20$. What is $y$?
+answer: 5
+why: $3y + y = 20$, so $y = 5$ (and $x = 15$).
+
+== number e4
+title: Substitution
+q: $y = 4 - x$ and $5x + 2y = 14$. What is $x$?
+answer: 2
+hint: $5x + 2(4 - x) = 14$
+why: $3x + 8 = 14$, so $x = 2$ (and $y = 2$).
+
+== number e5
+title: Adding
+q: $x + y = 3$ and $x - y = 11$. What is $y$?
+answer: -4
+hint: Add them to find $x$ first.
+why: $2x = 14$, so $x = 7$ and $y = 3 - 7 = -4$.
+
+== number e6
+title: Combining
+q: $2x + 3y = 1$ and $-2x + y = 11$. What is $y$?
+answer: 3
+why: The $x$ cancel: $4y = 12$. Then $2x = 1 - 9$ and $x = -4$.
+
+== number e7
+title: Multiplying first
+q: $3x + y = 5$ and $5x + 2y = 7$. What is $x$?
+answer: 3
+hint: Multiply the first by $-2$, then add.
+why: $-6x - 2y = -10$, added to the second: $-x = -3$. Then $y = -4$.
+
+== choice e8
+title: How many solutions?
+q: $x - 3y = 2$ and $-2x + 6y = -4$.
+- [ ] One solution
+- [ ] No solution
+- [x] Infinitely many
+hint: Multiply the first by $-2$.
+why: They are the same equation, multiplied by $-2$: one line only.
+
+== number e9
+title: The number $ad - bc$
+q: For which $k$ do $2x + 3y = 1$ and $4x + ky = 5$ have no solution?
+answer: 6
+hint: Same direction: $2 \times k - 3 \times 4 = 0$.
+why: With $k = 6$ the second one says $2x + 3y = 2.5$, against $1$.

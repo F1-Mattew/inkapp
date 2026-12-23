@@ -1,0 +1,63 @@
+id: distances-ex2
+title: Exercices 2 : distances et angles
+see: to-neural-networks/distances
+summary: Entraînement : cercles, plus proches voisins, trois dimensions, directions
+minutes: 20
+
+== write e1
+title: Un cercle
+q: Écris l'équation du cercle de centre $(2, -1)$ et de rayon $5$. Le point $(5, 3)$ est-il dessus ?
+hint: Un cercle, ce sont tous les points à la même distance du centre.
+solution:
+- La distance de $(x, y)$ au centre est $5$ ; au carré : $(x - 2)^2 + (y + 1)^2 = 25$.
+- Pour $(5, 3)$ : $3^2 + 4^2 = 25$. Oui.
+
+== choice e2
+title: Le plus proche voisin
+q: Un programme donne à un nouveau point l'étiquette du point connu le plus proche. Le nouveau point est $(3, 3)$. Quelle étiquette ?
+- [ ] « chat », en $(0, 3)$
+- [x] « chien », en $(5, 4)$
+- [ ] « oiseau », en $(1, 1)$
+hint: Compare les distances au carré : pas besoin de racine.
+why: Distances au carré : $9$, $4 + 1 = 5$ et $4 + 4 = 8$.
+
+== number e3
+title: Trois dimensions
+q: Dans l'espace, on additionne les carrés de trois différences. Quelle est la distance entre $(0, 0, 0)$ et $(2, 3, 6)$ ?
+answer: 7
+why: $\sqrt{4 + 9 + 36} = \sqrt{49} = 7$. La même chose marche avec $784$ nombres : c'est ainsi qu'on compare deux images.
+
+== write e4
+title: Tourner d'un angle quelconque
+q: On tourne le point $(1, 0)$, puis le point $(0, 1)$, vers la gauche d'un angle $\theta$. Où vont-ils ?
+hint: $(0, 1)$ garde un quart de tour d'avance sur $(1, 0)$.
+solution:
+- $(1, 0)$ avance sur le cercle jusqu'à l'angle $\theta$ : $(\cos\theta, \sin\theta)$.
+- $(0, 1)$ a un quart de tour d'avance : $(a, b)$ devient $(-b, a)$, donc il va en $(-\sin\theta, \cos\theta)$.
+- Vérification avec $\theta = 90$ degrés : $(0, 1)$ et $(-1, 0)$.
+- Ces deux réponses sont les colonnes de la *matrice de rotation* du chapitre suivant.
+
+== number e5
+title: Une rampe
+q: Une rampe de $6$ m de long fait un angle de $30$ degrés avec le sol. À quelle hauteur arrive-t-elle, en mètres ?
+answer: 3
+why: $6 \times \sin 30 = 6 \times \frac{1}{2} = 3$.
+
+== choice e6
+title: Même direction
+q: Deux flèches font un angle $\theta$. On se sert du nombre $\cos\theta$ pour dire à quel point elles s'accordent. Que veut dire $-1$ ?
+- [ ] Elles sont à angle droit
+- [x] Elles pointent dans des directions opposées
+- [ ] L'une d'elles est négative
+- [ ] Elles ont la même longueur
+hint: Quel angle a pour cosinus $-1$ ?
+why: $\cos 180 = -1$ : un demi-tour d'écart. $1$ veut dire même direction, $0$ angle droit. Les longueurs ne jouent aucun rôle.
+
+== write e7
+title: D'où viennent les valeurs
+q: Trouve $\cos 45$ et $\sin 45$ (en degrés) avec Pythagore.
+hint: À $45$ degrés, le point est aussi loin à droite qu'il est haut.
+solution:
+- $\cos 45 = \sin 45$ : appelons-le $c$.
+- $c^2 + c^2 = 1$, donc $c^2 = \frac{1}{2}$.
+- Le point est à droite : $c = \sqrt{\frac{1}{2}} = \frac{\sqrt{2}}{2} \approx 0.71$.

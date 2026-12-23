@@ -14,6 +14,7 @@ solution:
 - The distances are $4$, $2$, $1$, $0.5$: each step halves them, because $1 - 0.25 \times 2 = 0.5$.
 
 == number e2
+see: school-courses/sequences
 q: Same descent. After how many steps is the distance to the minimum below $0.01$ for the first time?
 answer: 9
 hint: After $n$ steps the distance is $\frac{4}{2^n}$.

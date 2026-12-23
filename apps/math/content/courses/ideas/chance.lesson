@@ -2,7 +2,7 @@ id: chance
 title: Chance, drawn and counted
 summary: What a probability is, and how many draws it takes to see it
 minutes: 12
-see: to-neural-networks/probability
+see: school-courses/probability
 
 == play explore
 title: Draw, again and again

@@ -71,8 +71,8 @@ q: Compare $C = 12.4 \times 10^3$ and $D = 3.1 \times 10^4$.
 why: $C = 12\,400$ and $D = 31\,000$. Careful, $C$ is not in scientific notation: $C = 1.24 \times 10^4$.
 
 == number e11
-title: Pythagoras
-q: $NIV$ has a right angle at $V$, with $VI = 4$ and $VN = 5$. Compute $NI$, rounded to one decimal place.
+title: A right triangle
+q: In a triangle with a right angle, the square of the longest side is the sum of the squares of the two others. $NIV$ has its right angle at $V$, with $VI = 4$ and $VN = 5$. Compute the longest side $NI$, rounded to one decimal place.
 answer: 6.4
 tolerance: 0.05
 why: $NI^2 = 5^2 + 4^2 = 41$, so $NI = \sqrt{41} \approx 6.4$.

@@ -123,4 +123,4 @@ title: Où tu vas les rencontrer
 - **Sigmoïde** : $\sigma(u) = \frac{1}{1 + e^{-u}}$ change n'importe quel nombre en un nombre entre $0$ et $1$.
 - **Softmax** : $\frac{e^{u_i}}{e^{u_1} + \ldots + e^{u_n}}$ change des scores en probabilités.
 - **Perte logarithmique** : $-\ln p$, où $p$ est la probabilité donnée à la bonne réponse.
-- **Échelles logarithmiques** : on essaie les taux d'apprentissage $0.1$, $0.01$, $0.001$, des pas égaux du logarithme.
+- **Échelles logarithmiques** : on essaie pour la taille des pas d'un entraînement, le *taux d'apprentissage*, $0.1$, $0.01$, $0.001$, des pas égaux du logarithme.

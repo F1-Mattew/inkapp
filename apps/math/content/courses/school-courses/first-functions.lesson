@@ -1,0 +1,125 @@
+id: first-functions
+title: Lesson: functions, graphs and intervals
+summary: Image, graph, intervals, distance, increasing or decreasing, sign
+minutes: 22
+
+== read function
+title: What a function is
+A **function** is a rule that gives exactly one number for each number you put in. With $f(x) = x^2 - 3x$:
+- $f$ is the name of the rule, $x$ holds the place of the number that goes in;
+- $f(x)$, read "$f$ of $x$", is the number that comes out: the **image** of $x$.
+
+To compute an image, replace **every** $x$ by the number, in brackets:
+$$f(-2) = (-2)^2 - 3 \times (-2) = 4 + 6 = 10$$
+$f(x)$ is not a multiplication, and $f(2 + 1)$ is not $f(2) + f(1)$.
+
+== number check-image
+q: $f(x) = 2x^2 - x + 1$. Compute $f(-3)$.
+answer: 22
+hint: $(-3)^2 = 9$, and $-(-3) = +3$.
+why: $2 \times 9 + 3 + 1 = 22$.
+
+== read back
+title: The way back
+If $f(a) = b$, then $a$ is a **pre-image** of $b$ (it goes in, $b$ comes out).
+
+Finding the pre-images of $b$ is solving the equation $f(x) = b$:
+- with $f(x) = 4x - 7$, the pre-image of $5$ comes from $4x - 7 = 5$: it is $3$;
+- a number has only one image, but it can have several pre-images, or none. With $f(x) = x^2$, $9$ has two ($3$ and $-3$) and $-4$ has none.
+
+== read graph
+title: The graph
+A point of the plane has two **coordinates** $(x; y)$: first sideways, then upwards. The **graph** of $f$ is made of all the points $(x; f(x))$.
+figure:
+  axes -1 5 -2 6
+  height 480
+  curve x^2 - 4*x + 3
+  point 4 3 A
+  point 2 -1 B
+$A$ is on the graph because $f(4) = 3$. The image is read on the vertical axis, the pre-images on the horizontal one: at height $3$ there are two, $0$ and $4$.
+
+== number check-graph
+q: Here is the graph of a function $f$. What is $f(1)$?
+figure:
+  axes -1 5 -2 5
+  height 460
+  curve -(x-3)^2 + 4
+  vline 1
+answer: 0
+hint: Start at $1$ on the horizontal axis and go to the curve.
+why: At $x = 1$ the curve crosses the horizontal axis: the height is $0$.
+
+== read intervals
+title: Intervals
+An **interval** is all the numbers between two bounds. The square brackets say whether the bounds are in it:
+- $[2 ; 5]$: $2 \le x \le 5$, both bounds are in;
+- $]2 ; 5[$: $2 < x < 5$, neither is;
+- $[2 ; 5[$: $2 \le x < 5$, only $2$ is;
+- $[2 ; +\infty[$: $x \ge 2$, and $]{-\infty} ; 2[$: $x < 2$. $\infty$ (infinity) is not a number: its bracket is always open.
+
+"$x$ is in the interval" is written $x \in [2 ; 5]$. An English book writes $(2, 5)$ for $]2 ; 5[$.
+
+== choice check-interval
+q: Solve $5 - 2x < 11$. What are the solutions?
+- [ ] $]{-\infty} ; -3[$
+- [x] $]{-3} ; +\infty[$
+- [ ] $[-3 ; +\infty[$
+- [ ] $]3 ; +\infty[$
+hint: Dividing by $-2$ turns the inequality round.
+why: $-2x < 6$, so $x > -3$. The bound $-3$ is not a solution, so the bracket is open.
+
+== read distance
+title: Distance and absolute value
+The **absolute value** $|x|$ is the distance from $x$ to zero: $|{-7}| = 7$ and $|7| = 7$. It is never negative.
+- $|x| = x$ if $x \ge 0$, and $|x| = -x$ if $x < 0$.
+- $|a - b|$ is the **distance between $a$ and $b$**, in either order: $|2 - 9| = |9 - 2| = 7$.
+- $|x| \le 3$ means "at most $3$ from zero": $x \in [-3 ; 3]$.
+
+The size of an error is an absolute value: $|\text{prediction} - \text{truth}|$.
+
+== number check-distance
+q: Compute $|{-5}| - |2 - 8|$.
+answer: -1
+hint: Work out each distance first.
+why: $5 - 6 = -1$. Each distance is positive, their difference need not be.
+
+== read growing
+title: Going up, going down
+On an interval, $f$ is
+- **increasing** if larger numbers have larger images: the curve goes up from left to right;
+- **decreasing** if larger numbers have smaller images: it goes down;
+- **constant** if all the images are the same.
+figure:
+  axes -1 6 -2 5
+  height 400
+  curve x^3/6 - 1.25*x^2 + 2*x + 2
+  point 1 2.917 M
+  point 4 0.667 m
+Here $f$ increases up to $M$, decreases down to $m$, then increases again. $M$ is a **maximum** of its neighbourhood, $m$ a **minimum**.
+
+== read sign
+title: The sign of a product
+Where is $f(x) = (x - 1)(x + 2)$ positive? A product changes sign only where a factor is zero: here at $1$ and at $-2$. These two numbers cut the line into three pieces.
+- Before $-2$: both factors are negative, the product is **positive**.
+- Between $-2$ and $1$: $x + 2 > 0$ and $x - 1 < 0$, the product is **negative**.
+- After $1$: both are positive, the product is **positive**.
+
+Written in a table, with one row for each factor, this is a **sign table**. One test value in each piece is enough to check it.
+
+== choice check-sign
+q: Where is $(x + 1)(4 - x)$ positive?
+- [x] Between $-1$ and $4$
+- [ ] Before $-1$ and after $4$
+- [ ] Only after $4$
+hint: Try $x = 0$.
+why: At $x = 0$: $1 \times 4 = 4 > 0$. The factor $4 - x$ goes **down**, so the signs are turned round compared with $(x + 1)(x - 4)$.
+
+== read symbols
+title: Reading the symbols
+These signs come back in all the chapters that follow.
+- $\ne$ different from, $\approx$ about equal to
+- $\le$ less than or equal to, $\ge$ greater than or equal to
+- $\in$ is in, $\infty$ infinity
+- $\Leftrightarrow$ says the same thing as: $2x = 6 \Leftrightarrow x = 3$
+- $\Delta$ (delta) a change: $\Delta x$ is how much $x$ has moved
+- $f : x \mapsto x^2$ the function that sends $x$ to $x^2$

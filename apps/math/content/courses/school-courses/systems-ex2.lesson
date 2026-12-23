@@ -1,0 +1,67 @@
+id: systems-ex2
+title: Exercises 2: two equations at once
+see: school-courses/systems
+summary: Practice: whole systems, a line through two points, problems
+minutes: 20
+
+== write e1
+title: A whole system
+q: Solve $4x - 3y = 18$ and $6x + 5y = 8$.
+hint: To remove $x$, reach $12x$ and $-12x$.
+solution:
+- First times $3$: $12x - 9y = 54$. Second times $-2$: $-12x - 10y = -16$.
+- Add: $-19y = 38$, so $y = -2$.
+- $4x + 6 = 18$, so $x = 3$.
+- Check: $6 \times 3 + 5 \times (-2) = 8$.
+
+== write e2
+title: With fractions
+q: Solve $\frac{x}{2} + \frac{y}{3} = 4$ and $x - y = 3$.
+hint: Multiply the first by $6$ to clear the fractions.
+solution:
+- $3x + 2y = 24$
+- $x = y + 3$, so $3(y + 3) + 2y = 24$.
+- $5y = 15$, so $y = 3$ and $x = 6$.
+- Check: $\frac{6}{2} + \frac{3}{3} = 3 + 1 = 4$.
+
+== number e3
+title: Tickets
+q: $3$ adults and $2$ children pay $46$ €, $2$ adults and $4$ children pay $44$ €. What is the price for an adult, in euros?
+answer: 12
+hint: Double the first equation, then take the second one away.
+why: $6a + 4c = 92$ minus $2a + 4c = 44$ gives $4a = 48$. A child pays $5$ €.
+
+== write e4
+title: A line through two points
+q: The line $y = mx + p$ passes through $(2; 7)$ and $(5; 1)$. Find $m$ and $p$ with a system.
+solution:
+- Each point gives one equation: $2m + p = 7$ and $5m + p = 1$.
+- Subtract: $3m = -6$, so $m = -2$.
+- $p = 7 + 4 = 11$: $y = -2x + 11$.
+- Here the unknowns are the numbers **of the line**, not $x$ and $y$. Finding the weights of a model works in this way.
+
+== number e5
+title: A mixture
+q: A syrup at $60\,\%$ sugar is mixed with one at $20\,\%$ to get $10$ litres at $44\,\%$. How many litres of the first one?
+answer: 6
+hint: $x + y = 10$ and $0.6x + 0.2y = 4.4$.
+why: $0.6x + 0.2(10 - x) = 4.4$, so $0.4x = 2.4$ and $x = 6$.
+
+== choice e6
+title: Spot the mistake
+q: For $y = 2x - 1$ and $4x - y = 5$, Sam writes $4x - 2x - 1 = 5$. What went wrong?
+- [x] The brackets: it should be $4x - (2x - 1)$
+- [ ] It should be $4x + 2x - 1$
+- [ ] $y$ cannot be replaced here
+hint: The minus sign is for the whole of $y$.
+why: $4x - (2x - 1) = 2x + 1 = 5$, so $x = 2$ and $y = 3$.
+
+== write e7
+title: Three unknowns
+q: Solve $x + y + z = 6$, $\;x - y + z = 2$, $\;2x + y - z = 1$.
+hint: Subtract the second equation from the first.
+solution:
+- First minus second: $2y = 4$, so $y = 2$.
+- What is left: $x + z = 4$ and $2x - z = -1$.
+- Add: $3x = 3$, so $x = 1$, then $z = 3$.
+- Check in the third: $2 + 2 - 3 = 1$.

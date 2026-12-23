@@ -1,0 +1,77 @@
+id: second-degree-ex1
+title: Exercices 1 : second degré
+see: school-courses/second-degree
+summary: Application directe : carrés, sommet, discriminant, signes
+minutes: 16
+
+== choice e1
+title: $x^2 = k$
+q: Combien de solutions a $x^2 + 9 = 0$ ?
+- [ ] Deux : $3$ et $-3$
+- [ ] Une : $-3$
+- [x] Aucune
+hint: Combien devrait valoir $x^2$ ?
+why: $x^2 = -9$ est impossible : un carré n'est jamais négatif.
+
+== number e2
+title: Avec une parenthèse
+q: $(x + 4)^2 = 49$. Quelle est la solution **négative** ?
+answer: -11
+hint: $x + 4 = 7$ ou $x + 4 = -7$.
+why: $x = -7 - 4 = -11$. L'autre solution est $3$.
+
+== number e3
+title: Sommet
+q: En quel $x$ est le point le plus **haut** de $f(x) = -x^2 + 10x - 3$ ?
+answer: 5
+why: $-\frac{b}{2a} = -\frac{10}{-2} = 5$.
+
+== number e4
+title: Plus petite valeur
+q: Quelle est la plus petite valeur de $f(x) = x^2 - 4x + 9$ ?
+answer: 5
+hint: Trouve le $x$ du sommet, puis son image.
+why: En $x = 2$ : $4 - 8 + 9 = 5$.
+
+== number e5
+title: Discriminant
+q: Calcule le discriminant de $3x^2 - 2x + 1$.
+answer: -8
+why: $(-2)^2 - 4 \times 3 \times 1 = 4 - 12 = -8$ : pas de racine.
+
+== number e6
+title: Résoudre
+q: Quelle est la plus grande solution de $x^2 - 5x - 14 = 0$ ?
+answer: 7
+hint: $\Delta = 25 + 56 = 81$.
+why: $\frac{5 + 9}{2} = 7$. L'autre est $-2$.
+
+== number e7
+title: Résoudre
+q: Quelle est la plus petite solution de $2x^2 + 5x - 3 = 0$ ?
+answer: -3
+hint: $\Delta = 25 + 24 = 49$.
+why: $\frac{-5 - 7}{4} = -3$. L'autre est $\frac{1}{2}$.
+
+== number e8
+title: Sans la formule
+q: $x^2 - 8x = 0$. Quelle est la solution autre que $0$ ?
+answer: 8
+hint: Factorise par $x$.
+why: $x(x - 8) = 0$. Pas besoin de $\Delta$ quand $c = 0$.
+
+== number e9
+title: Somme et produit
+q: $4$ est une racine de $x^2 - 7x + 12$. Quelle est l'autre ?
+answer: 3
+hint: La somme des racines est $7$.
+why: $7 - 4 = 3$, et $4 \times 3 = 12$.
+
+== choice e10
+title: Signe
+q: Où $x^2 - 5x + 4$ est-il négatif ?
+- [x] Sur $]1 ; 4[$
+- [ ] Avant $1$ et après $4$
+- [ ] Nulle part
+hint: Les racines ont pour somme $5$ et pour produit $4$.
+why: Les racines sont $1$ et $4$, et $a = 1$ est positif : négatif entre les racines.

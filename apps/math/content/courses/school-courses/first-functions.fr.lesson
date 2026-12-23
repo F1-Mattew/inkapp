@@ -1,0 +1,125 @@
+id: first-functions
+title: Cours : fonctions, courbes et intervalles
+summary: Image, courbe, intervalles, distance, croissance, signe
+minutes: 22
+
+== read function
+title: Ce qu'est une fonction
+Une **fonction** est une règle qui donne exactement un nombre pour chaque nombre qu'on y met. Avec $f(x) = x^2 - 3x$ :
+- $f$ est le nom de la règle, $x$ garde la place du nombre qui entre ;
+- $f(x)$, qui se lit « $f$ de $x$ », est le nombre qui sort : l'**image** de $x$.
+
+Pour calculer une image, on remplace **chaque** $x$ par le nombre, entre parenthèses :
+$$f(-2) = (-2)^2 - 3 \times (-2) = 4 + 6 = 10$$
+$f(x)$ n'est pas une multiplication, et $f(2 + 1)$ n'est pas $f(2) + f(1)$.
+
+== number check-image
+q: $f(x) = 2x^2 - x + 1$. Calcule $f(-3)$.
+answer: 22
+hint: $(-3)^2 = 9$, et $-(-3) = +3$.
+why: $2 \times 9 + 3 + 1 = 22$.
+
+== read back
+title: Le chemin du retour
+Si $f(a) = b$, alors $a$ est un **antécédent** de $b$ (il entre, et $b$ sort).
+
+Chercher les antécédents de $b$, c'est résoudre l'équation $f(x) = b$ :
+- avec $f(x) = 4x - 7$, l'antécédent de $5$ vient de $4x - 7 = 5$ : c'est $3$ ;
+- un nombre n'a qu'une image, mais il peut avoir plusieurs antécédents, ou aucun. Avec $f(x) = x^2$, $9$ en a deux ($3$ et $-3$) et $-4$ n'en a pas.
+
+== read graph
+title: La courbe
+Un point du plan a deux **coordonnées** $(x; y)$ : d'abord sur le côté, puis vers le haut. La **courbe** de $f$ est formée de tous les points $(x; f(x))$.
+figure:
+  axes -1 5 -2 6
+  height 480
+  curve x^2 - 4*x + 3
+  point 4 3 A
+  point 2 -1 B
+$A$ est sur la courbe parce que $f(4) = 3$. L'image se lit sur l'axe vertical, les antécédents sur l'axe horizontal : à la hauteur $3$ il y en a deux, $0$ et $4$.
+
+== number check-graph
+q: Voici la courbe d'une fonction $f$. Combien vaut $f(1)$ ?
+figure:
+  axes -1 5 -2 5
+  height 460
+  curve -(x-3)^2 + 4
+  vline 1
+answer: 0
+hint: Pars de $1$ sur l'axe horizontal et va jusqu'à la courbe.
+why: En $x = 1$ la courbe coupe l'axe horizontal : la hauteur est $0$.
+
+== read intervals
+title: Les intervalles
+Un **intervalle**, ce sont tous les nombres entre deux bornes. Les crochets disent si les bornes en font partie :
+- $[2 ; 5]$ : $2 \le x \le 5$, les deux bornes y sont ;
+- $]2 ; 5[$ : $2 < x < 5$, aucune n'y est ;
+- $[2 ; 5[$ : $2 \le x < 5$, seul $2$ y est ;
+- $[2 ; +\infty[$ : $x \ge 2$, et $]{-\infty} ; 2[$ : $x < 2$. $\infty$ (l'infini) n'est pas un nombre : son crochet est toujours ouvert.
+
+« $x$ est dans l'intervalle » s'écrit $x \in [2 ; 5]$. Un livre anglais écrit $(2, 5)$ pour $]2 ; 5[$.
+
+== choice check-interval
+q: Résous $5 - 2x < 11$. Quelles sont les solutions ?
+- [ ] $]{-\infty} ; -3[$
+- [x] $]{-3} ; +\infty[$
+- [ ] $[-3 ; +\infty[$
+- [ ] $]3 ; +\infty[$
+hint: Diviser par $-2$ change le sens de l'inégalité.
+why: $-2x < 6$, donc $x > -3$. La borne $-3$ n'est pas solution, donc le crochet est ouvert.
+
+== read distance
+title: Distance et valeur absolue
+La **valeur absolue** $|x|$ est la distance de $x$ à zéro : $|{-7}| = 7$ et $|7| = 7$. Elle n'est jamais négative.
+- $|x| = x$ si $x \ge 0$, et $|x| = -x$ si $x < 0$.
+- $|a - b|$ est la **distance entre $a$ et $b$**, dans un ordre ou dans l'autre : $|2 - 9| = |9 - 2| = 7$.
+- $|x| \le 3$ veut dire « à $3$ au plus de zéro » : $x \in [-3 ; 3]$.
+
+La taille d'une erreur est une valeur absolue : $|\text{prévision} - \text{vérité}|$.
+
+== number check-distance
+q: Calcule $|{-5}| - |2 - 8|$.
+answer: -1
+hint: Calcule d'abord chaque distance.
+why: $5 - 6 = -1$. Chaque distance est positive, leur différence pas forcément.
+
+== read growing
+title: Monter, descendre
+Sur un intervalle, $f$ est
+- **croissante** si de plus grands nombres ont de plus grandes images : la courbe monte de gauche à droite ;
+- **décroissante** si de plus grands nombres ont de plus petites images : elle descend ;
+- **constante** si toutes les images sont les mêmes.
+figure:
+  axes -1 6 -2 5
+  height 400
+  curve x^3/6 - 1.25*x^2 + 2*x + 2
+  point 1 2.917 M
+  point 4 0.667 m
+Ici $f$ croît jusqu'à $M$, décroît jusqu'à $m$, puis croît de nouveau. $M$ est un **maximum** dans son voisinage, $m$ un **minimum**.
+
+== read sign
+title: Le signe d'un produit
+Où $f(x) = (x - 1)(x + 2)$ est-elle positive ? Un produit ne change de signe que là où un facteur est nul : ici en $1$ et en $-2$. Ces deux nombres coupent la droite en trois morceaux.
+- Avant $-2$ : les deux facteurs sont négatifs, le produit est **positif**.
+- Entre $-2$ et $1$ : $x + 2 > 0$ et $x - 1 < 0$, le produit est **négatif**.
+- Après $1$ : les deux sont positifs, le produit est **positif**.
+
+Écrit dans un tableau, avec une ligne par facteur, c'est un **tableau de signes**. Une valeur d'essai dans chaque morceau suffit pour le vérifier.
+
+== choice check-sign
+q: Où $(x + 1)(4 - x)$ est-il positif ?
+- [x] Entre $-1$ et $4$
+- [ ] Avant $-1$ et après $4$
+- [ ] Seulement après $4$
+hint: Essaie $x = 0$.
+why: En $x = 0$ : $1 \times 4 = 4 > 0$. Le facteur $4 - x$ **descend**, donc les signes sont inversés par rapport à $(x + 1)(x - 4)$.
+
+== read symbols
+title: Lire les symboles
+Ces signes reviennent dans tous les chapitres qui suivent.
+- $\ne$ différent de, $\approx$ à peu près égal à
+- $\le$ inférieur ou égal à, $\ge$ supérieur ou égal à
+- $\in$ appartient à, $\infty$ l'infini
+- $\Leftrightarrow$ dit la même chose que : $2x = 6 \Leftrightarrow x = 3$
+- $\Delta$ (delta) une variation : $\Delta x$ est ce dont $x$ a bougé
+- $f : x \mapsto x^2$ la fonction qui envoie $x$ sur $x^2$

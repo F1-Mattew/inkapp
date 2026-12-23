@@ -101,6 +101,7 @@ test-unit: $(TEST_BIN)
 test-content: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 	$(HOST_BIN) --check $(FIXTURES)
+	./tests/run_notions.sh
 	./tests/run_package.sh
 test-sim: $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN)

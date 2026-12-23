@@ -1,0 +1,76 @@
+id: distances-ex1
+title: Exercices 1 : distances et angles
+see: to-neural-networks/distances
+summary: Application directe : Pythagore, distances, cosinus et sinus
+minutes: 15
+
+== number e1
+title: Hypoténuse
+q: Les deux petits côtés d'un triangle rectangle mesurent $8$ et $6$. Combien mesure l'hypoténuse ?
+answer: 10
+why: $\sqrt{64 + 36} = \sqrt{100} = 10$.
+
+== number e2
+title: Un petit côté
+q: L'hypoténuse mesure $13$ et un côté $5$. Combien mesure l'autre côté ?
+answer: 12
+hint: $b^2 = 13^2 - 5^2$
+why: $\sqrt{169 - 25} = \sqrt{144} = 12$. Ici, on soustrait.
+
+== number e3
+title: Distance
+q: Quelle est la distance entre $(1, -2)$ et $(4, 2)$ ?
+answer: 5
+why: $\sqrt{3^2 + 4^2} = 5$.
+
+== choice e4
+title: Angle droit ?
+q: Un triangle a pour côtés $5$, $6$ et $8$. A-t-il un angle droit ?
+- [ ] Oui
+- [x] Non
+hint: Compare $5^2 + 6^2$ et $8^2$.
+why: $25 + 36 = 61$ et $8^2 = 64$ : proche, mais pas égal.
+
+== number e5
+title: Radians
+q: Combien de **degrés** font $\frac{\pi}{4}$ ?
+answer: 45
+why: $\pi$ fait $180$ degrés, le quart en fait $45$.
+
+== number e6
+title: Cosinus
+q: Calcule $\cos 0 + \cos 90 + \cos 180$ (en degrés).
+answer: 0
+hint: À droite, en haut, à gauche : lis le $x$ de chaque point.
+why: $1 + 0 + (-1) = 0$.
+
+== number e7
+title: De l'un à l'autre
+q: $\theta$ est entre $0$ et $90$ degrés, et $\sin\theta = 0.6$. Combien vaut $\cos\theta$ ?
+answer: 0.8
+hint: $\cos^2\theta = 1 - 0.36$
+why: $\sqrt{0.64} = 0.8$, positif parce que le point est à droite.
+
+== number e8
+title: Un point
+q: Un point est à la distance $4$ de l'origine, dans la direction de $30$ degrés. À quelle hauteur est-il ?
+answer: 2
+hint: $y = r\sin\theta$
+why: $4 \times \frac{1}{2} = 2$.
+
+== choice e9
+title: Quart de tour
+q: On tourne $(2, 5)$ vers la gauche d'un angle droit. Où va-t-il ?
+- [ ] $(5, 2)$
+- [ ] $(5, -2)$
+- [x] $(-5, 2)$
+- [ ] $(-2, -5)$
+hint: $(a, b)$ devient $(-b, a)$.
+why: Et $2 \times (-5) + 5 \times 2 = 0$ : angle droit. $(5, -2)$ est le tour vers la droite.
+
+== number e10
+title: Pente d'une onde
+q: $f(x) = 3\sin x + 2x$. Calcule $f'(0)$.
+answer: 5
+hint: $(\sin x)' = \cos x$, et $\cos 0 = 1$.
+why: $f'(x) = 3\cos x + 2$, donc $3 + 2 = 5$.

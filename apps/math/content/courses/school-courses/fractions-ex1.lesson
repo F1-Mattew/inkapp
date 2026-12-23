@@ -1,0 +1,88 @@
+id: fractions-ex1
+title: Exercises 1: fractions and percentages
+see: school-courses/fractions
+summary: Direct application: one rule at a time
+minutes: 15
+
+== number e1
+title: Simplifying
+q: Simplify $\frac{28}{35}$.
+answer: 4/5
+hint: $7$ divides both.
+why: $\frac{28 \div 7}{35 \div 7} = \frac{4}{5}$.
+
+== choice e2
+title: Equal fractions
+q: Which one is equal to $\frac{6}{10}$?
+- [ ] $\frac{7}{11}$
+- [x] $\frac{9}{15}$
+- [ ] $\frac{3}{6}$
+- [ ] $\frac{12}{25}$
+hint: Simplify $\frac{6}{10}$ first.
+why: $\frac{6}{10} = \frac{3}{5} = \frac{9}{15}$.
+
+== number e3
+title: Adding
+q: Compute $\frac{3}{8} + \frac{1}{4}$, as a fraction.
+answer: 5/8
+why: $\frac{1}{4} = \frac{2}{8}$, and $\frac{3}{8} + \frac{2}{8} = \frac{5}{8}$.
+
+== number e4
+title: Subtracting
+q: Compute $\frac{1}{6} - \frac{5}{9}$, as a fraction.
+answer: -7/18
+hint: $18$ is a multiple of $6$ and of $9$.
+why: $\frac{3}{18} - \frac{10}{18} = -\frac{7}{18}$.
+
+== number e5
+title: With a whole number
+q: Compute $2 - \frac{3}{5}$, as a fraction.
+answer: 7/5
+why: $\frac{10}{5} - \frac{3}{5} = \frac{7}{5}$.
+
+== number e6
+title: Multiplying
+q: Compute $\frac{4}{9} \times \frac{3}{8}$, simplified.
+answer: 1/6
+why: $\frac{4 \times 3}{9 \times 8} = \frac{12}{72} = \frac{1}{6}$.
+
+== number e7
+title: "Of"
+q: How much is $\frac{3}{5}$ of $40$?
+answer: 24
+why: $\frac{3}{5} \times 40 = \frac{120}{5} = 24$.
+
+== number e8
+title: Dividing
+q: Compute $\frac{5}{6} \div 10$, as a fraction.
+answer: 1/12
+hint: The reciprocal of $10$ is $\frac{1}{10}$.
+why: $\frac{5}{6} \times \frac{1}{10} = \frac{5}{60} = \frac{1}{12}$.
+
+== choice e9
+title: Comparing
+q: Which is the largest?
+- [ ] $\frac{2}{3}$
+- [ ] $\frac{5}{8}$
+- [x] $\frac{17}{24}$
+hint: Write all three with the denominator $24$.
+why: $\frac{2}{3} = \frac{16}{24}$ and $\frac{5}{8} = \frac{15}{24}$, both less than $\frac{17}{24}$.
+
+== number e10
+title: Percentage of a number
+q: Compute $15\,\%$ of $80$.
+answer: 12
+why: $0.15 \times 80 = 12$.
+
+== number e11
+title: Going down
+q: By which number do you multiply a price that goes down by $35\,\%$?
+answer: 0.65
+why: $1 - 0.35 = 0.65$: $65\,\%$ of the price is left.
+
+== number e12
+title: Proportion
+q: $\frac{x}{12} = \frac{5}{8}$. What is $x$?
+answer: 7.5
+hint: Cross products: $x \times 8 = 12 \times 5$.
+why: $x = \frac{60}{8} = 7.5$.

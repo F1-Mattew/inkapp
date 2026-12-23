@@ -1,0 +1,92 @@
+id: first-functions-ex2
+title: Exercices 2 : fonctions et intervalles
+see: school-courses/first-functions
+summary: Entraînement : d'une phrase à une fonction, tableaux de signes, lecture complète d'une courbe
+minutes: 20
+
+== write e1
+title: D'une phrase à une formule
+q: « Prends un nombre, double-le, enlève $5$, puis mets le résultat au carré. » Écris cette fonction $f$, puis calcule $f(1)$ et $f(4)$.
+solution:
+- Doubler : $2x$. Enlever : $2x - 5$. Tout mettre au carré : $f(x) = (2x - 5)^2$.
+- $f(1) = (-3)^2 = 9$
+- $f(4) = 3^2 = 9$ : deux nombres différents avec la même image.
+
+== write e2
+title: Un tableau de signes
+q: Résous $(2x - 6)(x + 1) \le 0$.
+hint: Cherche où chaque facteur est nul, puis le signe dans chaque morceau.
+solution:
+- $2x - 6 = 0$ en $x = 3$ ; $x + 1 = 0$ en $x = -1$.
+- Avant $-1$ : négatif fois négatif, positif. Entre les deux : négatif fois positif, négatif. Après $3$ : positif.
+- « Ou égal » : les bornes sont aussi solutions. $x \in [-1 ; 3]$.
+
+== write e3
+title: Un quotient
+q: Où $f(x) = \frac{x - 2}{x + 4}$ est-elle définie, et où est-elle positive ?
+hint: Un quotient a le même signe que le produit de ses deux parties.
+solution:
+- On ne peut pas diviser par $0$ : $x \ne -4$.
+- Les signes changent en $2$ et en $-4$.
+- Avant $-4$ : les deux négatifs, positif. Entre les deux : négatif. Après $2$ : positif.
+- $f(x) > 0$ sur $]{-\infty} ; -4[$ et sur $]2 ; +\infty[$.
+
+== read graph
+title: Une journée de températures
+figure:
+  axes 0 24 -4 12
+  height 480
+  xlabel hour
+  ylabel °C
+  curve 3 - 6*cos(3.14159*(x-3)/12)
+La courbe donne la température $f(t)$ à chaque heure $t$ d'une journée.
+
+== number e4
+title: Une journée de températures
+q: À quelle heure a-t-il fait le plus chaud ?
+answer: 15
+tolerance: 1
+why: La courbe est la plus haute en $t = 15$ : environ $9$ degrés.
+
+== choice e5
+title: Une journée de températures
+q: Sur quel intervalle la température montait-elle ?
+- [ ] $[0 ; 24]$
+- [ ] $[0 ; 15]$
+- [x] $[3 ; 15]$
+- [ ] $[15 ; 24]$
+hint: Reviens une carte en arrière pour voir la courbe.
+why: Le plus bas à $3$, le plus haut à $15$ : entre les deux, la fonction est croissante.
+
+== write e6
+title: Tolérance
+q: Une vis doit mesurer $20$ mm, avec une erreur d'au plus $0.5$ mm. Écris-le avec une valeur absolue, puis avec un intervalle.
+solution:
+- La distance entre la longueur $x$ et $20$ est au plus $0.5$ : $|x - 20| \le 0.5$.
+- Donc $20 - 0.5 \le x \le 20 + 0.5$ : $x \in [19.5 ; 20.5]$.
+
+== choice e7
+title: Une erreur fréquente
+q: $f(x) = x^2$. Est-ce que $f(2 + 3)$ est égal à $f(2) + f(3)$ ?
+- [ ] Oui, toujours
+- [x] Non : $25$ n'est pas $13$
+- [ ] Non : $10$ n'est pas $13$
+hint: Calcule les deux.
+why: $f(5) = 25$ et $f(2) + f(3) = 4 + 9 = 13$. Les $12$ qui manquent sont $2 \times 2 \times 3$, le double produit.
+
+== choice e8
+title: Une règle ici, une autre là
+q: $f(x) = |x - 3|$. Quelle formule est juste pour $x < 3$ ?
+- [ ] $x - 3$
+- [ ] $x + 3$
+- [x] $3 - x$
+hint: Essaie $x = 1$ : la distance est $2$.
+why: Pour $x < 3$, $x - 3$ est négatif, donc sa valeur absolue est l'opposé : $-(x - 3) = 3 - x$.
+
+== write e9
+title: Comparer deux prix
+q: L'abonnement A coûte $12$ € par mois plus $0.10$ € par message, B coûte $5$ € plus $0.25$ €. À partir de combien de messages A est-il moins cher ?
+solution:
+- $A(x) = 12 + 0.10x$ et $B(x) = 5 + 0.25x$.
+- $A(x) < B(x)$ donne $7 < 0.15x$.
+- $x > \frac{7}{0.15} \approx 46.7$ : à partir de $47$ messages.

@@ -15,6 +15,8 @@ Gradient descent uses only that: look at the slope, take a step down, start agai
 title: The algorithm
 Choose a starting point $x_0$ and a **learning rate** $\eta > 0$. Then repeat:
 $$x_{n+1} = x_n - \eta\,f'(x_n)$$
+A program writes $x \leftarrow x - \eta\,f'(x)$. The arrow reads "becomes": the new value replaces the old one.
+
 Stop when the slope is almost zero, when $f$ no longer goes down, or after a fixed number of steps.
 
 **Why it goes down.** For a small move $h$, $f(x + h) \approx f(x) + f'(x)\,h$. With $h = -\eta f'(x)$, the change is about $-\eta\,f'(x)^2$, which is never positive. This is true only for **small** moves: that is why $\eta$ matters.
@@ -92,6 +94,7 @@ Often $\beta = 0.9$. In a valley, the jumps from side to side cancel out in $v$,
 **Adam** also gives each weight its own step size: smaller where the gradients have been large. It is the usual first choice for neural networks.
 
 == number check-momentum
+see: school-courses/sequences
 q: With $\beta = 0.9$ and a gradient that stays equal to $1$, $v$ grows towards a limit. Which one?
 answer: 10
 hint: At the limit $v$ no longer changes: $v = 0.9v + 1$.

@@ -5,6 +5,7 @@ summary: Entraînement : démonstrations, une vallée à la main, choisir un ré
 minutes: 34
 
 == write e1
+see: school-courses/sequences
 q: Montre qu'avec une pente constante $g$ et $v_0 = 0$, $v_k = g\,\frac{1 - \beta^k}{1 - \beta}$. Après combien de pas $v$ dépasse-t-elle $90\,\%$ de sa limite pour $\beta = 0.9$ ? ($\ln 0.1 \approx -2.303$, $\ln 0.9 \approx -0.105$)
 hint: Une somme géométrique.
 solution:
@@ -13,6 +14,7 @@ solution:
 - $k > \frac{-2.303}{-0.105} \approx 21.9$ : à partir de $22$ pas.
 
 == write e2
+see: school-courses/sequences
 q: La pente vaut $g$, puis $-g$, puis $g$, et ainsi de suite. Montre que la taille de $v$ tend vers $\frac{g}{1 + \beta}$.
 hint: À la limite, $v$ garde sa taille et change de signe à chaque pas.
 solution:

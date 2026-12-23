@@ -17,7 +17,7 @@ title: Finding the domain
 Three things are forbidden:
 - dividing by $0$: $\frac{1}{x - 2}$ needs $x \ne 2$;
 - the square root of a negative number: $\sqrt{x + 5}$ needs $x \ge -5$;
-- the logarithm of a number that is not positive: $\ln(x)$ needs $x > 0$.
+- the logarithm of a number that is not positive: $\ln(x)$ needs $x > 0$. (The logarithm comes with the exponential, two chapters further on.)
 
 == choice check-domain
 q: What is the domain of $f(x) = \frac{\sqrt{x}}{x - 4}$?
@@ -73,7 +73,7 @@ The other way round is just as useful: see a complicated function as simple ones
 
 $h(x) = (3x + 1)^2$: first $u = 3x + 1$, then $u^2$.
 
-$L = (wx + b - t)^2$: multiply, add, subtract, square. Four simple steps. Backpropagation works on exactly this list.
+$L = (wx + b - t)^2$: multiply, add, subtract, square. Four simple steps. Training a network works on exactly this list (it is called *backpropagation*).
 
 To find the steps, ask: "if I compute $h(5)$ by hand, what do I do first, what next?"
 

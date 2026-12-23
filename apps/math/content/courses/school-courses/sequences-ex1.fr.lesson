@@ -1,0 +1,83 @@
+id: sequences-ex1
+title: Exercices 1 : suites et limites
+see: school-courses/sequences
+summary: Application directe : termes, sommes, limites
+minutes: 16
+
+== number e1
+title: Directement
+q: $u_n = 3n - n^2$. Calcule $u_5$.
+answer: -10
+why: $15 - 25 = -10$.
+
+== number e2
+title: Pas à pas
+q: $u_0 = 1$ et $u_{n+1} = 3u_n + 2$. Calcule $u_3$.
+answer: 53
+hint: On trouve d'abord $u_1 = 5$.
+why: $1 \to 5 \to 17 \to 53$.
+
+== choice e3
+title: De quel type ?
+q: $6, 18, 54, 162, \ldots$ est...
+- [ ] arithmétique, $r = 12$
+- [x] géométrique, $q = 3$
+- [ ] ni l'un ni l'autre
+hint: Compare les différences, puis les quotients.
+why: $\frac{18}{6} = \frac{54}{18} = \frac{162}{54} = 3$. Les différences $12$, $36$, $108$ changent.
+
+== number e4
+title: Arithmétique
+q: Une suite arithmétique a $u_0 = 7$ et $r = 4$. Combien vaut $u_{50}$ ?
+answer: 207
+why: $7 + 50 \times 4 = 207$.
+
+== number e5
+title: Géométrique
+q: Une suite géométrique a $u_0 = 48$ et $q = \frac{1}{2}$. Combien vaut $u_4$ ?
+answer: 3
+why: $48 \times \frac{1}{16} = 3$.
+
+== number e6
+title: Nombres entiers
+q: Calcule $1 + 2 + 3 + \ldots + 40$.
+answer: 820
+why: $\frac{40 \times 41}{2} = 820$.
+
+== number e7
+title: Somme géométrique
+q: Calcule $1 + 3 + 9 + 27 + 81$.
+answer: 121
+hint: C'est $\frac{1 - 3^5}{1 - 3}$.
+why: $\frac{1 - 243}{-2} = \frac{242}{2} = 121$.
+
+== choice e8
+title: Limites
+q: Quelle suite a pour limite $0$ ?
+- [ ] $1.01^n$
+- [x] $(-0.8)^n$
+- [ ] $(-1)^n$
+- [ ] $n - 100$
+hint: Regarde la taille de $q$.
+why: $|{-0.8}| < 1$ : elle change de signe, mais devient de plus en plus petite.
+
+== number e9
+title: Sans fin
+q: Calcule $4 + 4 \times 0.2 + 4 \times 0.2^2 + \ldots$, sans fin.
+answer: 5
+hint: Mets $4$ en facteur.
+why: $4 \times \frac{1}{1 - 0.2} = \frac{4}{0.8} = 5$.
+
+== number e10
+title: Se stabiliser
+q: $u_{n+1} = 0.75\,u_n + 2$. Vers quel nombre tendent les termes ?
+answer: 8
+hint: Résous $\ell = 0.75\,\ell + 2$.
+why: $0.25\,\ell = 2$, donc $\ell = 8$.
+
+== number e11
+title: Limite d'une fonction
+q: Trouve la limite de $\frac{(2 + h)^2 - 4}{h}$ quand $h$ tend vers $0$.
+answer: 4
+hint: Développe d'abord $(2 + h)^2$.
+why: $\frac{4h + h^2}{h} = 4 + h \to 4$.

@@ -17,7 +17,7 @@ $$y = \varphi(w_1 x_1 + w_2 x_2 + \ldots + b) = \varphi(w \cdot x + b)$$
 title: Trois activations et leurs pentes
 - **ReLU** : $\varphi(u) = \max(0, u)$. Pente : $1$ si $u > 0$, $0$ si $u < 0$. Le choix habituel aujourd'hui.
 - **Sigmoïde** : $\sigma(u) = \frac{1}{1 + e^{-u}}$, entre $0$ et $1$. Pente : $\sigma(u)\,(1 - \sigma(u))$, au plus $\frac{1}{4}$.
-- **Tangente hyperbolique** : $\operatorname{tanh}(u)$, entre $-1$ et $1$. Pente : $1 - \operatorname{tanh}(u)^2$, au plus $1$.
+- **Tangente hyperbolique** : $\operatorname{tanh}(u) = \frac{e^u - e^{-u}}{e^u + e^{-u}}$, entre $-1$ et $1$. Pente : $1 - \operatorname{tanh}(u)^2$, au plus $1$.
 
 En $u = 0$, la ReLU a un coin. Les programmes y prennent simplement $0$.
 

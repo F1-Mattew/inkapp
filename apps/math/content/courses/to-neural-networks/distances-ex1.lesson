@@ -1,0 +1,76 @@
+id: distances-ex1
+title: Exercises 1: distances and angles
+see: to-neural-networks/distances
+summary: Direct application: Pythagoras, distances, cosine and sine
+minutes: 15
+
+== number e1
+title: Hypotenuse
+q: The two short sides of a right triangle are $8$ and $6$. How long is the hypotenuse?
+answer: 10
+why: $\sqrt{64 + 36} = \sqrt{100} = 10$.
+
+== number e2
+title: A short side
+q: The hypotenuse is $13$ and one side is $5$. How long is the other side?
+answer: 12
+hint: $b^2 = 13^2 - 5^2$
+why: $\sqrt{169 - 25} = \sqrt{144} = 12$. Here one subtracts.
+
+== number e3
+title: Distance
+q: What is the distance between $(1, -2)$ and $(4, 2)$?
+answer: 5
+why: $\sqrt{3^2 + 4^2} = 5$.
+
+== choice e4
+title: Right angle?
+q: A triangle has the sides $5$, $6$ and $8$. Does it have a right angle?
+- [ ] Yes
+- [x] No
+hint: Compare $5^2 + 6^2$ with $8^2$.
+why: $25 + 36 = 61$ and $8^2 = 64$: close, but not equal.
+
+== number e5
+title: Radians
+q: How many **degrees** is $\frac{\pi}{4}$?
+answer: 45
+why: $\pi$ is $180$ degrees, a quarter of it is $45$.
+
+== number e6
+title: Cosine
+q: Compute $\cos 0 + \cos 90 + \cos 180$ (degrees).
+answer: 0
+hint: Right, up, left: read the $x$ of each point.
+why: $1 + 0 + (-1) = 0$.
+
+== number e7
+title: From one to the other
+q: $\theta$ is between $0$ and $90$ degrees, and $\sin\theta = 0.6$. What is $\cos\theta$?
+answer: 0.8
+hint: $\cos^2\theta = 1 - 0.36$
+why: $\sqrt{0.64} = 0.8$, positive because the point is on the right.
+
+== number e8
+title: A point
+q: A point is at the distance $4$ from the origin, in the direction of $30$ degrees. How high is it?
+answer: 2
+hint: $y = r\sin\theta$
+why: $4 \times \frac{1}{2} = 2$.
+
+== choice e9
+title: Quarter turn
+q: $(2, 5)$ is turned to the left by a right angle. Where does it go?
+- [ ] $(5, 2)$
+- [ ] $(5, -2)$
+- [x] $(-5, 2)$
+- [ ] $(-2, -5)$
+hint: $(a, b)$ becomes $(-b, a)$.
+why: And $2 \times (-5) + 5 \times 2 = 0$: a right angle. $(5, -2)$ is the turn to the right.
+
+== number e10
+title: Slope of a wave
+q: $f(x) = 3\sin x + 2x$. Compute $f'(0)$.
+answer: 5
+hint: $(\sin x)' = \cos x$, and $\cos 0 = 1$.
+why: $f'(x) = 3\cos x + 2$, so $3 + 2 = 5$.
