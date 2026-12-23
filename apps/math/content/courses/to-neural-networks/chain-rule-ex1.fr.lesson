@@ -1,0 +1,81 @@
+id: chain-rule-ex1
+title: Exercices 1 : la dérivation en chaîne
+see: to-neural-networks/chain-rule
+summary: Application directe : une règle à la fois
+minutes: 20
+
+== lab e1
+q: Dérive le polynôme.
+lab: rules
+hint: $(x^n)' = n\,x^{n-1}$
+why: Terme par terme.
+
+== lab e2
+q: Pente de chaque terme, puis la somme.
+lab: rules
+level: 2
+hint: $(\ln x)' = \frac{1}{x}$
+why: Les pentes s'additionnent.
+
+== number e3
+q: $f(x) = 4e^x + 3x$. Calcule $f'(0)$.
+answer: 7
+why: $f'(x) = 4e^x + 3$ et $e^0 = 1$.
+
+== lab e4
+q: Applique la règle du produit.
+lab: rules
+level: 3
+hint: $(uv)' = u'v + uv'$
+why: Deux termes, toujours.
+
+== choice e5
+q: Quelle est la dérivée de $x \ln x$ ?
+- [ ] $\frac{1}{x}$
+- [ ] $1 + \frac{1}{x}$
+- [x] $\ln x + 1$
+- [ ] $\ln x$
+hint: $u = x$, $v = \ln x$.
+why: $1 \times \ln x + x \times \frac{1}{x} = \ln x + 1$. Utile pour l'entropie, qui additionne des termes $p \ln p$.
+
+== number e6
+q: $f(x) = \frac{x}{x + 1}$. Calcule $f'(1)$.
+answer: 0.25
+hint: $\frac{u'v - uv'}{v^2}$ avec $u = x$ et $v = x + 1$.
+why: $\frac{(x + 1) - x}{(x + 1)^2} = \frac{1}{(x + 1)^2} = \frac{1}{4}$.
+
+== lab e7
+q: Deux fonctions à la suite.
+lab: chain
+hint: D'abord la valeur $u$.
+why: $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$
+
+== number e8
+q: $f(x) = (2x - 3)^4$. Calcule $f'(2)$.
+answer: 8
+why: $4u^3 \times 2$ avec $u = 1$.
+
+== choice e9
+q: Quelle est la dérivée de $e^{3x + 1}$ ?
+- [ ] $e^{3x + 1}$
+- [x] $3\,e^{3x + 1}$
+- [ ] $(3x + 1)\,e^{3x}$
+- [ ] $e^3$
+why: $(e^u)' = u'\,e^u$ avec $u' = 3$.
+
+== number e10
+q: $f(x) = \ln(4x + 1)$. Calcule $f'(1)$.
+answer: 0.8
+why: $\frac{u'}{u} = \frac{4}{5}$.
+
+== lab e11
+q: Trois fonctions à la suite.
+lab: chain
+level: 2
+hint: D'abord à l'aller : $u$, puis $v$.
+why: Trois pentes, un produit.
+
+== number e12
+q: Une sigmoïde donne $0.5$. Quelle est sa pente ?
+answer: 0.25
+why: $0.5 \times 0.5$ : son point le plus raide.

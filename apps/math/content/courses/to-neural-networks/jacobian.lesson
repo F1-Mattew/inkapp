@@ -1,0 +1,90 @@
+id: jacobian
+title: Lesson: the Jacobian
+summary: Functions with several outputs, matrix chain rule, backpropagation in vectors
+minutes: 24
+
+== read functions
+title: Several inputs, several outputs
+A layer takes a vector and gives a vector: $y = F(x)$ with $x = (x_1, \ldots, x_n)$ and $y = (y_1, \ldots, y_m)$.
+
+Each output $y_i$ is a function of all the inputs, so it has $n$ partial derivatives. In all, $m \times n$ slopes.
+
+== read definition
+title: The Jacobian matrix
+$$J = \mat{\frac{\partial y_1}{\partial x_1} & \ldots & \frac{\partial y_1}{\partial x_n} \\ \ldots & & \ldots \\ \frac{\partial y_m}{\partial x_1} & \ldots & \frac{\partial y_m}{\partial x_n}}$$
+- $m$ rows (outputs) and $n$ columns (inputs), like the matrix of a layer.
+- Row $i$ is the gradient of $y_i$, written flat.
+- With one output, $J$ is a single row: the gradient.
+
+== steps method
+title: Method: $F(x, y) = (x^2 y,\ 5x + y^3)$ at $(1, 2)$
+- First output $x^2 y$: slopes $2xy$ and $x^2$.
+- Second output $5x + y^3$: slopes $5$ and $3y^2$.
+- $J = \mat{2xy & x^2 \\ 5 & 3y^2}$
+- At $(1, 2)$: $J = \mat{4 & 1 \\ 5 & 12}$.
+
+== read linear
+title: The best matrix near a point
+For a small step $h = (h_1, \ldots, h_n)$:
+$$F(p + h) \approx F(p) + J(p)\,h$$
+Each output adds the contributions of all the inputs: slope times step. Seen from close, $F$ moves space like the matrix $J$.
+
+In two dimensions, $\det J$ tells by how much $F$ multiplies small areas.
+
+== play bend
+title: See it
+q: The curved shape is $F$, the dashed one is $J$. They leave the black point in the same directions.
+lab: jacobian
+
+== number check-step
+q: $F(p) = (3, 7)$ and $J = \mat{2 & -1 \\ 0 & 4}$. Estimate the first output at $p + (0.1, 0.3)$.
+answer: 2.9
+why: $3 + 2 \times 0.1 - 1 \times 0.3 = 2.9$.
+
+== read bricks
+title: Three Jacobians to know
+- **Linear part** $y = Wx + b$: $J = W$. The bias does not move.
+- **Activation** $y_i = \phi(x_i)$, number by number: a diagonal matrix with $\phi'(x_1), \phi'(x_2), \ldots$ Each output sees only its own input.
+- **Loss** $L(y)$, one output: a single row, the gradient of $L$.
+
+== read chain
+title: The chain rule with matrices
+If $y = F(x)$ and $z = G(y)$, then
+$$J_{G \circ F} = J_G \times J_F$$
+**Why.** A step $h$ on $x$ gives the step $J_F h$ on $y$, which gives $J_G J_F h$ on $z$.
+
+Number by number: $\frac{\partial z_i}{\partial x_k} = \sum_j \frac{\partial z_i}{\partial y_j}\,\frac{\partial y_j}{\partial x_k}$. One term for each path from $x_k$ to $z_i$: along a path, multiply; over the paths, add.
+
+== steps layer
+title: A whole layer: $W = \mat{2 & -1 \\ 3 & 1}$, $x = (1, 4)$, ReLU
+- $z = Wx = (2 - 4,\ 3 + 4) = (-2, 7)$
+- Slopes of ReLU: $0$ for $-2$, $1$ for $7$.
+- $J = \mat{0 & 0 \\ 0 & 1}\,\mat{2 & -1 \\ 3 & 1} = \mat{0 & 0 \\ 3 & 1}$
+- The first neuron is off: its row is zero.
+
+== choice check-relu
+q: Same layer, with $x = (3, 1)$. What is $J$?
+- [ ] $\mat{0 & 0 \\ 3 & 1}$
+- [x] $\mat{2 & -1 \\ 3 & 1}$
+- [ ] $\mat{1 & 0 \\ 0 & 1}$
+hint: Compute $z$ again.
+why: $z = (5, 10)$: both neurons are on, both slopes are $1$, so $J = W$.
+
+== read backward
+title: Why backwards
+For $x \to y \to z \to L$, the gradient of $L$ is
+$$g_x = g_z \times J_2 \times J_1$$
+$g_z$ is a single **row**. Two ways to compute:
+- from the right, $J_2 J_1$ first: a matrix times a matrix, $n^3$ products for $n$ neurons;
+- from the left, $g_z J_2$ first: a row times a matrix, only $n^2$.
+
+With $n = 1000$, it is a thousand times faster. Starting at the loss is exactly **backpropagation**.
+
+== read vector
+title: Going back through a layer
+For $y = \phi(Wx + b)$, with the gradient $g$ of the loss arriving on $y$ (written as columns):
+- $\delta_i = g_i\,\phi'(z_i)$: through the activation.
+- Gradient on the inputs: $W^T \delta$. Rows and columns change places, because the paths are followed the other way.
+- Gradient on the weights: $\frac{\partial L}{\partial w_{ij}} = \delta_i\,x_j$. On the biases: $\delta_i$.
+
+No Jacobian is ever written down: only vectors travel.

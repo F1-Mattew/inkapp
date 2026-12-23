@@ -1,0 +1,69 @@
+id: jacobian-idea
+title: Vu de près, tout est une matrice
+summary: La jacobienne : toutes les pentes d'une couche dans un tableau
+minutes: 8
+see: to-neural-networks/jacobian
+
+== play explore
+title: Une grille courbée
+q: À gauche, un carré. À droite, ce que la fonction $F$ en fait, et en pointillés ce que la matrice $J$ en fait. Fais glisser le carré : où $J$ change-t-elle ?
+lab: jacobian
+
+== read rule
+title: Une ligne par sortie
+$F$ prend $(x, y)$ et donne deux nombres $(u, v)$. Cela fait quatre pentes :
+$$J = \mat{\frac{\partial u}{\partial x} & \frac{\partial u}{\partial y} \\ \frac{\partial v}{\partial x} & \frac{\partial v}{\partial y}}$$
+- Une **ligne** par sortie : le gradient de cette sortie.
+- Une **colonne** par entrée : ce qui bouge quand cette entrée bouge.
+
+== lab table
+q: Calcule les quatre pentes au point donné.
+lab: jacobian
+hint: Première ligne : la première formule. Sa pente selon $x$, puis selon $y$.
+hint: Dérivées partielles : l'autre variable est un nombre.
+why: À un autre point, les nombres sont différents : $J$ dépend de l'endroit où on est.
+
+== read use
+title: À quoi elle sert
+Pour un petit pas $h$ :
+$$F(p + h) \approx F(p) + J\,h$$
+C'est encore la tangente, avec une matrice à la place d'une pente.
+
+Et pour une fonction après l'autre, les pentes se multiplient, cette fois comme des matrices : $J = J_2 J_1$. C'est la règle de la chaîne pour les couches.
+
+== lab step
+q: Estime où mène un petit pas $h$.
+lab: jacobian
+level: 3
+hint: D'abord $J h$ : les lignes de $J$ avec $h$.
+hint: Puis ajoute $F(p)$.
+why: Le départ plus les pentes fois le pas.
+
+== steps layer
+title: La jacobienne d'une couche
+- Une couche calcule $z = Wx + b$, puis $y = \phi(z)$, nombre par nombre.
+- Les pentes de $z = Wx + b$ sont les poids : $J_1 = W$.
+- $y_1$ ne dépend que de $z_1$, $y_2$ que de $z_2$ : $J_2 = \mat{\phi'(z_1) & 0 \\ 0 & \phi'(z_2)}$.
+- $J = J_2 W$ : chaque ligne de $W$ fois la pente de son neurone.
+
+== lab neurons
+q: La jacobienne d'une couche de deux neurones.
+lab: jacobian
+level: 2
+hint: Multiplie la première ligne de $W$ par $\phi'(z_1)$, la seconde par $\phi'(z_2)$.
+why: Un neurone de pente $0$ donne une ligne de zéros : rien ne passe par lui, ni à l'aller ni au retour.
+
+== choice size
+q: Une couche prend $784$ nombres et en donne $10$. Quelle est la taille de sa jacobienne ?
+- [x] $10$ lignes et $784$ colonnes
+- [ ] $784$ lignes et $10$ colonnes
+- [ ] $784$ lignes et $784$ colonnes
+- [ ] $794$ nombres en tout
+hint: Une ligne par sortie.
+why: Même taille que $W$. En pratique, aucun programme ne l'écrit : il ne calcule que son produit avec le gradient qui revient.
+
+== read keep
+title: À retenir
+- $J$ : des lignes pour les sorties, des colonnes pour les entrées.
+- Près d'un point, $F$ est presque une matrice : $F(p + h) \approx F(p) + J h$.
+- Des couches à la suite : leurs jacobiennes se multiplient.

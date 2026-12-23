@@ -1,0 +1,58 @@
+id: slope-curve
+title: La courbe des pentes
+summary: Lire $f'$ sur le dessin de $f$
+minutes: 6
+see: school-courses/derivative-functions
+
+== play explore
+title: Deux courbes à la fois
+q: Fais glisser le point le long de $f$. En bas, la hauteur est la pente du trait gris. Où la courbe du bas traverse-t-elle l'axe ?
+lab: slope-curve
+
+== read rule
+title: Une pente pour chaque $x$
+$f'(x)$ est aussi une fonction. Sa hauteur est la pente de $f$ :
+- $f$ monte : $f'$ est au-dessus de l'axe ;
+- $f$ descend : $f'$ est en dessous ;
+- $f$ est plate : $f'$ est sur l'axe ;
+- $f$ est raide : $f'$ est loin de l'axe.
+
+== lab pick
+q: En haut, $f$. En bas, quatre courbes. Touche celle qui montre ses pentes.
+lab: slope-curve
+hint: Trouve les endroits plats de $f$ : là, $f'$ est sur l'axe.
+hint: Puis regarde le bord gauche : $f$ monte-t-elle ou descend-elle ?
+why: D'abord les endroits plats, puis le signe. La hauteur de $f$ elle-même ne compte pas.
+
+== choice up
+q: On remplace $f$ par $f + 5$ : toute la courbe monte. Que devient $f'$ ?
+- [ ] Elle monte aussi de $5$
+- [x] Elle ne change pas
+- [ ] Elle est multipliée par $5$
+- [ ] Elle se déplace vers la gauche
+hint: Les pentes sont-elles différentes après le déplacement ?
+why: Monter une colline ne la rend pas plus raide. Une constante a pour dérivée $0$.
+
+== lab wild
+q: Plus de virages maintenant. Attention : un endroit plat n'est pas toujours un sommet ou un creux.
+lab: slope-curve
+level: 2
+hint: Compte les endroits plats, puis les endroits où $f'$ rencontre l'axe.
+hint: Si $f$ monte, se repose, puis remonte, $f'$ touche l'axe sans le traverser.
+why: $f'$ ne traverse l'axe que là où $f$ fait demi-tour.
+
+== read loss
+title: Des pentes qui disparaissent
+La sigmoïde ramène tout nombre entre $0$ et $1$. Loin de $0$, elle est presque plate : sa pente est presque $0$.
+figure:
+  axes -6 6 0 1.1
+  curve 1/(1+exp(-x))
+  curve exp(-x)/(1+exp(-x))^2
+  height 380
+Un neurone coincé là n'apprend plus : quelle que soit l'erreur, presque aucune pente ne revient. C'est une des raisons pour lesquelles la ReLU, avec sa pente de $1$, l'a remplacée au milieu des réseaux.
+
+== read keep
+title: À retenir
+- $f'$ dessine les pentes de $f$ : au-dessus de l'axe quand $f$ monte, en dessous quand elle descend.
+- Les sommets et les creux de $f$ sont des endroits où $f'$ passe par zéro.
+- Une courbe plate ne donne pas de pente, et un modèle n'en apprend rien.

@@ -1,0 +1,58 @@
+id: chain-idea
+title: Des pentes qui se multiplient
+summary: La règle de la chaîne : une fonction dans une autre
+minutes: 8
+see: to-neural-networks/chain-rule
+
+== play explore
+title: Un petit pas qui se transmet
+q: Le segment noir est un petit pas sur $x$. Suis-le : la première fonction l'étire, puis la seconde. Déplace $x$ : quel étirement change ?
+lab: chain
+
+== read rule
+title: La règle de la chaîne
+Si $u$ bouge $2$ fois plus vite que $x$, et $y$ bouge $3$ fois plus vite que $u$, alors $y$ bouge $6$ fois plus vite que $x$ :
+$$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
+Un point d'attention : la pente de la seconde fonction se prend **en $u$**, pas en $x$.
+
+== steps example
+title: Exemple : $y = (3x - 1)^2$ en $x = 2$
+- À l'intérieur : $u = 3x - 1 = 5$. Sa pente est $3$.
+- À l'extérieur : $y = u^2$. Sa pente est $2u = 10$.
+- $\frac{dy}{dx} = 10 \times 3 = 30$
+
+== lab two
+q: La valeur du milieu, la pente de chaque fonction, puis leur produit.
+lab: chain
+hint: D'abord $u$. La pente $\frac{dy}{du}$ en a besoin.
+hint: $(u^2)' = 2u$, $(u^3)' = 3u^2$, $(\sqrt{u})' = \frac{1}{2\sqrt{u}}$, $(\ln u)' = \frac{1}{u}$, $\left(\frac{1}{u}\right)' = -\frac{1}{u^2}$, $(e^u)' = e^u$.
+why: On avance pour les valeurs, puis on multiplie les pentes.
+
+== number loss
+q: $L = (2w - 7)^2$. Calcule $\frac{dL}{dw}$ en $w = 3$.
+answer: -4
+hint: $u = 2w - 7 = -1$.
+why: $2u \times 2 = 2 \times (-1) \times 2 = -4$. Négatif : augmenter $w$ fait baisser la perte.
+
+== lab three
+q: Trois fonctions à la suite. Rien de nouveau, juste un facteur de plus.
+lab: chain
+level: 2
+hint: Remplis $u$, puis $v$, de gauche à droite.
+hint: $\frac{dy}{dx} = \frac{dy}{dv} \times \frac{dv}{du} \times \frac{du}{dx}$
+why: Un réseau de cent couches fait la même chose, avec cent facteurs.
+
+== choice sam
+q: $y = e^{-5x}$. Que vaut $\frac{dy}{dx}$ ?
+- [ ] $e^{-5x}$
+- [x] $-5\,e^{-5x}$
+- [ ] $-5x\,e^{-5x - 1}$
+- [ ] $e^{-5}$
+hint: À l'intérieur : $u = -5x$. À l'extérieur : $e^u$.
+why: $e^u$ a pour pente $e^u$, et $u$ a pour pente $-5$.
+
+== read keep
+title: À retenir
+- Une fonction dans une autre : les pentes se multiplient.
+- Chaque pente se prend à la valeur qui arrive là.
+- La rétropropagation est cette règle, commencée par la fin.

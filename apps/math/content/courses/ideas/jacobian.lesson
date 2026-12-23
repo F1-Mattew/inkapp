@@ -1,0 +1,69 @@
+id: jacobian-idea
+title: Seen from close, everything is a matrix
+summary: The Jacobian: all the slopes of a layer in one table
+minutes: 8
+see: to-neural-networks/jacobian
+
+== play explore
+title: A bent grid
+q: On the left, a square. On the right, what the function $F$ makes of it, and in dashes what the matrix $J$ makes of it. Drag the square: where does $J$ change?
+lab: jacobian
+
+== read rule
+title: One row per output
+$F$ takes $(x, y)$ and gives two numbers $(u, v)$. That makes four slopes:
+$$J = \mat{\frac{\partial u}{\partial x} & \frac{\partial u}{\partial y} \\ \frac{\partial v}{\partial x} & \frac{\partial v}{\partial y}}$$
+- One **row** per output: the gradient of that output.
+- One **column** per input: what moves when this input moves.
+
+== lab table
+q: Compute the four slopes at the given point.
+lab: jacobian
+hint: First row: the first formula. Its slope along $x$, then along $y$.
+hint: Partial derivatives: the other variable is a number.
+why: At another point the numbers are different: $J$ depends on where you are.
+
+== read use
+title: What it is for
+For a small step $h$:
+$$F(p + h) \approx F(p) + J\,h$$
+It is the tangent again, with a matrix in place of a slope.
+
+And for one function after another, the slopes multiply, now as matrices: $J = J_2 J_1$. That is the chain rule for layers.
+
+== lab step
+q: Estimate where a small step $h$ leads.
+lab: jacobian
+level: 3
+hint: First $J h$: rows of $J$ with $h$.
+hint: Then add $F(p)$.
+why: The start plus the slopes times the step.
+
+== steps layer
+title: The Jacobian of a layer
+- A layer computes $z = Wx + b$, then $y = \phi(z)$, number by number.
+- The slopes of $z = Wx + b$ are the weights: $J_1 = W$.
+- $y_1$ depends only on $z_1$, $y_2$ only on $z_2$: $J_2 = \mat{\phi'(z_1) & 0 \\ 0 & \phi'(z_2)}$.
+- $J = J_2 W$: each row of $W$ times the slope of its neuron.
+
+== lab neurons
+q: The Jacobian of a layer with two neurons.
+lab: jacobian
+level: 2
+hint: Multiply the first row of $W$ by $\phi'(z_1)$, the second by $\phi'(z_2)$.
+why: A neuron with the slope $0$ gives a row of zeros: nothing goes through it, forward or back.
+
+== choice size
+q: A layer takes $784$ numbers and gives $10$. What is the size of its Jacobian?
+- [x] $10$ rows and $784$ columns
+- [ ] $784$ rows and $10$ columns
+- [ ] $784$ rows and $784$ columns
+- [ ] $794$ numbers in all
+hint: One row per output.
+why: Same size as $W$. In practice no program writes it down: it only computes the product with the gradient that comes back.
+
+== read keep
+title: What to keep
+- $J$: rows for the outputs, columns for the inputs.
+- Near a point, $F$ is almost a matrix: $F(p + h) \approx F(p) + J h$.
+- Layers in a row: their Jacobians multiply.

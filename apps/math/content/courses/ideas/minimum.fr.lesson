@@ -1,0 +1,62 @@
+id: minimum
+title: Trouver le point le plus bas
+summary: Là où la pente est nulle, et lequel de ces zéros est le bon
+minutes: 9
+see: school-courses/variations
+
+== play explore
+title: Deux creux
+q: Fais glisser le point à l'endroit le plus bas de la courbe. Combien d'endroits ont une pente de $0$ ?
+lab: minimum
+
+== read rule
+title: De moins à plus
+Au fond d'un creux, la courbe est plate : $f'(x) = 0$. Mais un sommet est plat aussi. Le **signe** de $f'$ dit lequel est lequel :
+- $f'$ passe de $-$ à $+$ : on descend, puis on monte. Un **minimum**.
+- $f'$ passe de $+$ à $-$ : on monte, puis on descend. Un **maximum**.
+- $f'$ garde son signe : juste une pause en chemin.
+
+== lab sign
+q: Voici $f'$, pas $f$. Mets le point là où $f$ a un creux.
+lab: minimum
+hint: La courbe que tu vois est la pente. Où est-elle nulle ?
+hint: Parmi ces endroits, cherche celui où $f'$ est sous l'axe à gauche et au-dessus à droite.
+why: La courbe en pointillés est $f$ : elle descend tant que $f'$ est négative, puis elle monte.
+
+== lab parabola
+q: Maintenant par le calcul : dérivée, zéro, valeur.
+lab: minimum
+level: 2
+hint: Résous $f'(x) = 0$ : une équation toute simple.
+hint: Le minimum est la valeur de $f$ à cet endroit, pas celle de $f'$.
+why: Une parabole tournée vers le haut n'a qu'un creux.
+
+== steps cubic
+title: Deux zéros : $f(x) = x^3 - 3x^2 - 9x + 1$
+- $f'(x) = 3x^2 - 6x - 9 = 3\,(x^2 - 2x - 3)$
+- Deux nombres de somme $2$ et de produit $-3$ : $x = -1$ et $x = 3$.
+- $f'$ est négative entre les deux. Donc $-1$ est un sommet et $3$ un creux.
+- $f(3) = 27 - 27 - 27 + 1 = -26$
+
+== lab two-zeros
+q: Même méthode. Le creux est en $x_2$.
+lab: minimum
+level: 3
+hint: Divise $f'(x)$ par $3$, puis cherche une somme et un produit.
+hint: Pour $x^2 + px + q$ : les deux zéros ont pour somme $-p$ et pour produit $q$.
+why: Entre les deux zéros, $f'$ est négative : $f$ descend de $x_1$ à $x_2$.
+
+== choice local
+q: La descente de gradient s'arrête dans le creux de gauche de la première carte, qui n'est pas le plus profond. Pourquoi ?
+- [ ] Le taux d'apprentissage est nul
+- [x] La pente y est nulle, et elle ne voit que la pente
+- [ ] Il n'y a pas d'autre creux
+- [ ] La fonction n'est pas lisse
+hint: De quoi se sert-elle pour choisir le pas suivant ?
+why: C'est un minimum **local**. Dans les réseaux qui ont beaucoup de poids, la plupart des endroits plats sont des cols avec une issue, et les creux trouvés suffisent souvent.
+
+== read keep
+title: À retenir
+- En un minimum, $f'(x) = 0$. La réciproque est fausse.
+- De $-$ à $+$ : minimum. De $+$ à $-$ : maximum.
+- Entraîner un modèle, c'est chercher un endroit bas de sa perte.

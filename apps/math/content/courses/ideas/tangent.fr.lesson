@@ -1,0 +1,70 @@
+id: tangent
+title: La pente en un point
+summary: Deux points qui se rapprochent, jusqu'à n'en faire qu'un
+minutes: 9
+see: school-courses/derivative-number
+
+== play explore
+title: De plus en plus près
+q: Fais glisser $B$ vers $A$. Que devient la pente de la droite ? Puis mets $B$ exactement sur $A$.
+lab: secant
+
+== read rule
+title: D'un taux à une pente
+Entre $A$ et $B$, la courbe monte au taux moyen
+$$\frac{f(a + h) - f(a)}{h}$$
+$h$ est le pas de $A$ à $B$. Quand $h$ tend vers $0$, ce taux se stabilise sur un nombre : le **nombre dérivé** $f'(a)$.
+
+C'est la pente de la **tangente**, la droite que la courbe suit en $A$.
+
+== lab turn
+q: Tourne la droite jusqu'à ce qu'elle touche la courbe en $A$ sans la traverser à cet endroit.
+lab: tangent
+hint: Tout près de $A$, la droite et la courbe doivent se confondre.
+hint: Si la droite coupe la courbe une deuxième fois près de $A$, tourne encore un peu.
+why: Vue de très près, une courbe lisse ressemble à sa tangente.
+
+== lab numbers
+q: La même chose avec des nombres : pas de $1$, pas de $0.1$, puis plus de pas du tout.
+lab: secant
+hint: Calcule $f$ aux deux points, soustrais, divise par le pas.
+hint: Les taux se rapprochent de la dernière réponse. Pour $f(x) = ax^2 + bx$, la pente est $2ax + b$.
+why: C'est aussi comme cela qu'un programme vérifie un gradient : un tout petit pas, une soustraction, une division.
+
+== steps algebra
+title: Avec la lettre $h$ : $f(x) = x^2$ en $3$
+- $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
+- $f(3 + h) - f(3) = 6h + h^2$
+- On divise par $h$ : $6 + h$.
+- Quand $h$ tend vers $0$, il ne reste que $6$ : $f'(3) = 6$.
+
+== lab letters
+q: Écris le taux comme une formule en $h$, puis la pente.
+lab: secant
+level: 2
+hint: $(a + h)^2 = a^2 + 2ah + h^2$ et $(a + h)^3 = a^3 + 3a^2 h + 3a h^2 + h^3$.
+hint: Ce qui n'a plus de $h$ après la division est la pente.
+why: La première case et la dernière contiennent le même nombre : la pente est ce qui reste quand $h$ disparaît.
+
+== lab cubic
+q: Cette courbe se courbe aussi dans l'autre sens. Tourne la droite.
+lab: tangent
+level: 2
+hint: Ne regarde qu'un petit morceau de la courbe autour de $A$.
+hint: Là où la courbe change de courbure, la tangente la traverse.
+why: Toucher sans traverser, ce n'est qu'une image qui marche souvent. La vraie règle est : même direction en $A$.
+
+== choice sam
+q: $f'(2) = -3$ et $f(2) = 5$. Combien vaut $f(2.1)$, environ ?
+- [ ] $2$
+- [x] $4.7$
+- [ ] $5.3$
+- [ ] $-3$
+hint: Un petit pas vers la droite, fois la pente.
+why: $5 + (-3) \times 0.1 = 4.7$. La pente dit de combien une petite poussée change le résultat.
+
+== read keep
+title: À retenir
+- $f'(a)$ est la pente de la courbe en $a$.
+- C'est ce que devient $\frac{f(a + h) - f(a)}{h}$ quand $h$ tend vers $0$.
+- Pour un petit pas : $f(a + h) \approx f(a) + h\,f'(a)$.

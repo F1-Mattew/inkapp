@@ -1,0 +1,56 @@
+id: directions
+title: Une pente dans toutes les directions
+summary: Le gradient donne la pente de tous les chemins
+minutes: 7
+see: to-neural-networks/several-variables
+
+== play explore
+title: Choisis ton chemin
+q: Tourne la flèche noire $d$. Le nombre $\nabla f \cdot d$ est la pente de ce chemin. Quand est-elle la plus grande ? Nulle ? Comment le chemin est-il alors placé sur la carte ?
+lab: directional
+
+== read rule
+title: Un produit scalaire
+Si $d$ est une direction de longueur $1$, la pente le long de $d$ est
+$$\nabla f \cdot d = \frac{\partial f}{\partial x}\,d_1 + \frac{\partial f}{\partial y}\,d_2 = \|\nabla f\|\,\cos \theta$$
+où $\theta$ est l'angle avec le gradient.
+- $\theta = 0$ : la montée la plus raide, pente $\|\nabla f\|$.
+- un angle droit : pente $0$, le long de la ligne de niveau.
+- $180$ degrés : la descente la plus raide.
+
+== lab aim
+q: La flèche grise est $\nabla f$. Tourne la noire pour que la pente soit celle qui est demandée.
+lab: directional
+hint: $\nabla f \cdot d = \|\nabla f\| \cos \theta$ : quel cosinus te faut-il ?
+hint: $\cos 60 = \frac{1}{2}$ et $\cos 120 = -\frac{1}{2}$, en degrés.
+why: Pour toutes les pentes sauf les deux extrêmes, il y a deux chemins, un de chaque côté du gradient.
+
+== lab blind
+q: Maintenant sans le gradient : seulement la carte.
+lab: directional
+level: 2
+hint: Le gradient traverse les lignes de niveau à angle droit, vers les nombres plus grands.
+hint: Pente $0$ : reste sur la ligne. Pente $-\|\nabla f\|$ : traverse-la tout droit, vers le bas.
+why: La carte seule suffit pour marcher à plat ou descendre au plus vite.
+
+== lab numbers
+q: La pente le long de $d$, avec des nombres.
+lab: directional
+level: 3
+hint: La pente selon $x$ fois le premier nombre de $d$, et ainsi de suite.
+why: Chaque variable apporte sa pente fois sa part du pas.
+
+== choice random
+q: Un modèle a un million de poids. On les bouge tous un peu, au hasard. À quoi ressemble le plus souvent la pente d'un tel chemin, comparée à $\|\nabla f\|$ ?
+- [ ] Environ $\|\nabla f\|$
+- [ ] Environ la moitié
+- [x] Presque $0$
+- [ ] Environ $-\|\nabla f\|$
+hint: Avec autant de directions, quel angle font deux flèches prises au hasard ?
+why: Dans un espace à beaucoup de dimensions, deux directions prises au hasard sont presque toujours à angle droit. Essayer au hasard est sans espoir ; le gradient donne le chemin tout de suite.
+
+== read keep
+title: À retenir
+- Pente le long d'une direction $d$ de longueur $1$ : $\nabla f \cdot d$.
+- La plus grande le long de $\nabla f$, nulle le long d'une ligne de niveau, la plus petite le long de $-\nabla f$.
+- Un seul gradient répond pour toutes les directions à la fois.

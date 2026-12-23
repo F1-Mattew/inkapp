@@ -8,7 +8,9 @@ unit: 4. Probabilités
 unit: 5. La loi normale
 unit: 6. Vecteurs et matrices
 unit: 7. Projections et vecteurs propres
-unit: 8. Plusieurs variables et gradient
-unit: 9. Descente de gradient
-unit: 10. Réseaux de neurones et rétropropagation
-unit: 11. Réseaux convolutifs
+unit: 8. Dérivées et dérivation en chaîne
+unit: 9. Plusieurs variables et gradient
+unit: 10. La jacobienne
+unit: 11. Descente de gradient
+unit: 12. Réseaux de neurones et rétropropagation
+unit: 13. Réseaux convolutifs

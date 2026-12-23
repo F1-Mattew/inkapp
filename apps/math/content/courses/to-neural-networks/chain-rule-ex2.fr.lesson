@@ -1,0 +1,67 @@
+id: chain-rule-ex2
+title: Exercices 2 : la dérivation en chaîne
+see: to-neural-networks/chain-rule
+summary: Entraînement : règles mêlées, un neurone, une perte, de longues chaînes
+minutes: 32
+
+== write e1
+q: Dérive $f(x) = (x^2 + 1)\,e^{-x}$ et trouve où $f'(x) = 0$.
+hint: Un produit, et une chaîne dans le second facteur.
+solution:
+- $u = x^2 + 1$, $u' = 2x$; $v = e^{-x}$, $v' = -e^{-x}$.
+- $f'(x) = 2x\,e^{-x} - (x^2 + 1)\,e^{-x} = -(x^2 - 2x + 1)\,e^{-x}$
+- $x^2 - 2x + 1 = (x - 1)^2$, donc $f'(x) = -(x - 1)^2 e^{-x}$.
+- Nulle en $x = 1$ seulement, et négative ailleurs : une pause, pas un minimum.
+
+== write e2
+q: Montre que $\operatorname{tanh}(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$ a pour dérivée $1 - \operatorname{tanh}^2(x)$.
+hint: Appelle $s$ le haut et $c$ le bas. Que valent $s'$ et $c'$ ?
+solution:
+- $s = e^x - e^{-x}$ donne $s' = e^x + e^{-x} = c$, et $c' = s$.
+- Quotient : $\frac{s'c - s\,c'}{c^2} = \frac{c^2 - s^2}{c^2}$.
+- $= 1 - \left(\frac{s}{c}\right)^2 = 1 - \operatorname{tanh}^2(x)$
+- En $0$, la pente vaut $1$ : mieux que le $\frac{1}{4}$ de la sigmoïde.
+
+== write e3
+q: Un neurone : $z = wx + b$, $p = \sigma(z)$, et la bonne réponse est « oui », donc $L = -\ln p$. Montre que $\frac{dL}{dz} = p - 1$.
+hint: Chaîne : $z \to p \to L$.
+solution:
+- $\frac{dL}{dp} = -\frac{1}{p}$ et $\frac{dp}{dz} = p\,(1 - p)$.
+- $\frac{dL}{dz} = -\frac{1}{p} \times p\,(1 - p) = -(1 - p) = p - 1$
+- Le petit facteur $p\,(1 - p)$ a disparu : même un neurone qui se trompe beaucoup, avec $p$ proche de $0$, reçoit la pente $-1$ et apprend.
+
+== number e4
+q: Même neurone avec $x = 3$ et $p = 0.9$. Calcule $\frac{dL}{dw}$.
+answer: -0.3
+hint: Un maillon de plus : $\frac{dz}{dw} = x$.
+why: $(p - 1) \times x = -0.1 \times 3 = -0.3$.
+
+== write e5
+q: $f(x) = \ln(1 + e^x)$ s'appelle *softplus*, une ReLU lisse. Calcule $f'$. Vers quoi tend-elle à gauche et à droite ?
+solution:
+- $u = 1 + e^x$ et $u' = e^x$.
+- $f'(x) = \frac{e^x}{1 + e^x} = \frac{1}{e^{-x} + 1} = \sigma(x)$
+- À gauche $0$, à droite $1$ : comme la pente de la ReLU, mais sans le saut.
+
+== write e6
+q: $y = \sqrt{1 + (2x)^2}$. Calcule $\frac{dy}{dx}$ en $x = 1$ avec une chaîne de trois fonctions. Prends $\sqrt{5} \approx 2.236$.
+hint: $u = 2x$, $v = 1 + u^2$, $y = \sqrt{v}$.
+solution:
+- À l'aller : $u = 2$, $v = 5$, $y = \sqrt{5}$.
+- Pentes : $\frac{du}{dx} = 2$, $\frac{dv}{du} = 2u = 4$, $\frac{dy}{dv} = \frac{1}{2\sqrt{5}} \approx 0.2236$.
+- Produit : $2 \times 4 \times 0.2236 \approx 1.79$.
+
+== number e7
+q: Un signal traverse $6$ couches. La pente de chacune est $0.5$. Par quel nombre le gradient est-il multiplié au retour ?
+answer: 0.015625
+tolerance: 0.0005
+why: $0.5^6 = \frac{1}{64} \approx 0.0156$.
+
+== choice e8
+q: $y = x + f(x)$ : l'entrée est ajoutée à la sortie d'un bloc (« connexion résiduelle »). $f'(x) = 0.01$. Que vaut $\frac{dy}{dx}$ ?
+- [ ] $0.01$
+- [x] $1.01$
+- [ ] $0.99$
+- [ ] $x + 0.01$
+hint: La dérivée d'une somme.
+why: $1 + f'(x)$. Le gradient garde toujours un chemin de retour direct : voilà pourquoi on peut entraîner des réseaux de cent couches.

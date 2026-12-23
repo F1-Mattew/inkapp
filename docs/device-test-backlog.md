@@ -35,6 +35,10 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 21 | Small steps under the pen | Drag the support in **The centre and the spread** (steps of 0.1) and the two edges in **The bell curve**. | Any value can be reached with the pen alone; if not, note how far off and whether −/+ is enough. |
 | 22 | Dense grids | In **Areas, and the way back**, sixth card, and **A layer is a move of space**, first card, drag the point. | The slanted grid follows without lagging behind the pen, and its lines are clean once the pen lifts. If the greys leave marks, note which card. |
 | 23 | Two handles on one line | In **Do two arrows agree?**, first and ninth cards, move both points, also when they are close. | The nearest one follows; the grey shadow stays visible under the arrow. |
+| 24 | A point that slides along a curve | In **The curve of the slopes**, first card, drag the point along `f`. | Both halves follow the pen; the line in the lower half has no gaps after a fast drag. |
+| 25 | Picking one drawing among four | In **The curve of the slopes**, third card, tap the four small curves. | Each can be told apart at reading distance and is easy to hit with a finger. |
+| 26 | A handle close to a small drawing | In **Slopes that multiply**, first card, drag the handle over the black segment, with `h` at its smallest. | The segment stays visible above the hand and does not vanish at the smallest step. |
+| 27 | Curved grids | In **Seen from close, everything is a matrix**, first card, drag the square. | The dashed shape can be told from the plain one; the redraw keeps up (compare with 22). |
 
 ## Watch for
 

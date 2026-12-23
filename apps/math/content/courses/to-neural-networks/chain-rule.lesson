@@ -1,0 +1,109 @@
+id: chain-rule
+title: Lesson: the chain rule
+summary: Derivatives of $e^x$, $\ln$, products, quotients and composed functions
+minutes: 26
+
+== read reminder
+title: What we start from
+The derivative $f'(a)$ is the limit of $\frac{f(a + h) - f(a)}{h}$ when $h$ goes to $0$. Known already: $(x^n)' = n x^{n-1}$, $(f + g)' = f' + g'$ and $(k f)' = k f'$.
+
+This chapter adds what a neural network needs: exponentials, logarithms, products, quotients, and above all functions inside functions.
+
+== read exp
+title: The derivative of $e^x$
+$$\frac{e^{x + h} - e^x}{h} = e^x \times \frac{e^h - 1}{h}$$
+The second factor does not depend on $x$. The number $e$ is chosen so that it goes to $1$: with $h = 0.01$ it is already $1.005$. So
+$$(e^x)' = e^x$$
+The curve climbs as fast as it is high. For another base, $(b^x)' = \ln(b)\,b^x$.
+
+== read log
+title: The derivative of $\ln x$
+$\ln$ undoes $e^x$: its curve is the mirror image, and its slopes are the inverses. Where $e^y = x$, the exponential has the slope $x$, so the logarithm has the slope $\frac{1}{x}$:
+$$(\ln x)' = \frac{1}{x} \qquad (x > 0)$$
+Steep near $0$, almost flat for large $x$: with the loss $-\ln p$, a very bad prediction gives a very strong slope.
+
+== number check-log
+q: $f(x) = 6 \ln x - x^2$. Compute $f'(2)$.
+answer: -1
+why: $f'(x) = \frac{6}{x} - 2x$, so $f'(2) = 3 - 4 = -1$.
+
+== read product
+title: Products and quotients
+$$(uv)' = u'v + uv' \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
+**Why, for the product.** For a small step, $u$ becomes $u + u'h$ and $v$ becomes $v + v'h$. Their product is $uv + (u'v + uv')\,h + u'v'h^2$. Divide what was added by $h$: the last term still has an $h$ and disappears.
+
+The quotient follows: write $u = \frac{u}{v} \times v$ and use the product rule.
+
+== play grow
+title: See the product rule
+q: Make $h$ smaller. The two strips stay in proportion to $h$, the dark corner shrinks much faster.
+lab: rules
+
+== steps method-product
+title: Method: $f(x) = x^2 e^x$ and $g(x) = \frac{e^x}{x}$
+- $f$: $u = x^2$, $v = e^x$, $u' = 2x$, $v' = e^x$.
+- $f'(x) = 2x\,e^x + x^2 e^x = (x^2 + 2x)\,e^x$
+- $g$: $u = e^x$, $v = x$, $u' = e^x$, $v' = 1$.
+- $g'(x) = \frac{x e^x - e^x}{x^2} = \frac{(x - 1)\,e^x}{x^2}$
+
+== read chain
+title: The chain rule
+Let $y = f(u)$ with $u = g(x)$. Then
+$$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
+$$(f(g(x)))' = f'(g(x)) \times g'(x)$$
+**Why.** A small step $h$ on $x$ moves $u$ by about $g'(x)\,h$. This is a small step for $f$, which multiplies it by $f'(u)$.
+
+$f'$ is taken **at $g(x)$**, the value that really arrives there.
+
+== play stretch
+title: See the chain rule
+q: Reduce the step $h$ and watch the three ratios. The third is always the product of the first two.
+lab: chain
+
+== read usual
+title: Four cases to know by heart
+- $(u^n)' = n\,u^{n-1}\,u'$
+- $(e^u)' = u'\,e^u$
+- $(\ln u)' = \frac{u'}{u}$
+- $\left(\frac{1}{u}\right)' = -\frac{u'}{u^2}$
+
+Every one is "slope of the outside, at the inside, times slope of the inside".
+
+== steps method-chain
+title: Method: $f(x) = \ln(1 + x^2)$ and $g(x) = e^{-x^2/2}$
+- $f$: inside $u = 1 + x^2$, $u' = 2x$.
+- $f'(x) = \frac{u'}{u} = \frac{2x}{1 + x^2}$
+- $g$: inside $u = -\frac{x^2}{2}$, $u' = -x$.
+- $g'(x) = -x\,e^{-x^2/2}$: zero at $0$, the top of the bell.
+
+== choice check-chain
+q: What is the derivative of $(5x + 2)^3$?
+- [ ] $3\,(5x + 2)^2$
+- [x] $15\,(5x + 2)^2$
+- [ ] $15x^2$
+- [ ] $(15x)^2$
+hint: Do not forget the slope of the inside.
+why: $3u^2 \times u'$ with $u' = 5$.
+
+== read sigmoid
+title: The sigmoid
+$\sigma(x) = \frac{1}{1 + e^{-x}}$ turns any number into a probability. With $u = 1 + e^{-x}$ and $u' = -e^{-x}$:
+$$\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)\,(1 - \sigma(x))$$
+because $\frac{e^{-x}}{1 + e^{-x}} = 1 - \sigma(x)$.
+
+The slope can be computed from the output alone. It is at most $\frac{1}{4}$, at $x = 0$: ten sigmoids in a row divide the gradient by at least $4^{10}$, about a million.
+
+== number check-sigmoid
+q: A sigmoid gives $0.8$. What is its slope there?
+answer: 0.16
+why: $0.8 \times (1 - 0.8) = 0.16$.
+
+== read long
+title: Longer chains
+For $x \to u \to v \to y$:
+$$\frac{dy}{dx} = \frac{dy}{dv} \times \frac{dv}{du} \times \frac{du}{dx}$$
+- **Forward**: compute $u$, then $v$, then $y$, and keep them.
+- **Slopes**: compute each one at the value kept.
+- **Multiply**.
+
+If all factors are below $1$ the product vanishes, if they are above $1$ it explodes. This is the main difficulty of deep networks.

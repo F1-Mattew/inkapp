@@ -1,0 +1,76 @@
+id: derivative-rules
+title: Five rules are enough
+summary: Powers, sums, $\ln$, $e^x$ and products
+minutes: 11
+see: school-courses/derivative-functions
+
+== read table
+title: The table
+No one computes limits every day. A few results are enough:
+- $(x^n)' = n\,x^{n-1}$: the exponent comes down, and loses $1$.
+- $(e^x)' = e^x$: the curve that is its own slope.
+- $(\ln x)' = \frac{1}{x}$
+
+And to put pieces together:
+- a sum: add the slopes; a number in front stays in front.
+
+== steps by-term
+title: Example: $f(x) = 2x^3 - 5x^2 + x + 7$
+- $2x^3$ gives $2 \times 3x^2 = 6x^2$.
+- $-5x^2$ gives $-5 \times 2x = -10x$.
+- $x$ gives $1$, and the constant $7$ gives $0$.
+- $f'(x) = 6x^2 - 10x + 1$
+
+== lab poly
+q: Differentiate term by term.
+lab: rules
+hint: Exponent times the number in front, then one power less.
+why: The constant has disappeared: it does not change the slopes.
+
+== steps inverse
+title: Fractions are powers too
+- $\frac{1}{x} = x^{-1}$, so its derivative is $-1 \times x^{-2} = -\frac{1}{x^2}$.
+- $\sqrt{x} = x^{1/2}$, so its derivative is $\frac{1}{2}\,x^{-1/2} = \frac{1}{2\sqrt{x}}$.
+- One rule for all powers, whole or not.
+
+== lab terms
+q: Compute the slope of each term at the given $x$, then add.
+lab: rules
+level: 2
+hint: $(\ln x)' = \frac{1}{x}$ and $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$.
+hint: The number in front multiplies, with its sign.
+why: Each term adds its own slope.
+
+== play rectangle
+title: The slope of a product
+q: The sides $u$ and $v$ grow for a time $h$. Make $h$ small: which grey parts still count, and which one becomes negligible?
+lab: rules
+
+== read product
+title: The product rule
+$$(uv)' = u'v + uv'$$
+The area $uv$ gains two strips: one because $u$ grows ($u'v$), one because $v$ grows ($uv'$). The dark corner is much smaller than the strips, and disappears with $h$.
+
+== lab sides
+q: Values, slopes, then the product rule.
+lab: rules
+level: 3
+hint: Four cells first: $u$, $v$, $u'$, $v'$ at the given $x$.
+hint: Then $u' \times v + u \times v'$.
+why: Two strips, two terms.
+
+== choice sam
+q: Sam writes: $(x^2 e^x)' = 2x\,e^x$. What is wrong?
+- [ ] Nothing
+- [x] The strip of $e^x$ is missing: $2x\,e^x + x^2 e^x$
+- [ ] It should be $2x + e^x$
+- [ ] It should be $x^2 e^x$
+hint: A product of slopes is not the slope of a product.
+why: $u = x^2$ and $v = e^x$: $u'v = 2x\,e^x$ and $uv' = x^2 e^x$. Both sides grow.
+see: to-neural-networks/chain-rule
+
+== read keep
+title: What to keep
+- $(x^n)' = n\,x^{n-1}$, $(e^x)' = e^x$, $(\ln x)' = \frac{1}{x}$.
+- Sums: add. Numbers in front: they stay.
+- Products: $(uv)' = u'v + uv'$.

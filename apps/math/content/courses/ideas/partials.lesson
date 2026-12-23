@@ -1,0 +1,55 @@
+id: partials
+title: One variable at a time
+summary: Partial derivatives: hold everything else still
+minutes: 7
+see: to-neural-networks/several-variables
+
+== play explore
+title: Two cuts through a hill
+q: Drag the point on the map. On the right, the hill cut along the plain line, then along the dashed line. Find a place where both slopes are zero.
+lab: partial
+
+== read rule
+title: Hold $y$ still
+$\frac{\partial f}{\partial x}$ is the slope when **only $x$** moves. $y$ is treated like any number.
+
+Example: $f(x, y) = 3x^2 + 5xy - y^2$
+- $\frac{\partial f}{\partial x} = 6x + 5y$: here $5y$ is the number in front of $x$, and $y^2$ a constant.
+- $\frac{\partial f}{\partial y} = 5x - 2y$: here $5x$ is the number in front of $y$.
+
+== lab formula
+q: Both partial derivatives, then the gradient at a point.
+lab: partial
+hint: For the first row, read $y$ as if it were a number like $4$.
+hint: The term in $xy$ gives something in both rows.
+why: Together, the two slopes are the gradient $\nabla f$.
+
+== steps errors
+title: A loss with two examples
+- A model predicts $wx + b$. The errors are $e_1 = w x_1 + b - t_1$ and $e_2 = w x_2 + b - t_2$.
+- The loss is $L = e_1^2 + e_2^2$.
+- $b$ alone moves: each error follows it, so $\frac{\partial L}{\partial b} = 2e_1 + 2e_2$.
+- $w$ alone moves: each error follows it $x$ times as fast, so $\frac{\partial L}{\partial w} = 2e_1 x_1 + 2e_2 x_2$.
+
+== lab loss
+q: Two errors, then the two slopes of the loss.
+lab: partial
+level: 2
+hint: Error: prediction minus target.
+hint: For $w$, multiply each error by its own $x$ before you add.
+why: These two numbers are all that one training step of this model needs.
+
+== choice meaning
+q: For a loss, $\frac{\partial L}{\partial w} = 0$ and $\frac{\partial L}{\partial b} = 6$. What does it say?
+- [ ] The minimum is reached
+- [ ] $w$ is useless
+- [x] For now, only a change of $b$ helps: lower it
+- [ ] $b$ must become $6$
+hint: At a minimum, how many slopes must be zero?
+why: Both slopes must be zero at a minimum. Here $L$ grows with $b$, so $b$ must go down.
+
+== read keep
+title: What to keep
+- $\frac{\partial f}{\partial x}$: only $x$ moves, the rest are numbers.
+- The usual rules apply, nothing new to learn.
+- A model with a million weights has a million partial derivatives.

@@ -1,0 +1,76 @@
+id: derivative-rules
+title: Cinq règles suffisent
+summary: Puissances, sommes, $\ln$, $e^x$ et produits
+minutes: 11
+see: school-courses/derivative-functions
+
+== read table
+title: Le tableau
+Personne ne calcule des limites tous les jours. Quelques résultats suffisent :
+- $(x^n)' = n\,x^{n-1}$ : l'exposant descend devant, et perd $1$.
+- $(e^x)' = e^x$ : la courbe qui est sa propre pente.
+- $(\ln x)' = \frac{1}{x}$
+
+Et pour assembler les morceaux :
+- une somme : on additionne les pentes ; un nombre devant reste devant.
+
+== steps by-term
+title: Exemple : $f(x) = 2x^3 - 5x^2 + x + 7$
+- $2x^3$ donne $2 \times 3x^2 = 6x^2$.
+- $-5x^2$ donne $-5 \times 2x = -10x$.
+- $x$ donne $1$, et la constante $7$ donne $0$.
+- $f'(x) = 6x^2 - 10x + 1$
+
+== lab poly
+q: Dérive terme par terme.
+lab: rules
+hint: L'exposant fois le nombre devant, puis une puissance de moins.
+why: La constante a disparu : elle ne change pas les pentes.
+
+== steps inverse
+title: Les fractions sont aussi des puissances
+- $\frac{1}{x} = x^{-1}$, donc sa dérivée est $-1 \times x^{-2} = -\frac{1}{x^2}$.
+- $\sqrt{x} = x^{1/2}$, donc sa dérivée est $\frac{1}{2}\,x^{-1/2} = \frac{1}{2\sqrt{x}}$.
+- Une seule règle pour toutes les puissances, entières ou non.
+
+== lab terms
+q: Calcule la pente de chaque terme au $x$ donné, puis additionne.
+lab: rules
+level: 2
+hint: $(\ln x)' = \frac{1}{x}$ et $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$.
+hint: Le nombre devant multiplie, avec son signe.
+why: Chaque terme ajoute sa propre pente.
+
+== play rectangle
+title: La pente d'un produit
+q: Les côtés $u$ et $v$ grandissent pendant un temps $h$. Rends $h$ petit : quelles parties grises comptent encore, laquelle devient négligeable ?
+lab: rules
+
+== read product
+title: La règle du produit
+$$(uv)' = u'v + uv'$$
+L'aire $uv$ gagne deux bandes : une parce que $u$ grandit ($u'v$), une parce que $v$ grandit ($uv'$). Le coin foncé est bien plus petit que les bandes, et disparaît avec $h$.
+
+== lab sides
+q: Les valeurs, les pentes, puis la règle du produit.
+lab: rules
+level: 3
+hint: D'abord quatre cases : $u$, $v$, $u'$, $v'$ au $x$ donné.
+hint: Puis $u' \times v + u \times v'$.
+why: Deux bandes, deux termes.
+
+== choice sam
+q: Sam écrit : $(x^2 e^x)' = 2x\,e^x$. Où est l'erreur ?
+- [ ] Nulle part
+- [x] Il manque la bande de $e^x$ : $2x\,e^x + x^2 e^x$
+- [ ] Il faudrait $2x + e^x$
+- [ ] Il faudrait $x^2 e^x$
+hint: Un produit de pentes n'est pas la pente d'un produit.
+why: $u = x^2$ et $v = e^x$ : $u'v = 2x\,e^x$ et $uv' = x^2 e^x$. Les deux côtés grandissent.
+see: to-neural-networks/chain-rule
+
+== read keep
+title: À retenir
+- $(x^n)' = n\,x^{n-1}$, $(e^x)' = e^x$, $(\ln x)' = \frac{1}{x}$.
+- Sommes : on additionne. Nombres devant : ils restent.
+- Produits : $(uv)' = u'v + uv'$.

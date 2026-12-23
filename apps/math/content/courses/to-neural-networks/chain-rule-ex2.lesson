@@ -1,0 +1,67 @@
+id: chain-rule-ex2
+title: Exercises 2: the chain rule
+see: to-neural-networks/chain-rule
+summary: Practice: mixed rules, a neuron, a loss, long chains
+minutes: 32
+
+== write e1
+q: Differentiate $f(x) = (x^2 + 1)\,e^{-x}$ and find where $f'(x) = 0$.
+hint: A product, and a chain in the second factor.
+solution:
+- $u = x^2 + 1$, $u' = 2x$; $v = e^{-x}$, $v' = -e^{-x}$.
+- $f'(x) = 2x\,e^{-x} - (x^2 + 1)\,e^{-x} = -(x^2 - 2x + 1)\,e^{-x}$
+- $x^2 - 2x + 1 = (x - 1)^2$, so $f'(x) = -(x - 1)^2 e^{-x}$.
+- Zero at $x = 1$ only, and negative elsewhere: a rest, not a minimum.
+
+== write e2
+q: Show that $\operatorname{tanh}(x) = \frac{e^x - e^{-x}}{e^x + e^{-x}}$ has the derivative $1 - \operatorname{tanh}^2(x)$.
+hint: Call $s$ the top and $c$ the bottom. What are $s'$ and $c'$?
+solution:
+- $s = e^x - e^{-x}$ gives $s' = e^x + e^{-x} = c$, and $c' = s$.
+- Quotient: $\frac{s'c - s\,c'}{c^2} = \frac{c^2 - s^2}{c^2}$.
+- $= 1 - \left(\frac{s}{c}\right)^2 = 1 - \operatorname{tanh}^2(x)$
+- At $0$ the slope is $1$: better than the $\frac{1}{4}$ of the sigmoid.
+
+== write e3
+q: One neuron: $z = wx + b$, $p = \sigma(z)$, and the right answer is "yes", so $L = -\ln p$. Show that $\frac{dL}{dz} = p - 1$.
+hint: Chain: $z \to p \to L$.
+solution:
+- $\frac{dL}{dp} = -\frac{1}{p}$ and $\frac{dp}{dz} = p\,(1 - p)$.
+- $\frac{dL}{dz} = -\frac{1}{p} \times p\,(1 - p) = -(1 - p) = p - 1$
+- The small factor $p\,(1 - p)$ has gone: even a very wrong neuron, with $p$ near $0$, gets the slope $-1$ and learns.
+
+== number e4
+q: Same neuron with $x = 3$ and $p = 0.9$. Compute $\frac{dL}{dw}$.
+answer: -0.3
+hint: One more link: $\frac{dz}{dw} = x$.
+why: $(p - 1) \times x = -0.1 \times 3 = -0.3$.
+
+== write e5
+q: $f(x) = \ln(1 + e^x)$ is called *softplus*, a smooth ReLU. Compute $f'$. What does it tend to on the left and on the right?
+solution:
+- $u = 1 + e^x$ and $u' = e^x$.
+- $f'(x) = \frac{e^x}{1 + e^x} = \frac{1}{e^{-x} + 1} = \sigma(x)$
+- To the left $0$, to the right $1$: like the slope of ReLU, but without the jump.
+
+== write e6
+q: $y = \sqrt{1 + (2x)^2}$. Compute $\frac{dy}{dx}$ at $x = 1$ with a chain of three functions. Use $\sqrt{5} \approx 2.236$.
+hint: $u = 2x$, $v = 1 + u^2$, $y = \sqrt{v}$.
+solution:
+- Forward: $u = 2$, $v = 5$, $y = \sqrt{5}$.
+- Slopes: $\frac{du}{dx} = 2$, $\frac{dv}{du} = 2u = 4$, $\frac{dy}{dv} = \frac{1}{2\sqrt{5}} \approx 0.2236$.
+- Product: $2 \times 4 \times 0.2236 \approx 1.79$.
+
+== number e7
+q: A signal crosses $6$ layers. The slope of each one is $0.5$. By which number is the gradient multiplied on its way back?
+answer: 0.015625
+tolerance: 0.0005
+why: $0.5^6 = \frac{1}{64} \approx 0.0156$.
+
+== choice e8
+q: $y = x + f(x)$: the input is added to the output of a block ("skip connection"). $f'(x) = 0.01$. What is $\frac{dy}{dx}$?
+- [ ] $0.01$
+- [x] $1.01$
+- [ ] $0.99$
+- [ ] $x + 0.01$
+hint: The derivative of a sum.
+why: $1 + f'(x)$. The gradient always keeps a direct way back: this is why networks with a hundred layers can be trained.

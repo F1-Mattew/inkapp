@@ -1,0 +1,81 @@
+id: chain-rule-ex1
+title: Exercises 1: the chain rule
+see: to-neural-networks/chain-rule
+summary: Direct application: one rule at a time
+minutes: 20
+
+== lab e1
+q: Differentiate the polynomial.
+lab: rules
+hint: $(x^n)' = n\,x^{n-1}$
+why: Term by term.
+
+== lab e2
+q: Slope of each term, then the sum.
+lab: rules
+level: 2
+hint: $(\ln x)' = \frac{1}{x}$
+why: The slopes add.
+
+== number e3
+q: $f(x) = 4e^x + 3x$. Compute $f'(0)$.
+answer: 7
+why: $f'(x) = 4e^x + 3$ and $e^0 = 1$.
+
+== lab e4
+q: Use the product rule.
+lab: rules
+level: 3
+hint: $(uv)' = u'v + uv'$
+why: Two terms, always.
+
+== choice e5
+q: What is the derivative of $x \ln x$?
+- [ ] $\frac{1}{x}$
+- [ ] $1 + \frac{1}{x}$
+- [x] $\ln x + 1$
+- [ ] $\ln x$
+hint: $u = x$, $v = \ln x$.
+why: $1 \times \ln x + x \times \frac{1}{x} = \ln x + 1$. Useful for the entropy, which sums terms $p \ln p$.
+
+== number e6
+q: $f(x) = \frac{x}{x + 1}$. Compute $f'(1)$.
+answer: 0.25
+hint: $\frac{u'v - uv'}{v^2}$ with $u = x$ and $v = x + 1$.
+why: $\frac{(x + 1) - x}{(x + 1)^2} = \frac{1}{(x + 1)^2} = \frac{1}{4}$.
+
+== lab e7
+q: Two functions in a row.
+lab: chain
+hint: The value $u$ first.
+why: $\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$
+
+== number e8
+q: $f(x) = (2x - 3)^4$. Compute $f'(2)$.
+answer: 8
+why: $4u^3 \times 2$ with $u = 1$.
+
+== choice e9
+q: What is the derivative of $e^{3x + 1}$?
+- [ ] $e^{3x + 1}$
+- [x] $3\,e^{3x + 1}$
+- [ ] $(3x + 1)\,e^{3x}$
+- [ ] $e^3$
+why: $(e^u)' = u'\,e^u$ with $u' = 3$.
+
+== number e10
+q: $f(x) = \ln(4x + 1)$. Compute $f'(1)$.
+answer: 0.8
+why: $\frac{u'}{u} = \frac{4}{5}$.
+
+== lab e11
+q: Three functions in a row.
+lab: chain
+level: 2
+hint: Forward first: $u$, then $v$.
+why: Three slopes, one product.
+
+== number e12
+q: A sigmoid gives $0.5$. What is its slope?
+answer: 0.25
+why: $0.5 \times 0.5$: its steepest point.
