@@ -44,7 +44,7 @@ Progress *progress_load(const char *path)
 bool progress_save(const Progress *p)
 {
 	StrBuf sb = { 0 };
-	sb_append(&sb, "mathbook-progress 1\n");
+	sb_append(&sb, "mathlab-progress 1\n");
 	sb_appendf(&sb, "streak %d %d\n", p->streak, p->last_day);
 	if (p->resume) sb_appendf(&sb, "resume %s\n", p->resume);
 	for (int i = 0; i < p->nlessons; i++) {

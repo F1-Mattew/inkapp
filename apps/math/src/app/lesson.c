@@ -415,7 +415,8 @@ static void open_full_course(App *a)
 			}
 	LOG_INFO("full course %s opened from card %d", ref, r->pos + 1);
 	lesson_leave(a);
-	a->course = ci;
+	a->course     = ci;
+	a->see_lesson = li;
 	app_go(a, SCR_COURSE);
 	a->list_page = -1 - li;
 }

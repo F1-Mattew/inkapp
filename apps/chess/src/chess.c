@@ -7,7 +7,7 @@
  * fonts (DejaVu Sans has the chess pieces), ui, the screen helper and a
  * background job for the bot, so the screen keeps answering while it thinks
  * and "Undo" can stop it. The game is saved after every move in
- * DATA/chess.txt. Sessions can be recorded and replayed like Math Workbook's
+ * DATA/chess.txt. Sessions can be recorded and replayed like Math Lab's
  * (docs/recording.md); the bot's moves are part of the recording.
  */
 #include "engine.h"

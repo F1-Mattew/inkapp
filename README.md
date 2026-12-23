@@ -11,10 +11,10 @@ The core handles what every e-ink app needs and is hard to get right on this dev
 
 It also carries **ExecuTorch**, PyTorch's on-device runtime. Networks trained in PyTorch run on the Kobo's CPU, measured at 3.7 to 5.2 times faster than plain C.
 
-Three apps in this repository are built on it: Math Workbook, Chess, and the launcher that lists them.
+Three apps in this repository are built on it: Math Lab, Chess, and the launcher that lists them.
 
 <p align="center">
-  <img src="docs/screenshots/ink.png" width="30%" alt="Math Workbook: a question with handwritten working under it">
+  <img src="docs/screenshots/ink.png" width="30%" alt="Math Lab: a question with handwritten working under it">
   <img src="docs/screenshots/convert.png" width="30%" alt="Handwriting converted to a typeset formula">
   <img src="docs/screenshots/chess.png" width="30%" alt="Chess against the bot">
 </p>
@@ -104,7 +104,7 @@ The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`)
 
 ## The apps
 
-- **Math Workbook** (`apps/math/`): exercises with scratch paper for the stylus under every question. Handwriting turns into formulas or text, with instant feedback and spaced review. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
+- **Math Lab** (`apps/math/`): exercises with scratch paper for the stylus under every question. Handwriting turns into formulas or text, with instant feedback and spaced review. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
 - **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
 - **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 
@@ -124,7 +124,7 @@ cd inkapp && make test
 make package package-apps
 ```
 
-This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `pip install ziglang`) into `build/kobo/mathbook/` and `build/kobo/inkapp/`. To install, see [docs/installing.md](docs/installing.md). For the toolchain and the ExecuTorch build, see [docs/building.md](docs/building.md) and [docs/executorch.md](docs/executorch.md).
+This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `pip install ziglang`) into `build/kobo/mathlab/` and `build/kobo/inkapp/`. To install, see [docs/installing.md](docs/installing.md). For the toolchain and the ExecuTorch build, see [docs/building.md](docs/building.md) and [docs/executorch.md](docs/executorch.md).
 
 ## Supported devices
 
@@ -140,14 +140,14 @@ Development and every device measurement use the **Kobo Libra Colour** (firmware
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
-| [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Workbook courses |
+| [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |
 | [research/](docs/research/) | Dated device measurements and the original platform research |
 
 ## Layout
 
 ```
 core/           the library: util, gfx, ui, ink, recog, ml, platform (kobo, sim); fonts and models
-apps/math/      Math Workbook
+apps/math/      Math Lab
 apps/chess/     Chess (interface, engine, engine tests)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
 tests/          unit tests, simulator scripts, session replay, trace test

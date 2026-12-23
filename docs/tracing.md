@@ -39,7 +39,8 @@ stylus), `keyN`/`absN` for codes without a name.
 
 The launch scripts start `inkapp-traced` in the background. One runs at a
 time (`/tmp/inkapp-traced.lock`). It stays while a process whose command
-line contains `/.adds/inkapp/` or `/.adds/mathbook/` exists, then 60 s more
+line contains `/.adds/inkapp/`, `/.adds/mathlab/` or `/.adds/mathbook/`
+(the archived Math Workbook) exists, then 60 s more
 (`--tail`, counted in real time: sleep included). It stops at once when a
 cable is plugged in (a charger `online` value changes to non-zero) or when
 Nickel closes `KoboReader.sqlite` (it does so only to share the storage).

@@ -183,7 +183,7 @@ static void test_lesson_parse(void)
 
 static void test_progress(void)
 {
-	char path[] = "/tmp/mathbook-test-progress-XXXXXX";
+	char path[] = "/tmp/mathlab-test-progress-XXXXXX";
 	int  fd     = mkstemp(path);
 	close(fd);
 	Progress *p = progress_load(path);
@@ -245,7 +245,7 @@ static void test_ink(void)
 	ink_stroke_add(d, 10, 10, 255);
 	ink_stroke_end(d);
 
-	char path[] = "/tmp/mathbook-test-ink-XXXXXX";
+	char path[] = "/tmp/mathlab-test-ink-XXXXXX";
 	int  fd     = mkstemp(path);
 	close(fd);
 	CHECK(ink_save(d, path));
@@ -369,7 +369,7 @@ static void test_highlighter(void)
 	canvas_free(c);
 
 	/* saved and loaded with pen and colour; old MBINK1 files still load */
-	char path[] = "/tmp/mathbook-test-hl-XXXXXX";
+	char path[] = "/tmp/mathlab-test-hl-XXXXXX";
 	int  fd     = mkstemp(path);
 	close(fd);
 	CHECK(ink_save(d, path));
@@ -468,7 +468,7 @@ static void test_precise_eraser_and_lasso(void)
 	free(sel);
 
 	/* MBINK3 keeps pens and colours */
-	char path[] = "/tmp/mathbook-test-ink3-XXXXXX";
+	char path[] = "/tmp/mathlab-test-ink3-XXXXXX";
 	int  fd     = mkstemp(path);
 	close(fd);
 	CHECK(ink_save(d, path));
@@ -601,6 +601,17 @@ static void test_recognition(void)
 	remove("/tmp/mb_test_ink4.bin");
 }
 
+/* Every lesson of a short course falls back on a lesson of a full course. */
+static void check_links(const Library *lib)
+{
+	int ci, li;
+	for (int i = 0; i < lib->ncourses; i++)
+		for (int j = 0; lib->courses[i].kind == COURSE_SHORT && j < lib->courses[i].nlessons; j++) {
+			const Lesson *L = &lib->courses[i].lessons[j];
+			CHECK(L->see && library_find(lib, L->see, &ci, &li) && lib->courses[ci].kind == COURSE_FULL);
+		}
+}
+
 static void test_real_content(void)
 {
 	Library       lib;
@@ -609,20 +620,20 @@ static void test_real_content(void)
 	for (int i = 0; i < errs.n; i++) fprintf(stderr, "  %s\n", errs.msgs[i]);
 	CHECK(errs.n == 0);
 	CHECK(lib.ncourses >= 1);
-	/* "see:" links: every regression lesson falls back on a full course lesson */
-	int ci, li, rc = -1, sc = -1;
-	for (int i = 0; i < lib.ncourses; i++) {
-		if (!strcmp(lib.courses[i].id, "road-to-regression")) rc = i;
-		if (!strcmp(lib.courses[i].id, "school-courses")) sc = i;
-	}
-	CHECK(rc >= 0 && sc >= 0);
-	for (int i = 0; rc >= 0 && i < lib.courses[rc].nlessons; i++) {
-		const Lesson *L = &lib.courses[rc].lessons[i];
-		CHECK(L->see && library_find(&lib, L->see, &ci, &li) && ci == sc);
-	}
-	CHECK(library_find(&lib, "school-courses/mean", &ci, &li) && ci == sc && !strcmp(lib.courses[ci].lessons[li].id, "mean"));
+	check_links(&lib);
+	for (int i = 0; i < lib.ncourses; i++)
+		for (int j = 0; j < lib.courses[i].nlessons; j++) CHECK(lesson_has(&lib.courses[i].lessons[j], LANG_FR)); /* everything can be read in French */
+	int ci, li;
+	CHECK(library_find(&lib, "school-courses/mean", &ci, &li) && !strcmp(lib.courses[ci].lessons[li].id, "mean"));
+	CHECK(lib.courses[ci].kind == COURSE_FULL);
 	CHECK(!library_find(&lib, "school-courses/nope", &ci, &li));
 	CHECK(!library_find(&lib, "mean", &ci, &li));
+	library_free(&lib);
+
+	library_load(&lib, "tests/fixtures/courses", &errs);
+	CHECK(errs.n == 0 && lib.ncourses == 2);
+	check_links(&lib);
+	CHECK(library_find(&lib, "short-demo/signs", &ci, &li) && lib.courses[ci].kind == COURSE_SHORT);
 	library_free(&lib);
 	content_errors_free(&errs);
 }

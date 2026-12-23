@@ -1,13 +1,14 @@
-# Full courses in a school format: for each topic of "Road to regression",
+# Full courses in a school format: for each topic,
 # a lesson (definitions, rules, worked methods), then two sets of exercises
-# (1: direct application, 2: practice and problems). The regression lessons
+# (1: direct application, 2: practice and problems). The short courses
 # point here with "see:" when an exercise is too hard.
 #
 # Units 1-4 and 6-12 are adapted from the free textbooks of the French
 # association Sésamath (maths teachers), licensed CC BY-SA 2.0 fr / GNU FDL.
 # Units 5, 13 and 14 were written for this app. See LICENSE.md.
 id: school-courses
-title: Full courses: lessons and exercises
+kind: full
+title: Maths: lessons and exercises
 subtitle: Lessons and exercises adapted from the free Sésamath textbooks
 
 unit: 1. Signed numbers and order of operations

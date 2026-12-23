@@ -4,7 +4,7 @@
  * A course is a folder containing `course.txt` and one `.lesson` file per
  * lesson. The format is documented in docs/content-format.md; the parser
  * reports precise "file:line: message" errors so that contributors can fix
- * mistakes quickly (run `mathbook --check content/`).
+ * mistakes quickly (run `mathlab --check content/`).
  */
 #ifndef MB_CONTENT_H
 #define MB_CONTENT_H
@@ -99,6 +99,11 @@ typedef struct {
 	int   count;
 } Unit;
 
+/* The two sides of Math Lab ("kind:" in course.txt):
+ *   full   theory and many exercises, one chapter per topic;
+ *   short  one idea per lesson; its "see:" links point at the full side. */
+typedef enum { COURSE_FULL, COURSE_SHORT } CourseKind;
+
 typedef struct {
 	char   *id;
 	char   *title;
@@ -109,6 +114,7 @@ typedef struct {
 	int     nunits;
 	Lesson *lessons;
 	int     nlessons;
+	CourseKind kind;
 } Course;
 
 typedef struct {

@@ -1,10 +1,10 @@
 /*
  * main.c - entry point.
  *
- *   mathbook [--root DIR] [--data DIR]       run the app
- *   mathbook --check CONTENT_DIR             validate course files and exit
- *   mathbook --sim SCRIPT --shots DIR ...    (simulator build) scripted run
- *   mathbook --replay SESSION_DIR ...        (simulator build) replay a recorded session
+ *   mathlab [--root DIR] [--data DIR]       run the app
+ *   mathlab --check CONTENT_DIR             validate course files and exit
+ *   mathlab --sim SCRIPT --shots DIR ...    (simulator build) scripted run
+ *   mathlab --replay SESSION_DIR ...        (simulator build) replay a recorded session
  *
  * --record DIR records the session (input, timeouts, screen refreshes) into
  * DIR, with a copy of the data folder as it was at start (see
@@ -71,7 +71,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
 		else if (!strcmp(argv[i], "--today") && i + 1 < argc) today_set(atoi(argv[++i]));
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: mathbook [--root DIR] [--data DIR] [--record DIR] [--today DAYS] | --check CONTENT_DIR");
+			puts("usage: mathlab [--root DIR] [--data DIR] [--record DIR] [--today DAYS] | --check CONTENT_DIR");
 			return 0;
 		}
 	}
@@ -79,7 +79,8 @@ int main(int argc, char **argv)
 	App   app      = { 0 };
 	app.data_dir   = data ? xstrdup(data) : path_join(root_dir, "data");
 	dir_ensure(app.data_dir);
-	char *log = path_join(app.data_dir, "mathbook.log");
+	char *log = path_join(app.data_dir, "mathlab.log");
+	log_set_name("mathlab");
 	log_open_file(log);
 	free(log);
 

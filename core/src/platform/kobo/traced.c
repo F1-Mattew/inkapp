@@ -19,7 +19,7 @@
  *   power    suspend and resume, battery and charger
  *   sys      front light, Wi-Fi
  *
- * Started in the background by the launch scripts (inkapp.sh, mathbook.sh,
+ * Started in the background by the launch scripts (inkapp.sh, mathlab.sh,
  * chess.sh). Only one runs at a time (a lock file). It stays while a process
  * whose command line contains one of the --while strings exists, then
  * --tail seconds more, to see what Nickel does once the apps are gone.
@@ -668,7 +668,8 @@ int main(int argc, char **argv)
 	if (!strcmp(trace, "off")) return 0;
 	if (!g_nwhile) {
 		g_while[g_nwhile++] = "/.adds/inkapp/";
-		g_while[g_nwhile++] = "/.adds/mathbook/";
+		g_while[g_nwhile++] = "/.adds/mathlab/";
+		g_while[g_nwhile++] = "/.adds/mathbook/"; /* the old Math Workbook, kept as an archive */
 	}
 	int lfd = open(lock, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
 	if (lfd < 0 || flock(lfd, LOCK_EX | LOCK_NB) != 0) return 0; /* another one is watching */
@@ -682,8 +683,8 @@ int main(int argc, char **argv)
 	sigaction(SIGHUP, &sa, NULL);
 	signal(SIGPIPE, SIG_IGN);
 
-	trace_line("traced", "start: watching while a process matches %s%s%s, then %d s", g_while[0],
-	           g_nwhile > 1 ? " or " : "", g_nwhile > 1 ? g_while[1] : "", tail);
+	trace_line("traced", "start: watching while a process matches one of the lines below, then %d s", tail);
+	for (int i = 0; i < g_nwhile; i++) trace_line("traced", "  %s", g_while[i]);
 	log_context();
 	open_inputs();
 	g_kmsg = open("/dev/kmsg", O_RDONLY | O_NONBLOCK | O_CLOEXEC);

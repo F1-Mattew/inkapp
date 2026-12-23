@@ -16,9 +16,9 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 | expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
 
-`platform/screen.c` is the screen helper apps other than Math Workbook use: draw everything into a canvas, then `screen_update` sends only the bands that changed.
+`platform/screen.c` is the screen helper apps other than Math Lab use: draw everything into a canvas, then `screen_update` sends only the bands that changed.
 
-util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, learn, app and expr belong to Math Workbook (`apps/math/`).
+util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, learn, app and expr belong to Math Lab (`apps/math/`).
 
 Two more apps use the core:
 
@@ -75,7 +75,7 @@ Safety nets:
 - A 30-second watchdog (`alarm`) exits if the main loop gets stuck. Exiting releases the input grabs, so the Kobo stays usable.
 - Nickel keeps running behind the app and sometimes draws on the screen (Wi-Fi pop-ups, its status bar). The platform keeps a copy of what it showed and, when no input arrived for 0.4 s, samples the framebuffer every 0.7 s. Whatever differs is repainted with a non-flashing refresh. If the framebuffer doesn't match right after the first refresh, the layout is unknown and the guard turns itself off. We do not pause Nickel: its freeze watchdog (`sickel`) can reboot the Kobo when Nickel stops answering.
 - **Sleep stays Nickel's job.** Nickel keeps the power button and its auto-sleep timer. When the guard sees most of the screen change at once, that is Nickel's sleep screen: the guard leaves it alone, and the app saves everything (`EV_SUSPEND`). The same happens if a power or sleep-cover key reaches us, or just before auto-sleep (below). Two seconds after the sleep screen is up, the app keeps a sample of it. While asleep, the device wakes up for a moment about every 80 s with the screen off ("dark" wake-ups, seen in the logs as clock jumps); these are only logged. The app comes back on the same card (`EV_RESUME`) when the screen moves away from the sampled sleep screen (Nickel redraws on a real wake), or on a touch. Nickel also suspends the CPU for a few seconds at a time when idle ("light suspend"), which is only logged too. Log lines carry the time of day.
-- **Nickel's auto-sleep.** Nickel sleeps after `AutoSleepMinutes` without input it has seen (`PowerManager::timeLastUsed`, checked in `N3PowerWorkflowManager::pollBattery`). Our input grab hides the learner's activity, so, at most once a minute and only after real input, the app writes `ntp` to Nickel's hardware FIFO `/tmp/nickel-hardware-status` (or `/run/kobo/udev/fifo` where later firmware puts it; the log names the one used). Nickel answers with a `TimeEvent`, which resets that time. `MATHBOOK_NO_KEEPAWAKE=1` turns it off. The app also reads `AutoSleepMinutes` from `Kobo eReader.conf` and counts from its last poke: 20 s before Nickel's timer runs out, it steps aside (guard off, everything saved). So when Nickel draws its sleep screen just before suspending, nothing paints the app back over it.
+- **Nickel's auto-sleep.** Nickel sleeps after `AutoSleepMinutes` without input it has seen (`PowerManager::timeLastUsed`, checked in `N3PowerWorkflowManager::pollBattery`). Our input grab hides the learner's activity, so, at most once a minute and only after real input, the app writes `ntp` to Nickel's hardware FIFO `/tmp/nickel-hardware-status` (or `/run/kobo/udev/fifo` where later firmware puts it; the log names the one used). Nickel answers with a `TimeEvent`, which resets that time. `INKAPP_NO_KEEPAWAKE=1` turns it off. The app also reads `AutoSleepMinutes` from `Kobo eReader.conf` and counts from its last poke: 20 s before Nickel's timer runs out, it steps aside (guard off, everything saved). So when Nickel draws its sleep screen just before suspending, nothing paints the app back over it.
 
 ## Files written at runtime
 
@@ -87,7 +87,7 @@ They live in `data/`, next to the binary:
 | `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
 | `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts. Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
-| `mathbook.log` | Log, useful to debug on the device. |
+| `mathlab.log` | Log, useful to debug on the device. |
 
 Every file is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.
 

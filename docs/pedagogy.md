@@ -14,14 +14,14 @@ The app reuses mechanics from popular maths and language apps that are backed by
 | Mastery stars | Khan Academy, Duolingo | 3 stars when at least 90% of the exercises are right the first time, 2 stars from 60%, otherwise 1 star. The best result is kept. |
 | Spaced repetition | Anki (Leitner boxes) | Every exercise enters a box. A right answer moves it up (review in 1, 3, 7, 16 or 35 days), and a mistake sends it back to tomorrow. "Review" on the home screen gathers up to 10 due exercises from all lessons, mixed together. |
 | Streak | Duolingo | Shown quietly on the home screen. It counts consecutive days with practice. |
-| A running story | Brilliant | Concepts are anchored in one concrete situation (here, a shop tracking advertising and sales). |
+| A running story | Brilliant | Concepts are anchored in one concrete situation. |
 
-## Two kinds of courses
+## Two sides
 
-- **The fast path** (*From Zero to Linear Regression*): one running story, each lesson moves one step closer to the goal. It is quick, but one exercise can mix several skills.
-- **The full courses** (*Full courses: lessons and exercises*): one chapter per topic of the fast path, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and two sets of exercises: set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
+- **One idea at a time** (`kind: short`): a lesson takes one idea and makes you use it, with figures, a worked example and applied exercises. It is quick, but one exercise can mix several skills.
+- **The full courses** (`kind: full`): one chapter per topic, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and two sets of exercises: set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
 
-Every lesson of the fast path names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is the fall-back that keeps the fast path short without leaving anyone stuck.
+Every short lesson names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is what keeps the short side short without leaving anyone stuck.
 
 Most chapters are adapted from the free textbooks of [Sésamath](https://manuel.sesamath.net), an association of French maths teachers (CC BY-SA): their lessons, worked methods and exercises, so that the sequence follows what real teachers use in class. The derivative, expectation and variance chapters come from the Sésamath 1re S textbook. The sum sign, covariance and least-squares chapters are not in those textbooks and were written for this app. Sources and licence: [apps/math/content/courses/school-courses/LICENSE.md](../apps/math/content/courses/school-courses/LICENSE.md).
 

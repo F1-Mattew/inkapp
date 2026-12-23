@@ -1,14 +1,14 @@
 # InkApp - build
 #
 # core/        the shared library: util, gfx, ui, ink, recog, platform (kobo, sim, session)
-# apps/math/   Math Workbook, built on the core
+# apps/math/   Math Lab, built on the core
 #
-#   make            desktop build of Math Workbook with the headless simulator (build/host/mathbook)
+#   make            desktop build of Math Lab with the headless simulator (build/host/mathlab)
 #   make core       the core alone, as a static library (build/host/libinkapp-core.a)
 #   make test       unit tests + content check + simulator tour + session replay
 #   make check      validate the course files in apps/math/content/
 #   make kobo       cross-compile for Kobo (needs zig, see docs/building.md)
-#   make package    build/kobo/mathbook/ folder ready to copy to the device
+#   make package    build/kobo/mathlab/ folder ready to copy to the device
 #   make clean
 
 CC      ?= cc
@@ -30,11 +30,12 @@ INC         := -I$(CORE)
 FONTS       := core/assets/fonts
 MODELS      := core/models
 CONTENT     := $(MATH)/content/courses
+FIXTURES    := tests/fixtures/courses
 
-HOST_BIN   := build/host/mathbook
+HOST_BIN   := build/host/mathlab
 TEST_BIN   := build/host/tests
 
-# Apps other than Math Workbook link only the core (no recogniser).
+# Apps other than Math Lab link only the core (no recogniser).
 UI_CORE_SRC := $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c) \
                $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 CHESS       := apps/chess
@@ -45,11 +46,11 @@ ENGINE_TEST := build/host/engine_test
 FBINK_DIR  := third_party/FBInk
 KOBO_TARGET := arm-linux-musleabihf
 KOBO_CFLAGS := -target $(KOBO_TARGET) -mcpu=cortex_a7 -O2 -static
-KOBO_BIN   := build/kobo/mathbook-bin
+KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test check kobo package clean screenshots preview check-boundaries ml-compare chess launcher kobo-apps package-apps traced
+.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare chess launcher kobo-apps package-apps traced
 
 all: $(HOST_BIN)
 
@@ -94,12 +95,21 @@ check-boundaries:
 check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
-test: $(TEST_BIN) $(HOST_BIN) core chess launcher traced
+# Independent parts: `make -j test` runs them side by side.
+test: core test-unit test-content test-sim test-engine test-apps test-trace
+test-unit: $(TEST_BIN)
 	$(TEST_BIN)
+test-content: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
+	$(HOST_BIN) --check $(FIXTURES)
+	./tests/run_package.sh
+test-sim: $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN)
+test-engine: $(ENGINE_TEST)
 	$(ENGINE_TEST)
+test-apps: chess launcher
 	./tests/run_apps.sh
+test-trace: chess launcher traced $(HOST_BIN)
 	./tests/run_trace.sh
 
 # inkapp-traced: the system watcher that runs beside the apps (core/src/platform/kobo/traced.c)
@@ -212,21 +222,21 @@ build/kobo/.ml-$(ML):
 	@mkdir -p build/kobo && rm -f build/kobo/.ml-* && touch $@
 
 package: $(KOBO_BIN) build/kobo/inkapp-traced check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
-	rm -rf build/kobo/mathbook
-	mkdir -p build/kobo/mathbook/fonts
-	cp $(KOBO_BIN) build/kobo/mathbook/mathbook-bin
-	cp build/kobo/inkapp-traced build/kobo/mathbook/
-	cp $(MATH)/packaging/mathbook.sh build/kobo/mathbook/
-	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/mathbook/fonts/
-	cp -r $(CONTENT) build/kobo/mathbook/content
-	mkdir -p build/kobo/mathbook/models
-	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathbook/models/
+	rm -rf build/kobo/mathlab
+	mkdir -p build/kobo/mathlab/fonts
+	cp $(KOBO_BIN) build/kobo/mathlab/mathlab-bin
+	cp build/kobo/inkapp-traced build/kobo/mathlab/
+	cp $(MATH)/packaging/mathlab.sh build/kobo/mathlab/
+	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/mathlab/fonts/
+	cp -r $(CONTENT) build/kobo/mathlab/content
+	mkdir -p build/kobo/mathlab/models
+	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathlab/models/
 ifeq ($(ML),executorch)
-	cp $(PTE_DIR)/*.pte build/kobo/mathbook/models/
-	cp build/kobo/ml-compare tools/executorch/ml-compare.sh build/kobo/mathbook/
+	cp $(PTE_DIR)/*.pte build/kobo/mathlab/models/
+	cp build/kobo/ml-compare tools/executorch/ml-compare.sh build/kobo/mathlab/
 endif
-	cp LICENSE build/kobo/mathbook/
-	@echo "Package ready in build/kobo/mathbook (see docs/installing.md)"
+	cp LICENSE build/kobo/mathlab/
+	@echo "Package ready in build/kobo/mathlab (see docs/installing.md)"
 
 clean:
 	rm -rf build

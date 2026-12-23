@@ -16,10 +16,10 @@ Never change the `id:` of a published course, lesson or item: saved progress ref
 - Use C11 with no new dependencies. The device build must stay static and small.
 - Respect the layers described in [docs/architecture.md](docs/architecture.md). Only `core/src/platform/` may touch hardware.
 - Keep e-ink in mind. Avoid animations and flashing. Use the gray levels defined in `canvas.h` and tap targets of at least 9 mm (`dp(ui, 104)`).
-- Math Workbook's interface strings go in `apps/math/src/app/strings.c`.
+- Math Lab's interface strings go in `apps/math/src/app/strings.c`.
 - Formatting: tabs, braces on the same line, and a short comment at the top of each file explaining its role.
 - Before opening a pull request, run `make test`. If you touched the Kobo code, also run `make kobo`.
 
 ## Reporting a problem on a device
 
-Please include your Kobo model and firmware version, and the app's log (`.adds/mathbook/data/mathbook.log`, or `data/*.log` beside the app). The system trace (`.adds/inkapp-trace/trace.log`, see [docs/tracing.md](docs/tracing.md)) shows what happened around the problem. Read it before sharing: it names the books you opened.
+Please include your Kobo model and firmware version, and the app's log (`.adds/mathlab/data/mathlab.log`, or `data/*.log` beside the app). The system trace (`.adds/inkapp-trace/trace.log`, see [docs/tracing.md](docs/tracing.md)) shows what happened around the problem. Read it before sharing: it names the books you opened.

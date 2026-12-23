@@ -89,7 +89,7 @@ Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on th
 - **Binary size:** the app grows from 0.7 MB to 2.5 MB (stripped). The two `.pte` files are 7.4 and 7.2 MB, because the weights are stored as fp32.
 - **Robustness:** the run lasted 3 minutes 20 seconds, and the device suspended five times during it without any problem.
 
-**Not measured yet:** the latency while writing in Math Workbook with the ExecuTorch package installed. This is item 4 in [device-test-backlog.md](device-test-backlog.md). Until then, the default build stays the C network.
+**Not measured yet:** the latency while writing in Math Lab with the ExecuTorch package installed. This is item 4 in [device-test-backlog.md](device-test-backlog.md). Until then, the default build stays the C network.
 
 ## Limits, bluntly
 
@@ -141,7 +141,7 @@ The package holds `models/math.pte` and `models/text.pte` beside the `.seq` file
 The ExecuTorch package also holds `ml-compare` and `ml-compare.sh`. The script runs both backends on inks of 3 to 600 points and writes `data/ml-compare.txt`: the largest difference, whether the text matches, each backend's time and the peak memory. It runs from a copy in `/tmp`, so plugging in a cable mid-run cannot leave the storage busy. NickelMenu entry:
 
 ```
-menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathbook/ml-compare.sh
+menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/ml-compare.sh
 ```
 
 On a computer, `qemu-arm-static build/kobo/ml-compare <folder with the .seq and .pte files>` runs the same check on ARM code. The times it reports mean nothing.

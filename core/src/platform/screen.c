@@ -1,4 +1,4 @@
-/* screen.c - see screen.h. Same algorithm as the Math Workbook's app.c. */
+/* screen.c - see screen.h. Same algorithm as the Math Lab's app.c. */
 #include "screen.h"
 
 #include "session.h"

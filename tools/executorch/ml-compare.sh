@@ -1,8 +1,8 @@
 #!/bin/sh
 # On the Kobo: compare the C network and the ExecuTorch backend on the
 # installed models (same results? how fast?). Installed by
-# `make package ML=executorch` beside mathbook-bin. NickelMenu entry:
-#   menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathbook/ml-compare.sh
+# `make package ML=executorch` beside mathlab-bin. NickelMenu entry:
+#   menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/ml-compare.sh
 # Results: data/ml-compare.txt. If ExecuTorch fails with the program mapped
 # from storage, a second run reads it into memory (INKAPP_ET_LOAD=file).
 # The results go to a file in /tmp first, then to the storage with a sync:

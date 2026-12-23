@@ -143,6 +143,7 @@ typedef struct App {
 	/* the lesson left for a full course ("Course" button): the course screen offers to go back to it */
 	bool         has_back;
 	int          back_course, back_lesson;
+	int          see_lesson;  /* the chapter it was left for, outlined in the course list */
 	Run          run;
 	int          nav_count;   /* screen changes since the last full refresh */
 	bool         want_full;

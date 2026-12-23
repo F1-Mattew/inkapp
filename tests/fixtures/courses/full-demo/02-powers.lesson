@@ -1,0 +1,13 @@
+id: powers
+title: Powers
+summary: Repeated multiplication
+minutes: 3
+
+== read
+title: Powers
+$2^3$ is $2 \times 2 \times 2 = 8$.
+
+== number
+q: Compute $2^5$.
+answer: 32
+why: $2 \times 2 \times 2 \times 2 \times 2 = 32$.

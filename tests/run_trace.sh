@@ -5,7 +5,7 @@
 set -e
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-ROOT=build/root-apps
+ROOT=build/root-trace
 mkdir -p "$ROOT" "$TMP/onboard/.kobo"
 ln -sfn ../../core/assets/fonts "$ROOT/fonts"
 T="$TMP/trace.log"

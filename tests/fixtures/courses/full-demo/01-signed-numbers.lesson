@@ -1,0 +1,14 @@
+id: signed-numbers
+title: Signed numbers
+summary: Adding and multiplying with signs
+minutes: 3
+
+== read
+title: The sign rules
+Two factors with the same sign give a positive product, two different signs give a negative one.
+
+== number
+q: Compute $(-6) \times 7$.
+answer: -42
+hint: The signs differ.
+why: The signs differ, so the product is negative.
