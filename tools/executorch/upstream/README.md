@@ -1,6 +1,6 @@
 # Fixes to send upstream
 
-Two of the workarounds in this folder's parent exist because of bugs in the projects ExecuTorch is built from. These are the fixes for the projects themselves, with the text of each pull request. Neither has been sent yet.
+Two of the workarounds in this folder's parent exist because of bugs in the projects ExecuTorch is built from. These are the fixes for the projects themselves, with the text of each pull request. Neither pull request is open yet; the branches are on the forks: [cpuinfo `arm-musl-getauxval`](https://github.com/F1-Mattew/cpuinfo/tree/arm-musl-getauxval) and [pytorch `musl-assert-fail`](https://github.com/F1-Mattew/pytorch/tree/musl-assert-fail).
 
 | Patch | Goes to | Replaces here, once released |
 |---|---|---|
@@ -34,6 +34,10 @@ Written against cpuinfo `0d9e8c7` and PyTorch `16bfae6` (23 Dec 2026). To apply 
 
 ## Pull request 2: pytorch/pytorch
 
+**Not before a maintainer agrees.** PyTorch closes pull requests that are not linked to an issue labelled `actionable`. [Issue 55865](https://github.com/pytorch/pytorch/issues/55865) reports this bug but is only `triaged` (23 Dec 2026). The first step is a comment there, asking for the label.
+
+PyTorch's [AI policy](https://github.com/pytorch/pytorch/blob/main/AI_POLICY.md) also applies: open as a draft, write the "Summary" section yourself, and put the text below under "Agent details".
+
 **Title:** Declare `__assert_fail` as musl does when building against musl
 
 > In `NDEBUG` builds, `Macros.h` forward-declares `__assert_fail` with glibc's signature (`unsigned int line`, `noexcept`). musl declares it with `int line` and no `noexcept`, so a file that includes both this header and `<assert.h>` does not compile:
@@ -44,7 +48,7 @@ Written against cpuinfo `0d9e8c7` and PyTorch `16bfae6` (23 Dec 2026). To apply 
 >
 > This adds a branch with musl's declaration. musl defines no macro to identify itself, so the branch is taken on Linux when the libc is neither glibc nor Android's. The other branches are unchanged.
 >
-> Related to #55865.
+> Fixes #55865.
 >
 > **Test plan**
 >
