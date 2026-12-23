@@ -1108,6 +1108,75 @@ static void test_labs(void)
 	canvas_free(c);
 }
 
+/* What the panel does with a fast refresh: black and white are drawn, a pixel asked for gray is left alone. */
+static void panel_fast(uint8_t *panel, const Canvas *c, Rect r)
+{
+	for (int y = r.y; y < r.y + r.h; y++)
+		for (int x = r.x; x < r.x + r.w; x++) {
+			uint8_t v = c->px[y * c->w + x];
+			if (v >> 4 == 0 || v >> 4 == 15) panel[y * c->w + x] = v;
+		}
+}
+
+/* While something is dragged, the panel shows the new picture and nothing of the old ones. */
+static void test_moving_pictures(void)
+{
+	enum { W = 1164, H = 700, MOVES = 6 };
+	Canvas  *c = canvas_new(W, H), *shown = canvas_new(W, H);
+	uint8_t *panel = malloc(W * H);
+	UI       ui = { .c = c, .dpi = 300 };
+	Rect     all = rect_make(0, 0, W, H);
+	int      dragged = 0, stale = 0, lost = 0;
+	for (int i = 0; i < LAB_COUNT; i++) {
+		for (int level = 0; level <= LABS[i]->levels; level++) { /* 0: exploring */
+			Lab     l;
+			LabView v;
+			lab_new(&l, LABS[i], MB_MAX(level, 1), 7, level == 0);
+			canvas_clear(c, GRAY_WHITE);
+			lab_draw(&l, &v, &ui, rect_make(0, 0, W, LABS[i]->height), false, false);
+			canvas_copy_rect(shown, c, all);
+			memcpy(panel, c->px, W * H);
+			int k = 0;
+			while (k < v.nspots && !v.spots[k].drag) k++;
+			if (k == v.nspots) continue;
+			dragged++;
+			LabSpot s = v.spots[k];
+			for (int m = 1; m <= MOVES; m++) {
+				double a = m * 0.9;
+				l.def->drag(&l, s.id, plot_wx(&v.plot, (float) (s.r.x + s.r.w / 2 + 50 * m * cos(a))), plot_wy(&v.plot, (float) (s.r.y + s.r.h / 2 + 30 * m * sin(a))));
+				canvas_clear(c, GRAY_WHITE);
+				lab_draw(&l, &v, &ui, rect_make(0, 0, W, LABS[i]->height), false, false);
+				panel_fast(panel, shown, canvas_show_fast(shown, c, all));
+				stale += memcmp(panel, shown->px, W * H) != 0;
+				for (int q = 0; q < W * H; q++) lost += (c->px[q] < 8 && panel[q] >= 8) || (c->px[q] == GRAY_WHITE && panel[q] != GRAY_WHITE);
+			}
+			/* the pen lifts: the grays are changes still to send, then nothing is */
+			canvas_copy_rect(shown, c, all);
+			stale += !rect_empty(canvas_show_fast(shown, c, all));
+		}
+	}
+	CHECK(dragged > 50);
+	CHECK(stale == 0);
+	CHECK(lost == 0);
+	/* a gray area is as dark in dots as in gray; a thin gray line does not vanish */
+	canvas_clear(shown, GRAY_WHITE);
+	canvas_clear(c, GRAY_WHITE);
+	canvas_fill_rect(c, rect_make(100, 100, 400, 400), GRAY_MID);
+	canvas_line(c, 600, 100, 1000, 500, 2, GRAY_MID);
+	Rect r = canvas_show_fast(shown, c, all);
+	long dots = 0, line = 0;
+	for (int y = 100; y < 500; y++) {
+		for (int x = 100; x < 500; x++) dots += shown->px[y * W + x];
+		for (int x = 590; x < 1010; x++) line += shown->px[y * W + x] == GRAY_BLACK;
+	}
+	CHECK(labs(dots / (400 * 400) - GRAY_MID) <= 8);
+	CHECK(line > 200);
+	CHECK(r.x == 100 && r.y <= 100 && r.y + r.h >= 500 && r.x + r.w > 990);
+	free(panel);
+	canvas_free(shown);
+	canvas_free(c);
+}
+
 static void test_mastery(void)
 {
 	char dir[] = "/tmp/mb-ma-XXXXXX";
@@ -1155,6 +1224,7 @@ int main(void)
 	test_lab_cards();
 	test_net();
 	test_labs();
+	test_moving_pictures();
 	test_mastery();
 	test_progress();
 	test_path();

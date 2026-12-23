@@ -6,8 +6,8 @@
  * screen_update compares the canvas with what the panel shows (s->shown),
  * groups the changed rows into bands and refreshes each band's changed
  * columns, so a new button at the bottom and a new line at the top do not
- * refresh everything between them. Fast (black/white) refreshes are
- * remembered and sent again properly at the next normal refresh. Every
+ * refresh everything between them. A fast refresh shows black and white
+ * only (canvas_show_fast); the next normal one brings the grays. Every
  * refresh goes through the session recorder (session_present).
  */
 #ifndef MB_PLATFORM_SCREEN_H
@@ -18,7 +18,6 @@
 typedef struct {
 	Canvas      *canvas;    /* draw here */
 	Canvas      *shown;     /* what the panel shows */
-	Rect         fast_debt; /* refreshed with REFRESH_FAST since the last normal refresh */
 	bool         want_full; /* next update is a full (flashing) refresh */
 	PlatformInfo info;
 } Screen;

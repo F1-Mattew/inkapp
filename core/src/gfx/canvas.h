@@ -61,5 +61,11 @@ void canvas_dashed_line(Canvas *c, float x0, float y0, float x1, float y1, float
 void canvas_alpha_blit(Canvas *c, const uint8_t *alpha, int aw, int ah, int stride, int x, int y, uint8_t v);
 /* Copy a rectangle from another canvas of the same size. */
 void canvas_copy_rect(Canvas *dst, const Canvas *src, Rect r);
+/* What the fast waveform can show of c in r. It draws black and white only, and
+ * leaves a pixel as it was when asked for gray: sent as they are, soft edges and
+ * gray lines would never appear and the old picture would show through them. So
+ * the pixels that change become black or white in `shown` (gray areas become
+ * dots), and the others keep their gray. Returns the part of `shown` to send. */
+Rect canvas_show_fast(Canvas *shown, const Canvas *c, Rect r);
 
 #endif

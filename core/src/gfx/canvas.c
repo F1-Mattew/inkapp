@@ -220,3 +220,36 @@ void canvas_copy_rect(Canvas *dst, const Canvas *src, Rect r)
 		memcpy(&dst->tint[y * dst->w + r.x], &src->tint[y * src->w + r.x], (size_t) r.w);
 	}
 }
+
+/* The soft edge of a letter or a black line is cut at the middle; other grays
+ * become dots (4x4 ordered dithering, whose pattern stays in place from one frame
+ * to the next), so that a gray line does not turn as strong as a black one. */
+static uint8_t black_or_white(const Canvas *c, int x, int y)
+{
+	static const uint8_t BAYER[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+	enum { INK = 0x30 };
+	const uint8_t *p    = c->px + (size_t) y * (size_t) c->w + x;
+	bool           edge = (x > 0 && p[-1] < INK) || (x + 1 < c->w && p[1] < INK) || (y > 0 && p[-c->w] < INK) || (y + 1 < c->h && p[c->w] < INK);
+	return *p > (edge ? 127 : BAYER[y & 3][x & 3] * 16 + 8) ? GRAY_WHITE : GRAY_BLACK;
+}
+
+Rect canvas_show_fast(Canvas *shown, const Canvas *c, Rect r)
+{
+	r      = rect_intersect(r, rect_make(0, 0, c->w, c->h));
+	int x0 = r.x + r.w, x1 = -1, y0 = -1, y1 = -1;
+	for (int y = r.y; y < r.y + r.h; y++) {
+		size_t row = (size_t) y * (size_t) c->w;
+		if (!memcmp(c->px + row + r.x, shown->px + row + r.x, (size_t) r.w) && !memcmp(c->tint + row + r.x, shown->tint + row + r.x, (size_t) r.w)) continue;
+		for (int x = r.x; x < r.x + r.w; x++) {
+			if (c->px[row + x] == shown->px[row + x] && c->tint[row + x] == shown->tint[row + x]) continue;
+			uint8_t v = black_or_white(c, x, y);
+			if (shown->px[row + x] == v && !shown->tint[row + x]) continue;
+			shown->px[row + x]   = v;
+			shown->tint[row + x] = 0;
+			x0 = MB_MIN(x0, x), x1 = MB_MAX(x1, x);
+			if (y0 < 0) y0 = y;
+			y1 = y;
+		}
+	}
+	return x1 < 0 ? rect_make(0, 0, 0, 0) : rect_make(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+}

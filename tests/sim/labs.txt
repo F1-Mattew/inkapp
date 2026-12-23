@@ -4,7 +4,10 @@ tap 600 1394
 tap 600 640
 shot 31-play
 # drag the bottom of the curve, then flatten it with the stepper
-pen 631 588 640 580 700 540 777 515
+hold 631 588 640 580 700 540
+wait 300
+shot 31-play-moving
+lift 777 515
 tap 940 957
 shot 32-play-moved
 # an exercise: Check is off until something moves; two wrong answers bring two hints
