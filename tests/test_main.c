@@ -15,6 +15,7 @@
 #include "../apps/math/src/lab/lab.h"
 #include "../apps/math/src/lab/net.h"
 #include "../apps/math/src/learn/mastery.h"
+#include "../apps/math/src/learn/path.h"
 #include "../apps/math/src/learn/progress.h"
 
 #include <math.h>
@@ -239,6 +240,39 @@ static void test_progress(void)
 	progress_free(p);
 	unlink(path);
 	CHECK(progress_stars_for(0, 0) == 3 && progress_stars_for(6, 10) == 2 && progress_stars_for(5, 10) == 1);
+}
+
+/* What comes next: after a lesson, after a course, and under "Continue". */
+static void test_path(void)
+{
+	Lesson    a[3]  = { { .id = "a1" }, { .id = "a2" }, { .id = "a3" } }, s[1] = { { .id = "s1" } }, z[1] = { { .id = "z1" } };
+	Course    co[3] = { { .id = "a", .lessons = a, .nlessons = 3, .kind = COURSE_FULL },
+		            { .id = "s", .lessons = s, .nlessons = 1, .kind = COURSE_SHORT },
+		            { .id = "z", .lessons = z, .nlessons = 1, .kind = COURSE_FULL } };
+	Library   lib   = { co, 3 };
+	Progress *p     = progress_load("/tmp/mb-no-such-progress.txt");
+	int       ci = -1, li = -1;
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 1 && li == 0); /* nothing opened yet: a short course */
+	CHECK(path_next_course(&lib, 0) == 2 && path_next_course(&lib, 1) == -1 && path_next_course(&lib, 2) == -1);
+
+	p->resume = xstrdup("a/a2"); /* the first lesson was skipped: no way back to it */
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 0 && li == 1);
+	progress_finish_lesson(p, "a/a2", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == 2);
+	progress_finish_lesson(p, "a/a3", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == 0); /* only now */
+	progress_finish_lesson(p, "a/a1", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == -1);
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 2 && li == 0); /* the full course that carries on, not the short one */
+	progress_finish_lesson(p, "z/z1", 1, 1, 100);
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 1);
+	progress_finish_lesson(p, "s/s1", 1, 1, 100);
+	CHECK(!path_resume(p, &lib, &ci, &li));
+
+	free(p->resume);
+	p->resume = xstrdup("gone/lesson"); /* the content changed */
+	CHECK(!path_resume(p, &lib, &ci, &li));
+	progress_free(p);
 }
 
 static void test_ink(void)
@@ -658,7 +692,7 @@ static void test_real_content(void)
 	library_free(&lib);
 
 	library_load(&lib, "tests/fixtures/courses", &errs);
-	CHECK(errs.n == 0 && lib.ncourses == 2);
+	CHECK(errs.n == 0 && lib.ncourses == 3);
 	check_links(&lib);
 	CHECK(library_find(&lib, "short-demo/signs", &ci, &li) && lib.courses[ci].kind == COURSE_SHORT);
 	library_free(&lib);
@@ -1033,6 +1067,7 @@ int main(void)
 	test_labs();
 	test_mastery();
 	test_progress();
+	test_path();
 	test_ink();
 	test_shapes();
 	test_highlighter();

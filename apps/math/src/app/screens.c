@@ -2,6 +2,7 @@
 #include "app.h"
 #include "strings.h"
 #include "gfx/richtext.h"
+#include "../learn/path.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,35 +22,6 @@ static int lessons_with_stars(App *a, Course *c, int *stars_total)
 	}
 	if (stars_total) *stars_total = stars;
 	return done;
-}
-
-int course_next_lesson(App *a, Course *c)
-{
-	for (int i = 0; i < c->nlessons; i++) {
-		char           *k = progress_key(c->id, c->lessons[i].id, NULL);
-		LessonProgress *l = progress_lesson(a->prog, k, false);
-		free(k);
-		if (!l || l->stars == 0) return i;
-	}
-	return -1;
-}
-
-/* The lesson to offer under "Continue": the next unfinished one of the last course used, else of a short course. */
-static bool resume_target(App *a, int *course, int *lesson)
-{
-	for (int pass = 0; pass < 3; pass++)
-		for (int ci = 0; ci < a->lib.ncourses; ci++) {
-			Course *c = &a->lib.courses[ci];
-			if (pass == 0 && !(a->prog->resume && str_starts_with(a->prog->resume, c->id))) continue;
-			if (pass == 1 && c->kind != COURSE_SHORT) continue;
-			int li = course_next_lesson(a, c);
-			if (li >= 0) {
-				*course = ci;
-				*lesson = li;
-				return true;
-			}
-		}
-	return false;
 }
 
 /* ---- home -------------------------------------------------------------------------- */
@@ -122,7 +94,7 @@ void home_render(App *a)
 
 	/* the main action: continue where you left off */
 	int ci, li;
-	if (resume_target(a, &ci, &li)) {
+	if (path_resume(a->prog, &a->lib, &ci, &li)) {
 		Course *co = &a->lib.courses[ci];
 		Rect    card = rect_make(m, y, W - 2 * m, dp(ui, 300));
 		canvas_round_rect(c, card, dp(ui, 24), GRAY_WHITE, dp(ui, 4), GRAY_BLACK);
@@ -165,7 +137,7 @@ void home_tap(App *a, int id)
 		app_set_lang(a, (Lang) (id - ID_LANG_BASE));
 	} else if (id == ID_RESUME) {
 		int ci, li;
-		if (resume_target(a, &ci, &li)) lesson_start(a, &a->lib.courses[ci], li);
+		if (path_resume(a->prog, &a->lib, &ci, &li)) lesson_start(a, &a->lib.courses[ci], li);
 	} else if (id == ID_REVIEW) {
 		review_start(a);
 	} else if (id >= ID_COURSE_BASE && id < ID_COURSE_BASE + a->lib.ncourses) {
@@ -173,7 +145,7 @@ void home_tap(App *a, int id)
 		a->course   = id - ID_COURSE_BASE;
 		app_go(a, SCR_COURSE);
 		/* open on the page of the next lesson */
-		int next     = course_next_lesson(a, &a->lib.courses[a->course]);
+		int next     = path_next_lesson(a->prog, &a->lib.courses[a->course]);
 		a->list_page = -1 - (next < 0 ? 0 : next); /* resolved in course_render */
 	}
 }
@@ -237,7 +209,7 @@ void course_render(App *a)
 				if (rows[i].lesson == want) a->list_page = p;
 	}
 	a->list_page = MB_CLAMP(a->list_page, 0, npages - 1);
-	int next     = back ? a->see_lesson : course_next_lesson(a, co);
+	int next     = back ? a->see_lesson : path_next_lesson(a->prog, co);
 
 	y       = top;
 	int end = a->list_page + 1 < npages ? starts[a->list_page + 1] : n;
@@ -321,6 +293,21 @@ void course_tap(App *a, int id)
 
 /* ---- summary ------------------------------------------------------------------------- */
 
+static int course_index(App *a, const Course *c)
+{
+	for (int i = 0; i < a->lib.ncourses; i++)
+		if (&a->lib.courses[i] == c) return i;
+	return -1;
+}
+
+/* After the last lesson of a course: the course that carries on, or -1. */
+static int summary_next_course(App *a)
+{
+	Run *r = &a->run;
+	if (r->review || !r->course || r->lesson_index + 1 < r->course->nlessons) return -1;
+	return path_next_course(&a->lib, course_index(a, r->course));
+}
+
 void summary_render(App *a)
 {
 	UI     *ui = &a->ui;
@@ -354,7 +341,14 @@ void summary_render(App *a)
 	int bw = W - 2 * m, bh = dp(ui, 120);
 	int by = H - dp(ui, 340);
 	bool has_next = !r->review && r->course && r->lesson_index + 1 < r->course->nlessons;
-	if (has_next) {
+	int  after    = summary_next_course(a);
+	if (after >= 0) {
+		char *t = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), course_title_in(&a->lib.courses[after], a->lang), bw);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_LABEL), rect_make(m, by - dp(ui, 80), bw, dp(ui, 60)), t, GRAY_DARK);
+		free(t);
+		ui_button(ui, ID_NEXT_COURSE, rect_make(m, by, bw, bh), S.next_course, BTN_PRIMARY);
+		ui_button(ui, ID_CONTINUE, rect_make(m, by + bh + dp(ui, 30), bw, bh), S.back_to_course, BTN_SECONDARY);
+	} else if (has_next) {
 		ui_button(ui, ID_NEXT_LESSON, rect_make(m, by, bw, bh), S.next_lesson, BTN_PRIMARY);
 		ui_button(ui, ID_CONTINUE, rect_make(m, by + bh + dp(ui, 30), bw, bh), S.back_to_course, BTN_SECONDARY);
 	} else {
@@ -367,12 +361,15 @@ void summary_tap(App *a, int id)
 	Run *r = &a->run;
 	if (id == ID_NEXT_LESSON && r->course) {
 		lesson_start(a, r->course, r->lesson_index + 1);
+	} else if (id == ID_NEXT_COURSE && summary_next_course(a) >= 0) {
+		Course *next = &a->lib.courses[summary_next_course(a)];
+		int     li   = path_next_lesson(a->prog, next);
+		lesson_start(a, next, li < 0 ? 0 : li);
 	} else if (id == ID_CONTINUE) {
 		if (r->review || !r->course) app_go(a, SCR_HOME);
 		else {
-			for (int i = 0; i < a->lib.ncourses; i++)
-				if (&a->lib.courses[i] == r->course) a->course = i;
-			int next = course_next_lesson(a, r->course);
+			a->course = course_index(a, r->course);
+			int next = path_next_lesson(a->prog, r->course);
 			app_go(a, SCR_COURSE);
 			a->list_page = -1 - (next < 0 ? r->lesson_index : next);
 		}
