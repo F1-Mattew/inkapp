@@ -120,6 +120,8 @@ void   lab_cell(LabView *v, const Lab *l, int k, Rect r, double right); /* p[k],
 void   lab_arrow(LabView *v, double x0, double y0, double x1, double y1, int width, uint8_t shade);
 void   lab_text(LabView *v, double x, double y, int dx, int dy, FontStyle f, const char *text); /* on white, offset in dp */
 void   lab_math(LabView *v, const char *tex); /* a formula in the top left corner */
+/* c0 what0 + c1 what1 + ... as one writes it: "3x^2 - x + 1". An empty what is for a number alone. */
+void   lab_sum(char *buf, size_t n, const double *c, const char *const *what, int count);
 /* Lines of equal height of f, from lo by step, n of them. */
 void   lab_contours(LabView *v, double (*f)(const Lab *l, double x, double y), const Lab *l, double lo, double step, int n);
 
