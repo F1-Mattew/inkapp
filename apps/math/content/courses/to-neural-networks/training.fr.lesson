@@ -1,0 +1,105 @@
+id: training
+title: Cours : entraîner et généraliser
+summary: Trois ensembles de données, de bons premiers poids, le surapprentissage et ses remèdes
+minutes: 28
+
+== read goal
+title: Le vrai but
+L'entraînement fait baisser l'erreur sur les exemples qu'on a. Ce qu'on veut, c'est une erreur faible sur des exemples que **personne n'a encore vus**. Cela s'appelle **généraliser**.
+
+Ce n'est possible que si les nouveaux exemples viennent de la même source que les anciens. Un réseau entraîné sur des photos d'été peut échouer dans la neige.
+
+== read sets
+title: Trois ensembles
+- **Entraînement** (environ $80\,\%$) : les poids sont ajustés dessus.
+- **Validation** ($10\,\%$) : pour choisir tout le reste : taille, taux d'apprentissage, moment d'arrêter.
+- **Test** ($10\,\%$) : utilisé une seule fois, à la fin, pour annoncer un résultat.
+
+Deux photos de la même personne dans deux ensembles différents, c'est une **fuite** : le résultat paraît meilleur qu'il n'est.
+
+== read loop
+title: La boucle d'entraînement
+On mélange les exemples, puis pour chaque lot :
+- passe avant et perte ;
+- passe arrière : une pente pour chaque poids ;
+- un pas de SGD ou d'Adam.
+
+À la fin de chaque époque, on mesure la perte sur l'ensemble de validation, **sans** faire de pas.
+
+== play sandbox
+title: Ton propre réseau
+q: $n$ neurones, taux $\eta$, $k$ pas, données $D$. Trouve pour chaque $D$ les réglages qui mettent les $40$ points de leur côté.
+lab: train
+
+== read init
+title: Les premiers poids
+**Pas tous égaux** : des neurones qui ont les mêmes poids reçoivent les mêmes pentes et restent des copies pour toujours. Alors on les tire au hasard.
+
+**Pas de n'importe quelle taille** : $z = w_1 x_1 + \ldots + w_n x_n$ est une somme de $n$ termes indépendants de moyenne $0$. Les variances s'additionnent :
+$$\operatorname{Var}(z) = n \times \operatorname{Var}(w) \times \operatorname{Var}(x)$$
+Pour garder la même taille de couche en couche, on prend $\operatorname{Var}(w) = \frac{1}{n}$. ReLU jette la moitié des valeurs, donc avec elle on prend $\frac{2}{n}$.
+
+== number check-init
+q: Un neurone a $100$ entrées de variance $1$, et des poids de variance $0.04$, tous de moyenne $0$. Quelle est la variance de $z$ ?
+answer: 4
+why: $100 \times 0.04 \times 1 = 4$. Après $10$ couches pareilles, $4^{10}$ : environ un million.
+
+== read capacity
+title: Trop petit, trop libre
+La **capacité** d'un modèle est la variété des formes qu'il peut prendre : degré d'un polynôme, nombre de neurones.
+- Trop peu : les erreurs d'entraînement et de validation sont toutes deux élevées. **Sous-apprentissage.**
+- Trop pour la quantité de données : erreur d'entraînement proche de $0$, erreur de validation élevée. **Surapprentissage.**
+
+== play degree
+title: Regarde
+q: Suis les deux erreurs de $d = 0$ à $d = 8$ avec $\lambda = 0$.
+lab: overfit
+
+== read curves
+title: Lire les deux courbes
+figure:
+  axes 0 10 0 1.1
+  curve 0.04 + 0.95*exp(-x/1.6)
+  curve 0.2 + 0.82*exp(-x/1.4) + 0.0045*x^2
+  vline 3.93
+  height 380
+Courbe du bas : entraînement. Courbe du haut : validation.
+- Les deux baissent encore : on continue.
+- Les deux plates et hautes : réseau plus grand, ou $\eta$ plus grand.
+- L'écart se creuse : surapprentissage. On garde les poids du point le plus bas (**arrêt précoce**).
+
+== choice check-diagnosis
+q: Perte d'entraînement $0.68$, perte de validation $0.70$, et aucune ne bouge plus. La tâche a deux classes. Que conclus-tu ?
+- [ ] Surapprentissage
+- [x] Le modèle n'a presque rien appris
+- [ ] Un excellent modèle
+- [ ] Une fuite entre les ensembles
+hint: Quelle est la perte d'un modèle sans opinion, avec deux classes ?
+why: $\ln 2 \approx 0.69$ : il répond au hasard. Sous-apprentissage, ou une erreur dans le programme.
+
+== read remedies
+title: Remèdes au surapprentissage
+- **Plus de données**, le meilleur. Ou en fabriquer : images tournées, décalées, recadrées (*augmentation*).
+- **Pénaliser les poids** (*weight decay*) : ajouter $\frac{\lambda}{2} \sum w^2$ à la perte.
+- **Dropout** : éteindre des neurones au hasard à chaque pas, pour qu'aucun ne devienne indispensable.
+- **Arrêt précoce**, ou un modèle plus petit.
+
+== steps decay
+title: Ce que la pénalité change à un pas
+- La pente de $\frac{\lambda}{2} w^2$ est $\lambda w$.
+- $w \leftarrow w - \eta\,(g + \lambda w)$
+- $w \leftarrow (1 - \eta \lambda)\,w - \eta g$
+- Chaque pas rétrécit un peu le poids ; seuls les poids utiles sont repoussés vers le haut par $g$.
+
+== number check-decay
+q: $w = 2$, $g = 0$, $\eta = 0.1$ et $\lambda = 0.5$. Que vaut $w$ après un pas ?
+answer: 1.9
+why: $(1 - 0.05) \times 2 = 1.9$.
+
+== read large
+title: Et les réseaux géants ?
+Les réseaux modernes ont souvent plus de poids que d'exemples, et généralisent quand même. L'image « trop grand, donc surapprentissage » ne dit pas tout :
+- parmi toutes les solutions qui collent aux données, la descente de gradient a tendance à en trouver de simples ;
+- au-delà d'une certaine taille, l'erreur de validation baisse parfois de nouveau (*double descente*).
+
+La raison exacte est encore étudiée. La règle ne change pas : **seule l'erreur de validation décide**.

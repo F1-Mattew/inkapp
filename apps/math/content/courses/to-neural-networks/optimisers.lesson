@@ -1,0 +1,96 @@
+id: optimisers
+title: Lesson: batches, momentum and Adam
+summary: What plain descent does badly, and the three remedies used everywhere
+minutes: 26
+
+== read problem
+title: Three troubles of plain descent
+The rule $w \leftarrow w - \eta\,\nabla L(w)$ works, but:
+- **It is expensive.** One gradient needs all the examples, sometimes billions.
+- **It is slow in long valleys.** The steep direction limits $\eta$, the flat one then crawls.
+- **It has one step size for everything**, though slopes differ a lot from one weight to another.
+
+Batches answer the first, momentum the second, Adam the third.
+
+== read batches
+title: Batches
+The loss is a mean over the $N$ examples: $L = \frac{1}{N} \sum_i L_i$. Draw $B$ examples at random and use
+$$g = \frac{1}{B} \sum_{i \in B} \nabla L_i$$
+- **Its expected value is the true gradient**: a sample mean is right on average.
+- **Its spread is $\frac{\sigma}{\sqrt{B}}$**: to halve the noise, take four times as many examples.
+
+One **epoch** is one pass over the $N$ examples: $\frac{N}{B}$ steps.
+
+== play noise
+title: See it
+q: Compare $B = 16$ and $B = 1$ with $\eta = 0.1$, then lower $\eta$ with $B = 1$.
+lab: batch
+
+== number check-epoch
+q: $50\,000$ examples, batches of $100$, $4$ epochs. How many steps?
+answer: 2000
+why: $\frac{50\,000}{100} = 500$ steps per epoch.
+
+== read schedule
+title: Lowering the learning rate
+Near the minimum the true gradient vanishes, but the noise of the batches does not. The weights keep shaking, in a cloud whose size grows with $\eta$.
+
+So $\eta$ follows a **schedule**: often a short rise at the start (*warm-up*), then a slow fall to almost $0$.
+
+== read momentum
+title: Momentum
+$$v_k = \beta\,v_{k - 1} + g_k \qquad w_k = w_{k - 1} - \eta\,v_k$$
+Unroll the first formula:
+$$v_k = g_k + \beta g_{k - 1} + \beta^2 g_{k - 2} + \ldots$$
+Old slopes count less and less.
+- **Constant slope $g$**: $v$ goes to $g\,(1 + \beta + \beta^2 + \ldots) = \frac{g}{1 - \beta}$. With $\beta = 0.9$: ten times as fast.
+- **Slope that changes sign each time**: the size of $v$ goes to $\frac{g}{1 + \beta}$. With $\beta = 0.9$: about half.
+
+== steps method-momentum
+title: Example: $w_0 = 5$, $\beta = 0.9$, $\eta = 0.1$, slopes $10$ then $6$
+- $v_1 = 0.9 \times 0 + 10 = 10$
+- $w_1 = 5 - 0.1 \times 10 = 4$
+- $v_2 = 0.9 \times 10 + 6 = 15$
+- $w_2 = 4 - 0.1 \times 15 = 2.5$: a longer step, though the slope is smaller.
+
+== play valley
+title: See it
+q: White: $\beta = 0$. Black: with memory. Look for the best $\beta$ for $\eta = 0.5$, then for $\eta = 0.1$.
+lab: momentum
+
+== number check-limit
+q: $\beta = 0.8$ and a slope that stays at $2$. Towards which value does $v$ go?
+answer: 10
+hint: $\frac{g}{1 - \beta}$
+why: $\frac{2}{0.2} = 10$.
+
+== read adam
+title: Adam
+Two running means for each weight, of the slopes and of their squares:
+$$m \leftarrow \beta_1 m + (1 - \beta_1)\,g \qquad s \leftarrow \beta_2 s + (1 - \beta_2)\,g^2$$
+Both start at $0$ and are too small at first. At step $k$, correct them:
+$$\hat{m} = \frac{m}{1 - \beta_1^k} \qquad \hat{s} = \frac{s}{1 - \beta_2^k} \qquad w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}} + \epsilon}$$
+Usual values: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\eta = 0.001$. The tiny $\epsilon$ avoids dividing by $0$.
+
+== steps method-adam
+title: First step with $g = -4$, $\beta_1 = 0.9$, $\beta_2 = 0.99$, $\eta = 0.1$
+- $m = 0.1 \times (-4) = -0.4$ and $s = 0.01 \times 16 = 0.16$
+- $\hat{m} = \frac{-0.4}{0.1} = -4$ and $\hat{s} = \frac{0.16}{0.01} = 16$
+- $\frac{\hat{m}}{\sqrt{\hat{s}}} = \frac{-4}{4} = -1$
+- $w$ moves by $+0.1$: exactly $\eta$, against the slope.
+
+== read scale
+title: What the division changes
+Multiply the loss by $100$. All the slopes are multiplied by $100$, and so are $\hat{m}$ and $\sqrt{\hat{s}}$: the steps of Adam stay the same. Those of plain descent become $100$ times as long.
+
+So the same $\eta = 0.001$ is a good start for very different networks. This is a large part of its success.
+
+If the slopes of a weight are only noise, $\hat{m}$ is small and $\sqrt{\hat{s}}$ is not: the step becomes short by itself.
+
+== choice check-choose
+q: You train a new network and know nothing about its loss. What do you try first?
+- [ ] Plain descent, all the examples, $\eta = 1$
+- [x] Adam, batches, $\eta = 0.001$
+- [ ] Momentum with $\beta = 1$
+- [ ] Batches of one example, $\eta = 1$
+why: Then look at the loss curve and change $\eta$ first: it matters more than all the rest.

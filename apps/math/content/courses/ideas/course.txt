@@ -35,6 +35,13 @@ lesson: directions.lesson
 lesson: jacobian.lesson
 
 unit: 4. Optimisation and neural networks
+lesson: loss-map.lesson
 lesson: gradient-descent.lesson
+lesson: batches.lesson
+lesson: momentum.lesson
+lesson: neuron.lesson
 lesson: backprop.lesson
+lesson: softmax.lesson
+lesson: train-network.lesson
+lesson: overfitting.lesson
 lesson: cnn.lesson

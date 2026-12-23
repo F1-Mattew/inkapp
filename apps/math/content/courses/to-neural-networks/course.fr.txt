@@ -12,5 +12,8 @@ unit: 8. Dérivées et dérivation en chaîne
 unit: 9. Plusieurs variables et gradient
 unit: 10. La jacobienne
 unit: 11. Descente de gradient
-unit: 12. Réseaux de neurones et rétropropagation
-unit: 13. Réseaux convolutifs
+unit: 12. Lots, momentum et Adam
+unit: 13. Réseaux de neurones et rétropropagation
+unit: 14. Softmax et entropie croisée
+unit: 15. Entraîner et généraliser
+unit: 16. Réseaux convolutifs

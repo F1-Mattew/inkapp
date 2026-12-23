@@ -1,0 +1,110 @@
+id: cross-entropy
+title: Lesson: softmax and cross-entropy
+summary: Turning scores into probabilities, measuring how wrong they are, and the slope $p - y$
+minutes: 26
+
+== read classes
+title: Choosing among several classes
+To recognise a digit, a network has $10$ outputs, one **score** $z_i$ for each class (also called *logit*). A score can be any number, positive or negative.
+
+We want probabilities: positive numbers with the sum $1$.
+
+== read softmax
+title: Softmax
+$$p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
+- All the $p_i$ are positive and their sum is $1$.
+- The order is kept: the best score has the largest probability.
+- $\frac{p_i}{p_j} = e^{z_i - z_j}$: only differences count. Adding the same number to all the scores changes nothing.
+
+== steps method-softmax
+title: Method: scores $(2, 1, 0)$
+- Exponentials: $e^2 \approx 7.39$, $e^1 \approx 2.72$, $e^0 = 1$.
+- Sum: $11.11$.
+- $p \approx (0.67,\ 0.24,\ 0.09)$. Check: the sum is $1$.
+
+== play scores
+title: See it
+q: Find scores that give about $(0.9, 0.05, 0.05)$. How large must the gap be?
+lab: softmax
+
+== read two
+title: With two classes: the sigmoid
+Divide top and bottom by $e^{z_1}$:
+$$p_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$$
+One score is enough for a yes-or-no question.
+
+== number check-two
+q: Two classes with $e^{z_1} = 3$ and $e^{z_2} = 1$. What is $p_1$?
+answer: 0.75
+why: $\frac{3}{3 + 1}$
+
+== read likelihood
+title: The best model makes the data likely
+For each example $k$, the model gives the probability $q_k$ to the right class. If the examples are independent, the probability of all the right answers is the product $q_1 \times q_2 \times \ldots \times q_N$.
+
+A product of a million small numbers cannot be handled. Its logarithm is a sum. And to have something to minimise, we take the opposite and the mean:
+$$L = -\frac{1}{N} \sum_k \ln q_k$$
+
+== read loss
+title: Cross-entropy
+For one example: $L = -\ln q$, with $q$ the probability given to the right class.
+figure:
+  axes 0 1 0 5
+  curve -ln(x)
+  point 0.5 0.693 0.69
+  point 0.1 2.303 2.30
+  xlabel q
+  ylabel L
+  height 400
+- $q = 1$: $L = 0$. $q = 0.5$: $L \approx 0.69$. $q = 0.01$: $L \approx 4.61$.
+- With $K$ classes and no idea at all: $L = \ln K$. For $10$ classes, $2.30$.
+
+== number check-loss
+q: Two examples. The model gives $0.5$ and $0.25$ to the right classes. Compute the mean loss, with $\ln 2 \approx 0.693$.
+answer: 1.04
+tolerance: 0.01
+hint: $-\ln 0.25 = 2 \ln 2$
+why: $\frac{0.693 + 1.386}{2} \approx 1.04$.
+
+== read general
+title: The general formula
+The truth can also be written as probabilities $y$: $1$ for the right class, $0$ elsewhere. Then
+$$L = -\sum_i y_i \ln p_i$$
+It also works when $y$ is not sure, for example $(0.8, 0.2)$. $L$ is smallest when $p = y$, and then equals the **entropy** of $y$: the uncertainty that nobody can remove.
+
+== read slope
+title: The slope is $p - y$
+Let $c$ be the right class. $L = -\ln p_c = -z_c + \ln \sum_j e^{z_j}$.
+- The second term has the slope $\frac{e^{z_i}}{\sum_j e^{z_j}} = p_i$ for $z_i$ (chain rule).
+- The first has the slope $-1$ for $z_c$, and $0$ for the others.
+
+$$\frac{\partial L}{\partial z_i} = p_i - y_i$$
+The sum of these slopes is always $0$: what one class gains, the others lose.
+
+== steps method-slope
+title: Example: $p = (0.7, 0.2, 0.1)$, the right class is the second
+- $y = (0, 1, 0)$
+- $p - y = (0.7,\ -0.8,\ 0.1)$
+- With $\eta = 1$ the scores move by $(-0.7,\ +0.8,\ -0.1)$.
+- The second score climbs, the one that was wrongly first goes down most.
+
+== read why-not
+title: Why not the squared error?
+With one output $p = \sigma(z)$ and $L = (p - y)^2$, the chain rule gives $2\,(p - y) \times p\,(1 - p)$.
+
+When the model is sure and wrong ($p \approx 0$, $y = 1$), the factor $p\,(1 - p)$ is almost $0$: it learns nothing from its worst mistakes. With cross-entropy the logarithm removes this factor, and the slope is $-1$.
+
+== read numbers
+title: On a real machine
+$e^{1000}$ is too large for a computer. Since only differences count, subtract the largest score from all of them first: the largest exponential is then $1$.
+
+Libraries compute $\ln \sum e^{z}$ in this way, and take the **scores** as input, not the probabilities. Applying softmax before such a function is a classic mistake.
+
+== choice check-start
+q: A network with $10$ classes has just been created. Its loss is $9.2$ before any training. What does it suggest?
+- [ ] That is normal
+- [ ] It has already learned
+- [x] Its first weights are too large: it is sure of wrong answers
+- [ ] There are too few examples
+hint: What is the loss of a model without any opinion?
+why: Without any opinion: $\ln 10 \approx 2.30$. At $9.2$, it gives about $0.0001$ to the right class.

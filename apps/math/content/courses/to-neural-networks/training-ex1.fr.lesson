@@ -1,0 +1,66 @@
+id: training-ex1
+title: Exercices 1 : entraîner
+see: to-neural-networks/training
+summary: Application directe : ensembles, comptes, diagnostics
+minutes: 18
+
+== number e1
+q: $5000$ exemples, répartis en $80\,\%$, $10\,\%$, $10\,\%$. Combien sont dans l'ensemble de validation ?
+answer: 500
+why: $0.1 \times 5000$
+
+== choice e2
+q: À quoi sert l'ensemble de test ?
+- [ ] À choisir le taux d'apprentissage
+- [ ] À décider quand s'arrêter
+- [x] À mesurer le modèle final, une seule fois
+- [ ] À entraîner encore un peu
+why: Dès qu'il sert à choisir quelque chose, il ne mesure plus des données nouvelles.
+
+== lab e3
+q: Le moins de neurones possible pour séparer les points.
+lab: train
+hint: Compte les coupes droites.
+why: Assez de capacité, et pas plus.
+
+== number e4
+q: Une couche à $20$ entrées et $30$ neurones, avec biais. Combien de nombres apprend-elle ?
+answer: 630
+why: $20 \times 30 + 30 = 630$.
+
+== lab e5
+q: Choisis le degré qui réussit le mieux sur les points blancs.
+lab: overfit
+hint: Seul le second nombre compte.
+why: Le choix se fait sur des données qui n'ont pas servi à l'ajustement.
+
+== choice e6
+q: Perte d'entraînement $0.02$, perte de validation $0.95$. De quoi s'agit-il ?
+- [ ] Sous-apprentissage
+- [x] Surapprentissage
+- [ ] Un taux d'apprentissage trop petit
+- [ ] Un bon modèle
+why: Excellent sur ce qu'il connaît, mauvais sur le reste.
+
+== number e7
+q: Perte de validation après chaque époque : $0.9$, $0.6$, $0.45$, $0.41$, $0.44$, $0.52$. De quelle époque gardes-tu les poids ?
+answer: 4
+why: La plus basse est $0.41$, à la quatrième époque.
+
+== number e8
+q: $w = -3$, $g = 1$, $\eta = 0.1$, $\lambda = 0.2$. Calcule le nouveau $w$ avec pénalité.
+answer: -3.04
+hint: $w - \eta\,(g + \lambda w)$
+why: $-3 - 0.1 \times (1 - 0.6) = -3.04$.
+
+== number e9
+q: Une couche a $50$ entrées de variance $1$. Quelle variance doivent avoir ses poids pour garder $\operatorname{Var}(z) = 1$ ?
+answer: 0.02
+why: $\frac{1}{50} = 0.02$.
+
+== lab e10
+q: À l'œil : quel degré généralisera le mieux ?
+lab: overfit
+level: 2
+hint: La courbe la plus simple qui suit la tendance.
+why: À vérifier avec des données mises de côté, toujours.

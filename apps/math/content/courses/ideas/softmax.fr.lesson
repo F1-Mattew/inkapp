@@ -1,0 +1,72 @@
+id: softmax
+title: Des scores aux probabilités
+summary: Softmax, la perte $-\ln p$, et la pente la plus simple qui soit
+minutes: 9
+see: to-neural-networks/cross-entropy
+
+== play explore
+title: Trois scores, un tout
+q: Augmente $z_1$ : que font les deux autres barres ? Puis ajoute $1$ aux trois scores : qu'est-ce qui change ? Puis augmente $T$.
+lab: softmax
+
+== read rule
+title: Softmax
+La dernière couche donne un score $z_i$ par classe, des nombres quelconques. Pour en faire des probabilités :
+$$p_i = \frac{e^{z_i}}{e^{z_1} + e^{z_2} + e^{z_3}}$$
+- $e^z$ rend chaque nombre positif, et garde leur ordre.
+- Diviser par la somme donne un total de $1$.
+
+Seuls les écarts entre les scores comptent.
+
+== lab compute
+q: Les exponentielles sont données. Calcule leur somme, puis les trois probabilités.
+lab: softmax
+hint: Chacune divisée par la somme.
+why: Les parts d'un tout.
+
+== read loss
+title: À quel point est-ce mauvais ?
+La bonne classe a reçu la probabilité $p$. La perte est
+$$L = -\ln p$$
+figure:
+  axes 0 1 0 5
+  curve -ln(x)
+  xlabel p
+  ylabel L
+  height 360
+Sûr et juste : $0$. Sûr et faux : aussi grand qu'on veut.
+
+== number quarter
+q: Quatre classes, et le modèle ne sait rien : $p = \frac{1}{4}$ pour chacune. Que vaut $L$ ? Prends $\ln 2 \approx 0.693$.
+answer: 1.386
+tolerance: 0.02
+hint: $-\ln \frac{1}{4} = \ln 4 = 2 \ln 2$.
+why: Une perte qui commence près de $\ln$ du nombre de classes est bon signe : le réseau commence par deviner sans préférence.
+
+== read slope
+title: La pente pour chaque score
+$y$ vaut $1$ pour la bonne classe et $0$ pour les autres. À travers $-\ln$ et softmax ensemble, il ne reste que
+$$\frac{\partial L}{\partial z_i} = p_i - y_i$$
+Ce que le modèle a dit, moins la vérité.
+
+== lab slopes
+q: Les trois pentes, puis le nouveau score de la bonne classe après un pas.
+lab: softmax
+level: 2
+hint: Soustrais $1$ à la bonne classe seulement.
+why: Le bon score monte, les autres descendent, chacun en proportion de son erreur.
+
+== choice temperature
+q: Un modèle de langue donne un score à chaque mot suivant possible, puis divise les scores par $T$ avant softmax. Que fait un petit $T$ ?
+- [ ] Des textes plus surprenants
+- [x] Presque toujours le mot qui a le meilleur score
+- [ ] Des textes plus courts
+- [ ] Rien : seul l'ordre des scores compte
+hint: Essaie $T = 0.5$, puis $T = 5$, dans la première carte.
+why: Diviser par un petit $T$ creuse les écarts, et softmax donne alors presque tout au premier.
+
+== read keep
+title: À retenir
+- Softmax : des exponentielles, puis des parts du total.
+- Perte : $-\ln$ de la probabilité donnée à la bonne classe.
+- Pente : $p - y$.

@@ -1,0 +1,64 @@
+id: loss-map
+title: Un modèle est un point sur une carte
+summary: Les erreurs, leur carré moyen, et le paysage qu'elles dessinent
+minutes: 8
+see: school-courses/least-squares
+
+== play explore
+title: Deux images d'un même modèle
+q: À droite : chaque point $(w, b)$ est un modèle. À gauche : sa droite $wx + b$. Fais glisser le point et rends $L$ aussi petit que possible. Où la carte te mène-t-elle ?
+lab: fit-line
+
+== read rule
+title: L'erreur quadratique moyenne
+Le modèle prédit $\hat{y} = wx + b$. Sur chaque exemple, son erreur est $\hat{y} - y$, le segment gris.
+$$L = \frac{1}{n} \sum (\hat{y} - y)^2$$
+Les carrés empêchent les erreurs vers le haut et vers le bas de se compenser, et font compter beaucoup plus les grandes erreurs.
+
+Les données ne bougent pas. Seuls $w$ et $b$ bougent : $L$ est une hauteur au-dessus de la carte de tous les modèles.
+
+== lab match
+q: Voici une droite. Mets le point là où ce modèle se trouve sur la carte.
+lab: fit-line
+hint: $b$ est la hauteur de la droite en $x = 0$.
+hint: $w$ est ce que la droite monte quand $x$ augmente de $1$.
+why: Une droite d'un côté, deux nombres de l'autre : c'est la même chose.
+
+== lab numbers
+q: Calcule les trois erreurs, puis la moyenne de leurs carrés.
+lab: fit-line
+level: 2
+hint: D'abord $\hat{y}$ avec la formule, puis soustrais $y$.
+hint: Mets chaque erreur au carré, additionne, divise par $3$.
+why: Un seul nombre juge tout le modèle.
+
+== choice squares
+q: Deux exemples. Le modèle $A$ fait les erreurs $2$ et $2$, le modèle $B$ les erreurs $0$ et $4$. Lequel a le plus grand $L$ ?
+- [ ] $A$
+- [x] $B$
+- [ ] Le même : les erreurs font $4$ au total dans les deux cas
+hint: La moyenne des carrés, pas des erreurs.
+why: $A$ : $\frac{4 + 4}{2} = 4$. $B$ : $\frac{0 + 16}{2} = 8$. Une grande erreur coûte plus que deux petites.
+
+== lab fog
+q: Maintenant dans le brouillard : la carte est cachée. Fais baisser $L$ jusqu'à ce qu'il ne descende plus.
+lab: fit-line
+level: 3
+hint: Change un nombre à la fois, et garde le changement si $L$ baisse.
+hint: Au meilleur endroit, aucun petit déplacement ne fait baisser $L$.
+why: Tu viens d'entraîner un modèle à la main. Un ordinateur n'essaie pas au hasard : il se sert des pentes de $L$.
+
+== choice dims
+q: Un réseau a $10$ millions de poids. À quoi ressemble sa carte ?
+- [ ] Une carte à $2$ directions, mais bien plus grande
+- [x] Une carte à $10$ millions de directions, et toujours une seule hauteur $L$
+- [ ] $10$ millions de cartes séparées
+- [ ] Il n'y a plus de carte
+hint: Une direction pour chaque nombre qui peut changer.
+why: Personne ne peut la dessiner, mais à chaque endroit le gradient dit toujours où est la descente.
+
+== read keep
+title: À retenir
+- Un modèle est un point : une direction pour chaque poids.
+- La perte $L$ est la hauteur en ce point, calculée à partir des données.
+- Entraîner, c'est descendre dans ce paysage.

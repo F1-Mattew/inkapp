@@ -1,0 +1,55 @@
+id: batches
+title: Quelques exemples à la fois
+summary: Beaucoup de pas rapides et hésitants, ou quelques pas exacts
+minutes: 7
+see: to-neural-networks/optimisers
+
+== play explore
+title: Même travail, autres chemins
+q: Seize exemples, vus trois fois. $B$ est le nombre d'exemples utilisés pour chaque pas, $n$ le nombre de pas. Passe de $B = 16$ à $1$ : comment le chemin change-t-il ? Puis baisse $\eta$ avec $B = 1$.
+lab: batch
+
+== read rule
+title: Un échantillon au lieu de tout
+Le vrai gradient est une moyenne sur **tous** les exemples. Un **lot** (*batch*) prend la moyenne sur $B$ d'entre eux, tirés au hasard.
+- Juste en moyenne, mais un peu à côté à chaque fois.
+- Bien moins cher, donc beaucoup plus de pas pour le même travail.
+
+Quand chaque exemple a été vu une fois, une **époque** est terminée.
+
+== lab two-steps
+q: Deux pas, chacun sur deux exemples. À chaque fois : $g = x_1(\hat{y}_1 - y_1) + x_2(\hat{y}_2 - y_2)$, puis $w \leftarrow w - \eta g$.
+lab: batch
+hint: $\hat{y} = wx$, avec le $w$ du moment.
+hint: Le second pas part du nouveau $w$.
+why: Le modèle a déjà appris du premier lot quand il rencontre le second.
+
+== number steps
+q: $60\,000$ images, des lots de $100$. Combien de pas y a-t-il dans une époque ?
+answer: 600
+why: $\frac{60\,000}{100} = 600$ pas, pour le travail d'un seul pas exact.
+
+== choice noise
+q: Le lot passe de $16$ à $64$ exemples. Par combien l'erreur typique du gradient est-elle divisée ?
+- [ ] $4$
+- [x] $2$
+- [ ] $48$
+- [ ] Elle ne change pas
+hint: La dispersion d'une moyenne de $n$ tirages est $\frac{\sigma}{\sqrt{n}}$.
+why: Quatre fois plus de travail pour deux fois moins d'erreur : au-delà d'une certaine taille, les grands lots ne sont plus rentables.
+see: to-neural-networks/normal
+
+== choice shaking
+q: La perte a vite baissé, mais depuis un moment elle tremble autour de la même valeur. Qu'essaies-tu ?
+- [ ] Un $\eta$ plus grand
+- [x] Un $\eta$ plus petit à partir de maintenant
+- [ ] Des lots de $1$
+- [ ] Recommencer de zéro
+hint: Dans la première carte, qu'est-ce qui a rendu plus petit le nuage de points autour du fond ?
+why: Près du fond, seul le bruit des lots déplace le point, par sauts de la taille de $\eta$. La plupart des entraînements baissent $\eta$ en cours de route.
+
+== read keep
+title: À retenir
+- Un lot donne une estimation bon marché du gradient, juste en moyenne.
+- Petit $B$ : beaucoup de pas hésitants. Grand $B$ : peu de pas sûrs.
+- C'est la *descente de gradient stochastique*, SGD : la façon dont on entraîne tous les réseaux.

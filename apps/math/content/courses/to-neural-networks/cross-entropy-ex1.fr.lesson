@@ -1,0 +1,70 @@
+id: cross-entropy-ex1
+title: Exercices 1 : entropie croisée
+see: to-neural-networks/cross-entropy
+summary: Application directe : probabilités, pertes, pentes
+minutes: 18
+
+== lab e1
+q: Des exponentielles aux probabilités.
+lab: softmax
+hint: Divise chacune par la somme.
+why: Des nombres positifs de somme $1$.
+
+== number e2
+q: Deux classes avec le même score. Que vaut $p_1$ ?
+answer: 0.5
+why: Exponentielles égales, parts égales.
+
+== number e3
+q: $z_1 - z_2 = \ln 4$ et il n'y a que deux classes. Que vaut $p_1$ ?
+answer: 0.8
+hint: $\frac{p_1}{p_2} = e^{z_1 - z_2}$
+why: $p_1 = 4 p_2$ et $p_1 + p_2 = 1$.
+
+== choice e4
+q: Tu ajoutes $5$ à tous les scores. Que deviennent les probabilités ?
+- [ ] Elles sont multipliées par $e^5$
+- [ ] Elles se rapprochent
+- [x] Rien ne change
+- [ ] La plus grande tend vers $1$
+why: Chaque exponentielle est multipliée par $e^5$, et la somme aussi.
+
+== choice e5
+q: Tu multiplies tous les scores par $10$. Que se passe-t-il ?
+- [ ] Rien ne change
+- [x] La meilleure classe prend presque tout
+- [ ] Toutes les classes deviennent égales
+why: Les écarts sont dix fois plus grands. C'est la même chose que $T = 0.1$.
+
+== number e6
+q: La bonne classe reçoit $q = 0.5$. Calcule $L$, avec $\ln 2 \approx 0.693$.
+answer: 0.693
+tolerance: 0.01
+why: $-\ln \frac{1}{2} = \ln 2$.
+
+== lab e7
+q: Les pentes, puis un pas.
+lab: softmax
+level: 2
+hint: $p - y$
+why: Leur somme vaut $0$.
+
+== number e8
+q: $p = (0.6, 0.3, 0.1)$ et la troisième classe est la bonne. Quelle est la pente pour $z_3$ ?
+answer: -0.9
+why: $0.1 - 1 = -0.9$.
+
+== number e9
+q: Un modèle sans opinion choisit parmi $1000$ classes. Quelle est sa perte ? Prends $\ln 10 \approx 2.303$.
+answer: 6.909
+tolerance: 0.02
+hint: $1000 = 10^3$
+why: $\ln 1000 = 3 \ln 10 \approx 6.91$.
+
+== choice e10
+q: Le modèle $A$ donne $0.6$ et $0.6$ aux bonnes classes de deux exemples, le modèle $B$ donne $0.99$ et $0.01$. Lequel a la plus petite perte ?
+- [x] $A$
+- [ ] $B$
+- [ ] La même : la moyenne est à peu près la même
+hint: Combien coûte $-\ln 0.01$ ?
+why: $A$ : $0.51$. $B$ : $\frac{0.01 + 4.61}{2} \approx 2.31$. Une seule erreur pleine d'assurance suffit.

@@ -1,0 +1,59 @@
+id: train-network
+title: Train a real network
+summary: Neurons, steps, learning rate: a network that learns while you watch
+minutes: 8
+see: to-neural-networks/training
+
+== play explore
+title: It learns while you watch
+q: Grey: where the network says "black". Squares: its mistakes. Right: the loss, step after step. Raise the number of steps $k$ with $n = 1$ neuron. Then take $n = 2$.
+lab: train
+
+== read rule
+title: What happens at each change
+Nothing is recorded: the network starts again from random weights and does the $k$ steps. Each step:
+- **forward**: $n$ neurons, then one output, for the $40$ points;
+- **loss**: the mean of $-\ln p$;
+- **backward**: a slope for each weight;
+- **step**: each weight moves by $-\eta$ times its slope.
+
+== lab fewest
+q: What is the smallest $n$ that puts every point on its side? ($k = 1000$, $\eta = 1$)
+lab: train
+hint: Each neuron brings one line. How many straight cuts do you need?
+hint: Go down from an $n$ that works until it fails.
+why: One cut for two halves, two for a band, three to close a shape, four here for opposite corners.
+
+== choice flat
+q: With $n = 1$ on the band, the loss stays near $0.64$ from $k = 100$ to $k = 1000$. What does it mean?
+- [ ] More steps are needed
+- [x] The network is too small for this shape
+- [ ] The learning rate is too large
+- [ ] The points are wrong
+hint: Can one straight line set a band apart?
+why: No amount of training gives a network a shape that it cannot draw. This is **underfitting**.
+
+== play rates
+title: The learning rate again
+q: Set $D = 5$, $n = 8$ and $k = 1000$. Compare $\eta = 0.03$, $\eta = 1$ and $\eta = 10$ on the loss curve.
+lab: train
+
+== choice rates-seen
+q: What did you see with $\eta = 10$?
+- [ ] A slow and steady way down
+- [x] Wild jumps at first
+- [ ] Exactly the same curve
+hint: Look at the left part of the curve, before $k = 100$.
+why: Here the jumps end well, with luck. On a large network the loss often never comes back.
+
+== number count
+q: Two inputs, $8$ neurons, one output, each neuron with its bias. How many numbers does the network learn?
+answer: 33
+hint: First layer: $8 \times 2$ weights and $8$ biases.
+why: $16 + 8 + 8 + 1 = 33$. The largest language models have hundreds of billions, and learn with the same four steps.
+
+== read keep
+title: What to keep
+- Training: forward, loss, backward, step, thousands of times.
+- More neurons: more complicated borders.
+- Read the loss curve first: flat, falling or jumping, it tells what to change.

@@ -1,0 +1,57 @@
+id: cross-entropy-ex2
+title: Exercices 2 : entropie croisée
+see: to-neural-networks/cross-entropy
+summary: Entraînement : démonstrations, un pas complet, température, modèles de langue
+minutes: 34
+
+== write e1
+q: Montre que $L = -y \ln p - (1 - y) \ln(1 - p)$, avec $p = \sigma(z)$, a pour pente $p - y$ pour $z$.
+hint: $\sigma'(z) = p\,(1 - p)$
+solution:
+- $\frac{\partial L}{\partial p} = -\frac{y}{p} + \frac{1 - y}{1 - p}$
+- Fois $p\,(1 - p)$ : $-y\,(1 - p) + (1 - y)\,p$.
+- $= -y + yp + p - yp = p - y$
+
+== write e2
+q: Une couche à deux entrées et trois classes : $x = \mat{1 \\ 2}$, tous les poids valent $0$, pas de biais. La bonne classe est la première. Calcule $p$, les pentes des scores, puis les nouveaux poids avec $\eta = 0.3$.
+hint: La pente pour $w_{ij}$ est $(p_i - y_i)\,x_j$.
+solution:
+- Scores $(0, 0, 0)$, donc $p = \frac{1}{3}(1, 1, 1)$.
+- $p - y = \frac{1}{3}(-2, 1, 1)$
+- Pentes pour $W$ : $\frac{1}{3} \mat{-2 & -4 \\ 1 & 2 \\ 1 & 2}$.
+- Nouveau $W = \mat{0.2 & 0.4 \\ -0.1 & -0.2 \\ -0.1 & -0.2}$.
+
+== number e3
+q: Même exercice. Avec les nouveaux poids, quel est le score de la première classe pour le même $x$ ?
+answer: 1
+why: $0.2 \times 1 + 0.4 \times 2 = 1$. Les deux autres sont à $-0.5$.
+
+== write e4
+q: Montre que $L = -\sum_i y_i \ln p_i$ avec deux classes est minimale en $p = y$.
+hint: Écris $p_2 = 1 - p_1$ et $y_2 = 1 - y_1$, puis dérive.
+solution:
+- $L(p) = -y \ln p - (1 - y) \ln(1 - p)$
+- $L'(p) = -\frac{y}{p} + \frac{1 - y}{1 - p} = \frac{p - y}{p\,(1 - p)}$
+- Le bas est positif : $L'$ est négative avant $y$ et positive après.
+- Donc le minimum est en $p = y$ : la probabilité honnête.
+
+== number e5
+q: Un modèle de langue a une perte moyenne de $\ln 20$ par mot. Il hésite autant que s'il choisissait sans préférence parmi combien de mots ?
+answer: 20
+why: $e^L = 20$. Ce nombre s'appelle la **perplexité** du modèle.
+
+== choice e6
+q: On remplace parfois la vérité $(1, 0, 0)$ par $(0.9, 0.05, 0.05)$. Qu'est-ce que cela évite ?
+- [ ] Un apprentissage trop lent
+- [x] Des scores qui grandissent sans fin pour atteindre $p = 1$
+- [ ] Des pertes négatives
+- [ ] Des erreurs dans les données
+hint: Quel écart entre les scores donne exactement $p = 1$ ?
+why: Aucun score fini ne donne $p = 1$, donc les poids grandiraient toujours. Une cible adoucie (*label smoothing*) ne demande qu'un écart fini.
+
+== write e7
+q: Les scores sont divisés par $T$. Que devient $p$ quand $T$ est très grand ? Quand $T$ tend vers $0$ ?
+solution:
+- $T$ très grand : chaque $\frac{z_i}{T}$ tend vers $0$, chaque exponentielle vers $1$ : toutes les classes sont égales.
+- $T$ proche de $0$ : $\frac{p_i}{p_j} = e^{(z_i - z_j)/T}$ est énorme si $z_i > z_j$.
+- Le meilleur score prend tout : softmax devient « prendre le maximum », d'où son nom.

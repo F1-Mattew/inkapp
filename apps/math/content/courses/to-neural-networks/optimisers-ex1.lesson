@@ -1,0 +1,67 @@
+id: optimisers-ex1
+title: Exercises 1: momentum, Adam
+see: to-neural-networks/optimisers
+summary: Direct application: one step, two steps, orders of size
+minutes: 20
+
+== number e1
+q: $12\,800$ examples, batches of $64$. How many steps per epoch?
+answer: 200
+why: $\frac{12\,800}{64} = 200$.
+
+== lab e2
+q: Two steps, each on two examples: $g = x_1(\hat{y}_1 - y_1) + x_2(\hat{y}_2 - y_2)$, then $w \leftarrow w - \eta g$.
+lab: batch
+hint: $\hat{y} = wx$
+why: One batch, one step.
+
+== number e3
+q: The slopes of four examples are $3$, $-1$, $4$ and $2$. What is the gradient of the batch?
+answer: 2
+why: The mean: $\frac{8}{4} = 2$.
+
+== number e4
+q: With $B = 25$, the typical error of the gradient is $0.6$. What is it with $B = 100$?
+answer: 0.3
+hint: It is $\frac{\sigma}{\sqrt{B}}$.
+why: Four times as many examples: half the error.
+
+== lab e5
+q: Two steps with momentum.
+lab: momentum
+hint: $v_1 = g_1$
+why: The speed carries on from one step to the next.
+
+== number e6
+q: $\beta = 0.5$, and a slope that stays at $3$. Towards which value does $v$ go?
+answer: 6
+why: $\frac{3}{1 - 0.5} = 6$.
+
+== lab e7
+q: Choose $\beta$ so that the last step ends in the zone.
+lab: momentum
+level: 2
+hint: Still on its way: raise $\beta$. Swinging: lower it.
+why: The longer the valley, the more memory it takes.
+
+== lab e8
+q: The first step of Adam.
+lab: adam
+hint: Follow the formulas from left to right.
+why: The length is $\eta$, whatever the slope.
+
+== lab e9
+q: Plain step, then first step of Adam.
+lab: adam
+level: 2
+hint: For Adam only the sign of $g$ counts here.
+why: Same rule for a steep weight and for a flat one.
+
+== choice e10
+q: The loss is multiplied by $10$ by mistake. Which training does not notice?
+- [ ] Plain descent
+- [ ] Momentum
+- [x] Adam
+- [ ] None of them
+hint: Which one divides by the size of the slopes?
+why: The factor $10$ is in $\hat{m}$ and in $\sqrt{\hat{s}}$: it cancels out.

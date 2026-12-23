@@ -1,0 +1,75 @@
+id: momentum
+title: Une bille qui a de la mémoire
+summary: Momentum et Adam, pour les longues vallées
+minutes: 11
+see: to-neural-networks/optimisers
+
+== play explore
+title: Trente pas dans une longue vallée
+q: Avec $\beta = 0$, la descente se traîne au fond de la vallée. Augmente $\beta$ petit à petit. Quel $\beta$ donne le plus petit $f$ ? Et qu'est-ce qui se passe mal au-delà ?
+lab: momentum
+
+== read rule
+title: Accumuler le passé
+La descente simple oublie tout à chaque pas. Le **momentum** garde une vitesse $v$, et lui ajoute chaque nouvelle pente $g$ :
+$$v \leftarrow \beta v + g \qquad w \leftarrow w - \eta v$$
+- Les pentes qui vont toujours dans le même sens s'additionnent : la bille accélère.
+- Les pentes qui changent de signe se compensent : moins de zigzags.
+
+$\beta$ dit quelle part de la vitesse est gardée. Valeur habituelle : $0.9$.
+
+== lab two-steps
+q: Deux pas avec momentum. La vitesse part de $0$.
+lab: momentum
+hint: Premier pas : $v_1 = g_1$.
+hint: $v_2 = \beta v_1 + g_2$, then $w_2 = w_1 - \eta v_2$.
+why: Le second pas porte encore une partie du premier.
+
+== lab zone
+q: Choisis $\beta$ pour que le trentième pas finisse dans la zone.
+lab: momentum
+level: 2
+hint: Si le dernier point est encore en route, augmente $\beta$.
+hint: S'il se balance autour du fond, baisse $\beta$.
+why: Trop peu de mémoire se traîne, trop de mémoire dépasse : $\beta$ se règle, comme $\eta$.
+
+== choice zigzag
+q: $\beta = 0.9$. Pour $x$, les pentes sont $1, 1, 1, 1, \ldots$ Pour $y$, elles sont $4, -4, 4, -4, \ldots$ À la longue, quelle vitesse est la plus grande ?
+- [x] Celle de $x$ : elle va vers $10$
+- [ ] Celle de $y$ : ses pentes sont plus grandes
+- [ ] Elles sont égales
+hint: Si $v$ se stabilise : $v = 0.9\,v + 1$ pour $x$.
+why: Pour $x$ : $v = \frac{1}{1 - 0.9} = 10$. Pour $y$, $v$ oscille entre environ $2.1$ et $-2.1$. La mémoire favorise la direction constante.
+
+== play adam
+title: Une autre idée : un pas pour chaque poids
+q: En noir : **Adam**. En blanc : la descente simple avec le même $\eta$. La pente le long de la vallée est minuscule. Quel chemin s'en soucie ? Change $\eta$.
+lab: adam
+
+== read adam-rule
+title: Diviser par la taille habituelle
+Pour chaque poids, Adam garde deux moyennes du passé : $m$ pour ses pentes, $s$ pour leurs carrés.
+$$w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}}}$$
+$\hat{m}$ dit où aller, $\sqrt{\hat{s}}$ est la taille habituelle des pentes. Il reste un pas d'environ $\eta$, pour un poids raide comme pour un poids plat.
+
+Les chapeaux corrigent le départ : les deux moyennes partent de $0$ et seraient trop petites.
+
+== lab first
+q: Le tout premier pas d'Adam, avec $0.9$ et $0.99$ comme mémoires.
+lab: adam
+hint: $m = 0.9 \times 0 + 0.1\,g$, et le chapeau redivise par $0.1$.
+hint: $\frac{\hat{m}}{\sqrt{\hat{s}}}$ vaut $1$ ou $-1$.
+why: Le premier pas a toujours la longueur $\eta$. Seul le signe de la pente compte.
+
+== lab compare
+q: Deux poids, l'un très raide, l'autre presque plat. Première ligne : descente simple. Deuxième ligne : premier pas d'Adam.
+lab: adam
+level: 2
+hint: En haut : soustrais $\eta \times g$. En bas : soustrais $\eta$ avec le signe de $g$.
+why: La descente simple envoie un poids très loin et oublie l'autre. Adam fait avancer les deux.
+
+== read keep
+title: À retenir
+- Momentum : une vitesse qui se souvient. Plus rapide le long d'une vallée, plus calme en travers.
+- Adam : du momentum, et une longueur de pas pour chaque poids.
+- Pour commencer : Adam avec $\eta = 0.001$.

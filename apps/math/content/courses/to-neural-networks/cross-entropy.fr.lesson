@@ -1,0 +1,110 @@
+id: cross-entropy
+title: Cours : softmax et entropie croisée
+summary: Changer des scores en probabilités, mesurer à quel point elles sont fausses, et la pente $p - y$
+minutes: 26
+
+== read classes
+title: Choisir entre plusieurs classes
+Pour reconnaître un chiffre, un réseau a $10$ sorties, un **score** $z_i$ par classe (on dit aussi *logit*). Un score peut être n'importe quel nombre, positif ou négatif.
+
+On veut des probabilités : des nombres positifs de somme $1$.
+
+== read softmax
+title: Softmax
+$$p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
+- Tous les $p_i$ sont positifs et leur somme vaut $1$.
+- L'ordre est conservé : le meilleur score a la plus grande probabilité.
+- $\frac{p_i}{p_j} = e^{z_i - z_j}$ : seuls les écarts comptent. Ajouter le même nombre à tous les scores ne change rien.
+
+== steps method-softmax
+title: Méthode : scores $(2, 1, 0)$
+- Exponentielles : $e^2 \approx 7.39$, $e^1 \approx 2.72$, $e^0 = 1$.
+- Somme : $11.11$.
+- $p \approx (0.67,\ 0.24,\ 0.09)$. Vérification : la somme vaut $1$.
+
+== play scores
+title: Regarde
+q: Trouve des scores qui donnent à peu près $(0.9, 0.05, 0.05)$. Quel écart faut-il ?
+lab: softmax
+
+== read two
+title: Avec deux classes : la sigmoïde
+On divise le haut et le bas par $e^{z_1}$ :
+$$p_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$$
+Un seul score suffit pour une question à laquelle on répond par oui ou non.
+
+== number check-two
+q: Deux classes avec $e^{z_1} = 3$ et $e^{z_2} = 1$. Que vaut $p_1$ ?
+answer: 0.75
+why: $\frac{3}{3 + 1}$
+
+== read likelihood
+title: Le meilleur modèle rend les données probables
+Pour chaque exemple $k$, le modèle donne la probabilité $q_k$ à la bonne classe. Si les exemples sont indépendants, la probabilité de toutes les bonnes réponses est le produit $q_1 \times q_2 \times \ldots \times q_N$.
+
+Un produit d'un million de petits nombres est inutilisable. Son logarithme est une somme. Et pour avoir quelque chose à minimiser, on prend l'opposé et la moyenne :
+$$L = -\frac{1}{N} \sum_k \ln q_k$$
+
+== read loss
+title: L'entropie croisée
+Pour un exemple : $L = -\ln q$, avec $q$ la probabilité donnée à la bonne classe.
+figure:
+  axes 0 1 0 5
+  curve -ln(x)
+  point 0.5 0.693 0.69
+  point 0.1 2.303 2.30
+  xlabel q
+  ylabel L
+  height 400
+- $q = 1$ : $L = 0$. $q = 0.5$ : $L \approx 0.69$. $q = 0.01$ : $L \approx 4.61$.
+- Avec $K$ classes et aucune idée : $L = \ln K$. Pour $10$ classes, $2.30$.
+
+== number check-loss
+q: Deux exemples. Le modèle donne $0.5$ et $0.25$ aux bonnes classes. Calcule la perte moyenne, avec $\ln 2 \approx 0.693$.
+answer: 1.04
+tolerance: 0.01
+hint: $-\ln 0.25 = 2 \ln 2$
+why: $\frac{0.693 + 1.386}{2} \approx 1.04$.
+
+== read general
+title: La formule générale
+La vérité peut aussi s'écrire comme des probabilités $y$ : $1$ pour la bonne classe, $0$ ailleurs. Alors
+$$L = -\sum_i y_i \ln p_i$$
+Elle marche aussi quand $y$ n'est pas sûre, par exemple $(0.8, 0.2)$. $L$ est minimale quand $p = y$, et vaut alors l'**entropie** de $y$ : l'incertitude que personne ne peut enlever.
+
+== read slope
+title: La pente est $p - y$
+Soit $c$ la bonne classe. $L = -\ln p_c = -z_c + \ln \sum_j e^{z_j}$.
+- Le second terme a pour pente $\frac{e^{z_i}}{\sum_j e^{z_j}} = p_i$ pour $z_i$ (dérivation en chaîne).
+- Le premier a pour pente $-1$ pour $z_c$, et $0$ pour les autres.
+
+$$\frac{\partial L}{\partial z_i} = p_i - y_i$$
+La somme de ces pentes vaut toujours $0$ : ce qu'une classe gagne, les autres le perdent.
+
+== steps method-slope
+title: Exemple : $p = (0.7, 0.2, 0.1)$, la bonne classe est la deuxième
+- $y = (0, 1, 0)$
+- $p - y = (0.7,\ -0.8,\ 0.1)$
+- Avec $\eta = 1$, les scores bougent de $(-0.7,\ +0.8,\ -0.1)$.
+- Le deuxième score monte, celui qui était premier à tort descend le plus.
+
+== read why-not
+title: Pourquoi pas l'erreur au carré ?
+Avec une sortie $p = \sigma(z)$ et $L = (p - y)^2$, la dérivation en chaîne donne $2\,(p - y) \times p\,(1 - p)$.
+
+Quand le modèle est sûr et se trompe ($p \approx 0$, $y = 1$), le facteur $p\,(1 - p)$ est presque $0$ : il n'apprend rien de ses pires erreurs. Avec l'entropie croisée, le logarithme supprime ce facteur, et la pente est $-1$.
+
+== read numbers
+title: Sur une vraie machine
+$e^{1000}$ est trop grand pour un ordinateur. Comme seuls les écarts comptent, on soustrait d'abord le plus grand score à tous : la plus grande exponentielle vaut alors $1$.
+
+Les bibliothèques calculent $\ln \sum e^{z}$ de cette façon, et prennent en entrée les **scores**, pas les probabilités. Appliquer softmax avant une telle fonction est une erreur classique.
+
+== choice check-start
+q: Un réseau à $10$ classes vient d'être créé. Sa perte vaut $9.2$ avant tout entraînement. Qu'est-ce que cela suggère ?
+- [ ] C'est normal
+- [ ] Il a déjà appris
+- [x] Ses premiers poids sont trop grands : il est sûr de réponses fausses
+- [ ] Il y a trop peu d'exemples
+hint: Quelle est la perte d'un modèle sans aucune opinion ?
+why: Sans opinion : $\ln 10 \approx 2.30$. À $9.2$, il donne environ $0.0001$ à la bonne classe.

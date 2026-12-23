@@ -1,0 +1,56 @@
+id: optimisers-ex2
+title: Exercices 2 : momentum, Adam
+see: to-neural-networks/optimisers
+summary: Entraînement : démonstrations, une vallée à la main, choisir un réglage
+minutes: 34
+
+== write e1
+q: Montre qu'avec une pente constante $g$ et $v_0 = 0$, $v_k = g\,\frac{1 - \beta^k}{1 - \beta}$. Après combien de pas $v$ dépasse-t-elle $90\,\%$ de sa limite pour $\beta = 0.9$ ? ($\ln 0.1 \approx -2.303$, $\ln 0.9 \approx -0.105$)
+hint: Une somme géométrique.
+solution:
+- $v_k = g\,(1 + \beta + \ldots + \beta^{k - 1}) = g\,\frac{1 - \beta^k}{1 - \beta}$
+- La limite est $\frac{g}{1 - \beta}$, donc il faut $1 - 0.9^k > 0.9$, soit $0.9^k < 0.1$.
+- $k > \frac{-2.303}{-0.105} \approx 21.9$ : à partir de $22$ pas.
+
+== write e2
+q: La pente vaut $g$, puis $-g$, puis $g$, et ainsi de suite. Montre que la taille de $v$ tend vers $\frac{g}{1 + \beta}$.
+hint: À la limite, $v$ garde sa taille et change de signe à chaque pas.
+solution:
+- Appelons $a$ la taille : après une pente $g$, $v = a$ ; juste avant, $v = -a$.
+- $a = \beta \times (-a) + g$, donc $a\,(1 + \beta) = g$.
+- $a = \frac{g}{1 + \beta}$. Avec $\beta = 0.9$ : $0.53\,g$ au lieu de $g$.
+
+== write e3
+q: Vallée $f(x, y) = \frac{1}{2}\left(\frac{x^2}{50} + y^2\right)$, descente simple. Pour quels $\eta$ la variable $y$ n'explose-t-elle pas ? Avec $\eta = 1$, par combien $x$ est-il multiplié en $100$ pas ? ($0.98^{100} \approx 0.133$)
+solution:
+- $\frac{\partial f}{\partial y} = y$, donc $y \leftarrow (1 - \eta)\,y$ : il faut $0 < \eta < 2$.
+- $\frac{\partial f}{\partial x} = \frac{x}{50}$, donc $x \leftarrow \left(1 - \frac{\eta}{50}\right) x = 0.98\,x$.
+- En $100$ pas : $0.98^{100} \approx 0.133$. $y$ est arrivé au premier pas, $x$ est encore loin.
+
+== number e4
+q: Adam, $\beta_1 = 0.9$. Les deux premières pentes sont $2$ et $4$. Calcule $\hat{m}$ après le deuxième pas.
+answer: 3.05
+tolerance: 0.01
+hint: $m = 0.9 \times 0.2 + 0.1 \times 4$, puis divise par $1 - 0.9^2$.
+why: $\frac{0.58}{0.19} \approx 3.05$ : une moyenne de $2$ et $4$, un peu plus proche de la dernière.
+
+== write e5
+q: Pourquoi diviser par $1 - \beta_1^k$ ? Prends une pente constante $g$ et calcule $m_k$ en partant de $m_0 = 0$.
+solution:
+- $m_k = (1 - \beta_1)\,g\,(1 + \beta_1 + \ldots + \beta_1^{k - 1})$
+- $= (1 - \beta_1)\,g\,\frac{1 - \beta_1^k}{1 - \beta_1} = g\,(1 - \beta_1^k)$
+- Trop petit d'exactement un facteur $1 - \beta_1^k$. Diviser par lui redonne $g$.
+
+== choice e6
+q: Le lot passe de $32$ à $128$ et rien d'autre ne change. Après le même nombre d'**époques**, la perte est plus haute qu'avant. Pourquoi ?
+- [ ] Le gradient est moins exact
+- [x] Il y a eu quatre fois moins de pas
+- [ ] Les grands lots oublient des exemples
+- [ ] Le hasard seul
+hint: Compte les pas dans une époque.
+why: Des pas plus sûrs permettent un $\eta$ plus grand : on augmente en général les deux ensemble.
+
+== number e7
+q: Un lot de $256$ exemples ne tient pas en mémoire. Tu additionnes les gradients de petits lots de $32$ avant chaque pas. Combien de petits lots faut-il pour un pas ?
+answer: 8
+why: $\frac{256}{32} = 8$. Une moyenne peut se calculer par morceaux : c'est l'*accumulation de gradients*.

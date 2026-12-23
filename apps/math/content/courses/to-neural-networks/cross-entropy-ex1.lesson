@@ -1,0 +1,70 @@
+id: cross-entropy-ex1
+title: Exercises 1: cross-entropy
+see: to-neural-networks/cross-entropy
+summary: Direct application: probabilities, losses, slopes
+minutes: 18
+
+== lab e1
+q: From the exponentials to the probabilities.
+lab: softmax
+hint: Divide each one by the sum.
+why: Positive numbers with the sum $1$.
+
+== number e2
+q: Two classes with the same score. What is $p_1$?
+answer: 0.5
+why: Equal exponentials, equal shares.
+
+== number e3
+q: $z_1 - z_2 = \ln 4$ and there are only two classes. What is $p_1$?
+answer: 0.8
+hint: $\frac{p_1}{p_2} = e^{z_1 - z_2}$
+why: $p_1 = 4 p_2$ and $p_1 + p_2 = 1$.
+
+== choice e4
+q: You add $5$ to all the scores. What happens to the probabilities?
+- [ ] They are multiplied by $e^5$
+- [ ] They get closer to each other
+- [x] Nothing changes
+- [ ] The largest goes to $1$
+why: Every exponential is multiplied by $e^5$, and so is the sum.
+
+== choice e5
+q: You multiply all the scores by $10$. What happens?
+- [ ] Nothing changes
+- [x] The best class gets almost everything
+- [ ] All the classes become equal
+why: The gaps are ten times as wide. It is the same as $T = 0.1$.
+
+== number e6
+q: The right class gets $q = 0.5$. Compute $L$, with $\ln 2 \approx 0.693$.
+answer: 0.693
+tolerance: 0.01
+why: $-\ln \frac{1}{2} = \ln 2$.
+
+== lab e7
+q: The slopes, then one step.
+lab: softmax
+level: 2
+hint: $p - y$
+why: Their sum is $0$.
+
+== number e8
+q: $p = (0.6, 0.3, 0.1)$ and the third class is right. What is the slope for $z_3$?
+answer: -0.9
+why: $0.1 - 1 = -0.9$.
+
+== number e9
+q: A model without any opinion chooses among $1000$ classes. What is its loss? Use $\ln 10 \approx 2.303$.
+answer: 6.909
+tolerance: 0.02
+hint: $1000 = 10^3$
+why: $\ln 1000 = 3 \ln 10 \approx 6.91$.
+
+== choice e10
+q: Model $A$ gives $0.6$ and $0.6$ to the right classes of two examples, model $B$ gives $0.99$ and $0.01$. Which has the smaller loss?
+- [x] $A$
+- [ ] $B$
+- [ ] The same: the mean is about the same
+hint: What does $-\ln 0.01$ cost?
+why: $A$: $0.51$. $B$: $\frac{0.01 + 4.61}{2} \approx 2.31$. One confident mistake is enough.

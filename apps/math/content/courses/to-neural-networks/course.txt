@@ -63,12 +63,27 @@ lesson: descent.lesson
 lesson: descent-ex1.lesson
 lesson: descent-ex2.lesson
 
-unit: 12. Neural networks and backpropagation
+unit: 12. Batches, momentum and Adam
+lesson: optimisers.lesson
+lesson: optimisers-ex1.lesson
+lesson: optimisers-ex2.lesson
+
+unit: 13. Neural networks and backpropagation
 lesson: backpropagation.lesson
 lesson: backpropagation-ex1.lesson
 lesson: backpropagation-ex2.lesson
 
-unit: 13. Convolutional networks
+unit: 14. Softmax and cross-entropy
+lesson: cross-entropy.lesson
+lesson: cross-entropy-ex1.lesson
+lesson: cross-entropy-ex2.lesson
+
+unit: 15. Training and generalising
+lesson: training.lesson
+lesson: training-ex1.lesson
+lesson: training-ex2.lesson
+
+unit: 16. Convolutional networks
 lesson: convolution.lesson
 lesson: convolution-ex1.lesson
 lesson: convolution-ex2.lesson
