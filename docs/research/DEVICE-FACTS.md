@@ -275,3 +275,18 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 | `fbink_wait_for_any_complete` | `panel wait: Function not implemented` (FBInk built without that MediaTek ioctl here). | The 250 ms of stillness is what makes the start clean. |
 | Nickel drew over the list | `screen guard: restoring 577x589 at 624,56` at 22:37:54, while Nickel logged a failed sync (`oauth … invalid_request`). | The guard put the list back; nothing to do. |
 | NickelMenu clean-up | The menu listed Benchmark 2, Probe device 1–3 and Ouvrir mes apps (older tools). | Removed from `.adds/nm/` (backed up); `.adds/nm/inkapp` now holds the button label and inkapp's three entries. The folders `.adds/probe/` and `.adds/mesapps/` are still on the device, unused. |
+
+## Part 13: seventh test (Math Lab), 23 Dec 2026, 12:20 — files damaged again
+
+**What was seen.** Read back over USB after the test, most of what the Kobo had written during it was not text any more but pieces of older binaries and of source text: the trace (16,819 bad lines against 8,545 good ones; the damage starts right after the last byte written before the previous USB session), `mathlab.log`, `launch.log`, `progress.txt`, `notebook.txt` and 4 of the 6 lesson positions. Written before that session and intact: the 285 installed files (all check sums right), the old parts of the logs, the Math Workbook archive. A second read that bypassed the Mac's cache gave the same bytes. Nickel's `KoboReader.sqlite`: `quick_check` ok, but `integrity_check` misses one row in two indexes; whether older copies have the same is unknown.
+
+**Same pattern as part 9, without its cause.** Programs quit on the cable since then, and the fourth and fifth tests read back clean. What still held the storage, if anything did, is not known: the lines that would say it are among the damaged ones.
+
+**What it means for the apps.**
+- `progress.txt` ends with a check sum, and the first save of each day keeps the previous file as `progress.txt.bak` by renaming it, so its blocks date from an earlier day. A damaged file is noticed and the backup is read (`learn/progress.c`).
+- Numbers read back for an interactive exercise are bounded (`lab_load`): a "nan" in the wrong place could crash the drawing.
+- Damaged files never stopped Math Lab: hundreds of starts on files damaged at random, with the address and undefined-behaviour sanitizers.
+
+**For the next session.** Restart the Kobo after installing and ejecting, before testing: it then reads the storage afresh. If the files come back clean, that points to the storage not being released before the USB session.
+
+**What the readable part shows** (12:21:13–12:21:30): −/+ taps drawn in about 50 ms, results about 50 ms after the pen lifts, a new screen about 200 ms after a tap. No crash line. No interactive exercise was checked (`attempts.log` does not exist), so items 13–31 of the backlog are still open.

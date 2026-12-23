@@ -30,6 +30,7 @@ typedef struct {
 
 typedef struct {
 	char           *path;
+	bool            whole;    /* the file on disk is a good one: worth a backup */
 	LessonProgress *lessons;
 	int             nlessons;
 	ItemProgress   *items;
@@ -39,8 +40,12 @@ typedef struct {
 	char           *resume;   /* course/lesson last opened */
 } Progress;
 
-Progress *progress_load(const char *path); /* never NULL: missing file = empty progress */
-bool      progress_save(const Progress *p);
+/* Never NULL: missing file = empty progress. The Kobo has given back damaged
+ * files after sharing its storage over USB (docs/research/DEVICE-FACTS.md, part
+ * 13), so the file ends with a check sum; if it is wrong, the backup, PATH.bak,
+ * is read instead. The first save of each day turns the file into the backup. */
+Progress *progress_load(const char *path);
+bool      progress_save(Progress *p);
 void      progress_free(Progress *p);
 
 char           *progress_key(const char *course, const char *lesson, const char *item); /* item may be NULL */

@@ -94,7 +94,7 @@ They live in `data/`, next to the binary:
 
 | File | Content |
 |------|---------|
-| `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. |
+| `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. The last line is a check sum; `progress.txt.bak`, the file of an earlier day, is read when it is wrong. |
 | `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
 | `mastery.txt` | The level reached in each lab: `lab <id> <level> <streak> <misses> <tries>`. |
 | `attempts.log` | One line per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. It never leaves the Kobo, and recorded sessions leave it out. |
@@ -102,7 +102,7 @@ They live in `data/`, next to the binary:
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathlab.log` | Log, useful to debug on the device. |
 
-Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress.
+Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress. The storage itself can still give back damaged files (`research/DEVICE-FACTS.md`, parts 9 and 13), hence the check sum and the backup.
 
 ## Adding a new item kind
 

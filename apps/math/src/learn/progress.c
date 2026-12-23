@@ -4,15 +4,41 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 
 static const int INTERVALS[LEITNER_BOXES + 1] = { 0, 1, 3, 7, 16, 35 };
 
-Progress *progress_load(const char *path)
+static uint32_t check_sum(const char *s, size_t n) /* FNV-1a */
 {
-	Progress *p = xcalloc(1, sizeof *p);
-	p->path     = xstrdup(path);
-	char *text  = file_read_all(path, NULL);
-	if (!text) return p;
+	uint32_t h = 2166136261u;
+	for (size_t i = 0; i < n; i++) h = (h ^ (uint8_t) s[i]) * 16777619u;
+	return h;
+}
+
+/* Is it a progress file, whole? Version 1 had no check sum: it is good if it is text. */
+static bool is_whole(const char *text, size_t len)
+{
+	if (str_starts_with(text, "mathlab-progress 2\n")) {
+		const char *last = strstr(text, "\ncheck ");
+		return last && strtoul(last + 7, NULL, 16) == check_sum(text, (size_t) (last + 1 - text));
+	}
+	if (!str_starts_with(text, "mathlab-progress 1\n") && !str_starts_with(text, "mathbook-progress 1\n")) return false;
+	for (size_t i = 0; i < len; i++)
+		if ((unsigned char) text[i] < ' ' && text[i] != '\n') return false;
+	return true;
+}
+
+static bool read_from(Progress *p, const char *path)
+{
+	size_t len;
+	char  *text = file_read_all(path, &len);
+	if (!text) return false;
+	if (!is_whole(text, len)) {
+		LOG_WARN("%s is damaged", path);
+		free(text);
+		return false;
+	}
 	char *save = NULL;
 	for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
 		char key[512];
@@ -38,13 +64,37 @@ Progress *progress_load(const char *path)
 		/* unknown lines are ignored so that newer files still load */
 	}
 	free(text);
+	return true;
+}
+
+Progress *progress_load(const char *path)
+{
+	Progress *p = xcalloc(1, sizeof *p);
+	p->path     = xstrdup(path);
+	p->whole    = read_from(p, path);
+	if (!p->whole) {
+		char *bak = xasprintf("%s.bak", path);
+		if (read_from(p, bak)) LOG_WARN("progress read from %s", bak);
+		free(bak);
+	}
 	return p;
 }
 
-bool progress_save(const Progress *p)
+/* Rename and not copy: the backup keeps its place on the disk, written on an
+ * earlier day, so what damages today's files leaves it alone. */
+static void keep_backup(const Progress *p)
+{
+	struct stat st;
+	char       *bak = xasprintf("%s.bak", p->path);
+	if (p->whole && stat(p->path, &st) == 0 && (st.st_mtime / 86400 != time(NULL) / 86400 || !file_exists(bak)))
+		rename(p->path, bak);
+	free(bak);
+}
+
+bool progress_save(Progress *p)
 {
 	StrBuf sb = { 0 };
-	sb_append(&sb, "mathlab-progress 1\n");
+	sb_append(&sb, "mathlab-progress 2\n");
 	sb_appendf(&sb, "streak %d %d\n", p->streak, p->last_day);
 	if (p->resume) sb_appendf(&sb, "resume %s\n", p->resume);
 	for (int i = 0; i < p->nlessons; i++) {
@@ -55,7 +105,10 @@ bool progress_save(const Progress *p)
 		const ItemProgress *it = &p->items[i];
 		sb_appendf(&sb, "item %s %d %d %d %d\n", it->key, it->box, it->due, it->seen, it->wrong);
 	}
-	bool ok = file_write_atomic(p->path, sb.data, sb.len);
+	sb_appendf(&sb, "check %08x\n", check_sum(sb.data, sb.len));
+	keep_backup(p);
+	bool ok  = file_write_atomic(p->path, sb.data, sb.len);
+	p->whole = p->whole || ok;
 	if (!ok) LOG_ERR("cannot save progress to %s", p->path);
 	sb_free(&sb);
 	return ok;
