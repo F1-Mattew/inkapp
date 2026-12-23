@@ -1,87 +1,75 @@
-# Adapted from Sésamath, Manuel 1re S (2015), chapter A3, exercises
-# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: derivative-number-ex2
-title: Exercises 2: tangents
+title: Exercises 2: derivative and tangent
 see: school-courses/derivative-number
-summary: Equations of tangents, reading graphs
-minutes: 14
+summary: Practice: derivatives from the definition, tangents
+minutes: 15
 
-== choice e1
-title: Equation of a tangent
-q: $f(x) = -x^2 + x + 1$. We find $f'(-1) = 3$. What is the tangent at $-1$?
-- [x] $y = 3x + 2$
-- [ ] $y = 3x - 1$
-- [ ] $y = 3x + 4$
-why: $f(-1) = -1 - 1 + 1 = -1$, and $y = 3(x + 1) - 1 = 3x + 2$.
+== write e1
+q: $f(x) = x^2 + 2x$. Using the definition, compute $f'(1)$.
+solution:
+- $f(1 + h) = 1 + 2h + h^2 + 2 + 2h = 3 + 4h + h^2$, and $f(1) = 3$.
+- $\frac{f(1 + h) - f(1)}{h} = \frac{4h + h^2}{h} = 4 + h$.
+- When $h$ tends to $0$: $f'(1) = 4$.
 
-== number e2
-title: Equation of a tangent
-q: $f(x) = \sqrt{x}$. We find $f'(4) = \frac{1}{4}$. The tangent at $4$ is $y = \frac{1}{4}x + p$. What is $p$?
+== write e2
+q: $f(x) = \frac{1}{x}$. Using the definition, compute $f'(1)$.
+hint: Put $\frac{1}{1 + h} - 1$ over a common denominator.
+solution:
+- $f(1 + h) - f(1) = \frac{1}{1 + h} - 1 = \frac{1 - (1 + h)}{1 + h} = \frac{-h}{1 + h}$.
+- Divide by $h$: $\frac{-1}{1 + h}$.
+- When $h$ tends to $0$: $f'(1) = -1$.
+
+== write e3
+q: $f(x) = (x - 3)^2$. Using the definition, compute $f'(a)$ for any $a$. Where is it zero?
+solution:
+- $f(a + h) - f(a) = (a - 3 + h)^2 - (a - 3)^2 = 2h(a - 3) + h^2$.
+- Divide by $h$: $2(a - 3) + h$.
+- When $h$ tends to $0$: $f'(a) = 2(a - 3)$.
+- $f'(a) = 0$ for $a = 3$: the bottom of the curve.
+
+== write e4
+q: Find the equation of the tangent to $f(x) = x^2$ at $a = -1$ (use $f'(a) = 2a$).
+solution:
+- $f(-1) = 1$ and $f'(-1) = -2$.
+- $y = -2(x + 1) + 1$.
+- $y = -2x - 1$.
+
+== number e5
+q: The tangent to $f(x) = x^2$ at $a = 2$ is $y = 4x - 4$. Where does it cross the $x$-axis?
 answer: 1
-why: $f(4) = 2$, so $2 = \frac{1}{4} \times 4 + p$ and $p = 1$.
-
-== number e3
-title: Equation of a tangent
-q: $f(x) = 3x^2 - x - 1$. Give $f'(2)$.
-answer: 11
-why: $\frac{f(2 + h) - 9}{h} = \frac{11h + 3h^2}{h} = 11 + 3h \to 11$.
-
-== number e4
-title: Equation of a tangent
-q: Same function: the tangent at $2$ is $y = 11x + p$. What is $p$?
-answer: -13
-why: $f(2) = 12 - 2 - 1 = 9$, so $9 = 22 + p$ and $p = -13$.
-
-== choice e5
-title: Equation of a tangent
-q: $f(x) = \frac{1}{x}$. We find $f'(-1) = -1$. What is the tangent at $-1$?
-- [ ] $y = -x$
-- [x] $y = -x - 2$
-- [ ] $y = -x + 2$
-why: $f(-1) = -1$, and $y = -(x + 1) - 1 = -x - 2$.
-
-== read
-title: A parabola
-Take $f(x) = x^2 + 3x - 1$. For every real $a$, one can show that $f'(a) = 2a + 3$.
+why: $4x - 4 = 0$ gives $x = 1$.
 
 == number e6
-title: A parabola
-q: What is the slope of the tangent at the point with $x$-coordinate $1$?
-answer: 5
-why: $f'(1) = 2 + 3 = 5$.
+q: The tangent at $a = 1$ to a curve is $y = -2x + 5$. What is $f(1)$?
+answer: 3
+why: The tangent touches the curve at $a = 1$: $f(1) = -2 + 5 = 3$. And $f'(1) = -2$.
 
-== number e7
-title: A parabola
-q: The tangent at $1$ is $y = 5x + p$. What is $p$?
-answer: -2
-why: $f(1) = 3$, so $3 = 5 + p$ and $p = -2$.
+== choice e7
+q: $f'(2) < 0$, $f'(3) = 0$ and $f'(4) > 0$. Around $3$, the curve...
+- [ ] has a highest point at $3$
+- [x] has a lowest point at $3$
+- [ ] keeps going up
+- [ ] keeps going down
+why: It goes down before $3$ and up after: $3$ is the bottom.
 
 == number e8
-title: A parabola
-q: At which $x$-coordinate $a$ is the tangent parallel to the line $y = -2x + \sqrt{17}$?
-answer: -2.5
-hint: Two parallel lines have the same slope.
-why: $2a + 3 = -2$, so $a = -2.5$.
-
-== read
-title: Reading a graph
-figure:
-  axes -1 5 -1 5
-  xlabel x
-  ylabel y
-  curve -(x-2)^2 + 4
-  tangent -(x-2)^2 + 4 at 2
-  tangent -(x-2)^2 + 4 at 1
-The curve of $f$ and two tangents: one at the top (at $x = 2$), the other at the point with $x$-coordinate $1$.
+title: Speed
+q: A ball falls $d(t) = 5t^2$ metres after $t$ seconds. What is its average speed (in m/s) between $t = 1$ and $t = 3$?
+answer: 20
+why: $\frac{45 - 5}{3 - 1} = 20$ m/s.
 
 == number e9
-title: Reading a graph
-q: What is $f'(2)$?
-answer: 0
-why: The tangent at the top is horizontal.
+title: Speed
+q: Same ball. Its speed at the instant $t = 2$ is $d'(2)$. Compute it with the definition.
+answer: 20
+hint: $\frac{5(2 + h)^2 - 20}{h} = 20 + 5h$.
+why: $5(4 + 4h + h^2) - 20 = 20h + 5h^2$; divided by $h$: $20 + 5h$, which tends to $20$.
 
-== number e10
-title: Reading a graph
-q: The tangent at $1$ goes through $(1;3)$ and $(0;1)$. What is $f'(1)$?
-answer: 2
-why: It goes up by $2$ when $x$ goes up by $1$: $f'(1) = 2$.
+== write e10
+q: $f(x) = 3x^2$. Show that $f'(a) = 6a$.
+solution:
+- $f(a + h) - f(a) = 3(a^2 + 2ah + h^2) - 3a^2 = 6ah + 3h^2$.
+- Divide by $h$: $6a + 3h$.
+- When $h$ tends to $0$: $f'(a) = 6a$.

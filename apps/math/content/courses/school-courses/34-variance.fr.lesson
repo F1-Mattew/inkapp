@@ -1,73 +1,51 @@
-# D'après Sésamath, Manuel 1re S (2015, Magnard/Sésamath, manuel libre), chapitres SP1 « Statistiques » (§2)
-# et SP2 « Variables aléatoires » (§2 et §3).
-# https://manuel.sesamath.net (licence libre ; contenus Sésamath sous CC BY-SA 2.0 fr / GNU FDL).
-# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
+# Écrit pour cette application. Ce chapitre reprenait le manuel 1re S (2015) ;
+# il a été remplacé tant que la licence exacte de ce manuel n'est pas confirmée.
 id: variance
 title: Cours : variance et écart-type
-summary: Mesurer la dispersion d'une série et d'une variable aléatoire
-minutes: 14
+summary: Mesurer la dispersion, pour des données et des variables aléatoires
+minutes: 15
 
 == read
 title: Variance d'une série
-Soit $x_1, x_2, \dots, x_n$ une série de moyenne $\bar{x}$. Sa **variance** est la moyenne des carrés des écarts à la moyenne :
-$$V = \frac{(x_1 - \bar{x})^2 + (x_2 - \bar{x})^2 + \dots + (x_n - \bar{x})^2}{n} = \frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
-Son **écart-type** est $\sigma = \sqrt{V}$, exprimé dans la même unité que les données.
-
-== read
-title: Avec un tableau d'effectifs
-Si les valeurs $x_1, \dots, x_p$ ont les effectifs $n_1, \dots, n_p$ :
-$$V = \frac{n_1(x_1 - \bar{x})^2 + \dots + n_p(x_p - \bar{x})^2}{n_1 + \dots + n_p}$$
+La **variance** est la moyenne des carrés des écarts à la moyenne, et l'**écart-type** est sa racine carrée :
+$$V = \frac{1}{n}\sum_{i=1}^{n} (x_i - \bar{x})^2 \qquad \sigma = \sqrt{V}$$
+Plus ils sont grands, plus les données sont dispersées. $\sigma$ a la même unité que les données. ($V$ s'écrit aussi $\Var$.)
 
 == steps
-title: Méthode : la série $2 ; 3 ; 4 ; 8 ; 9 ; 12 ; 13 ; 41$
-- Moyenne : $\bar{x} = \frac{92}{8} = 11.5$.
-- Carrés des écarts : $(2 - 11.5)^2 + (3 - 11.5)^2 + \dots + (41 - 11.5)^2 = 1\,110$.
-- Variance : $V = \frac{1\,110}{8} = 138.75$.
-- Écart-type : $\sigma = \sqrt{138.75} \approx 11.8$.
-
-== number var
-q: Calcule la variance de la série $8 ; 10 ; 12 ; 14 ; 16$.
-answer: 8
-hint: La moyenne est $12$.
-why: Écarts : $-4, -2, 0, 2, 4$. Carrés : $16 + 4 + 0 + 4 + 16 = 40$, et $\frac{40}{5} = 8$.
+title: Méthode : la série $2, 4, 4, 6$
+- Moyenne : $\bar{x} = \frac{16}{4} = 4$.
+- Écarts : $-2, 0, 0, 2$ ; carrés : $4, 0, 0, 4$.
+- $V = \frac{8}{4} = 2$.
+- $\sigma = \sqrt{2} \approx 1.41$.
 
 == read
-title: Interpréter
-Plus l'écart-type est grand, plus les valeurs sont **dispersées** autour de la moyenne. Une seule valeur très éloignée (comme $41$ ci-dessus) peut beaucoup l'augmenter : les écarts sont élevés au carré.
+title: Une formule plus rapide
+$$V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$$
+« La moyenne des carrés moins le carré de la moyenne. »
 
-On résume souvent une série par le couple (moyenne ; écart-type).
-
-== choice disp
-q: Deux classes ont la même moyenne. La classe A a un écart-type de $2$, la classe B de $5$. Que peut-on dire ?
-- [ ] La classe B a de meilleures notes
-- [x] Les notes de la classe B sont plus dispersées
-- [ ] La classe A a plus d'élèves
-why: L'écart-type mesure la dispersion autour de la moyenne, pas le niveau.
+== number
+q: Calcule la variance de $1, 3, 5$ avec cette formule (deux décimales).
+answer: 8/3
+tolerance: 0.01
+why: $\frac{1 + 9 + 25}{3} - 3^2 = \frac{35}{3} - 9 = \frac{8}{3} \approx 2.67$.
 
 == read
 title: Variance d'une variable aléatoire
-Si $X$ prend les valeurs $x_i$ avec les probabilités $p_i$ :
-$$V(X) = \sum_{i=1}^{n} p_i\left(x_i - E(X)\right)^2 \qquad \sigma(X) = \sqrt{V(X)}$$
-Autre formule, souvent plus rapide :
-$$V(X) = \sum_{i=1}^{n} p_i x_i^2 - E(X)^2$$
-
-== number varx
-q: Loterie : $X = -2$, $2$, $6$ avec les probabilités $\frac{3}{5}$, $\frac{1}{5}$, $\frac{1}{5}$, et $E(X) = 0.4$. Calcule $V(X)$.
-answer: 10.24
-hint: $\sum p_i x_i^2 = \frac{3 \times 4 + 4 + 36}{5} = 10.4$.
-why: $V(X) = 10.4 - 0.4^2 = 10.24$, donc $\sigma(X) = 3.2$.
+$$V(X) = E\left((X - E(X))^2\right) = \sum p_i (x_i - E(X))^2 = E(X^2) - E(X)^2$$
+et $\sigma(X) = \sqrt{V(X)}$.
 
 == read
-title: Transformation affine
-Pour des réels $a$ et $b$ :
+title: Translation et changement d'échelle
 $$V(aX + b) = a^2 V(X) \qquad \sigma(aX + b) = |a|\,\sigma(X)$$
-Ajouter $b$ décale les valeurs sans changer leur dispersion ; multiplier par $a$ multiplie les écarts par $|a|$.
+Ajouter $b$ déplace les valeurs sans les écarter. Multiplier par $a$ multiplie les écarts par $a$, donc leurs carrés par $a^2$.
 
-== number affine
-q: $\sigma(X) = 3$. Que vaut $\sigma(-2X + 7)$ ?
-answer: 6
-why: $|-2| \times 3 = 6$.
+== number
+q: $V(X) = 3$. Calcule $V(-2X + 7)$.
+answer: 12
+why: $(-2)^2 \times 3 = 12$. Le $+7$ ne change pas la dispersion.
 
 == read
-title: Source
-Ce cours est adapté du **Manuel Sésamath 1re S** (2015), chapitres SP1 et SP2, manuel libre écrit par des professeurs de mathématiques avec l'association Sésamath, manuel.sesamath.net.
+title: Pour aller plus loin
+La série 1 calcule des variances et des écarts-types. La série 2 applique les formules à des lois, des changements d'unité et des moyennes.
+
+Sur le site d'Yvan Monka, **maths-et-tiques.fr** : *Cours par thème › Gestion de données › Statistiques* (séries) et *› Probabilités* (variables aléatoires).

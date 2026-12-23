@@ -3,9 +3,9 @@
 # (1: direct application, 2: practice and problems). The short courses
 # point here with "see:" when an exercise is too hard.
 #
-# Units 1-4 and 6-12 are adapted from the free textbooks of the French
+# Units 1-4, 6 and 7 are adapted from the free textbooks of the French
 # association Sésamath (maths teachers), licensed CC BY-SA 2.0 fr / GNU FDL.
-# Units 5, 13 and 14 were written for this app. See LICENSE.md.
+# Units 5 and 8-14 were written for this app. See LICENSE.md.
 id: school-courses
 kind: full
 title: Maths: lessons and exercises

@@ -1,73 +1,62 @@
-# Adapted from Sésamath, Manuel 1re S (2015), chapter SP2, exercises
-# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: expectation-ex1
 title: Exercises 1: expectation
 see: school-courses/expectation
-summary: Distributions and expectations
-minutes: 10
-
-== read
-title: Tables sold
-In a shop, $X$ is the number of tables sold per day:
-- $P(X = 0) = 0.1$; $P(X = 1) = 0.2$; $P(X = 2) = 0.3$
-- $P(X = 3) = 0.2$; $P(X = 4) = 0.1$; $P(X = 5) = 0.1$
+summary: Direct application: distributions and E(X)
+minutes: 12
 
 == number e1
-title: Tables sold
-q: Compute $P(X \le 2)$.
-answer: 0.6
-why: $0.1 + 0.2 + 0.3 = 0.6$.
+q: $X$ is the result of a fair six-sided die. Compute $E(X)$.
+answer: 3.5
+why: $\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3.5$.
 
 == number e2
-title: Tables sold
-q: Compute $P(X > 3)$.
-answer: 0.2
-why: $P(X = 4) + P(X = 5) = 0.2$.
+q: $X$ takes the values $0$, $1$, $2$ with probabilities $0.5$, $0.3$, $0.2$. Compute $E(X)$.
+answer: 0.7
+why: $0 + 0.3 + 0.4 = 0.7$.
 
 == number e3
-title: Tables sold
-q: Compute $E(X)$.
-answer: 2.3
-why: $0 + 0.2 + 0.6 + 0.6 + 0.4 + 0.5 = 2.3$ tables a day on average.
+q: $X$ takes the values $1$, $2$, $3$ with probabilities $0.1$, $0.6$ and $p$. Find $p$.
+answer: 0.3
+why: $1 - 0.1 - 0.6 = 0.3$.
 
 == number e4
-title: Missing probability
-q: $X$ takes the values $1$ to $5$. $P(X \le 2) = 0.5$ and $P(X \ge 4) = 0.3$. Compute $P(X = 3)$.
-answer: 0.2
-why: $1 - 0.5 - 0.3 = 0.2$.
+q: Same $X$. Compute $E(X)$.
+answer: 2.2
+why: $0.1 + 1.2 + 0.9 = 2.2$.
 
 == number e5
-title: Expectation
-q: $X$ takes the values $0$, $1$, $2$ with probabilities $\frac{1}{3}$, $\frac{1}{6}$ and $\frac{1}{2}$. Compute $E(X)$.
-answer: 7/6
-why: $0 + \frac{1}{6} + 2 \times \frac{1}{2} = \frac{7}{6}$.
+title: Coin game
+q: Heads: you win $5$ euros. Tails: you lose $3$ euros. The coin is fair. What is the expected gain?
+answer: 1
+why: $0.5 \times 5 + 0.5 \times (-3) = 2.5 - 1.5 = 1$.
 
-== number e6
-title: At the till
-q: The number of customers in $10$ min at a till is $0, 1, 2, 3$ with probabilities $0.2$; $0.3$; $0.4$; $0.1$. Compute $E(X)$.
-answer: 1.4
-why: $0.3 + 0.8 + 0.3 = 1.4$.
+== choice e6
+q: A game is fair when...
+- [ ] you win half of the time
+- [x] the expected gain is $0$
+- [ ] you can never lose
+- [ ] all outcomes have the same probability
+why: Fair: on average, nobody wins or loses money.
 
 == number e7
-title: At the till
-q: How many customers can the cashier expect to serve in one hour?
-answer: 8.4
-why: Six periods of $10$ min: $6 \times 1.4 = 8.4$ customers.
+q: $E(X) = 2$. Compute $E(5X + 1)$.
+answer: 11
+why: $5 \times 2 + 1 = 11$.
 
 == number e8
-title: With a parameter
-q: $X$ takes the values $0, 1, 2$ with probabilities $p$, $2p$, $3p$. Compute $p$.
-answer: 1/6
-why: $p + 2p + 3p = 6p = 1$.
+q: $E(X) = 3$ and $E(Y) = -1$. Compute $E(X + Y)$.
+answer: 2
+why: $3 + (-1) = 2$.
 
 == number e9
-title: With a parameter
-q: Same variable: compute $E(X)$.
-answer: 4/3
-why: $0 + 2p + 6p = 8p = \frac{8}{6} = \frac{4}{3}$.
+q: $E(X) = 7$. Compute $E(X - 7)$.
+answer: 0
+why: $7 - 7 = 0$. Centring a variable (subtracting its mean) gives expectation $0$.
 
 == number e10
-title: Linear transformation
-q: $E(X) = 2.3$. What is $E(10X - 5)$?
-answer: 18
-why: $10 \times 2.3 - 5 = 18$.
+title: Lottery
+q: A ticket costs $2$ euros. It wins $50$ euros with probability $0.02$, otherwise nothing. What is the expected net gain?
+answer: -1
+why: $0.02 \times 50 - 2 = 1 - 2 = -1$ euro: on average you lose $1$ euro per ticket.

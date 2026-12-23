@@ -1,81 +1,62 @@
-# Adapted from Sésamath, Manuel 1re S (2015, Magnard/Sésamath, free textbook), chapter A3 "Dérivation" (§2 and §3)
-# https://manuel.sesamath.net (free licence; Sésamath content under CC BY-SA 2.0 fr / GNU FDL).
-# Changes: selected extracts, shortened and turned into cards; translated from French.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: derivative-functions
 title: Lesson: derivative functions
-summary: Usual derivatives, sum, product, reciprocal, quotient
-minutes: 14
+summary: The table of derivatives and the rules
+minutes: 15
 
 == read
-title: Derivative function
-If $f'(a)$ exists for every $a$ in an interval $I$, $f$ is **differentiable on $I$**. This defines the **derivative function** $f' : x \mapsto f'(x)$.
+title: Derivatives of the usual functions
+The function $f'$, which gives $f'(x)$ for each $x$, is the **derivative function** of $f$.
+- $(c)' = 0$ for a constant $c$
+- $(x)' = 1$ and $(x^2)' = 2x$
+- $(x^n)' = nx^{n-1}$
+- $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$ and $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$
+
+== number
+q: $f(x) = x^3$. Compute $f'(2)$.
+answer: 12
+why: $f'(x) = 3x^2$, so $f'(2) = 12$.
 
 == read
-title: Derivatives of usual functions
-- $f(x) = mx + p$: $f'(x) = m$
-- $f(x) = p$ (constant): $f'(x) = 0$
-- $f(x) = x^2$: $f'(x) = 2x$
-- $f(x) = x^n$ ($n$ a whole number): $f'(x) = nx^{n-1}$
-- $f(x) = \frac{1}{x}$ ($x \ne 0$): $f'(x) = -\frac{1}{x^2}$
-- $f(x) = \sqrt{x}$ ($x > 0$): $f'(x) = \frac{1}{2\sqrt{x}}$
+title: Sums and constant factors
+$$(u + v)' = u' + v' \qquad (ku)' = ku'$$
+So we differentiate a polynomial term by term.
 
 == steps
-title: Proof: $f(x) = x^2$
-- For $h \ne 0$: $\frac{(x + h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h$.
-- As $h \to 0$, $2x + h \to 2x$.
-- So $f'(x) = 2x$.
-
-== number usual
-q: $f(x) = x^5$. Compute $f'(1)$.
-answer: 5
-why: $f'(x) = 5x^4$, so $f'(1) = 5$.
+title: Method: $f(x) = 4x^3 - 5x^2 + 2x - 7$
+- $(4x^3)' = 4 \times 3x^2 = 12x^2$.
+- $(-5x^2)' = -10x$ and $(2x)' = 2$.
+- $(-7)' = 0$.
+- $f'(x) = 12x^2 - 10x + 2$.
 
 == read
-title: Sum, multiple, product
-If $u$ and $v$ are differentiable on $I$ and $k$ is a real number:
-- $(u + v)' = u' + v'$
-- $(ku)' = ku'$
-- $(uv)' = u'v + uv'$
-
-Example: $(8x^5)' = 8 \times 5x^4 = 40x^4$.
-
-== choice sum
-q: $f(x) = 7x^3 - 2x^2 + 5$. What is $f'(x)$?
-- [ ] $21x^2 - 4x + 5$
-- [x] $21x^2 - 4x$
-- [ ] $7x^2 - 2x$
-why: $(7x^3)' = 21x^2$, $(-2x^2)' = -4x$ and the derivative of the constant $5$ is $0$.
+title: Products and squares of a block
+- Product: $(uv)' = u'v + uv'$.
+- Square of a block: $(u^2)' = 2u \cdot u'$. Do not forget the factor $u'$.
+- In particular $\left((ax + b)^2\right)' = 2a(ax + b)$.
 
 == steps
-title: Method: $g(x) = x\sqrt{x}$, a product
-- $u(x) = x$, $u'(x) = 1$; $v(x) = \sqrt{x}$, $v'(x) = \frac{1}{2\sqrt{x}}$.
-- $g'(x) = 1 \times \sqrt{x} + x \times \frac{1}{2\sqrt{x}}$.
-- $g'(x) = \sqrt{x} + \frac{\sqrt{x}}{2} = \frac{3\sqrt{x}}{2}$.
+title: Method: $f(x) = (3 - 2x)^2$
+- $u = 3 - 2x$, so $u' = -2$.
+- $f'(x) = 2(3 - 2x) \times (-2) = -4(3 - 2x)$.
+- $f'(x) = 8x - 12$.
+- Check by expanding: $f(x) = 9 - 12x + 4x^2$, so $f'(x) = -12 + 8x$.
+
+== choice
+q: What is the derivative of $(5x + 1)^2$?
+- [ ] $2(5x + 1)$
+- [x] $10(5x + 1)$
+- [ ] $25x$
+- [ ] $5(5x + 1)$
+why: $2u \cdot u'$ with $u = 5x + 1$ and $u' = 5$: $10(5x + 1)$.
 
 == read
-title: The square of a function
-With $u = v$, the product rule gives:
-$$(u^2)' = u'u + uu' = 2uu'$$
-Example: $f(x) = (3x - 1)^2$, with $u(x) = 3x - 1$ and $u' = 3$: $f'(x) = 2 \times 3 \times (3x - 1) = 6(3x - 1)$.
+title: Another letter
+The variable is not always called $x$. In $g(a) = (y_i - a)^2$, the variable is $a$ and $y_i$ is a fixed number: $g'(a) = 2(y_i - a) \times (-1) = -2(y_i - a)$.
 
 == read
-title: Reciprocal and quotient
-If $u$ and $v$ are differentiable on $I$ and $v$ is never zero on $I$:
-$$\left(\frac{1}{v}\right)' = -\frac{v'}{v^2} \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
+title: Go further
+Set 1 practises the table and the rules. Set 2 has products, tangents, and the sums of squares of the regression course.
 
-== steps
-title: Method: $i(x) = \frac{x - 3}{2x + 4}$
-- $u(x) = x - 3$, $u' = 1$; $v(x) = 2x + 4$, $v' = 2$; $v$ is zero at $-2$.
-- $i'(x) = \frac{1 \times (2x + 4) - (x - 3) \times 2}{(2x + 4)^2}$.
-- $i'(x) = \frac{10}{(2x + 4)^2}$ for $x \ne -2$.
-
-== choice inv
-q: $h(x) = \frac{1}{x^2 + 1}$. What is $h'(x)$?
-- [ ] $\frac{1}{2x}$
-- [x] $-\frac{2x}{(x^2 + 1)^2}$
-- [ ] $-\frac{1}{(x^2 + 1)^2}$
-why: Form $\frac{1}{v}$ with $v' = 2x$: $-\frac{v'}{v^2}$.
-
-== read
-title: Source
-This lesson is adapted from the **Sésamath 1re S textbook** (2015), chapter A3, a free textbook written by maths teachers with the French association Sésamath, manuel.sesamath.net.
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Fonctions, suites › Dérivation*.

@@ -1,87 +1,75 @@
-# D'après Sésamath, Manuel 1re S (2015), chapitre A3, exercices
-# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
+# Écrit pour cette application. Ce chapitre reprenait le manuel 1re S (2015) ;
+# il a été remplacé tant que la licence exacte de ce manuel n'est pas confirmée.
 id: derivative-number-ex2
-title: Exercices 2 : tangentes
+title: Exercices 2 : nombre dérivé et tangente
 see: school-courses/derivative-number
-summary: Équations de tangentes, lectures graphiques
-minutes: 14
+summary: Entraînement : nombres dérivés par la définition, tangentes
+minutes: 15
 
-== choice e1
-title: Équation de tangente
-q: $f(x) = -x^2 + x + 1$. On trouve $f'(-1) = 3$. Quelle est la tangente en $-1$ ?
-- [x] $y = 3x + 2$
-- [ ] $y = 3x - 1$
-- [ ] $y = 3x + 4$
-why: $f(-1) = -1 - 1 + 1 = -1$, et $y = 3(x + 1) - 1 = 3x + 2$.
+== write e1
+q: $f(x) = x^2 + 2x$. Avec la définition, calcule $f'(1)$.
+solution:
+- $f(1 + h) = 1 + 2h + h^2 + 2 + 2h = 3 + 4h + h^2$, et $f(1) = 3$.
+- $\frac{f(1 + h) - f(1)}{h} = \frac{4h + h^2}{h} = 4 + h$.
+- Quand $h$ tend vers $0$ : $f'(1) = 4$.
 
-== number e2
-title: Équation de tangente
-q: $f(x) = \sqrt{x}$. On trouve $f'(4) = \frac{1}{4}$. La tangente en $4$ s'écrit $y = \frac{1}{4}x + p$. Que vaut $p$ ?
+== write e2
+q: $f(x) = \frac{1}{x}$. Avec la définition, calcule $f'(1)$.
+hint: Mets $\frac{1}{1 + h} - 1$ au même dénominateur.
+solution:
+- $f(1 + h) - f(1) = \frac{1}{1 + h} - 1 = \frac{1 - (1 + h)}{1 + h} = \frac{-h}{1 + h}$.
+- On divise par $h$ : $\frac{-1}{1 + h}$.
+- Quand $h$ tend vers $0$ : $f'(1) = -1$.
+
+== write e3
+q: $f(x) = (x - 3)^2$. Avec la définition, calcule $f'(a)$ pour tout $a$. Où s'annule-t-il ?
+solution:
+- $f(a + h) - f(a) = (a - 3 + h)^2 - (a - 3)^2 = 2h(a - 3) + h^2$.
+- On divise par $h$ : $2(a - 3) + h$.
+- Quand $h$ tend vers $0$ : $f'(a) = 2(a - 3)$.
+- $f'(a) = 0$ pour $a = 3$ : le bas de la courbe.
+
+== write e4
+q: Trouve l'équation de la tangente à $f(x) = x^2$ en $a = -1$ (utilise $f'(a) = 2a$).
+solution:
+- $f(-1) = 1$ et $f'(-1) = -2$.
+- $y = -2(x + 1) + 1$.
+- $y = -2x - 1$.
+
+== number e5
+q: La tangente à $f(x) = x^2$ en $a = 2$ est $y = 4x - 4$. Où coupe-t-elle l'axe des abscisses ?
 answer: 1
-why: $f(4) = 2$, donc $2 = \frac{1}{4} \times 4 + p$ et $p = 1$.
-
-== number e3
-title: Équation de tangente
-q: $f(x) = 3x^2 - x - 1$. Donne $f'(2)$.
-answer: 11
-why: $\frac{f(2 + h) - 9}{h} = \frac{11h + 3h^2}{h} = 11 + 3h \to 11$.
-
-== number e4
-title: Équation de tangente
-q: Même fonction : la tangente en $2$ s'écrit $y = 11x + p$. Que vaut $p$ ?
-answer: -13
-why: $f(2) = 12 - 2 - 1 = 9$, donc $9 = 22 + p$ et $p = -13$.
-
-== choice e5
-title: Équation de tangente
-q: $f(x) = \frac{1}{x}$. On trouve $f'(-1) = -1$. Quelle est la tangente en $-1$ ?
-- [ ] $y = -x$
-- [x] $y = -x - 2$
-- [ ] $y = -x + 2$
-why: $f(-1) = -1$, et $y = -(x + 1) - 1 = -x - 2$.
-
-== read
-title: Une parabole
-On considère $f(x) = x^2 + 3x - 1$. Pour tout réel $a$, on peut démontrer que $f'(a) = 2a + 3$.
+why: $4x - 4 = 0$ donne $x = 1$.
 
 == number e6
-title: Une parabole
-q: Quel est le coefficient directeur de la tangente au point d'abscisse $1$ ?
-answer: 5
-why: $f'(1) = 2 + 3 = 5$.
+q: La tangente en $a = 1$ à une courbe est $y = -2x + 5$. Combien vaut $f(1)$ ?
+answer: 3
+why: La tangente touche la courbe en $a = 1$ : $f(1) = -2 + 5 = 3$. Et $f'(1) = -2$.
 
-== number e7
-title: Une parabole
-q: La tangente en $1$ s'écrit $y = 5x + p$. Que vaut $p$ ?
-answer: -2
-why: $f(1) = 3$, donc $3 = 5 + p$ et $p = -2$.
+== choice e7
+q: $f'(2) < 0$, $f'(3) = 0$ et $f'(4) > 0$. Autour de $3$, la courbe...
+- [ ] a un point le plus haut en $3$
+- [x] a un point le plus bas en $3$
+- [ ] continue de monter
+- [ ] continue de descendre
+why: Elle descend avant $3$ et monte après : $3$ est le bas.
 
 == number e8
-title: Une parabole
-q: En quelle abscisse $a$ la tangente est-elle parallèle à la droite $y = -2x + \sqrt{17}$ ?
-answer: -2.5
-hint: Deux droites parallèles ont le même coefficient directeur.
-why: $2a + 3 = -2$, donc $a = -2.5$.
-
-== read
-title: Lecture graphique
-figure:
-  axes -1 5 -1 5
-  xlabel x
-  ylabel y
-  curve -(x-2)^2 + 4
-  tangent -(x-2)^2 + 4 at 2
-  tangent -(x-2)^2 + 4 at 1
-La courbe de $f$ et deux tangentes : l'une au sommet (abscisse $2$), l'autre au point d'abscisse $1$.
+title: Vitesse
+q: Une bille tombe de $d(t) = 5t^2$ mètres après $t$ secondes. Quelle est sa vitesse moyenne (en m/s) entre $t = 1$ et $t = 3$ ?
+answer: 20
+why: $\frac{45 - 5}{3 - 1} = 20$ m/s.
 
 == number e9
-title: Lecture graphique
-q: Que vaut $f'(2)$ ?
-answer: 0
-why: La tangente au sommet est horizontale.
+title: Vitesse
+q: Même bille. Sa vitesse à l'instant $t = 2$ est $d'(2)$. Calcule-la avec la définition.
+answer: 20
+hint: $\frac{5(2 + h)^2 - 20}{h} = 20 + 5h$.
+why: $5(4 + 4h + h^2) - 20 = 20h + 5h^2$ ; divisé par $h$ : $20 + 5h$, qui tend vers $20$.
 
-== number e10
-title: Lecture graphique
-q: La tangente en $1$ passe par $(1;3)$ et $(0;1)$. Que vaut $f'(1)$ ?
-answer: 2
-why: Elle monte de $2$ quand $x$ avance de $1$ : $f'(1) = 2$.
+== write e10
+q: $f(x) = 3x^2$. Montre que $f'(a) = 6a$.
+solution:
+- $f(a + h) - f(a) = 3(a^2 + 2ah + h^2) - 3a^2 = 6ah + 3h^2$.
+- On divise par $h$ : $6a + 3h$.
+- Quand $h$ tend vers $0$ : $f'(a) = 6a$.

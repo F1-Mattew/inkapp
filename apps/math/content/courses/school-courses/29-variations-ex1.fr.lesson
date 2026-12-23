@@ -1,76 +1,68 @@
-# D'après Sésamath, Manuel 1re S (2015), chapitre A4, exercices
-# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
+# Écrit pour cette application. Ce chapitre reprenait le manuel 1re S (2015) ;
+# il a été remplacé tant que la licence exacte de ce manuel n'est pas confirmée.
 id: variations-ex1
 title: Exercices 1 : variations
 see: school-courses/variations
-summary: Signe de la dérivée et sens de variation
+summary: Application directe : signe de f′, minimum, maximum
 minutes: 12
 
 == choice e1
-title: Dérivée
-q: $f(x) = 2x^3 + 3x^2 - 5$. Que vaut $f'(x)$ ?
-- [x] $6x(x + 1)$
-- [ ] $6x^2 + 3x$
-- [ ] $2x(3x + 3) - 5$
-why: $f'(x) = 6x^2 + 6x = 6x(x + 1)$.
+q: $f'(x) = 2x - 4$. Alors $f$...
+- [ ] croît puis décroît ; maximum en $2$
+- [x] décroît puis croît ; minimum en $2$
+- [ ] croît toujours
+- [ ] décroît puis croît ; minimum en $-4$
+why: $2x - 4 < 0$ pour $x < 2$ et $> 0$ pour $x > 2$.
 
-== choice e2
-title: Signe
-q: Même fonction : sur quel intervalle $f$ est-elle décroissante ?
-- [ ] $]-\infty ; -1]$
-- [x] $[-1 ; 0]$
-- [ ] $[0 ; +\infty[$
-why: $6x(x + 1)$ est négatif entre ses racines $-1$ et $0$.
+== number e2
+q: $f(x) = x^2 - 8x + 3$. En quel $x$ est le minimum ?
+answer: 4
+why: $f'(x) = 2x - 8$, nulle en $x = 4$, négative avant et positive après.
 
 == number e3
-title: Maximum local
-q: Même fonction : quelle est la valeur du maximum local ?
-answer: -4
-why: Il est atteint en $-1$ : $f(-1) = -2 + 3 - 5 = -4$.
+q: Même fonction. Quelle est la valeur minimale ?
+answer: -13
+why: $f(4) = 16 - 32 + 3 = -13$.
 
 == number e4
-title: Minimum local
-q: Même fonction : quelle est la valeur du minimum local ?
-answer: -5
-why: Il est atteint en $0$ : $f(0) = -5$.
+q: $f(x) = -x^2 + 6x$. Quelle est sa valeur maximale ?
+answer: 9
+why: $f'(x) = -2x + 6$, nulle en $3$, positive avant et négative après. $f(3) = -9 + 18 = 9$.
 
 == choice e5
-title: Fonction cube
-q: $g(x) = -x^3 + 2x - 3$. Où $g'$ s'annule-t-elle ?
-- [ ] En $0$
-- [x] En $-\sqrt{\frac{2}{3}}$ et $\sqrt{\frac{2}{3}}$
-- [ ] En $-2$ et $2$
-why: $g'(x) = -3x^2 + 2 = 0$ pour $x^2 = \frac{2}{3}$.
+q: $f(x) = 5 - 2x$ sur tous les réels. $f$ est...
+- [ ] croissante
+- [x] décroissante
+- [ ] décroissante puis croissante
+why: $f'(x) = -2 < 0$ partout.
 
 == number e6
-title: Inverse
-q: $f(x) = x + \frac{1}{x}$ pour $x > 0$. En quelle valeur $f$ admet-elle un minimum ?
-answer: 1
-why: $f'(x) = 1 - \frac{1}{x^2}$ s'annule en $1$, négative avant, positive après.
+q: $f(x) = 2x^2 + 4x + 1$. En quel $x$ est le minimum ?
+answer: -1
+why: $f'(x) = 4x + 4$, nulle en $x = -1$.
 
-== number e7
-title: Inverse
-q: Même fonction : quel est ce minimum ?
-answer: 2
-why: $f(1) = 1 + 1 = 2$.
+== choice e7
+q: $f'(x) = (x - 1)(x - 3)$. Alors $f$ a...
+- [ ] un minimum en $1$ et un maximum en $3$
+- [x] un maximum en $1$ et un minimum en $3$
+- [ ] deux minimums
+- [ ] aucun extremum
+why: $f' > 0$ avant $1$, $< 0$ entre $1$ et $3$, $> 0$ après $3$.
 
 == number e8
-title: Maximum
-q: $f(x) = \frac{1}{x^2 + 1}$. Quel est son maximum ?
-answer: 1
-why: $f'(x) = -\frac{2x}{(x^2 + 1)^2}$ est positive pour $x < 0$ et négative pour $x > 0$ : le maximum est $f(0) = 1$.
+q: Quel $a$ minimise $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$ ?
+answer: 5
+why: La moyenne de $2, 6, 7$, comme dans le cours.
 
-== choice e9
-title: Réciproque
-q: $f'(a) = 0$. Peut-on en conclure que $f$ a un extremum en $a$ ?
-- [ ] Oui, toujours
-- [x] Non, il faut que $f'$ change de signe en $a$
-why: Contre-exemple : $x^3$ en $0$.
+== number e9
+q: Quelle est la valeur minimale $S(5)$ ?
+answer: 14
+why: $9 + 1 + 4 = 14$.
 
 == choice e10
-title: Tableau de signes
-q: $f'$ est positive sur $]-\infty ; 1]$, négative sur $[1 ; 4]$, positive après $4$. Quels sont les extremums ?
-- [x] Maximum local en $1$, minimum local en $4$
-- [ ] Minimum local en $1$, maximum local en $4$
-- [ ] Deux maximums
-why: En $1$, $f'$ passe de $+$ à $-$ (maximum) ; en $4$, de $-$ à $+$ (minimum).
+q: Une fonction $f$ avec $f(x) = (x - 2)^2 + 3$...
+- [x] a pour minimum $3$, atteint en $x = 2$
+- [ ] a pour minimum $2$, atteint en $x = 3$
+- [ ] a pour maximum $3$, atteint en $x = 2$
+- [ ] n'a pas de minimum
+why: Un carré n'est jamais négatif, donc $f(x) \ge 3$, et $f(2) = 3$. Avec la dérivée : $f'(x) = 2(x - 2)$.

@@ -1,44 +1,28 @@
-# Adapted from Sésamath, Manuel 1re S (2015, Magnard/Sésamath, free textbook), chapter A3 "Dérivation" (§1)
-# https://manuel.sesamath.net (free licence; Sésamath content under CC BY-SA 2.0 fr / GNU FDL).
-# Changes: selected extracts, shortened and turned into cards; translated from French.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: derivative-number
-title: Lesson: derivative at a point and tangent
-summary: Rate of change, derivative at a point, equation of the tangent
-minutes: 14
+title: Lesson: the derivative at a point and the tangent
+summary: Rate of change, f′(a) as a limit, equation of the tangent
+minutes: 15
 
 == read
 title: Rate of change
-Let $f$ be a function and $x_1 \ne x_2$. The **average rate of change** of $f$ between $x_1$ and $x_2$ is
-$$\frac{\Delta f}{\Delta x} = \frac{f(x_2) - f(x_1)}{x_2 - x_1}$$
-It is the slope of the **secant** through the points $(x_1; f(x_1))$ and $(x_2; f(x_2))$.
-
-With $x_1 = a$ and $x_2 = a + h$ ($h \ne 0$):
-$$\frac{\Delta f}{\Delta x}(a) = \frac{f(a + h) - f(a)}{h}$$
-
-== number rate
-q: $f(x) = x^2$. Compute the average rate of change of $f$ between $1$ and $3$.
-answer: 4
-why: $\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$.
-
-== read
-title: Derivative at a point
-If, as $h$ gets closer to $0$, $\frac{f(a + h) - f(a)}{h}$ gets closer to a real number $\ell$, then:
-- $f$ is **differentiable** at $a$;
-- $\ell$ is the **derivative** of $f$ at $a$, written $f'(a)$.
-
-We write $\frac{f(a + h) - f(a)}{h} \to f'(a)$ as $h \to 0$ ("tends to").
+Between $a$ and $a + h$, the **rate of change** of $f$ is
+$$\frac{f(a + h) - f(a)}{h}$$
+It is the slope of the line through the points of the curve at $a$ and at $a + h$ (a *secant*).
 
 == steps
-title: Method: $f(x) = x^2$, find $f'(3)$
-- For $h \ne 0$: $\frac{(3 + h)^2 - 3^2}{h} = \frac{6h + h^2}{h} = 6 + h$.
-- As $h \to 0$, $6 + h \to 6$.
-- We get a real number: $f$ is differentiable at $3$ and $f'(3) = 6$.
+title: Method: $f(x) = x^2$ near $a = 3$
+- $f(3 + h) = 9 + 6h + h^2$ and $f(3) = 9$.
+- Rate of change: $\frac{6h + h^2}{h} = 6 + h$.
+- When $h$ gets closer and closer to $0$, $6 + h$ gets closer to $6$.
+- So the derivative of $f$ at $3$ is $f'(3) = 6$.
 
-== number der
-q: $f(x) = 2x - 7$. Compute $f'(3)$.
-answer: 2
-hint: Compute $\frac{f(3 + h) - f(3)}{h}$ and simplify.
-why: $\frac{2(3 + h) - 7 - (-1)}{h} = \frac{2h}{h} = 2$, which tends to $2$.
+== read
+title: Definition
+When the rate of change gets closer and closer to a number $L$ as $h$ tends to $0$, $f$ is **differentiable** at $a$ and $f'(a) = L$:
+$$f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$$
+$f'(a)$ is the slope of the **tangent** to the curve at the point with abscissa $a$.
 
 == read
 title: The tangent
@@ -48,34 +32,25 @@ figure:
   ylabel y
   curve (x-2)^2 + 1
   tangent (x-2)^2 + 1 at 3
-The **tangent** at $A$ is the limit position of the secant $(AM)$ as $M$ moves along the curve towards $A$.
-
-$f'(a)$ is the **slope** of the tangent to the curve at the point with $x$-coordinate $a$.
-
-== read
-title: Equation of the tangent
-If $f$ is differentiable at $a$, the tangent at the point with $x$-coordinate $a$ has the equation:
+The tangent at $A(a, f(a))$ is the line through $A$ with slope $f'(a)$. Its equation is
 $$y = f'(a)(x - a) + f(a)$$
 
 == steps
-title: Method: $f(x) = x^2 - 3x$, tangent at $1$
-- $\frac{f(1 + h) - f(1)}{h} = \frac{h^2 - h}{h} = h - 1 \to -1$, so $f'(1) = -1$.
-- $f(1) = 1 - 3 = -2$, so $A(1;-2)$.
-- $y = -1(x - 1) + (-2)$, that is $y = -x - 1$.
+title: Method: tangent to $f(x) = x^2$ at $a = 3$
+- $f(3) = 9$ and $f'(3) = 6$ (computed above).
+- $y = 6(x - 3) + 9$.
+- $y = 6x - 9$.
 
-== choice tan
-q: $f(5) = 2$ and $f'(5) = -2$. What is the equation of the tangent at $5$?
-- [ ] $y = 2x - 2$
-- [x] $y = -2x + 12$
-- [ ] $y = -2x + 2$
-why: $y = -2(x - 5) + 2 = -2x + 12$.
-
-== read
-title: Reading a derivative on a graph
-On a graph, $f'(a)$ is read as the slope of the tangent: how much it goes up (or down) when $x$ goes up by $1$.
-
-A **horizontal** tangent means $f'(a) = 0$. At a corner, the curve has no tangent: $f$ is not differentiable there.
+== choice
+q: At the lowest point of a smooth bowl-shaped curve, the tangent is...
+- [ ] going up, so $f'(a) > 0$
+- [ ] going down, so $f'(a) < 0$
+- [x] horizontal, so $f'(a) = 0$
+- [ ] vertical
+why: At the bottom the curve stops going down and starts going up: the tangent is flat.
 
 == read
-title: Source
-This lesson is adapted from the **Sésamath 1re S textbook** (2015), chapter A3, a free textbook written by maths teachers with the French association Sésamath, manuel.sesamath.net.
+title: Go further
+Set 1 computes rates of change and reads slopes of tangents on graphs. Set 2 computes derivatives from the definition and writes tangents.
+
+In French, on Yvan Monka's site **maths-et-tiques.fr**: *Cours par thème › Fonctions, suites › Dérivation*.

@@ -1,67 +1,77 @@
-# D'après Sésamath, Manuel 1re S (2015), chapitres SP1 et SP2, exercices
-# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
+# Écrit pour cette application. Ce chapitre reprenait le manuel 1re S (2015) ;
+# il a été remplacé tant que la licence exacte de ce manuel n'est pas confirmée.
 id: variance-ex2
-title: Exercices 2 : comparer des dispersions
+title: Exercices 2 : variance
 see: school-courses/variance
-summary: Interpréter moyenne et écart-type
-minutes: 12
+summary: Entraînement : lois, unités, moyennes
+minutes: 15
 
-== read
-title: Deux joueurs
-Deux joueurs de fléchettes ont marqué, sur cinq lancers :
-- Alice : $7 ; 8 ; 8 ; 9 ; 8$
-- Bruno : $10 ; 4 ; 10 ; 6 ; 10$
+== write e1
+q: $X$ prend les valeurs $0$ et $2$ avec la probabilité $0.5$ chacune. Calcule $E(X)$, $V(X)$ et $\sigma(X)$.
+solution:
+- $E(X) = 0 + 1 = 1$.
+- $V(X) = 0.5 \times (0 - 1)^2 + 0.5 \times (2 - 1)^2 = 1$.
+- $\sigma(X) = 1$.
 
-== number e1
-title: Deux joueurs
-q: Quelle est la moyenne d'Alice ?
-answer: 8
-why: $\frac{40}{5} = 8$.
-
-== number e2
-title: Deux joueurs
-q: Quelle est la moyenne de Bruno ?
-answer: 8
-why: $\frac{40}{5} = 8$ aussi.
+== write e2
+title: La boutique
+q: Ventes sur cinq jours : $3, 5, 6, 8, 8$. Calcule la moyenne, la variance et l'écart-type.
+solution:
+- Moyenne : $\frac{30}{5} = 6$.
+- Carrés des écarts : $9, 1, 0, 4, 4$ ; somme $18$.
+- $V = \frac{18}{5} = 3.6$.
+- $\sigma = \sqrt{3.6} \approx 1.90$.
 
 == number e3
-title: Deux joueurs
-q: Calcule la variance des scores d'Alice.
-answer: 0.4
-why: Écarts $-1, 0, 0, 1, 0$ ; carrés : $2$ ; $\frac{2}{5} = 0.4$.
+q: Calcule la variance de $1, 2, 3, 4, 5$ avec $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
+answer: 2
+why: $\frac{55}{5} - 3^2 = 11 - 9 = 2$.
 
 == number e4
-title: Deux joueurs
-q: Calcule la variance des scores de Bruno.
-answer: 6.4
-why: Écarts $2, -4, 2, -2, 2$ ; carrés : $4 + 16 + 4 + 4 + 4 = 32$ ; $\frac{32}{5} = 6.4$.
+title: Un dé
+q: $X$ est un dé équilibré : $E(X) = 3.5$ et $E(X^2) = \frac{91}{6}$. Calcule $V(X)$ (deux décimales).
+answer: 35/12
+tolerance: 0.01
+why: $\frac{91}{6} - 3.5^2 = 15.17 - 12.25 \approx 2.92$ (exactement $\frac{35}{12}$).
 
-== choice e5
-title: Deux joueurs
-q: Quel joueur est le plus régulier ?
-- [x] Alice
-- [ ] Bruno
-- [ ] Aucun : ils ont la même moyenne
-why: Même moyenne, mais l'écart-type d'Alice ($\approx 0.63$) est bien plus petit que celui de Bruno ($\approx 2.53$).
+== number e5
+title: Changement d'unité
+q: Des températures en °C ont pour variance $4$. En °F, $F = 1.8C + 32$. Quelle est la variance en °F ?
+answer: 12.96
+why: $1.8^2 \times 4 = 3.24 \times 4 = 12.96$.
 
-== choice e6
-title: Une valeur aberrante
-q: Dans la série $2 ; 3 ; 4 ; 8 ; 9 ; 12 ; 13 ; 41$, on remplace $41$ par $14$. Que devient l'écart-type ?
-- [x] Il diminue beaucoup
-- [ ] Il augmente
-- [ ] Il ne change pas
-why: $41$ était très loin de la moyenne et son écart, élevé au carré, pesait lourd.
+== number e6
+title: Faire la moyenne
+q: Chacune de $25$ mesures indépendantes a pour variance $100$. La variance de leur moyenne vaut $\frac{100}{25}$. Calcule-la.
+answer: 4
+why: Faire la moyenne de $n$ mesures indépendantes divise la variance par $n$.
 
 == number e7
-title: Changement d'unité
-q: Des températures ont un écart-type de $5$ °C. On les convertit en °F avec $F = 1.8C + 32$. Quel est le nouvel écart-type ?
-answer: 9
-why: $\sigma(1.8C + 32) = 1.8 \times 5 = 9$ °F. Le $+32$ ne change rien.
+q: Même situation. Quel est l'écart-type de la moyenne ?
+answer: 2
+why: $\sqrt{4} = 2$, alors qu'une mesure a $\sigma = 10$ : $25$ mesures rendent la moyenne $5$ fois plus précise.
 
-== write e8
-title: Démontrer la formule
-q: Montre que $V(X) = \sum p_i x_i^2 - E(X)^2$, en notant $m = E(X)$.
+== choice e8
+q: $V(X) = 0$ signifie que...
+- [ ] $X$ a pour espérance $0$
+- [x] $X$ prend toujours la même valeur
+- [ ] $X$ ne vaut jamais $0$
+- [ ] $X$ peut prendre n'importe quelle valeur
+why: Une somme de carrés n'est nulle que si chaque écart est nul.
+
+== write e9
+title: Démonstration
+q: Montre que $V(X + b) = V(X)$ pour tout nombre $b$.
 solution:
-- $V(X) = \sum p_i (x_i - m)^2 = \sum p_i x_i^2 - 2m \sum p_i x_i + m^2 \sum p_i$.
-- Or $\sum p_i x_i = m$ et $\sum p_i = 1$.
-- Donc $V(X) = \sum p_i x_i^2 - 2m^2 + m^2 = \sum p_i x_i^2 - m^2$.
+- $E(X + b) = E(X) + b$.
+- Donc $(X + b) - E(X + b) = X - E(X)$ : les écarts ne changent pas.
+- Donc la variance, moyenne de leurs carrés, ne change pas non plus.
+
+== write e10
+title: Démonstration
+q: En partant de $V = \frac{1}{n}\sum (x_i - \bar{x})^2$, montre que $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
+hint: Développe $(x_i - \bar{x})^2$, puis utilise $\sum x_i = n\bar{x}$.
+solution:
+- $(x_i - \bar{x})^2 = x_i^2 - 2\bar{x}x_i + \bar{x}^2$.
+- $\sum (x_i - \bar{x})^2 = \sum x_i^2 - 2\bar{x}\sum x_i + n\bar{x}^2 = \sum x_i^2 - 2n\bar{x}^2 + n\bar{x}^2$.
+- $= \sum x_i^2 - n\bar{x}^2$. On divise par $n$ : $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
