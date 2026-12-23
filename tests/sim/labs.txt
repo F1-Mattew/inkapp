@@ -1,6 +1,6 @@
 # Interactive cards in the full demo (tests/run_sim.sh, with a fixed date:
 # the problems depend on it).
-tap 600 1180
+tap 600 1394
 tap 600 640
 shot 31-play
 # drag the bottom of the curve, then flatten it with the stepper

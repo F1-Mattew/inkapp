@@ -1,0 +1,8 @@
+# Test course: one short lesson, so that a tour can reach the end of a course.
+id: full-basics
+kind: full
+title: Full basics
+subtitle: The course before the full demo
+
+unit: 1. Counting
+lesson: counting.lesson

@@ -25,7 +25,7 @@ enum {
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
 	ID_TOOL_PEN, ID_TOOL_LASSO, ID_TOOL_ERASER, ID_MENU_BG, ID_ERASE_STROKE, ID_ERASE_PRECISE, ID_SEL_DELETE,
 	ID_SEL_DONE, ID_SEL_CONVERT, ID_SEL_TEXT, ID_UNDO, ID_REDO, ID_CLEAR, ID_PAGE_PREV, ID_PAGE_NEXT, ID_PAGE_ADD,
-	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
+	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_NEXT_COURSE, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE, ID_SEE_COURSE, ID_BACK_TO_LESSON,
 	ID_LAB_CHECK, ID_LAB_AGAIN,
 	ID_KEY_BASE    = 200, /* + ASCII character */
@@ -227,7 +227,6 @@ bool nb_convert(App *a, const int *sel, int n);      /* handwriting -> formula; 
 bool nb_convert_text(App *a, const int *sel, int n); /* handwriting -> text, line by line */
 bool lesson_ink_event(App *a, const Event *ev); /* true if consumed */
 int  review_due_count(App *a);
-int  course_next_lesson(App *a, Course *c); /* first lesson without stars, or -1 */
 
 /* shared drawing helpers */
 void draw_top_bar(App *a, const char *title, int title_end); /* back arrow and title; the title stops at title_end */

@@ -1,0 +1,8 @@
+# From the last card of a course to the next course (tests/run_sim.sh).
+tap 600 1180
+tap 600 330
+shot 44-last-card
+tap 1080 1610
+shot 45-course-done
+tap 630 1390
+shot 46-next-course

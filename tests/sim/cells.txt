@@ -1,6 +1,6 @@
 # Cells filled with the keypad, in the full demo (tests/run_sim.sh, with a
 # fixed date: the problems depend on it).
-tap 600 1180
+tap 600 1394
 tap 600 790
 # the slope of y: -6, then "Next" walks through the empty cells
 tap 631 577
