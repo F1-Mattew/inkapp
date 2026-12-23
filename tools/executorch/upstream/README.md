@@ -50,3 +50,11 @@ PyTorch's [AI policy](https://github.com/pytorch/pytorch/blob/main/AI_POLICY.md)
 > | g++, x86_64 with musl's headers | error | OK |
 > | zig c++ 0.17.1, x86_64-linux-gnu | OK | OK |
 > | zig c++ 0.17.1, arm-linux-gnueabihf | OK | OK |
+
+## Pull request 3: pytorch/executorch
+
+**Title:** Log the XNNPACK status name when initialization fails
+
+**Description:** the content of [executorch-pull-request.md](executorch-pull-request.md). The patch is `executorch-xnnpack-status-name.patch`. It needs a fork of pytorch/executorch, and is not sent yet.
+
+No issue or pull request about it was found on 23 Dec 2026, open or closed.

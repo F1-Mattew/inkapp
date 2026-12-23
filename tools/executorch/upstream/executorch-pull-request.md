@@ -1,0 +1,31 @@
+### Summary
+
+When XNNPACK cannot start, ExecuTorch logs a number:
+
+```
+Failed to initialize, XNNPACK status: 0x5
+```
+
+I got this while running ExecuTorch on a Kobo e-reader (32-bit ARM, musl). To know what it meant, I had to look up the enum in `xnnpack.h`. The next message, "Backend XnnpackBackend is not available", does not give the reason either.
+
+The rest of the XNNPACK runtime already logs the status name with `xnn_status_to_string()`. This uses it in the two places that still log a number: backend initialization and workspace creation.
+
+This change was prepared with Claude Code.
+
+### Test plan
+
+I ran a model on a build where XNNPACK does not detect NEON (static ARMv7 musl binary, `qemu-arm-static -cpu cortex-a7`).
+
+Before:
+
+```
+XNNPACKBackend.cpp:56] Failed to initialize, XNNPACK status: 0x5
+```
+
+After:
+
+```
+XNNPACKBackend.cpp:57] Failed to initialize, XNNPACK status: xnn_status_unsupported_hardware
+```
+
+The workspace message uses the same function. I compiled it but did not trigger that failure.
