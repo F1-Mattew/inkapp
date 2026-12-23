@@ -29,3 +29,10 @@ XNNPACKBackend.cpp:57] Failed to initialize, XNNPACK status: xnn_status_unsuppor
 ```
 
 The workspace message uses the same function. I compiled it but did not trigger that failure.
+
+The XNNPACK runtime tests pass on x86-64 Linux (`backends_xnnpack_test`: 32 passed, 1 skipped):
+
+```
+cmake --build cmake-out --target backends_xnnpack_test
+cmake-out/backends/xnnpack/test/backends_xnnpack_test
+```
