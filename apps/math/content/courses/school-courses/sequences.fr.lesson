@@ -1,0 +1,122 @@
+id: sequences
+title: Cours : suites et limites
+summary: Pas à pas ou directement, additionner ou multiplier, longues sommes, limites
+minutes: 24
+
+== read sequence
+title: Une suite
+Une **suite** est une liste de nombres dans l'ordre : $u_0, u_1, u_2, u_3, \ldots$ Le petit nombre est le **rang** : $u_3$, qui se lit « $u$ trois », est le terme de rang $3$. Ce n'est pas une multiplication.
+
+Il y a deux façons d'en donner une :
+- **directement**, par une formule : $u_n = n^2 + 1$ donne $u_4 = 17$ d'un coup ;
+- **pas à pas** : un premier terme, et la règle qui mène d'un terme au suivant. $u_0 = 3$ et $u_{n+1} = 2u_n - 1$.
+
+$u_{n+1}$ est le terme **qui suit** $u_n$. Ce n'est pas $u_n + 1$.
+
+== steps method-steps
+title: Méthode : $u_0 = 3$ et $u_{n+1} = 2u_n - 1$
+- Avec $n = 0$ : $u_1 = 2u_0 - 1 = 2 \times 3 - 1 = 5$.
+- Avec $n = 1$ : $u_2 = 2u_1 - 1 = 2 \times 5 - 1 = 9$.
+- Avec $n = 2$ : $u_3 = 2 \times 9 - 1 = 17$.
+- Chaque terme a besoin du précédent : c'est ce que fait une boucle dans un programme.
+
+== number check-steps
+q: $u_0 = 10$ et $u_{n+1} = u_n - 3$. Combien vaut $u_4$ ?
+answer: -2
+hint: Quatre pas, en partant de $10$.
+why: $10, 7, 4, 1, -2$. Quatre fois $-3$ : $10 - 12 = -2$.
+
+== read arithmetic
+title: Toujours additionner
+Une suite est **arithmétique** quand chaque pas ajoute le même nombre $r$ :
+$$u_{n+1} = u_n + r \qquad u_n = u_0 + n\,r$$
+Après $n$ pas, $r$ a été ajouté $n$ fois. Ses points sont sur une droite de pente $r$.
+
+Somme des premiers nombres entiers : on l'écrit à l'endroit et à l'envers. Chaque paire donne $n + 1$, et il y a $n$ paires, donc
+$$1 + 2 + \ldots + n = \frac{n(n + 1)}{2}$$
+
+== read geometric
+title: Toujours multiplier
+Une suite est **géométrique** quand chaque pas multiplie par le même nombre $q$, la **raison** :
+$$u_{n+1} = q\,u_n \qquad u_n = u_0 \times q^n$$
+- $+5\,\%$ par an : $q = 1.05$. $-10\,\%$ à chaque pas : $q = 0.9$.
+- Pour la reconnaître, on divise chaque terme par le précédent : le quotient ne change jamais.
+
+Exemple : $16, 8, 4, 2, \ldots$ a pour raison $q = \frac{1}{2}$, et $u_{10} = 16 \times \left(\frac{1}{2}\right)^{10} = \frac{16}{1024} = \frac{1}{64}$.
+
+== number check-geometric
+q: Une suite géométrique a $u_0 = 5$ et $q = -2$. Combien vaut $u_3$ ?
+answer: -40
+hint: $u_3 = 5 \times (-2)^3$
+why: $(-2)^3 = -8$, et $5 \times (-8) = -40$.
+
+== read sum
+title: Additionner une suite géométrique
+$$1 + q + q^2 + \ldots + q^n = \sum_{i=0}^{n} q^i = \frac{1 - q^{n+1}}{1 - q} \qquad (q \ne 1)$$
+**Pourquoi.** On appelle $S$ la somme. Alors $q\,S = q + q^2 + \ldots + q^{n+1}$. Dans $S - q\,S$ tout s'annule, sauf les deux bouts :
+$$S - q\,S = 1 - q^{n+1} \quad\text{donc}\quad (1 - q)\,S = 1 - q^{n+1}$$
+Un facteur commun reste devant : $3 + 3q + 3q^2 = 3\,(1 + q + q^2)$.
+
+== number check-sum
+q: Calcule $1 + 2 + 4 + 8 + \ldots + 2^7$.
+answer: 255
+hint: $q = 2$ et $n = 7$.
+why: $\frac{1 - 2^8}{1 - 2} = \frac{-255}{-1} = 255$.
+
+== read limit
+title: La limite d'une suite
+$\frac{1}{n}$ pour $n = 1, 10, 100, 1000$ : $\;1$, $0.1$, $0.01$, $0.001$. Elle ne vaut jamais $0$, mais elle s'approche de $0$ autant qu'on veut, et y reste. On dit que sa **limite** est $0$ et on écrit
+$$\frac{1}{n} \to 0 \quad\text{ou}\quad \lim_{n \to \infty} \frac{1}{n} = 0$$
+Toutes les suites n'en ont pas :
+- $n^2$ dépasse tous les nombres : elle tend vers $+\infty$ ;
+- $(-1)^n$ saute sans fin entre $1$ et $-1$ : pas de limite.
+
+== read powers
+title: Les puissances de $q$
+Tout dépend de la taille de $q$ :
+- $|q| < 1$ : $q^n \to 0$. Avec $q = 0.9$ : $0.9^{10} \approx 0.35$, $0.9^{50} \approx 0.005$ ;
+- $q = 1$ : toujours $1$ ;
+- $q > 1$ : $q^n \to +\infty$. Avec $q = 1.1$ : $1.1^{50} \approx 117$ ;
+- $q \le -1$ : elle change de signe à chaque pas et n'a pas de limite.
+
+Un tout petit écart autour de $1$ décide de tout à la longue.
+
+== read endless
+title: Une somme qui ne finit pas
+Si $|q| < 1$, alors $q^{n+1} \to 0$ dans la formule de la somme, et il reste
+$$1 + q + q^2 + q^3 + \ldots = \frac{1}{1 - q}$$
+Une infinité de termes, et pourtant un résultat fini. Avec $q = \frac{1}{2}$ :
+$$1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \ldots = 2$$
+Chaque terme fait la moitié du chemin qui reste jusqu'à $2$.
+
+== number check-endless
+q: Calcule $1 + 0.9 + 0.9^2 + 0.9^3 + \ldots$, sans fin.
+answer: 10
+hint: Ici $q = 0.9$.
+why: $\frac{1}{1 - 0.9} = \frac{1}{0.1} = 10$.
+
+== read fixed
+title: Où se stabilise-t-elle ?
+Pour $u_{n+1} = q\,u_n + c$ avec $|q| < 1$, les termes tendent vers le nombre $\ell$ que la règle ne déplace pas : $\ell = q\,\ell + c$.
+
+On soustrait les deux égalités :
+$$u_{n+1} - \ell = q\,(u_n - \ell)$$
+La **distance à la limite** est multipliée par $q$ à chaque pas : c'est une suite géométrique.
+
+Exemple : $u_{n+1} = 0.5\,u_n + 3$. $\ell = 0.5\,\ell + 3$ donne $\ell = 6$, et la distance à $6$ est divisée par deux à chaque fois.
+
+== read function-limit
+title: La limite d'une fonction
+La même idée marche quand un nombre s'approche de plus en plus d'une valeur. Regarde
+$$g(h) = \frac{6h + h^2}{h}$$
+En $h = 0$ elle n'existe pas : $\frac{0}{0}$ ne veut rien dire. Mais près de $0$ : $g(0.1) = 6.1$, $g(0.01) = 6.01$, $g(-0.01) = 5.99$.
+
+Pour $h \ne 0$ on peut simplifier : $g(h) = 6 + h$. Donc $g(h)$ tend vers $6$ quand $h$ tend vers $0$ :
+$$\lim_{h \to 0} \frac{6h + h^2}{h} = 6$$
+Le chapitre suivant est construit sur ce calcul exactement.
+
+== number check-limit
+q: Trouve la limite de $\frac{h^2 - 4h}{h}$ quand $h$ tend vers $0$.
+answer: -4
+hint: Factorise le haut par $h$, puis simplifie.
+why: $\frac{h(h - 4)}{h} = h - 4$, qui tend vers $-4$.

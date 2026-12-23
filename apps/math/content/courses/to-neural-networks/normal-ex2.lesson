@@ -41,7 +41,7 @@ hint: $z = \frac{x - \mu}{\sigma}$
 why: $\frac{0 - 0.5}{0.25} = -2$. At test time, use the same $\mu$ and $\sigma$, those of the training images.
 
 == write e6
-q: The gradient on one example has a standard deviation of $8$. Compute the standard deviation of the mean gradient over a batch of $16$, then of $64$. What does it cost, and what does it bring?
+q: A slope measured on one example has a standard deviation of $8$. Compute the standard deviation of the mean slope over a group (a *batch*) of $16$ examples, then of $64$. What does it cost, and what does it bring?
 solution:
 - $16$ examples: $\frac{8}{4} = 2$. $64$ examples: $\frac{8}{8} = 1$.
 - Four times the work for half of the noise.

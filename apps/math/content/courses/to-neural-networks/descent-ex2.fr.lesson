@@ -14,6 +14,7 @@ solution:
 - Les distances sont $4$, $2$, $1$, $0.5$ : chaque pas les divise par deux, car $1 - 0.25 \times 2 = 0.5$.
 
 == number e2
+see: school-courses/sequences
 q: Même descente. Après combien de pas la distance au minimum passe-t-elle pour la première fois sous $0.01$ ?
 answer: 9
 hint: Après $n$ pas, la distance est $\frac{4}{2^n}$.

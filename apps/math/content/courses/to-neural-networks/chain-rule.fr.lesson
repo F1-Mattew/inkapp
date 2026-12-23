@@ -51,6 +51,8 @@ title: La règle de la chaîne
 Soit $y = f(u)$ avec $u = g(x)$. Alors
 $$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
 $$(f(g(x)))' = f'(g(x)) \times g'(x)$$
+$\frac{dy}{dx}$ est une autre façon d'écrire la dérivée $y'$. Elle dit quel nombre bouge ($x$) et lequel suit ($y$).
+
 **Pourquoi.** Un petit pas $h$ sur $x$ déplace $u$ d'environ $g'(x)\,h$. C'est un petit pas pour $f$, qui le multiplie par $f'(u)$.
 
 $f'$ est prise **en $g(x)$**, la valeur qui arrive vraiment là.
@@ -91,7 +93,7 @@ $\sigma(x) = \frac{1}{1 + e^{-x}}$ change tout nombre en probabilité. Avec $u =
 $$\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)\,(1 - \sigma(x))$$
 car $\frac{e^{-x}}{1 + e^{-x}} = 1 - \sigma(x)$.
 
-La pente se calcule à partir de la sortie seule. Elle vaut au plus $\frac{1}{4}$, en $x = 0$ : dix sigmoïdes à la suite divisent le gradient par au moins $4^{10}$, environ un million.
+La pente se calcule à partir de la sortie seule. Elle vaut au plus $\frac{1}{4}$, en $x = 0$ : dix sigmoïdes à la suite divisent la pente par au moins $4^{10}$, environ un million.
 
 == number check-sigmoid
 q: Une sigmoïde donne $0.8$. Quelle est sa pente à cet endroit ?

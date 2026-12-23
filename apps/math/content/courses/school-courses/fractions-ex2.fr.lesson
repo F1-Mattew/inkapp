@@ -1,0 +1,74 @@
+id: fractions-ex2
+title: Exercices 2 : fractions et pourcentages
+see: school-courses/fractions
+summary: Entraînement : calculs complets, évolutions successives, problèmes
+minutes: 20
+
+== write e1
+title: Priorités
+q: Calcule $A = \frac{1}{2} + \frac{3}{4} \times \frac{2}{9}$.
+solution:
+- Le produit d'abord : $\frac{3 \times 2}{4 \times 9} = \frac{6}{36} = \frac{1}{6}$.
+- Puis la somme : $\frac{1}{2} + \frac{1}{6} = \frac{3}{6} + \frac{1}{6} = \frac{4}{6}$.
+- $A = \frac{2}{3}$
+
+== write e2
+title: Une fraction sur une fraction
+q: Calcule $B = \frac{\,1 - \frac{1}{3}\,}{\,\frac{1}{2} + \frac{1}{4}\,}$.
+hint: La grande barre fait office de parenthèses : calcule le haut, puis le bas.
+solution:
+- Haut : $1 - \frac{1}{3} = \frac{2}{3}$.
+- Bas : $\frac{2}{4} + \frac{1}{4} = \frac{3}{4}$.
+- $B = \frac{2}{3} \div \frac{3}{4} = \frac{2}{3} \times \frac{4}{3} = \frac{8}{9}$
+
+== number e3
+title: Ce qui reste
+q: Les trois quarts des photos servent à l'entraînement, un dixième à la validation. Quelle fraction reste-t-il pour le test ?
+answer: 3/20
+hint: Prends le dénominateur $20$.
+why: $1 - \frac{15}{20} - \frac{2}{20} = \frac{3}{20}$, soit $15\,\%$.
+
+== choice e4
+title: Trouve l'erreur
+q: Sam écrit $\frac{2}{3} + \frac{1}{5} = \frac{3}{8}$. Comment voit-on tout de suite que c'est faux ?
+- [x] $\frac{3}{8}$ est plus petit que $\frac{2}{3}$ tout seul
+- [ ] $\frac{3}{8}$ se simplifie
+- [ ] Une somme ne peut pas être inférieure à $1$
+hint: $\frac{2}{3}$ est plus que la moitié.
+why: Ajouter quelque chose de positif ne peut pas rendre le nombre plus petit. La bonne somme est $\frac{10}{15} + \frac{3}{15} = \frac{13}{15}$.
+
+== number e5
+title: Évolutions successives
+q: Une vitesse de $0.2$ baisse de $50\,\%$, puis encore de $50\,\%$. Combien vaut-elle ?
+answer: 0.05
+why: $0.2 \times 0.5 \times 0.5 = 0.05$, et non $0$ : la seconde moitié est prise sur ce qui reste.
+
+== number e6
+title: Retrouver le prix de départ
+q: Après une baisse de $25\,\%$, un livre coûte $18$ €. Combien coûtait-il avant, en euros ?
+answer: 24
+hint: $18$ est le premier prix fois $0.75$.
+why: $18 \div 0.75 = 24$. Ajouter $25\,\%$ à $18$ donne $22.50$ : ce n'est pas le chemin du retour.
+
+== number e7
+title: Taux de réussite
+q: Un programme lit correctement $1140$ chiffres sur $1200$. Quel est son taux d'**erreurs**, en pourcentage ?
+answer: 5
+why: $60$ erreurs sur $1200$ : $\frac{60}{1200} = \frac{5}{100} = 5\,\%$.
+
+== choice e8
+title: Proportionnel ?
+q: Un taxi coûte $4$ € plus $2$ € par km. Le prix est-il proportionnel à la distance ?
+- [ ] Oui : chaque km coûte pareil
+- [x] Non : deux fois plus loin ne coûte pas deux fois plus
+hint: Compare $5$ km et $10$ km.
+why: $5$ km coûtent $14$ €, $10$ km coûtent $24$ €, et non $28$ €. La prise en charge casse la proportionnalité.
+
+== write e9
+title: Deux robinets
+q: Un robinet remplit une cuve en $3$ heures, un autre en $6$ heures. Combien de temps leur faut-il ensemble ?
+hint: Quelle fraction de la cuve chacun remplit-il en une heure ?
+solution:
+- En une heure, le premier remplit $\frac{1}{3}$ de la cuve, le second $\frac{1}{6}$.
+- Ensemble : $\frac{1}{3} + \frac{1}{6} = \frac{3}{6} = \frac{1}{2}$ en une heure.
+- Une cuve entière prend $1 \div \frac{1}{2} = 2$ heures.

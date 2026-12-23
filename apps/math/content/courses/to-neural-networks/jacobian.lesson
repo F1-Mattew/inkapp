@@ -78,7 +78,7 @@ $g_z$ is a single **row**. Two ways to compute:
 - from the right, $J_2 J_1$ first: a matrix times a matrix, $n^3$ products for $n$ neurons;
 - from the left, $g_z J_2$ first: a row times a matrix, only $n^2$.
 
-With $n = 1000$, it is a thousand times faster. Starting at the loss is exactly **backpropagation**.
+With $n = 1000$, it is a thousand times faster. Starting at the loss is the idea of *backpropagation*, which has its own chapter.
 
 == read vector
 title: Going back through a layer

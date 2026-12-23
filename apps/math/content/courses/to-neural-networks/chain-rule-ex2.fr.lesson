@@ -52,7 +52,7 @@ solution:
 - Produit : $2 \times 4 \times 0.2236 \approx 1.79$.
 
 == number e7
-q: Un signal traverse $6$ couches. La pente de chacune est $0.5$. Par quel nombre le gradient est-il multiplié au retour ?
+q: Un signal traverse $6$ couches. La pente de chacune est $0.5$. Par quel nombre la pente est-elle multipliée d'un bout à l'autre ?
 answer: 0.015625
 tolerance: 0.0005
 why: $0.5^6 = \frac{1}{64} \approx 0.0156$.
@@ -64,4 +64,4 @@ q: $y = x + f(x)$ : l'entrée est ajoutée à la sortie d'un bloc (« connexion 
 - [ ] $0.99$
 - [ ] $x + 0.01$
 hint: La dérivée d'une somme.
-why: $1 + f'(x)$. Le gradient garde toujours un chemin de retour direct : voilà pourquoi on peut entraîner des réseaux de cent couches.
+why: $1 + f'(x)$. La pente ne s'éteint jamais : voilà pourquoi on peut entraîner des réseaux de cent couches.

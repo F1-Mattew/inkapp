@@ -1,0 +1,113 @@
+id: second-degree
+title: Cours : paraboles et équations du second degré
+summary: $x^2 = k$, la parabole, le discriminant, somme et produit, signe
+minutes: 22
+
+== read square
+title: L'équation $x^2 = k$
+Deux nombres opposés ont le même carré, donc :
+- si $k > 0$ : deux solutions, $\sqrt{k}$ et $-\sqrt{k}$ ;
+- si $k = 0$ : une solution, $0$ ;
+- si $k < 0$ : aucune, car un carré n'est jamais négatif.
+
+$x^2 = 25$ donne $5$ et $-5$. Oublier la seconde est l'erreur la plus fréquente.
+
+Cela marche aussi avec une parenthèse : $(x - 1)^2 = 9$ veut dire $x - 1 = 3$ ou $x - 1 = -3$, donc $x = 4$ ou $x = -2$.
+
+== choice check-square
+q: Quelles sont les solutions de $3x^2 = 12$ ?
+- [ ] Seulement $2$
+- [x] $2$ et $-2$
+- [ ] $4$ et $-4$
+- [ ] $\sqrt{12}$
+hint: Divise d'abord par $3$.
+why: $x^2 = 4$, donc $x = 2$ ou $x = -2$.
+
+== read parabola
+title: La parabole
+Une fonction du **second degré** est $f(x) = ax^2 + bx + c$ avec $a \ne 0$. Sa courbe est une **parabole** :
+- $a > 0$ : elle s'ouvre vers le haut et a un point le plus bas ; $a < 0$ : elle s'ouvre vers le bas et a un point le plus haut ;
+- ce point, le **sommet**, est en $x = -\frac{b}{2a}$ ;
+- la courbe est symétrique par rapport à la droite verticale qui passe par le sommet.
+figure:
+  axes -2 6 -5 6
+  height 440
+  curve x^2 - 4*x
+  curve -0.5*x^2 + 2*x + 3
+  vline 2
+Les deux ont leur sommet en $x = 2$ : $-\frac{-4}{2 \times 1} = 2$ et $-\frac{2}{2 \times (-0.5)} = 2$.
+
+== number check-vertex
+q: En quel $x$ est le point le plus bas de $f(x) = 2x^2 - 12x + 1$ ?
+answer: 3
+hint: $a = 2$ et $b = -12$.
+why: $-\frac{-12}{2 \times 2} = \frac{12}{4} = 3$.
+
+== steps complete
+title: Faire apparaître un carré : $x^2 - 6x + 5 = 0$
+- $x^2 - 6x$ est le début de $(x - 3)^2 = x^2 - 6x + 9$.
+- Donc $x^2 - 6x + 5 = (x - 3)^2 - 9 + 5 = (x - 3)^2 - 4$.
+- L'équation devient $(x - 3)^2 = 4$, que l'on sait résoudre : $x - 3 = 2$ ou $x - 3 = -2$.
+- $x = 5$ ou $x = 1$.
+
+== read discriminant
+title: Le discriminant
+Faire la même chose avec des lettres donne une formule pour tous les cas. Pour $ax^2 + bx + c = 0$, on calcule le **discriminant**
+$$\Delta = b^2 - 4ac$$
+- $\Delta > 0$ : deux solutions,
+$$x_1 = \frac{-b - \sqrt{\Delta}}{2a} \qquad x_2 = \frac{-b + \sqrt{\Delta}}{2a}$$
+- $\Delta = 0$ : une solution, $-\frac{b}{2a}$ : le sommet touche l'axe ;
+- $\Delta < 0$ : aucune solution : la parabole ne rencontre jamais l'axe.
+
+Les solutions s'appellent aussi les **racines**.
+
+== steps method-discriminant
+title: Méthode : $2x^2 - 3x - 5 = 0$
+- $a = 2$, $b = -3$, $c = -5$ : on les note avec leurs signes.
+- $\Delta = (-3)^2 - 4 \times 2 \times (-5) = 9 + 40 = 49$, et $\sqrt{49} = 7$.
+- $x_1 = \frac{3 - 7}{4} = -1$ et $x_2 = \frac{3 + 7}{4} = \frac{5}{2}$.
+- Vérification de $-1$ : $2 + 3 - 5 = 0$.
+
+== number check-root
+q: Quelle est la solution positive de $x^2 + 2x - 8 = 0$ ?
+answer: 2
+hint: $\Delta = 4 + 32 = 36$.
+why: $\frac{-2 + 6}{2} = 2$. L'autre est $\frac{-2 - 6}{2} = -4$.
+
+== read factor
+title: Facteurs, somme et produit
+Avec les deux racines, l'expression se factorise :
+$$ax^2 + bx + c = a(x - x_1)(x - x_2)$$
+En développant à droite et en comparant, la **somme** et le **produit** des racines se lisent sans rien résoudre :
+$$x_1 + x_2 = -\frac{b}{a} \qquad x_1 \times x_2 = \frac{c}{a}$$
+C'est souvent plus rapide que $\Delta$ : pour $x^2 - 7x + 10 = 0$, on cherche deux nombres de somme $7$ et de produit $10$ : $2$ et $5$.
+
+== choice check-factor
+q: Factorise $x^2 + x - 6$.
+- [ ] $(x - 3)(x + 2)$
+- [x] $(x + 3)(x - 2)$
+- [ ] $(x + 6)(x - 1)$
+hint: Les racines ont pour somme $-1$ et pour produit $-6$.
+why: Les racines sont $-3$ et $2$ : $(x - (-3))(x - 2)$.
+
+== read sign
+title: Le signe
+La parabole ne traverse l'axe qu'en ses racines. Donc $ax^2 + bx + c$
+- a le **signe de $a$ à l'extérieur** des racines,
+- le signe **opposé** **entre** elles,
+- le signe de $a$ partout s'il n'y a pas de racine.
+figure:
+  axes -3 5 -5 6
+  height 400
+  curve x^2 - 2*x - 3
+  point -1 0
+  point 3 0
+$x^2 - 2x - 3 < 0$ sur $]{-1} ; 3[$, et c'est positif avant $-1$ et après $3$.
+
+== choice check-sign
+q: Où $-x^2 + 4$ est-il positif ?
+- [x] Sur $]{-2} ; 2[$
+- [ ] En dehors de $[-2 ; 2]$
+- [ ] Partout
+hint: Les racines sont $-2$ et $2$, et $a = -1$.
+why: $a$ est négatif : négatif à l'extérieur des racines, positif entre elles. En $0$, cela vaut $4$.

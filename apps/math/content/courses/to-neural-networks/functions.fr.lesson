@@ -17,7 +17,7 @@ title: Trouver le domaine
 Trois choses sont interdites :
 - diviser par $0$ : $\frac{1}{x - 2}$ demande $x \ne 2$ ;
 - la racine carrée d'un nombre négatif : $\sqrt{x + 5}$ demande $x \ge -5$ ;
-- le logarithme d'un nombre qui n'est pas positif : $\ln(x)$ demande $x > 0$.
+- le logarithme d'un nombre qui n'est pas positif : $\ln(x)$ demande $x > 0$. (Le logarithme arrive avec l'exponentielle, deux chapitres plus loin.)
 
 == choice check-domain
 q: Quel est le domaine de $f(x) = \frac{\sqrt{x}}{x - 4}$ ?
@@ -73,7 +73,7 @@ L'inverse est tout aussi utile : voir une fonction compliquée comme des fonctio
 
 $h(x) = (3x + 1)^2$ : d'abord $u = 3x + 1$, puis $u^2$.
 
-$L = (wx + b - t)^2$ : multiplier, ajouter, soustraire, mettre au carré. Quatre étapes simples. La rétropropagation travaille exactement sur cette liste.
+$L = (wx + b - t)^2$ : multiplier, ajouter, soustraire, mettre au carré. Quatre étapes simples. L'entraînement d'un réseau travaille exactement sur cette liste (on l'appelle la *rétropropagation*).
 
 Pour trouver les étapes, demande-toi : « si je calcule $h(5)$ à la main, que fais-je d'abord, et ensuite ? »
 

@@ -15,14 +15,17 @@
 #include "../apps/math/src/lab/lab.h"
 #include "../apps/math/src/lab/net.h"
 #include "../apps/math/src/learn/mastery.h"
+#include "../apps/math/src/learn/path.h"
 #include "../apps/math/src/learn/progress.h"
 
+#include <fcntl.h>
 #include <math.h>
 #include <poll.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int g_checks, g_failures;
@@ -241,6 +244,39 @@ static void test_progress(void)
 	CHECK(progress_stars_for(0, 0) == 3 && progress_stars_for(6, 10) == 2 && progress_stars_for(5, 10) == 1);
 }
 
+/* What comes next: after a lesson, after a course, and under "Continue". */
+static void test_path(void)
+{
+	Lesson    a[3]  = { { .id = "a1" }, { .id = "a2" }, { .id = "a3" } }, s[1] = { { .id = "s1" } }, z[1] = { { .id = "z1" } };
+	Course    co[3] = { { .id = "a", .lessons = a, .nlessons = 3, .kind = COURSE_FULL },
+		            { .id = "s", .lessons = s, .nlessons = 1, .kind = COURSE_SHORT },
+		            { .id = "z", .lessons = z, .nlessons = 1, .kind = COURSE_FULL } };
+	Library   lib   = { co, 3 };
+	Progress *p     = progress_load("/tmp/mb-no-such-progress.txt");
+	int       ci = -1, li = -1;
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 1 && li == 0); /* nothing opened yet: a short course */
+	CHECK(path_next_course(&lib, 0) == 2 && path_next_course(&lib, 1) == -1 && path_next_course(&lib, 2) == -1);
+
+	p->resume = xstrdup("a/a2"); /* the first lesson was skipped: no way back to it */
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 0 && li == 1);
+	progress_finish_lesson(p, "a/a2", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == 2);
+	progress_finish_lesson(p, "a/a3", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == 0); /* only now */
+	progress_finish_lesson(p, "a/a1", 1, 1, 100);
+	CHECK(path_next_lesson(p, &co[0]) == -1);
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 2 && li == 0); /* the full course that carries on, not the short one */
+	progress_finish_lesson(p, "z/z1", 1, 1, 100);
+	CHECK(path_resume(p, &lib, &ci, &li) && ci == 1);
+	progress_finish_lesson(p, "s/s1", 1, 1, 100);
+	CHECK(!path_resume(p, &lib, &ci, &li));
+
+	free(p->resume);
+	p->resume = xstrdup("gone/lesson"); /* the content changed */
+	CHECK(!path_resume(p, &lib, &ci, &li));
+	progress_free(p);
+}
+
 static void test_ink(void)
 {
 	InkDoc *d = ink_new();
@@ -370,6 +406,58 @@ static void test_shapes(void)
 	ink_stroke_end(d);
 	CHECK(ink_page(d)->strokes[0].n == 2 && !rect_empty(dirty));
 	ink_free(d);
+}
+
+/* A damaged progress file is noticed, and yesterday's is read instead. */
+static void test_damaged_progress(void)
+{
+	char dir[] = "/tmp/mb-dmg-XXXXXX";
+	CHECK(mkdtemp(dir));
+	char     *path = path_join(dir, "progress.txt"), *bak = path_join(dir, "progress.txt.bak");
+	Progress *p    = progress_load(path);
+	progress_finish_lesson(p, "c/one", 10, 10, 100);
+	CHECK(progress_save(p) && !file_exists(bak));
+	progress_free(p);
+
+	struct timespec old[2] = { { .tv_sec = 1000000 }, { .tv_sec = 1000000 } };
+	CHECK(utimensat(AT_FDCWD, path, old, 0) == 0); /* the next day */
+	p = progress_load(path);
+	progress_finish_lesson(p, "c/two", 10, 10, 101);
+	CHECK(progress_save(p) && file_exists(bak));
+	progress_finish_lesson(p, "c/three", 10, 10, 101);
+	CHECK(progress_save(p));
+	progress_free(p);
+	p = progress_load(path);
+	CHECK(p->nlessons == 3);
+	progress_free(p);
+
+	size_t len;
+	char  *good = file_read_all(path, &len), *hurt = xmalloc(len + 1);
+	int    fooled = 0;
+	for (size_t i = 0; i < len; i++) { /* one byte changed, anywhere */
+		memcpy(hurt, good, len);
+		hurt[i] ^= 1;
+		file_write_atomic(path, hurt, len);
+		p = progress_load(path);
+		fooled += p->nlessons != 1 || strcmp(p->lessons[0].key, "c/one");
+		progress_free(p);
+	}
+	CHECK(fooled <= 1); /* only the last line break, which says nothing */
+	file_write_atomic(path, good, len / 2);
+	p = progress_load(path);
+	CHECK(p->nlessons == 1);
+	CHECK(progress_save(p)); /* the damaged file does not replace the backup */
+	progress_free(p);
+	p = progress_load(bak);
+	CHECK(p->nlessons == 1 && !strcmp(p->lessons[0].key, "c/one"));
+	progress_free(p);
+	unlink(path);
+	unlink(bak);
+	rmdir(dir);
+	free(good);
+	free(hurt);
+	free(path);
+	free(bak);
 }
 
 static void test_highlighter(void)
@@ -658,7 +746,7 @@ static void test_real_content(void)
 	library_free(&lib);
 
 	library_load(&lib, "tests/fixtures/courses", &errs);
-	CHECK(errs.n == 0 && lib.ncourses == 2);
+	CHECK(errs.n == 0 && lib.ncourses == 3);
 	check_links(&lib);
 	CHECK(library_find(&lib, "short-demo/signs", &ci, &li) && lib.courses[ci].kind == COURSE_SHORT);
 	library_free(&lib);
@@ -946,6 +1034,21 @@ static void test_labs(void)
 	}
 	Lab l;
 	CHECK(!lab_load(&l, "nothing 1 2 0 0 0 0 0 0 0") && !lab_load(&l, "steepest 1"));
+	/* a damaged file: numbers out of all bounds are brought back or refused, and can be drawn */
+	int unsafe = 0;
+	for (int i = 0; i < LAB_COUNT; i++) {
+		static const char *const WILD[] = { "-1", "7", "99", "-2147483648", "4294967296", "1e300", "nan", "-inf" };
+		for (int k = 0; k < 64; k++) {
+			StrBuf b = { 0 };
+			sb_appendf(&b, "%s %d %d %d", LABS[i]->id, k - 9, k * 7919, k & 1);
+			for (int q = 0; q < LAB_P; q++) sb_appendf(&b, " %s", WILD[(k * (q + 3) + k / 8) % 8]);
+			LabView v;
+			if (lab_load(&l, b.data)) lab_draw(&l, &v, &ui, rect_make(0, 0, 1164, l.def->height), false, false);
+			unsafe += l.def != LABS[i] || l.level < 1 || l.level > l.def->levels;
+			sb_free(&b);
+		}
+	}
+	CHECK(unsafe == 0);
 	/* dragging: the handle goes where the pen is, on the steppers' grid */
 	lab_new(&l, lab_find("match-curve"), 1, 3, false);
 	l.def->drag(&l, 0, 1.62, -0.9);
@@ -1033,8 +1136,10 @@ int main(void)
 	test_labs();
 	test_mastery();
 	test_progress();
+	test_path();
 	test_ink();
 	test_shapes();
+	test_damaged_progress();
 	test_highlighter();
 	test_pens_and_colours();
 	test_precise_eraser_and_lasso();

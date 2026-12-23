@@ -52,7 +52,7 @@ solution:
 - Product: $2 \times 4 \times 0.2236 \approx 1.79$.
 
 == number e7
-q: A signal crosses $6$ layers. The slope of each one is $0.5$. By which number is the gradient multiplied on its way back?
+q: A signal crosses $6$ layers. The slope of each one is $0.5$. By which number is the slope multiplied from one end to the other?
 answer: 0.015625
 tolerance: 0.0005
 why: $0.5^6 = \frac{1}{64} \approx 0.0156$.
@@ -64,4 +64,4 @@ q: $y = x + f(x)$: the input is added to the output of a block ("skip connection
 - [ ] $0.99$
 - [ ] $x + 0.01$
 hint: The derivative of a sum.
-why: $1 + f'(x)$. The gradient always keeps a direct way back: this is why networks with a hundred layers can be trained.
+why: $1 + f'(x)$. The slope never dies out: this is why networks with a hundred layers can be trained.

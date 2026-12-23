@@ -93,7 +93,7 @@ $$A^n v = s\,\lambda_1^n\,v_1 + t\,\lambda_2^n\,v_2$$
 
 == read hessian
 title: Vallées et taux d'apprentissage
-Près de son minimum, une perte ressemble à un bol. Les vecteurs propres de sa matrice de dérivées secondes sont les axes du bol, les valeurs propres disent à quel point il est raide le long de chacun.
+Près de son minimum, une perte ressemble à un bol. Les vecteurs propres de sa matrice de dérivées secondes, la hessienne, sont les axes du bol, les valeurs propres disent à quel point il est raide le long de chacun.
 
 Un pas de descente de gradient multiplie l'erreur le long de chaque axe par $1 - \eta\lambda$. Elle ne diminue que si $|1 - \eta\lambda| < 1$, donc $\eta < \frac{2}{\lambda}$ pour le **plus grand** $\lambda$. Le plus petit avance alors lentement : une longue vallée.
 

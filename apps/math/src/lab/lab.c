@@ -125,7 +125,11 @@ bool lab_load(Lab *l, const char *text)
 	for (int i = 0; i < LAB_P; i++) {
 		char  *end;
 		double v = strtod(text + used, &end);
+		const LabParam *q = &d->params[i];
 		if (end == text + used) return false;
+		/* wild numbers come from a damaged file; NaN is an empty cell */
+		if (isnan(v) ? i >= lab_cells(l) : fabs(v) > 1e6) return false;
+		if (q->max > q->min) v = MB_CLAMP(v, q->min, q->max);
 		l->p[i] = v;
 		used    = (int) (end - text);
 	}

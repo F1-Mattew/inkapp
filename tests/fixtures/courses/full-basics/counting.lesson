@@ -1,0 +1,8 @@
+id: counting
+title: Counting
+summary: One card
+minutes: 1
+
+== read last
+title: The last card of the course
+The summary that follows leads to the next course.

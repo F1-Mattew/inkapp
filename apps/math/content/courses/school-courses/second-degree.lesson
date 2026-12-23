@@ -1,0 +1,113 @@
+id: second-degree
+title: Lesson: parabolas and second-degree equations
+summary: $x^2 = k$, the parabola, the discriminant, sum and product, sign
+minutes: 22
+
+== read square
+title: The equation $x^2 = k$
+Two opposite numbers have the same square, so:
+- if $k > 0$: two solutions, $\sqrt{k}$ and $-\sqrt{k}$;
+- if $k = 0$: one solution, $0$;
+- if $k < 0$: none, because a square is never negative.
+
+$x^2 = 25$ gives $5$ and $-5$. Forgetting the second one is the most common mistake.
+
+It also works with a bracket: $(x - 1)^2 = 9$ means $x - 1 = 3$ or $x - 1 = -3$, so $x = 4$ or $x = -2$.
+
+== choice check-square
+q: What are the solutions of $3x^2 = 12$?
+- [ ] Only $2$
+- [x] $2$ and $-2$
+- [ ] $4$ and $-4$
+- [ ] $\sqrt{12}$
+hint: Divide by $3$ first.
+why: $x^2 = 4$, so $x = 2$ or $x = -2$.
+
+== read parabola
+title: The parabola
+A **second-degree** function is $f(x) = ax^2 + bx + c$ with $a \ne 0$. Its curve is a **parabola**:
+- $a > 0$: it opens upwards and has a lowest point; $a < 0$: it opens downwards and has a highest one;
+- this point, the **vertex**, is at $x = -\frac{b}{2a}$;
+- the curve is symmetric about the vertical line through the vertex.
+figure:
+  axes -2 6 -5 6
+  height 440
+  curve x^2 - 4*x
+  curve -0.5*x^2 + 2*x + 3
+  vline 2
+Both have their vertex at $x = 2$: $-\frac{-4}{2 \times 1} = 2$ and $-\frac{2}{2 \times (-0.5)} = 2$.
+
+== number check-vertex
+q: At which $x$ is the lowest point of $f(x) = 2x^2 - 12x + 1$?
+answer: 3
+hint: $a = 2$ and $b = -12$.
+why: $-\frac{-12}{2 \times 2} = \frac{12}{4} = 3$.
+
+== steps complete
+title: Completing the square: $x^2 - 6x + 5 = 0$
+- $x^2 - 6x$ is the beginning of $(x - 3)^2 = x^2 - 6x + 9$.
+- So $x^2 - 6x + 5 = (x - 3)^2 - 9 + 5 = (x - 3)^2 - 4$.
+- The equation becomes $(x - 3)^2 = 4$, which we can solve: $x - 3 = 2$ or $x - 3 = -2$.
+- $x = 5$ or $x = 1$.
+
+== read discriminant
+title: The discriminant
+Doing the same with letters gives a formula for every case. For $ax^2 + bx + c = 0$, compute the **discriminant**
+$$\Delta = b^2 - 4ac$$
+- $\Delta > 0$: two solutions,
+$$x_1 = \frac{-b - \sqrt{\Delta}}{2a} \qquad x_2 = \frac{-b + \sqrt{\Delta}}{2a}$$
+- $\Delta = 0$: one solution, $-\frac{b}{2a}$: the vertex touches the axis;
+- $\Delta < 0$: no solution: the parabola never meets the axis.
+
+The solutions are also called the **roots**.
+
+== steps method-discriminant
+title: Method: $2x^2 - 3x - 5 = 0$
+- $a = 2$, $b = -3$, $c = -5$: write them down with their signs.
+- $\Delta = (-3)^2 - 4 \times 2 \times (-5) = 9 + 40 = 49$, and $\sqrt{49} = 7$.
+- $x_1 = \frac{3 - 7}{4} = -1$ and $x_2 = \frac{3 + 7}{4} = \frac{5}{2}$.
+- Check $-1$: $2 + 3 - 5 = 0$.
+
+== number check-root
+q: What is the positive solution of $x^2 + 2x - 8 = 0$?
+answer: 2
+hint: $\Delta = 4 + 32 = 36$.
+why: $\frac{-2 + 6}{2} = 2$. The other one is $\frac{-2 - 6}{2} = -4$.
+
+== read factor
+title: Factors, sum and product
+With the two roots, the expression factorises:
+$$ax^2 + bx + c = a(x - x_1)(x - x_2)$$
+Expand the right side and compare. The **sum** and the **product** of the roots can be read without solving:
+$$x_1 + x_2 = -\frac{b}{a} \qquad x_1 \times x_2 = \frac{c}{a}$$
+Often this is quicker than $\Delta$: for $x^2 - 7x + 10 = 0$, look for two numbers with the sum $7$ and the product $10$: $2$ and $5$.
+
+== choice check-factor
+q: Factorise $x^2 + x - 6$.
+- [ ] $(x - 3)(x + 2)$
+- [x] $(x + 3)(x - 2)$
+- [ ] $(x + 6)(x - 1)$
+hint: The roots have the sum $-1$ and the product $-6$.
+why: The roots are $-3$ and $2$: $(x - (-3))(x - 2)$.
+
+== read sign
+title: The sign
+The parabola crosses the axis only at its roots. So $ax^2 + bx + c$
+- has the **sign of $a$ outside** the roots,
+- the **opposite** sign **between** them,
+- the sign of $a$ everywhere if there are no roots.
+figure:
+  axes -3 5 -5 6
+  height 400
+  curve x^2 - 2*x - 3
+  point -1 0
+  point 3 0
+$x^2 - 2x - 3 < 0$ on $]{-1} ; 3[$, and it is positive before $-1$ and after $3$.
+
+== choice check-sign
+q: Where is $-x^2 + 4$ positive?
+- [x] On $]{-2} ; 2[$
+- [ ] Outside $[-2 ; 2]$
+- [ ] Everywhere
+hint: The roots are $-2$ and $2$, and $a = -1$.
+why: $a$ is negative: negative outside the roots, positive between them. At $0$ it is $4$.

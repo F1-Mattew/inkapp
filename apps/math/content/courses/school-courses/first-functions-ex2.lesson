@@ -1,0 +1,92 @@
+id: first-functions-ex2
+title: Exercises 2: functions and intervals
+see: school-courses/first-functions
+summary: Practice: from a sentence to a function, sign tables, reading a graph fully
+minutes: 20
+
+== write e1
+title: From a sentence to a formula
+q: "Take a number, double it, subtract $5$, then square the result." Write this function $f$, then compute $f(1)$ and $f(4)$.
+solution:
+- Doubling: $2x$. Subtracting: $2x - 5$. Squaring everything: $f(x) = (2x - 5)^2$.
+- $f(1) = (-3)^2 = 9$
+- $f(4) = 3^2 = 9$: two different numbers with the same image.
+
+== write e2
+title: A sign table
+q: Solve $(2x - 6)(x + 1) \le 0$.
+hint: Find where each factor is zero, then the sign in each piece.
+solution:
+- $2x - 6 = 0$ at $x = 3$; $x + 1 = 0$ at $x = -1$.
+- Before $-1$: negative times negative, positive. Between: negative times positive, negative. After $3$: positive.
+- "Or equal to": the bounds are solutions too. $x \in [-1 ; 3]$.
+
+== write e3
+title: A quotient
+q: Where is $f(x) = \frac{x - 2}{x + 4}$ defined, and where is it positive?
+hint: A quotient has the same sign as the product of its two parts.
+solution:
+- It is not allowed to divide by $0$: $x \ne -4$.
+- The signs change at $2$ and at $-4$.
+- Before $-4$: both negative, positive. Between: negative. After $2$: positive.
+- $f(x) > 0$ on $]{-\infty} ; -4[$ and on $]2 ; +\infty[$.
+
+== read graph
+title: A day of temperatures
+figure:
+  axes 0 24 -4 12
+  height 480
+  xlabel hour
+  ylabel °C
+  curve 3 - 6*cos(3.14159*(x-3)/12)
+The curve gives the temperature $f(t)$ at each hour $t$ of a day.
+
+== number e4
+title: A day of temperatures
+q: At what time was it the warmest (in hours)?
+answer: 15
+tolerance: 1
+why: The curve is highest at $t = 15$: about $9$ degrees.
+
+== choice e5
+title: A day of temperatures
+q: On which interval was the temperature going up?
+- [ ] $[0 ; 24]$
+- [ ] $[0 ; 15]$
+- [x] $[3 ; 15]$
+- [ ] $[15 ; 24]$
+hint: Go back one card to see the curve.
+why: Lowest at $3$, highest at $15$: in between the function is increasing.
+
+== write e6
+title: Tolerance
+q: A screw must measure $20$ mm, with an error of at most $0.5$ mm. Write this with an absolute value, then with an interval.
+solution:
+- The distance between the length $x$ and $20$ is at most $0.5$: $|x - 20| \le 0.5$.
+- So $20 - 0.5 \le x \le 20 + 0.5$: $x \in [19.5 ; 20.5]$.
+
+== choice e7
+title: A common mistake
+q: $f(x) = x^2$. Is $f(2 + 3)$ equal to $f(2) + f(3)$?
+- [ ] Yes, always
+- [x] No: $25$ is not $13$
+- [ ] No: $10$ is not $13$
+hint: Compute both.
+why: $f(5) = 25$ and $f(2) + f(3) = 4 + 9 = 13$. The missing $12$ is $2 \times 2 \times 3$, the double product.
+
+== choice e8
+title: One rule here, another there
+q: $f(x) = |x - 3|$. Which formula is right for $x < 3$?
+- [ ] $x - 3$
+- [ ] $x + 3$
+- [x] $3 - x$
+hint: Try $x = 1$: the distance is $2$.
+why: For $x < 3$, $x - 3$ is negative, so its absolute value is the opposite: $-(x - 3) = 3 - x$.
+
+== write e9
+title: Comparing two prices
+q: Subscription A costs $12$ € a month plus $0.10$ € per message, B costs $5$ € plus $0.25$ €. From how many messages is A cheaper?
+solution:
+- $A(x) = 12 + 0.10x$ and $B(x) = 5 + 0.25x$.
+- $A(x) < B(x)$ gives $7 < 0.15x$.
+- $x > \frac{7}{0.15} \approx 46.7$: from $47$ messages.

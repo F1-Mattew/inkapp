@@ -1,11 +1,13 @@
-# Full course, the sequel of school-courses: the maths a neural network needs.
+# Full course 2, the sequel of school-courses: the maths a neural network needs.
+# The chapters follow one another: each one uses only what the ones before it,
+# here or in full course 1, taught (tests/run_notions.sh checks it).
 # For each topic, a lesson (definitions, rules, why they hold, worked methods),
 # then two sets of exercises (1: direct application, 2: practice and problems).
 # The short lessons of ideas/ point here with "see:".
 # Written for this app, same licence as the code (see LICENSE at the root).
 id: to-neural-networks
 kind: full
-title: Maths for neural networks
+title: Full course 2: maths for neural networks
 subtitle: Lessons and exercises, from functions to training a model
 
 unit: 1. Functions and composition
@@ -23,45 +25,45 @@ lesson: exponential.lesson
 lesson: exponential-ex1.lesson
 lesson: exponential-ex2.lesson
 
-unit: 4. Probability
-lesson: probability.lesson
-lesson: probability-ex1.lesson
-lesson: probability-ex2.lesson
-
-unit: 5. The normal distribution
+unit: 4. The normal distribution
 lesson: normal.lesson
 lesson: normal-ex1.lesson
 lesson: normal-ex2.lesson
+
+unit: 5. Distances, angles, cosine and sine
+lesson: distances.lesson
+lesson: distances-ex1.lesson
+lesson: distances-ex2.lesson
 
 unit: 6. Vectors and matrices
 lesson: matrices.lesson
 lesson: matrices-ex1.lesson
 lesson: matrices-ex2.lesson
 
-unit: 7. Projections and eigenvectors
-lesson: eigenvectors.lesson
-lesson: eigenvectors-ex1.lesson
-lesson: eigenvectors-ex2.lesson
-
-unit: 8. Derivatives and the chain rule
+unit: 7. Derivatives and the chain rule
 lesson: chain-rule.lesson
 lesson: chain-rule-ex1.lesson
 lesson: chain-rule-ex2.lesson
 
-unit: 9. Several variables and the gradient
+unit: 8. Several variables and the gradient
 lesson: several-variables.lesson
 lesson: several-variables-ex1.lesson
 lesson: several-variables-ex2.lesson
 
-unit: 10. The Jacobian
+unit: 9. The Jacobian
 lesson: jacobian.lesson
 lesson: jacobian-ex1.lesson
 lesson: jacobian-ex2.lesson
 
-unit: 11. Gradient descent
+unit: 10. Gradient descent
 lesson: descent.lesson
 lesson: descent-ex1.lesson
 lesson: descent-ex2.lesson
+
+unit: 11. Projections and eigenvectors
+lesson: eigenvectors.lesson
+lesson: eigenvectors-ex1.lesson
+lesson: eigenvectors-ex2.lesson
 
 unit: 12. Batches, momentum and Adam
 lesson: optimisers.lesson

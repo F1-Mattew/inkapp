@@ -93,7 +93,7 @@ $$A^n v = s\,\lambda_1^n\,v_1 + t\,\lambda_2^n\,v_2$$
 
 == read hessian
 title: Valleys and learning rates
-Near its minimum, a loss looks like a bowl. The eigenvectors of its matrix of second derivatives are the axes of the bowl, the eigenvalues say how steep it is along each of them.
+Near its minimum, a loss looks like a bowl. The eigenvectors of its matrix of second derivatives, the Hessian, are the axes of the bowl, the eigenvalues say how steep it is along each of them.
 
 One step of gradient descent multiplies the error along each axis by $1 - \eta\lambda$. It shrinks only if $|1 - \eta\lambda| < 1$, so $\eta < \frac{2}{\lambda}$ for the **largest** $\lambda$. The smallest one then moves slowly: a long valley.
 

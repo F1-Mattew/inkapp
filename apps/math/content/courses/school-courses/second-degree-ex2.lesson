@@ -1,0 +1,65 @@
+id: second-degree-ex2
+title: Exercises 2: second degree
+see: school-courses/second-degree
+summary: Practice: inequalities, meeting points, problems, why the formula holds
+minutes: 22
+
+== write e1
+title: An inequality
+q: Solve $2x^2 \ge x + 6$.
+hint: Bring everything to one side first.
+solution:
+- $2x^2 - x - 6 \ge 0$, with $\Delta = 1 + 48 = 49$.
+- Roots: $\frac{1 - 7}{4} = -\frac{3}{2}$ and $\frac{1 + 7}{4} = 2$.
+- $a > 0$: positive outside the roots.
+- $x \le -\frac{3}{2}$ or $x \ge 2$.
+
+== write e2
+title: A line and a parabola
+q: Where do $y = x^2$ and $y = x + 2$ meet?
+solution:
+- At a common point the heights are equal: $x^2 = x + 2$.
+- $x^2 - x - 2 = 0$: sum $1$, product $-2$. The roots are $2$ and $-1$.
+- The points are $(2; 4)$ and $(-1; 1)$.
+
+== number e3
+title: A garden
+q: A rectangle has an area of $84$ m² and is $5$ m longer than it is wide. What is its width, in metres?
+answer: 7
+hint: $x(x + 5) = 84$
+why: $x^2 + 5x - 84 = 0$, $\Delta = 25 + 336 = 361 = 19^2$, so $x = \frac{-5 + 19}{2} = 7$. The other root is negative: a width cannot be.
+
+== number e4
+title: A ball
+q: The height of a ball after $t$ seconds is $h(t) = -5t^2 + 20t + 1$ metres. What is its greatest height?
+answer: 21
+hint: The vertex is at $t = \frac{20}{10}$.
+why: $h(2) = -20 + 40 + 1 = 21$.
+
+== choice e5
+title: With a parameter
+q: For which $k$ does $x^2 + 6x + k = 0$ have exactly one solution?
+- [ ] $k = 6$
+- [x] $k = 9$
+- [ ] $k = 36$
+- [ ] $k = 0$
+hint: The discriminant must be zero.
+why: $36 - 4k = 0$ gives $k = 9$, and $x^2 + 6x + 9 = (x + 3)^2$.
+
+== lab e6
+title: Place the parabola
+q: Put your curve $y = a(x - h)^2 + k$ on the dashed one.
+lab: match-curve
+level: 2
+hint: $(h; k)$ is the vertex: place it first.
+hint: One step to the right of the vertex, the height is $k + a$.
+why: At $x = h$ the square is $0$, so the height is $k$. At $x = h + 1$ it is $k + a$.
+
+== write e7
+title: Where the formula comes from
+q: Show that $x^2 + bx + c = 0$ gives $\left(x + \frac{b}{2}\right)^2 = \frac{b^2 - 4c}{4}$, then find the roots.
+solution:
+- $\left(x + \frac{b}{2}\right)^2 = x^2 + bx + \frac{b^2}{4}$, so $x^2 + bx = \left(x + \frac{b}{2}\right)^2 - \frac{b^2}{4}$.
+- The equation becomes $\left(x + \frac{b}{2}\right)^2 = \frac{b^2}{4} - c = \frac{b^2 - 4c}{4}$.
+- If $\Delta = b^2 - 4c \ge 0$: $x + \frac{b}{2} = \frac{\sqrt{\Delta}}{2}$ or $-\frac{\sqrt{\Delta}}{2}$.
+- $x = \frac{-b + \sqrt{\Delta}}{2}$ or $x = \frac{-b - \sqrt{\Delta}}{2}$: the formula, with $a = 1$.

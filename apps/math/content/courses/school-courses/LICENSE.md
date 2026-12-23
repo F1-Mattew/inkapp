@@ -2,18 +2,18 @@
 
 ## Sources
 
-Units 1 to 4, 6 and 7 are adapted from the free maths textbooks of
+The chapters of this table are adapted from the free maths textbooks of
 [Sésamath](https://www.sesamath.net), a French association of maths teachers.
 The textbooks can be downloaded at <https://manuel.sesamath.net>.
 
-| Unit | Source |
-|------|--------|
-| 1. Signed numbers | Manuel Sésamath Cycle 4 (2016), chapter A2 |
-| 2. Powers and square roots | Manuel Sésamath Cycle 4 (2016), chapters A4 and D3 |
-| 3. Expanding and factorising | Manuel Sésamath Cycle 4 (2016), chapter A7 |
-| 4. Equations | Manuel Sésamath Cycle 4 (2016), chapter A8 |
-| 6. The mean | Manuel Sésamath 2de (2014), chapter SP1; Cycle 4 (2016), chapter B2 |
-| 7. Linear functions and lines | Manuel Sésamath 2de (2014), chapter G4; Cycle 4 (2016), chapter B3 |
+| Chapter | Source |
+|---------|--------|
+| Signed numbers | Manuel Sésamath Cycle 4 (2016), chapter A2 |
+| Powers and square roots | Manuel Sésamath Cycle 4 (2016), chapters A4 and D3 |
+| Expanding and factorising | Manuel Sésamath Cycle 4 (2016), chapter A7 |
+| Equations | Manuel Sésamath Cycle 4 (2016), chapter A8 |
+| The mean | Manuel Sésamath 2de (2014), chapter SP1; Cycle 4 (2016), chapter B2 |
+| Linear functions and lines | Manuel Sésamath 2de (2014), chapter G4; Cycle 4 (2016), chapter B3 |
 
 Sésamath states that the content it publishes is under a dual licence:
 [GNU Free Documentation License](https://www.gnu.org/licenses/fdl-1.3.html) and
@@ -24,13 +24,16 @@ Sésamath states that the content it publishes is under a dual licence:
 exercises were turned into interactive cards (some numbers were changed, some
 exercises were added in the same style), and everything was translated into English.
 Each lesson file names its source chapter in its first lines, and the first
-lesson of each unit ends with a "Source" card.
+lesson of each of these chapters ends with a "Source" card.
 
-Units 5 (the sum sign) and 8 to 14 (derivatives, variations, expectation, variance,
-covariance, least squares) were written for this app. Units 8 to 12 were adapted
-from the Sésamath 1re S (2015) textbook for a while; that textbook was published
-with Magnard and its exact licence text could not be found, so they were replaced
-by our own lessons until it is confirmed.
+The other chapters were written for this app: fractions, functions and
+intervals, systems, second degree, sequences and limits, the sum sign, the
+derivative at a point, derivative functions, variations, probability,
+expectation, variance, covariance and least squares. The derivative, variations,
+expectation and variance chapters were adapted from the Sésamath 1re S (2015)
+textbook for a while; that textbook was published with Magnard and its exact
+licence text could not be found, so they were replaced by our own lessons until
+it is confirmed.
 
 ## Licence
 

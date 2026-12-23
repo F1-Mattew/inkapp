@@ -51,6 +51,8 @@ title: The chain rule
 Let $y = f(u)$ with $u = g(x)$. Then
 $$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
 $$(f(g(x)))' = f'(g(x)) \times g'(x)$$
+$\frac{dy}{dx}$ is another way to write the derivative $y'$. It says which number moves ($x$) and which one follows ($y$).
+
 **Why.** A small step $h$ on $x$ moves $u$ by about $g'(x)\,h$. This is a small step for $f$, which multiplies it by $f'(u)$.
 
 $f'$ is taken **at $g(x)$**, the value that really arrives there.
@@ -91,7 +93,7 @@ $\sigma(x) = \frac{1}{1 + e^{-x}}$ turns any number into a probability. With $u 
 $$\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)\,(1 - \sigma(x))$$
 because $\frac{e^{-x}}{1 + e^{-x}} = 1 - \sigma(x)$.
 
-The slope can be computed from the output alone. It is at most $\frac{1}{4}$, at $x = 0$: ten sigmoids in a row divide the gradient by at least $4^{10}$, about a million.
+The slope can be computed from the output alone. It is at most $\frac{1}{4}$, at $x = 0$: ten sigmoids in a row divide the slope by at least $4^{10}$, about a million.
 
 == number check-sigmoid
 q: A sigmoid gives $0.8$. What is its slope there?
