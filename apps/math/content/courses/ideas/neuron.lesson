@@ -1,0 +1,69 @@
+id: neuron
+title: What a neuron draws
+summary: A border, a kink, then broken lines
+minutes: 11
+see: to-neural-networks/backpropagation
+
+== play explore
+title: One line across the plane
+q: A neuron computes $z = w_1 x + w_2 y + b$. Grey: $z > 0$. Turn the arrow $w$, then make it longer, then change $b$. What does each one do to the border and to the other lines?
+lab: neuron
+
+== read rule
+title: Direction, distance, sharpness
+- The border $z = 0$ is a straight line at a right angle to $w$.
+- $b$ slides it, without turning it.
+- A longer $w$ makes $z$ grow faster away from the border.
+
+On one side the neuron says yes, on the other no.
+
+== lab separate
+q: Black points in the grey side, white ones outside.
+lab: neuron
+hint: Point $w$ from the white points towards the black ones.
+hint: Then slide the border with $b$.
+why: To train a neuron is to find these three numbers.
+
+== lab numbers
+q: Without the picture: where does the border cut the axes? And what is $z$ at $P$?
+lab: neuron
+level: 2
+hint: Put $0$ in place of $y$, then solve $z = 0$.
+why: Two points are enough to draw the border, and the sign of $z$ gives the side.
+
+== read activation
+title: Then a kink
+After $z$ comes the **activation**. The most common one, ReLU, cuts what is negative:
+$$\varphi(z) = \max(0, z)$$
+Without it, layers in a row would be one single layer: lines of lines are lines.
+
+== lab one-relu
+q: The output of one neuron with one input. Read $w$ and $b$.
+lab: relu
+hint: Where it is not flat, the slope is $w$.
+hint: At the kink, $wx + b = 0$.
+why: One neuron, one kink.
+
+== play two
+title: Two neurons added up
+q: Dashed: each neuron. Thick: their sum. Make the right end flat, then make a roof, then a valley.
+lab: relu
+
+== lab broken-line
+q: Read the two neurons in this broken line, from left to right.
+lab: relu
+level: 2
+hint: The kinks are at $c_1$ and $c_2$.
+hint: After the first kink the slope is $a_1$, after the second $a_1 + a_2$.
+why: Each neuron adds its change of slope.
+
+== number kinks
+q: A curve is well followed by a broken line with $12$ kinks. How many ReLU neurons are enough to draw it, starting flat from the left?
+answer: 12
+why: One neuron for each kink. With enough neurons, any curve can be followed as closely as one likes.
+
+== read keep
+title: What to keep
+- One neuron: a straight border, set by $w$ and $b$.
+- ReLU: flat on one side, a slope on the other.
+- Added up, neurons draw broken lines, and with many of them, anything.

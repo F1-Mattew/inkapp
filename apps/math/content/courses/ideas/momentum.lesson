@@ -1,0 +1,75 @@
+id: momentum
+title: A ball with a memory
+summary: Momentum and Adam, for long valleys
+minutes: 11
+see: to-neural-networks/optimisers
+
+== play explore
+title: Thirty steps in a long valley
+q: With $\beta = 0$, the descent crawls along the bottom. Raise $\beta$ little by little. Which $\beta$ gives the lowest $f$? And what goes wrong beyond?
+lab: momentum
+
+== read rule
+title: Add up the past
+Plain descent forgets everything at each step. **Momentum** keeps a speed $v$, and adds each new slope $g$ to it:
+$$v \leftarrow \beta v + g \qquad w \leftarrow w - \eta v$$
+- Slopes that always point the same way add up: the ball speeds up.
+- Slopes that change sign cancel out: fewer zigzags.
+
+$\beta$ says how much of the speed is kept. Usual value: $0.9$.
+
+== lab two-steps
+q: Two steps with momentum. The speed starts at $0$.
+lab: momentum
+hint: First step: $v_1 = g_1$.
+hint: $v_2 = \beta v_1 + g_2$, then $w_2 = w_1 - \eta v_2$.
+why: The second step still carries a part of the first one.
+
+== lab zone
+q: Choose $\beta$ so that the thirtieth step ends in the zone.
+lab: momentum
+level: 2
+hint: If the last point is still on its way, raise $\beta$.
+hint: If it swings around the bottom, lower $\beta$.
+why: Too little memory crawls, too much overshoots: $\beta$ has to be tuned, like $\eta$.
+
+== choice zigzag
+q: $\beta = 0.9$. For $x$, the slopes are $1, 1, 1, 1, \ldots$ For $y$, they are $4, -4, 4, -4, \ldots$ In the long run, which speed is larger?
+- [x] The one of $x$: it goes to $10$
+- [ ] The one of $y$: its slopes are larger
+- [ ] They are equal
+hint: If $v$ settles: $v = 0.9\,v + 1$ for $x$.
+why: For $x$: $v = \frac{1}{1 - 0.9} = 10$. For $y$, $v$ swings between about $2.1$ and $-2.1$. Memory rewards the steady direction.
+
+== play adam
+title: Another idea: a step for each weight
+q: Black: **Adam**. White: plain descent with the same $\eta$. The slope along the valley is tiny. Which path cares? Change $\eta$.
+lab: adam
+
+== read adam-rule
+title: Divide by the usual size
+For each weight, Adam keeps two means of the past: $m$ of its slopes, $s$ of their squares.
+$$w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}}}$$
+$\hat{m}$ says where to go, $\sqrt{\hat{s}}$ is the usual size of the slopes. What remains is a step of about $\eta$, for a steep weight as for a flat one.
+
+The hats correct the start: both means begin at $0$ and would be too small.
+
+== lab first
+q: The very first step of Adam, with $0.9$ and $0.99$ as memories.
+lab: adam
+hint: $m = 0.9 \times 0 + 0.1\,g$, and the hat divides by $0.1$ again.
+hint: $\frac{\hat{m}}{\sqrt{\hat{s}}}$ is $1$ or $-1$.
+why: The first step is always $\eta$ long. Only the sign of the slope counts.
+
+== lab compare
+q: Two weights, one very steep, one almost flat. First row: plain descent. Second row: first step of Adam.
+lab: adam
+level: 2
+hint: Top: subtract $\eta \times g$. Bottom: subtract $\eta$ with the sign of $g$.
+why: Plain descent throws one weight far away and forgets the other. Adam moves both.
+
+== read keep
+title: What to keep
+- Momentum: a speed that remembers. Faster along a valley, calmer across it.
+- Adam: momentum, and a step size for each weight.
+- To start with: Adam with $\eta = 0.001$.

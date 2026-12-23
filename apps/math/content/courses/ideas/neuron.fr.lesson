@@ -1,0 +1,69 @@
+id: neuron
+title: Ce que dessine un neurone
+summary: Une frontière, un pli, puis des lignes brisées
+minutes: 11
+see: to-neural-networks/backpropagation
+
+== play explore
+title: Une droite à travers le plan
+q: Un neurone calcule $z = w_1 x + w_2 y + b$. En gris : $z > 0$. Tourne la flèche $w$, puis allonge-la, puis change $b$. Que fait chacun à la frontière et aux autres lignes ?
+lab: neuron
+
+== read rule
+title: Direction, distance, netteté
+- La frontière $z = 0$ est une droite à angle droit avec $w$.
+- $b$ la fait glisser, sans la tourner.
+- Un $w$ plus long fait grandir $z$ plus vite quand on s'éloigne de la frontière.
+
+D'un côté, le neurone dit oui, de l'autre non.
+
+== lab separate
+q: Les points noirs du côté gris, les blancs en dehors.
+lab: neuron
+hint: Oriente $w$ des points blancs vers les points noirs.
+hint: Puis fais glisser la frontière avec $b$.
+why: Entraîner un neurone, c'est trouver ces trois nombres.
+
+== lab numbers
+q: Sans le dessin : où la frontière coupe-t-elle les axes ? Et que vaut $z$ en $P$ ?
+lab: neuron
+level: 2
+hint: Mets $0$ à la place de $y$, puis résous $z = 0$.
+why: Deux points suffisent pour tracer la frontière, et le signe de $z$ donne le côté.
+
+== read activation
+title: Ensuite, un pli
+Après $z$ vient l'**activation**. La plus courante, ReLU, coupe ce qui est négatif :
+$$\varphi(z) = \max(0, z)$$
+Sans elle, des couches à la suite ne feraient qu'une seule couche : des droites de droites sont des droites.
+
+== lab one-relu
+q: La sortie d'un neurone à une entrée. Lis $w$ et $b$.
+lab: relu
+hint: Là où elle n'est pas plate, la pente est $w$.
+hint: Au pli, $wx + b = 0$.
+why: Un neurone, un pli.
+
+== play two
+title: Deux neurones additionnés
+q: En pointillés : chaque neurone. En gras : leur somme. Rends la fin plate, puis fais un toit, puis une vallée.
+lab: relu
+
+== lab broken-line
+q: Lis les deux neurones dans cette ligne brisée, de gauche à droite.
+lab: relu
+level: 2
+hint: Les plis sont en $c_1$ et $c_2$.
+hint: Après le premier pli, la pente est $a_1$, après le second $a_1 + a_2$.
+why: Chaque neurone ajoute son changement de pente.
+
+== number kinks
+q: Une courbe est bien suivie par une ligne brisée à $12$ plis. Combien de neurones ReLU suffisent pour la dessiner, en partant à plat à gauche ?
+answer: 12
+why: Un neurone par pli. Avec assez de neurones, on peut suivre n'importe quelle courbe d'aussi près qu'on veut.
+
+== read keep
+title: À retenir
+- Un neurone : une frontière droite, réglée par $w$ et $b$.
+- ReLU : plate d'un côté, une pente de l'autre.
+- Additionnés, des neurones dessinent des lignes brisées, et à plusieurs, tout ce qu'on veut.

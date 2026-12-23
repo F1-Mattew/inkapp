@@ -13,11 +13,13 @@
 #include "../core/src/gfx/palette.h"
 #include "../core/src/platform/platform.h"
 #include "../apps/math/src/lab/lab.h"
+#include "../apps/math/src/lab/net.h"
 #include "../apps/math/src/learn/mastery.h"
 #include "../apps/math/src/learn/progress.h"
 
 #include <math.h>
 #include <poll.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -857,6 +859,39 @@ static void test_jobs(void)
 	job_set_replay(false);
 }
 
+/* The small network of the "train" lab: its slopes are those of the loss, and the
+ * fewest neurons announced for each set of points is true with a wide margin. */
+static void test_net(void)
+{
+	NetPoint p[NET_POINTS];
+	int      n = net_points(2, 0, p);
+	TinyNet  net, grad;
+	net_start(&net, 3, 2, 0);
+	net_train(&net, p, n, 1, 20);
+	net_grad(&net, p, n, &grad);
+	double *w = &net.w[0][0], *g = &grad.w[0][0], worst = 0;
+	for (size_t i = 0; i < (sizeof net - offsetof(TinyNet, w)) / sizeof *w; i++) {
+		double old = w[i], up;
+		w[i]  = old + 1e-5;
+		up    = net_loss(&net, p, n);
+		w[i]  = old - 1e-5;
+		worst = MB_MAX(worst, fabs((up - net_loss(&net, p, n)) / 2e-5 - g[i]));
+		w[i]  = old;
+	}
+	CHECK(worst < 1e-8);
+	int bad = 0;
+	for (int kind = 0; kind < NET_KINDS && net_need(kind); kind++)
+		for (int variant = 0; variant < NET_VARIANTS; variant++)
+			for (int neurons = 1; neurons <= NET_MAX; neurons++) {
+				n = net_points(kind, variant, p);
+				net_start(&net, neurons, kind, variant);
+				net_train(&net, p, n, 1, 1000);
+				int wrong = net_errors(&net, p, n);
+				bad += neurons < net_need(kind) ? wrong < 2 : wrong > 0 || net_loss(&net, p, n) > 0.08;
+			}
+	CHECK(bad == 0);
+}
+
 /* Every lab, at every level, over many seeds: the problem has an answer, does
  * not start on it, is not solved by luck, and can be reached with the pen. */
 static void test_labs(void)
@@ -994,6 +1029,7 @@ int main(void)
 	test_lesson_parse();
 	test_see();
 	test_lab_cards();
+	test_net();
 	test_labs();
 	test_mastery();
 	test_progress();

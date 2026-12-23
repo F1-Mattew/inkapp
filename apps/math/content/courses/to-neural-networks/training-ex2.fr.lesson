@@ -1,0 +1,57 @@
+id: training-ex2
+title: Exercices 2 : entraîner
+see: to-neural-networks/training
+summary: Entraînement : premiers poids, biais et variance, fuites, un diagnostic complet
+minutes: 34
+
+== write e1
+q: Un réseau a $20$ couches de $100$ neurones, sans activation, et des poids de variance $0.0025$. Les entrées ont une variance de $1$. Quelle est la variance des valeurs après $20$ couches ? Que faut-il changer ? ($4^{20} \approx 10^{12}$)
+hint: Chaque couche multiplie la variance par le même nombre.
+solution:
+- Une couche : $100 \times 0.0025 = 0.25$.
+- Après $20$ : $0.25^{20} = \frac{1}{4^{20}} \approx 10^{-12}$. Il ne reste rien du signal.
+- Avec $\operatorname{Var}(w) = \frac{1}{100} = 0.01$, chaque couche multiplie par $1$.
+
+== write e2
+q: On entraîne un modèle sur beaucoup d'ensembles d'entraînement différents. En un point, ses prédictions ont pour moyenne $m$ et pour variance $V$, et la vraie valeur est $t$. Montre que l'erreur quadratique moyenne est $(m - t)^2 + V$.
+hint: Écris $\hat{y} - t = (\hat{y} - m) + (m - t)$.
+solution:
+- $(\hat{y} - t)^2 = (\hat{y} - m)^2 + 2\,(\hat{y} - m)(m - t) + (m - t)^2$
+- En moyenne, le premier terme vaut $V$, celui du milieu $0$ car $\hat{y} - m$ a pour moyenne $0$.
+- Il reste $V + (m - t)^2$ : **variance** plus **biais** au carré.
+- Modèle trop simple : grand biais. Trop libre : grande variance.
+
+== choice e3
+q: Un réseau détecte une maladie sur des radios avec $99\,\%$ de bonnes réponses. Dans un autre hôpital : $55\,\%$. Dans le premier, tous les malades étaient passés sur le même appareil. Que s'est-il passé ?
+- [ ] Trop peu de neurones
+- [x] Il a appris à reconnaître l'appareil
+- [ ] De la malchance
+- [ ] Un taux d'apprentissage trop grand
+hint: Quelle était la façon la plus facile d'avoir un bon score ?
+why: L'ensemble de validation contenait le même raccourci, donc rien ne se voyait. Un test doit ressembler à l'usage réel.
+
+== number e4
+q: $95\,\%$ des messages ne sont pas des spams. Un modèle répond toujours « pas un spam ». Quel est son pourcentage de bonnes réponses ?
+answer: 95
+why: Et il ne sert à rien. Compare toujours avec le modèle le plus simple possible.
+
+== write e5
+q: Avec la pénalité et aucune autre pente, $w \leftarrow (1 - \eta \lambda)\,w$. Avec $\eta = 0.01$ et $\lambda = 0.1$, après combien de pas $w$ est-il divisé par deux ? ($\ln 2 \approx 0.693$, et $\ln(1 - u) \approx -u$ pour $u$ petit)
+solution:
+- Chaque pas multiplie par $1 - 0.001 = 0.999$.
+- $0.999^k = \frac{1}{2}$ donne $k \ln 0.999 = -\ln 2$.
+- $k \approx \frac{0.693}{0.001} = 693$ pas.
+
+== write e6
+q: Ton réseau atteint $60\,\%$ sur l'ensemble d'entraînement et $58\,\%$ en validation ; une personne atteint $97\,\%$. Donne deux choses à essayer et une qui est inutile pour l'instant.
+hint: Lequel des deux écarts est le grand ?
+solution:
+- L'écart entre les ensembles est petit ($2$ points), celui avec une personne est grand ($37$) : **sous-apprentissage**.
+- À essayer : un réseau plus grand, plus de pas, un autre $\eta$, moins de pénalité.
+- Inutile pour l'instant : plus de données, dropout, arrêt précoce. Ils agissent sur le petit écart.
+
+== number e7
+q: Deux entrées, deux couches cachées de $4$ neurones, une sortie, des biais partout. Combien de nombres sont appris ?
+answer: 37
+hint: Couche par couche : les poids, puis les biais.
+why: $(8 + 4) + (16 + 4) + (4 + 1) = 37$.

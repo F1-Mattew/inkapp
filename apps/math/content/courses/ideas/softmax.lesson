@@ -1,0 +1,72 @@
+id: softmax
+title: From scores to probabilities
+summary: Softmax, the loss $-\ln p$, and the simplest slope there is
+minutes: 9
+see: to-neural-networks/cross-entropy
+
+== play explore
+title: Three scores, one whole
+q: Raise $z_1$: what do the other two bars do? Then add $1$ to all three scores: what changes? Then raise $T$.
+lab: softmax
+
+== read rule
+title: Softmax
+The last layer gives one score $z_i$ for each class, any numbers at all. To make probabilities of them:
+$$p_i = \frac{e^{z_i}}{e^{z_1} + e^{z_2} + e^{z_3}}$$
+- $e^z$ makes each number positive, and keeps their order.
+- Dividing by the sum makes the total $1$.
+
+Only the differences between scores matter.
+
+== lab compute
+q: The exponentials are given. Compute their sum, then the three probabilities.
+lab: softmax
+hint: Each one divided by the sum.
+why: Shares of a whole.
+
+== read loss
+title: How bad is it?
+The right class has received the probability $p$. The loss is
+$$L = -\ln p$$
+figure:
+  axes 0 1 0 5
+  curve -ln(x)
+  xlabel p
+  ylabel L
+  height 360
+Sure and right: $0$. Sure and wrong: as large as you like.
+
+== number quarter
+q: Four classes, and the model knows nothing: $p = \frac{1}{4}$ for each. What is $L$? Use $\ln 2 \approx 0.693$.
+answer: 1.386
+tolerance: 0.02
+hint: $-\ln \frac{1}{4} = \ln 4 = 2 \ln 2$.
+why: A loss that starts near $\ln$ of the number of classes is a good sign: the network begins by guessing evenly.
+
+== read slope
+title: The slope for each score
+$y$ is $1$ for the right class and $0$ for the others. Through $-\ln$ and softmax together, all that is left is
+$$\frac{\partial L}{\partial z_i} = p_i - y_i$$
+What the model said, minus the truth.
+
+== lab slopes
+q: The three slopes, then the new score of the right class after one step.
+lab: softmax
+level: 2
+hint: Subtract $1$ from the right class only.
+why: The right score goes up, the others go down, each in proportion to its error.
+
+== choice temperature
+q: A language model gives a score to each possible next word, then divides the scores by $T$ before softmax. What does a small $T$ do?
+- [ ] More surprising texts
+- [x] Almost always the word with the best score
+- [ ] Shorter texts
+- [ ] Nothing: only the order of the scores counts
+hint: Try $T = 0.5$, then $T = 5$, in the first card.
+why: Dividing by a small $T$ widens the gaps, and softmax then gives nearly everything to the first.
+
+== read keep
+title: What to keep
+- Softmax: exponentials, then shares of the total.
+- Loss: $-\ln$ of the probability given to the right class.
+- Slope: $p - y$.

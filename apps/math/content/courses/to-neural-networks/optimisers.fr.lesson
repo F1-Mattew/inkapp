@@ -1,0 +1,96 @@
+id: optimisers
+title: Cours : lots, momentum et Adam
+summary: Ce que la descente simple fait mal, et les trois remèdes utilisés partout
+minutes: 26
+
+== read problem
+title: Trois défauts de la descente simple
+La règle $w \leftarrow w - \eta\,\nabla L(w)$ marche, mais :
+- **Elle est chère.** Un seul gradient demande tous les exemples, parfois des milliards.
+- **Elle est lente dans les longues vallées.** La direction raide limite $\eta$, la direction plate se traîne alors.
+- **Elle a une seule longueur de pas pour tout**, alors que les pentes diffèrent beaucoup d'un poids à l'autre.
+
+Les lots répondent au premier, le momentum au deuxième, Adam au troisième.
+
+== read batches
+title: Les lots
+La perte est une moyenne sur les $N$ exemples : $L = \frac{1}{N} \sum_i L_i$. On tire $B$ exemples au hasard et on prend
+$$g = \frac{1}{B} \sum_{i \in B} \nabla L_i$$
+- **Son espérance est le vrai gradient** : une moyenne d'échantillon est juste en moyenne.
+- **Sa dispersion est $\frac{\sigma}{\sqrt{B}}$** : pour diviser le bruit par deux, il faut quatre fois plus d'exemples.
+
+Une **époque** est un passage sur les $N$ exemples : $\frac{N}{B}$ pas.
+
+== play noise
+title: Regarde
+q: Compare $B = 16$ et $B = 1$ avec $\eta = 0.1$, puis baisse $\eta$ avec $B = 1$.
+lab: batch
+
+== number check-epoch
+q: $50\,000$ exemples, des lots de $100$, $4$ époques. Combien de pas ?
+answer: 2000
+why: $\frac{50\,000}{100} = 500$ pas par époque.
+
+== read schedule
+title: Baisser le taux d'apprentissage
+Près du minimum, le vrai gradient disparaît, mais pas le bruit des lots. Les poids continuent de trembler, dans un nuage dont la taille augmente avec $\eta$.
+
+Alors $\eta$ suit un **programme** : souvent une courte montée au début (*warm-up*), puis une lente baisse jusqu'à presque $0$.
+
+== read momentum
+title: Momentum
+$$v_k = \beta\,v_{k - 1} + g_k \qquad w_k = w_{k - 1} - \eta\,v_k$$
+On déroule la première formule :
+$$v_k = g_k + \beta g_{k - 1} + \beta^2 g_{k - 2} + \ldots$$
+Les anciennes pentes comptent de moins en moins.
+- **Pente constante $g$** : $v$ tend vers $g\,(1 + \beta + \beta^2 + \ldots) = \frac{g}{1 - \beta}$. Avec $\beta = 0.9$ : dix fois plus vite.
+- **Pente qui change de signe à chaque fois** : la taille de $v$ tend vers $\frac{g}{1 + \beta}$. Avec $\beta = 0.9$ : environ la moitié.
+
+== steps method-momentum
+title: Exemple : $w_0 = 5$, $\beta = 0.9$, $\eta = 0.1$, pentes $10$ puis $6$
+- $v_1 = 0.9 \times 0 + 10 = 10$
+- $w_1 = 5 - 0.1 \times 10 = 4$
+- $v_2 = 0.9 \times 10 + 6 = 15$
+- $w_2 = 4 - 0.1 \times 15 = 2.5$ : un pas plus long, alors que la pente est plus petite.
+
+== play valley
+title: Regarde
+q: En blanc : $\beta = 0$. En noir : avec mémoire. Cherche le meilleur $\beta$ pour $\eta = 0.5$, puis pour $\eta = 0.1$.
+lab: momentum
+
+== number check-limit
+q: $\beta = 0.8$ et une pente qui reste à $2$. Vers quelle valeur $v$ tend-elle ?
+answer: 10
+hint: $\frac{g}{1 - \beta}$
+why: $\frac{2}{0.2} = 10$.
+
+== read adam
+title: Adam
+Deux moyennes glissantes pour chaque poids, celle des pentes et celle de leurs carrés :
+$$m \leftarrow \beta_1 m + (1 - \beta_1)\,g \qquad s \leftarrow \beta_2 s + (1 - \beta_2)\,g^2$$
+Elles partent de $0$ et sont trop petites au début. Au pas $k$, on les corrige :
+$$\hat{m} = \frac{m}{1 - \beta_1^k} \qquad \hat{s} = \frac{s}{1 - \beta_2^k} \qquad w \leftarrow w - \eta\,\frac{\hat{m}}{\sqrt{\hat{s}} + \epsilon}$$
+Valeurs habituelles : $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\eta = 0.001$. Le minuscule $\epsilon$ évite de diviser par $0$.
+
+== steps method-adam
+title: Premier pas avec $g = -4$, $\beta_1 = 0.9$, $\beta_2 = 0.99$, $\eta = 0.1$
+- $m = 0.1 \times (-4) = -0.4$ et $s = 0.01 \times 16 = 0.16$
+- $\hat{m} = \frac{-0.4}{0.1} = -4$ et $\hat{s} = \frac{0.16}{0.01} = 16$
+- $\frac{\hat{m}}{\sqrt{\hat{s}}} = \frac{-4}{4} = -1$
+- $w$ bouge de $+0.1$ : exactement $\eta$, dans le sens opposé à la pente.
+
+== read scale
+title: Ce que change la division
+Multiplie la perte par $100$. Toutes les pentes sont multipliées par $100$, donc $\hat{m}$ et $\sqrt{\hat{s}}$ aussi : les pas d'Adam restent les mêmes. Ceux de la descente simple deviennent $100$ fois plus longs.
+
+C'est pourquoi le même $\eta = 0.001$ est un bon départ pour des réseaux très différents. Cela explique une bonne part de son succès.
+
+Si les pentes d'un poids ne sont que du bruit, $\hat{m}$ est petit et pas $\sqrt{\hat{s}}$ : le pas devient court de lui-même.
+
+== choice check-choose
+q: Tu entraînes un nouveau réseau et tu ne sais rien de sa perte. Qu'essaies-tu d'abord ?
+- [ ] La descente simple, tous les exemples, $\eta = 1$
+- [x] Adam, des lots, $\eta = 0.001$
+- [ ] Le momentum avec $\beta = 1$
+- [ ] Des lots d'un exemple, $\eta = 1$
+why: Ensuite, regarde la courbe de la perte et change d'abord $\eta$ : il compte plus que tout le reste.

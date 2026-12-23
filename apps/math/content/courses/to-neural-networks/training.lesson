@@ -1,0 +1,105 @@
+id: training
+title: Lesson: training and generalising
+summary: Three sets of data, good first weights, overfitting and its remedies
+minutes: 28
+
+== read goal
+title: The real goal
+Training lowers the error on the examples we have. What we want is a low error on examples that **nobody has seen yet**. This is called **generalising**.
+
+It is only possible if the new examples come from the same source as the old ones. A network trained on summer photos may fail in the snow.
+
+== read sets
+title: Three sets
+- **Training** (about $80\,\%$): the weights are fitted on it.
+- **Validation** ($10\,\%$): to choose everything else: size, learning rate, when to stop.
+- **Test** ($10\,\%$): used once, at the end, to announce a result.
+
+Two photos of the same person in two different sets are a **leak**: the result looks better than it is.
+
+== read loop
+title: The training loop
+Shuffle the examples, then for each batch:
+- forward pass and loss;
+- backward pass: one slope for each weight;
+- one step of SGD or Adam.
+
+At the end of each epoch, measure the loss on the validation set, **without** any step.
+
+== play sandbox
+title: Your own network
+q: $n$ neurons, rate $\eta$, $k$ steps, data $D$. Find for each $D$ the settings that put the $40$ points on their side.
+lab: train
+
+== read init
+title: The first weights
+**Not all equal**: neurons with the same weights get the same slopes and stay copies for ever. So we draw them at random.
+
+**Not any size**: $z = w_1 x_1 + \ldots + w_n x_n$ is a sum of $n$ independent terms of mean $0$. Variances add up:
+$$\operatorname{Var}(z) = n \times \operatorname{Var}(w) \times \operatorname{Var}(x)$$
+To keep the same size from layer to layer, take $\operatorname{Var}(w) = \frac{1}{n}$. ReLU throws away half of the values, so there we take $\frac{2}{n}$.
+
+== number check-init
+q: A neuron has $100$ inputs of variance $1$, and weights of variance $0.04$, all of mean $0$. What is the variance of $z$?
+answer: 4
+why: $100 \times 0.04 \times 1 = 4$. After $10$ such layers, $4^{10}$: about a million.
+
+== read capacity
+title: Too small, too free
+The **capacity** of a model is the variety of shapes it can take: degree of a polynomial, number of neurons.
+- Too little: training and validation errors are both high. **Underfitting.**
+- Too much for the amount of data: training error near $0$, validation error high. **Overfitting.**
+
+== play degree
+title: See it
+q: Follow the two errors from $d = 0$ to $d = 8$ with $\lambda = 0$.
+lab: overfit
+
+== read curves
+title: Reading the two curves
+figure:
+  axes 0 10 0 1.1
+  curve 0.04 + 0.95*exp(-x/1.6)
+  curve 0.2 + 0.82*exp(-x/1.4) + 0.0045*x^2
+  vline 3.93
+  height 380
+Lower curve: training. Upper curve: validation.
+- Both still falling: go on.
+- Both flat and high: larger network, or larger $\eta$.
+- The gap widens: overfitting. Keep the weights of the lowest point (**early stopping**).
+
+== choice check-diagnosis
+q: Training loss $0.68$, validation loss $0.70$, and neither moves any more. The task has two classes. What do you conclude?
+- [ ] Overfitting
+- [x] The model has learned almost nothing
+- [ ] An excellent model
+- [ ] A leak between the sets
+hint: What is the loss of a model without any opinion, with two classes?
+why: $\ln 2 \approx 0.69$: it answers at random. Underfitting, or a mistake in the program.
+
+== read remedies
+title: Remedies against overfitting
+- **More data**, the best one. Or make some: turned, shifted, cropped images (*augmentation*).
+- **Weight decay**: add $\frac{\lambda}{2} \sum w^2$ to the loss.
+- **Dropout**: switch off neurons at random at each step, so that none becomes indispensable.
+- **Early stopping**, or a smaller model.
+
+== steps decay
+title: What weight decay does to a step
+- The slope of $\frac{\lambda}{2} w^2$ is $\lambda w$.
+- $w \leftarrow w - \eta\,(g + \lambda w)$
+- $w \leftarrow (1 - \eta \lambda)\,w - \eta g$
+- Each step shrinks the weight a little; only the useful ones are pushed back up by $g$.
+
+== number check-decay
+q: $w = 2$, $g = 0$, $\eta = 0.1$ and $\lambda = 0.5$. What is $w$ after one step?
+answer: 1.9
+why: $(1 - 0.05) \times 2 = 1.9$.
+
+== read large
+title: And the giant networks?
+Modern networks often have more weights than examples, and still generalise. The picture "too large, so it overfits" is not the whole story:
+- among all the solutions that fit the data, gradient descent tends to find simple ones;
+- beyond a certain size, the validation error sometimes falls again (*double descent*).
+
+Why exactly is still being studied. The rule does not change: **only the validation error decides**.

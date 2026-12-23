@@ -1,0 +1,66 @@
+id: training-ex1
+title: Exercises 1: training
+see: to-neural-networks/training
+summary: Direct application: sets, counts, diagnoses
+minutes: 18
+
+== number e1
+q: $5000$ examples, split $80\,\%$, $10\,\%$, $10\,\%$. How many are in the validation set?
+answer: 500
+why: $0.1 \times 5000$
+
+== choice e2
+q: What is the test set for?
+- [ ] To choose the learning rate
+- [ ] To decide when to stop
+- [x] To measure the final model, once
+- [ ] To train a little more
+why: As soon as it is used to choose something, it no longer measures new data.
+
+== lab e3
+q: The fewest neurons that part the points.
+lab: train
+hint: Count the straight cuts.
+why: Enough capacity, and no more.
+
+== number e4
+q: A layer with $20$ inputs and $30$ neurons, with biases. How many numbers does it learn?
+answer: 630
+why: $20 \times 30 + 30 = 630$.
+
+== lab e5
+q: Choose the degree that does best on the white points.
+lab: overfit
+hint: Only the second number counts.
+why: The choice is made on data that were not used for fitting.
+
+== choice e6
+q: Training loss $0.02$, validation loss $0.95$. What is it?
+- [ ] Underfitting
+- [x] Overfitting
+- [ ] Too small a learning rate
+- [ ] A good model
+why: Excellent on what it knows, poor on the rest.
+
+== number e7
+q: Validation loss after each epoch: $0.9$, $0.6$, $0.45$, $0.41$, $0.44$, $0.52$. The weights of which epoch do you keep?
+answer: 4
+why: The lowest is $0.41$, at the fourth epoch.
+
+== number e8
+q: $w = -3$, $g = 1$, $\eta = 0.1$, $\lambda = 0.2$. Compute the new $w$ with weight decay.
+answer: -3.04
+hint: $w - \eta\,(g + \lambda w)$
+why: $-3 - 0.1 \times (1 - 0.6) = -3.04$.
+
+== number e9
+q: A layer has $50$ inputs of variance $1$. Which variance must its weights have to keep $\operatorname{Var}(z) = 1$?
+answer: 0.02
+why: $\frac{1}{50} = 0.02$.
+
+== lab e10
+q: By eye: which degree will generalise best?
+lab: overfit
+level: 2
+hint: The simplest curve that follows the trend.
+why: Check with data set aside, always.

@@ -39,6 +39,10 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 25 | Picking one drawing among four | In **The curve of the slopes**, third card, tap the four small curves. | Each can be told apart at reading distance and is easy to hit with a finger. |
 | 26 | A handle close to a small drawing | In **Slopes that multiply**, first card, drag the handle over the black segment, with `h` at its smallest. | The segment stays visible above the hand and does not vanish at the smallest step. |
 | 27 | Curved grids | In **Seen from close, everything is a matrix**, first card, drag the square. | The dashed shape can be told from the plain one; the redraw keeps up (compare with 22). |
+| 28 | A network trained at each tap | In **Train a real network**, first card, set `n` = 8 and `k` = 3000, then tap − and + beside `η`. | Each tap shows its result within about half a second. Trace: time between `ev pen-down` and `present`. If it is slower, the largest `n` or `k` has to come down. |
+| 29 | Two pictures of one model | In **A model is a point on a map**, first card, drag the point on the map, then do the sixth card with the pen on the line. | Line and map follow together; the grey error segments leave no marks. |
+| 30 | Long paths in grey valleys | In **A ball with a memory**, first and sixth cards, tap through the values of `β` and `η`. | The white path can be told from the black one, and the steps can be counted. |
+| 31 | Greys in the network's answer | In **Train a real network**, first card, and **What a neuron draws**, first card. | Black points, white points and the small frames stay readable on the grey side. |
 
 ## Watch for
 

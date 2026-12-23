@@ -1,0 +1,69 @@
+id: overfitting
+title: Learning is not memorising
+summary: Why a perfect score can be bad news
+minutes: 9
+see: to-neural-networks/training
+
+== play explore
+title: Black to learn, white to judge
+q: The curve is fitted on the black points only. The two numbers are its mean squared errors, on the black and on the white points. Raise the degree $d$: which one always goes down? Which one climbs again?
+lab: overfit
+
+== read rule
+title: Two errors
+- The **training error** (black) only says how well the data were learned.
+- The **validation error** (white) says what the model is worth on new data.
+
+Too simple: both are high, it is **underfitting**. Too free: the first is tiny and the second high, it is **overfitting**: the model has learned the noise by heart.
+
+== lab degree
+q: Choose the degree that does best on the white points.
+lab: overfit
+hint: Try all the degrees, and watch the second number only.
+why: The black error would always choose the largest degree.
+
+== lab by-eye
+q: Now without the white points. Which degree will do best on them?
+lab: overfit
+level: 2
+hint: Look for the simplest curve that follows the trend.
+hint: From which degree does the error stop falling a lot?
+why: Hard by eye, isn't it? That is why some data are always set aside.
+
+== read curves
+title: The same thing, over time
+figure:
+  axes 0 10 0 1.1
+  curve 0.04 + 0.95*exp(-x/1.6)
+  curve 0.2 + 0.82*exp(-x/1.4) + 0.0045*x^2
+  vline 3.93
+  height 400
+Lower curve: training. Upper curve: validation. After the dashed line, the network still improves on what it knows, and gets worse on the rest. Keep the weights of that moment: this is **early stopping**.
+
+== choice diagnosis
+q: A network has $99\,\%$ right on its training images and $71\,\%$ on new ones. Which idea does **not** help?
+- [ ] More training images
+- [ ] Stopping earlier
+- [x] Training longer
+- [ ] Keeping the weights small
+hint: Which of the two scores still has something to learn?
+why: On the training images there is nearly nothing left to gain. Going on only learns their noise.
+
+== play decay
+title: Hold the weights back
+q: Set $d = 8$, then raise $\lambda$, which makes large coefficients expensive. Find the $\lambda$ with the lowest white error. What happens when it is too large?
+lab: overfit
+
+== choice third
+q: You try $100$ settings and keep the one with the best validation score: $94\,\%$. What will its score on really new data probably be?
+- [ ] More than $94\,\%$
+- [ ] Exactly $94\,\%$
+- [x] A little less than $94\,\%$
+hint: Among $100$ tries, the winner is good, but also lucky.
+why: By choosing, you have fitted the validation set too. That is why a third set, the **test**, is used once, at the very end.
+
+== read keep
+title: What to keep
+- Judge a model on data that it has never seen.
+- Low training error, high validation error: overfitting.
+- Against it: more data, smaller weights, stopping in time.

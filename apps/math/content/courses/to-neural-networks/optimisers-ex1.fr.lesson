@@ -1,0 +1,67 @@
+id: optimisers-ex1
+title: Exercices 1 : momentum, Adam
+see: to-neural-networks/optimisers
+summary: Application directe : un pas, deux pas, ordres de grandeur
+minutes: 20
+
+== number e1
+q: $12\,800$ exemples, des lots de $64$. Combien de pas par époque ?
+answer: 200
+why: $\frac{12\,800}{64} = 200$.
+
+== lab e2
+q: Deux pas, chacun sur deux exemples : $g = x_1(\hat{y}_1 - y_1) + x_2(\hat{y}_2 - y_2)$, puis $w \leftarrow w - \eta g$.
+lab: batch
+hint: $\hat{y} = wx$
+why: Un lot, un pas.
+
+== number e3
+q: Les pentes de quatre exemples sont $3$, $-1$, $4$ et $2$. Quel est le gradient du lot ?
+answer: 2
+why: La moyenne : $\frac{8}{4} = 2$.
+
+== number e4
+q: Avec $B = 25$, l'erreur typique du gradient est $0.6$. Combien vaut-elle avec $B = 100$ ?
+answer: 0.3
+hint: Elle vaut $\frac{\sigma}{\sqrt{B}}$.
+why: Quatre fois plus d'exemples : deux fois moins d'erreur.
+
+== lab e5
+q: Deux pas avec momentum.
+lab: momentum
+hint: $v_1 = g_1$
+why: La vitesse passe d'un pas au suivant.
+
+== number e6
+q: $\beta = 0.5$, et une pente qui reste à $3$. Vers quelle valeur $v$ tend-elle ?
+answer: 6
+why: $\frac{3}{1 - 0.5} = 6$.
+
+== lab e7
+q: Choisis $\beta$ pour que le dernier pas finisse dans la zone.
+lab: momentum
+level: 2
+hint: Encore en route : augmente $\beta$. S'il se balance : baisse-le.
+why: Plus la vallée est longue, plus il faut de mémoire.
+
+== lab e8
+q: Le premier pas d'Adam.
+lab: adam
+hint: Suis les formules de gauche à droite.
+why: La longueur est $\eta$, quelle que soit la pente.
+
+== lab e9
+q: Pas simple, puis premier pas d'Adam.
+lab: adam
+level: 2
+hint: Pour Adam, seul le signe de $g$ compte ici.
+why: Même règle pour un poids raide et pour un poids plat.
+
+== choice e10
+q: La perte est multipliée par $10$ par erreur. Quel entraînement ne s'en aperçoit pas ?
+- [ ] La descente simple
+- [ ] Le momentum
+- [x] Adam
+- [ ] Aucun
+hint: Lequel divise par la taille des pentes ?
+why: Le facteur $10$ est dans $\hat{m}$ et dans $\sqrt{\hat{s}}$ : il se simplifie.

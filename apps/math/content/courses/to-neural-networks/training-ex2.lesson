@@ -1,0 +1,57 @@
+id: training-ex2
+title: Exercises 2: training
+see: to-neural-networks/training
+summary: Practice: first weights, bias and variance, leaks, a full diagnosis
+minutes: 34
+
+== write e1
+q: A network has $20$ layers of $100$ neurons, no activation, and weights of variance $0.0025$. The inputs have variance $1$. What is the variance of the values after $20$ layers? What should be changed? ($4^{20} \approx 10^{12}$)
+hint: Each layer multiplies the variance by the same number.
+solution:
+- One layer: $100 \times 0.0025 = 0.25$.
+- After $20$: $0.25^{20} = \frac{1}{4^{20}} \approx 10^{-12}$. Nothing is left of the signal.
+- With $\operatorname{Var}(w) = \frac{1}{100} = 0.01$, each layer multiplies by $1$.
+
+== write e2
+q: A model is trained on many different training sets. At a point, its predictions have the mean $m$ and the variance $V$, and the true value is $t$. Show that the mean squared error is $(m - t)^2 + V$.
+hint: Write $\hat{y} - t = (\hat{y} - m) + (m - t)$.
+solution:
+- $(\hat{y} - t)^2 = (\hat{y} - m)^2 + 2\,(\hat{y} - m)(m - t) + (m - t)^2$
+- On average the first term is $V$, the middle one $0$ because $\hat{y} - m$ has the mean $0$.
+- There remains $V + (m - t)^2$: **variance** plus **bias** squared.
+- Too simple a model: large bias. Too free: large variance.
+
+== choice e3
+q: A network detects an illness on X-rays with $99\,\%$ right. In another hospital: $55\,\%$. In the first one, the sick patients had all been photographed with the same machine. What happened?
+- [ ] Too few neurons
+- [x] It learned to recognise the machine
+- [ ] Bad luck
+- [ ] A learning rate that was too large
+hint: What was the easiest way to have a good score?
+why: The validation set had the same shortcut, so nothing showed. A test must resemble the real use.
+
+== number e4
+q: $95\,\%$ of the messages are not spam. A model always answers "not spam". What is its percentage of right answers?
+answer: 95
+why: And it is useless. Always compare with the simplest possible model.
+
+== write e5
+q: With weight decay and no other slope, $w \leftarrow (1 - \eta \lambda)\,w$. With $\eta = 0.01$ and $\lambda = 0.1$, after how many steps is $w$ halved? ($\ln 2 \approx 0.693$, and $\ln(1 - u) \approx -u$ for small $u$)
+solution:
+- Each step multiplies by $1 - 0.001 = 0.999$.
+- $0.999^k = \frac{1}{2}$ gives $k \ln 0.999 = -\ln 2$.
+- $k \approx \frac{0.693}{0.001} = 693$ steps.
+
+== write e6
+q: Your network reaches $60\,\%$ on the training set and $58\,\%$ on validation; a person reaches $97\,\%$. Give two things to try and one that is useless now.
+hint: Which of the two gaps is the large one?
+solution:
+- The gap between the sets is small ($2$ points), the one with a person large ($37$): **underfitting**.
+- To try: a larger network, more steps, another $\eta$, less weight decay.
+- Useless now: more data, dropout, early stopping. They act on the small gap.
+
+== number e7
+q: Two inputs, two hidden layers of $4$ neurons, one output, biases everywhere. How many numbers are learned?
+answer: 37
+hint: Layer by layer: weights, then biases.
+why: $(8 + 4) + (16 + 4) + (4 + 1) = 37$.

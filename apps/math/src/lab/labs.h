@@ -24,6 +24,12 @@ extern const LabDef LAB_GRADIENT_ARROW, LAB_STEEPEST, LAB_PARTIAL, LAB_DIRECTION
 extern const LabDef LAB_JACOBIAN;
 /* descent.c */
 extern const LabDef LAB_DESCENT_STEP, LAB_DESCENT_RATE;
+/* optimisers.c */
+extern const LabDef LAB_FIT_LINE, LAB_BATCH, LAB_MOMENTUM, LAB_ADAM;
+/* neurons.c */
+extern const LabDef LAB_NEURON, LAB_RELU, LAB_SOFTMAX;
+/* training.c */
+extern const LabDef LAB_TRAIN, LAB_OVERFIT;
 /* graphs.c */
 extern const LabDef LAB_GRAPH_FORWARD, LAB_GRAPH_BACKWARD, LAB_GRAPH_MISTAKE;
 /* images.c */

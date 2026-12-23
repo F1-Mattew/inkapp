@@ -1,0 +1,55 @@
+id: batches
+title: A few examples at a time
+summary: Many quick, shaky steps, or a few exact ones
+minutes: 7
+see: to-neural-networks/optimisers
+
+== play explore
+title: Same work, other paths
+q: Sixteen examples, seen three times. $B$ is the number of examples used for each step, $n$ the number of steps. Go from $B = 16$ down to $1$: how does the path change? Then lower $\eta$ with $B = 1$.
+lab: batch
+
+== read rule
+title: A sample instead of everything
+The true gradient is a mean over **all** the examples. A **batch** takes the mean over $B$ of them, drawn at random.
+- Right on average, but a little off each time.
+- Much cheaper, so many more steps for the same work.
+
+When every example has been seen once, one **epoch** is over.
+
+== lab two-steps
+q: Two steps, each on two examples. For each: $g = x_1(\hat{y}_1 - y_1) + x_2(\hat{y}_2 - y_2)$, then $w \leftarrow w - \eta g$.
+lab: batch
+hint: $\hat{y} = wx$, with the current $w$.
+hint: The second step starts from the new $w$.
+why: The model has already learned from the first batch when it meets the second one.
+
+== number steps
+q: $60\,000$ images, batches of $100$. How many steps are there in one epoch?
+answer: 600
+why: $\frac{60\,000}{100} = 600$ steps, for the work of a single exact one.
+
+== choice noise
+q: The batch goes from $16$ to $64$ examples. By how much is the typical error of the gradient divided?
+- [ ] $4$
+- [x] $2$
+- [ ] $48$
+- [ ] It does not change
+hint: The spread of a mean of $n$ draws is $\frac{\sigma}{\sqrt{n}}$.
+why: Four times as much work for half the error: beyond some size, larger batches do not pay.
+see: to-neural-networks/normal
+
+== choice shaking
+q: The loss came down fast, but for a while it has been shaking around the same value. What do you try?
+- [ ] A larger $\eta$
+- [x] A smaller $\eta$ from now on
+- [ ] Batches of $1$
+- [ ] Start again from zero
+hint: In the first card, what made the cloud of points around the bottom smaller?
+why: Near the bottom, only the noise of the batches moves the point, in jumps the size of $\eta$. Most trainings lower $\eta$ along the way.
+
+== read keep
+title: What to keep
+- A batch gives a cheap estimate of the gradient, right on average.
+- Small $B$: many shaky steps. Large $B$: few steady ones.
+- This is *stochastic gradient descent*, SGD: the way all networks are trained.

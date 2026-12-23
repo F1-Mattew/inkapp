@@ -1,0 +1,64 @@
+id: loss-map
+title: A model is a point on a map
+summary: Errors, their mean square, and the landscape they draw
+minutes: 8
+see: school-courses/least-squares
+
+== play explore
+title: Two pictures of one model
+q: Right: each point $(w, b)$ is a model. Left: its line $wx + b$. Drag the point and make $L$ as small as you can. Where does the map lead you?
+lab: fit-line
+
+== read rule
+title: The mean squared error
+The model predicts $\hat{y} = wx + b$. On each example, its error is $\hat{y} - y$, the grey segment.
+$$L = \frac{1}{n} \sum (\hat{y} - y)^2$$
+The squares keep errors above and below from cancelling out, and make large errors count much more.
+
+The data stay still. Only $w$ and $b$ move: $L$ is a height above the map of all models.
+
+== lab match
+q: Here is a line. Put the point where this model is on the map.
+lab: fit-line
+hint: $b$ is the height of the line at $x = 0$.
+hint: $w$ is what the line climbs when $x$ grows by $1$.
+why: A line on one side, two numbers on the other: the same thing.
+
+== lab numbers
+q: Compute the three errors, then the mean of their squares.
+lab: fit-line
+level: 2
+hint: First $\hat{y}$ from the formula, then subtract $y$.
+hint: Square each error, add, divide by $3$.
+why: One number judges the whole model.
+
+== choice squares
+q: Two examples. Model $A$ makes the errors $2$ and $2$, model $B$ the errors $0$ and $4$. Which has the larger $L$?
+- [ ] $A$
+- [x] $B$
+- [ ] The same: the errors add up to $4$ in both cases
+hint: Mean of the squares, not of the errors.
+why: $A$: $\frac{4 + 4}{2} = 4$. $B$: $\frac{0 + 16}{2} = 8$. One large error costs more than two small ones.
+
+== lab fog
+q: Now in the fog: the map is hidden. Lower $L$ until it no longer goes down.
+lab: fit-line
+level: 3
+hint: Change one number at a time, and keep the change if $L$ goes down.
+hint: At the best place, no small move lowers $L$.
+why: You have just trained a model by hand. A computer does not try at random: it uses the slopes of $L$.
+
+== choice dims
+q: A network has $10$ million weights. What is its map like?
+- [ ] A map with $2$ directions, but much larger
+- [x] A map with $10$ million directions, and still one height $L$
+- [ ] $10$ million separate maps
+- [ ] There is no map any more
+hint: One direction for each number that can change.
+why: Nobody can draw it, but in every place the gradient still says which way is down.
+
+== read keep
+title: What to keep
+- A model is a point: one direction for each weight.
+- The loss $L$ is the height at this point, computed from the data.
+- To train is to walk down this landscape.

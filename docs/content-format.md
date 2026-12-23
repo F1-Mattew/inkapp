@@ -137,11 +137,20 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 | `directional` | turns the direction d until the slope along it is the one asked | 1: the gradient is drawn; 2: only the map; 3: three cells |
 | `jacobian` | fills the four slopes (exploring: a square and its bent image) | 1: at a point; 2: of a layer; 3: estimates F(p + h) |
 | `steepest` | taps the point where the slope is steepest | 1: one hill; 2: a hill and a basin |
+| `fit-line` | places a model on the map (w, b), or lowers its loss | 1: from its line; 2: types the errors and the loss; 3: without seeing the map |
 | `descent-step` | puts the point where the next step lands | 1: the slope is given; 2: only the formula; 3: two steps ahead |
 | `descent-rate` | chooses the learning rate | 1: the steps follow; 2: they show only once checked; 3: a long valley, two variables |
+| `batch` | types two steps, each on two examples (exploring: size of the batch and learning rate) | one |
+| `momentum` | types two steps with a memory, or chooses `β` | 1: two steps; 2: ends in the marked zone of a long valley |
+| `adam` | types the first step of Adam (exploring: Adam beside plain descent) | 1: from the slope to the new weight; 2: two weights, plain step and Adam step |
 | `graph-forward` | types the values of a small network, left to right (exploring: changes `w` and `b`) | 1: `L = (wx + b - t)^2`; 2: two weights and a ReLU |
 | `graph-backward` | types the slopes, right to left (exploring: changes `w` and `b`) | 1: the first slope is given; 2: none is; 3: two weights and a ReLU |
 | `graph-mistake` | taps the first wrong slope | 1: one weight and a bias; 2: two weights and a ReLU |
+| `neuron` | sets `w` and `b` of one neuron with two inputs | 1: parts black and white points; 2: types where the border meets the axes |
+| `relu` | reads the neurons in a broken line (exploring: adds two of them up) | 1: one; 2: two |
+| `softmax` | types probabilities and slopes (exploring: three scores and the temperature) | 1: from the exponentials; 2: `p - y`, then the new score |
+| `train` | chooses the size of a small network, trained on the spot (exploring: neurons, learning rate, steps, data) | one |
+| `overfit` | chooses the degree of a fitted curve (exploring: the degree and the penalty on the coefficients) | 1: both errors shown; 2: the points that judge it hidden |
 | `convolution` | types the empty cells of the result (exploring: drags the window) | 1: two cells, weights 0 and 1, the window is shown; 2: four cells, negative weights, no window |
 | `which-kernel` | finds which of eight kernels gave the result (exploring: tries them) | 1: simple shapes; 2: shapes with a hole or bars |
 | `pooling` | types the four numbers left | 1: the largest of each block; 2: the mean |

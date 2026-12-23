@@ -1,0 +1,59 @@
+id: train-network
+title: Entraîner un vrai réseau
+summary: Neurones, pas, taux d'apprentissage : un réseau qui apprend sous tes yeux
+minutes: 8
+see: to-neural-networks/training
+
+== play explore
+title: Il apprend sous tes yeux
+q: En gris : là où le réseau dit « noir ». Carrés : ses erreurs. À droite : la perte, pas après pas. Augmente le nombre de pas $k$ avec $n = 1$ neurone. Puis prends $n = 2$.
+lab: train
+
+== read rule
+title: Ce qui se passe à chaque changement
+Rien n'est enregistré : le réseau repart de poids tirés au hasard et fait les $k$ pas. À chaque pas :
+- **à l'aller** : $n$ neurones, puis une sortie, pour les $40$ points ;
+- **perte** : la moyenne de $-\ln p$ ;
+- **au retour** : une pente pour chaque poids ;
+- **pas** : chaque poids bouge de $-\eta$ fois sa pente.
+
+== lab fewest
+q: Quel est le plus petit $n$ qui met chaque point de son côté ? ($k = 1000$, $\eta = 1$)
+lab: train
+hint: Chaque neurone apporte une droite. Combien de coupes droites te faut-il ?
+hint: Pars d'un $n$ qui marche et descends jusqu'à ce que ça échoue.
+why: Une coupe pour deux moitiés, deux pour une bande, trois pour fermer une forme, quatre ici pour des coins opposés.
+
+== choice flat
+q: Avec $n = 1$ sur la bande, la perte reste près de $0.64$ de $k = 100$ à $k = 1000$. Qu'est-ce que cela veut dire ?
+- [ ] Il faut plus de pas
+- [x] Le réseau est trop petit pour cette forme
+- [ ] Le taux d'apprentissage est trop grand
+- [ ] Les points sont faux
+hint: Une seule droite peut-elle isoler une bande ?
+why: Aucun entraînement ne donne à un réseau une forme qu'il ne peut pas dessiner. C'est le **sous-apprentissage**.
+
+== play rates
+title: Encore le taux d'apprentissage
+q: Mets $D = 5$, $n = 8$ et $k = 1000$. Compare $\eta = 0.03$, $\eta = 1$ et $\eta = 10$ sur la courbe de la perte.
+lab: train
+
+== choice rates-seen
+q: Qu'as-tu vu avec $\eta = 10$ ?
+- [ ] Une descente lente et régulière
+- [x] De grands sauts au début
+- [ ] Exactement la même courbe
+hint: Regarde la partie gauche de la courbe, avant $k = 100$.
+why: Ici, les sauts finissent bien, par chance. Sur un grand réseau, souvent, la perte ne redescend jamais.
+
+== number count
+q: Deux entrées, $8$ neurones, une sortie, chaque neurone avec son biais. Combien de nombres le réseau apprend-il ?
+answer: 33
+hint: Première couche : $8 \times 2$ poids et $8$ biais.
+why: $16 + 8 + 8 + 1 = 33$. Les grands modèles de langue en ont des centaines de milliards, et apprennent avec les quatre mêmes étapes.
+
+== read keep
+title: À retenir
+- Entraîner : aller, perte, retour, pas, des milliers de fois.
+- Plus de neurones : des frontières plus compliquées.
+- Regarde d'abord la courbe de la perte : plate, en baisse ou en dents de scie, elle dit quoi changer.

@@ -1,0 +1,69 @@
+id: overfitting
+title: Apprendre n'est pas réciter
+summary: Pourquoi un score parfait peut être une mauvaise nouvelle
+minutes: 9
+see: to-neural-networks/training
+
+== play explore
+title: Noir pour apprendre, blanc pour juger
+q: La courbe est ajustée sur les points noirs seulement. Les deux nombres sont ses erreurs quadratiques moyennes, sur les points noirs et sur les blancs. Augmente le degré $d$ : lequel baisse toujours ? Lequel remonte ?
+lab: overfit
+
+== read rule
+title: Deux erreurs
+- L'**erreur d'entraînement** (noir) dit seulement si les données ont été bien apprises.
+- L'**erreur de validation** (blanc) dit ce que vaut le modèle sur des données nouvelles.
+
+Trop simple : les deux sont élevées, c'est le **sous-apprentissage**. Trop libre : la première est minuscule et la seconde élevée, c'est le **surapprentissage** : le modèle a appris le bruit par cœur.
+
+== lab degree
+q: Choisis le degré qui réussit le mieux sur les points blancs.
+lab: overfit
+hint: Essaie tous les degrés, et ne regarde que le second nombre.
+why: L'erreur sur les points noirs choisirait toujours le plus grand degré.
+
+== lab by-eye
+q: Maintenant sans les points blancs. Quel degré réussira le mieux sur eux ?
+lab: overfit
+level: 2
+hint: Cherche la courbe la plus simple qui suit la tendance.
+hint: À partir de quel degré l'erreur cesse-t-elle de beaucoup baisser ?
+why: Difficile à l'œil, non ? C'est pour cela qu'on met toujours des données de côté.
+
+== read curves
+title: La même chose, au fil du temps
+figure:
+  axes 0 10 0 1.1
+  curve 0.04 + 0.95*exp(-x/1.6)
+  curve 0.2 + 0.82*exp(-x/1.4) + 0.0045*x^2
+  vline 3.93
+  height 400
+Courbe du bas : entraînement. Courbe du haut : validation. Après le trait en pointillés, le réseau progresse encore sur ce qu'il connaît, et recule sur le reste. On garde les poids de ce moment : c'est l'**arrêt précoce**.
+
+== choice diagnosis
+q: Un réseau a $99\,\%$ de bonnes réponses sur ses images d'entraînement et $71\,\%$ sur des nouvelles. Quelle idée n'aide **pas** ?
+- [ ] Plus d'images d'entraînement
+- [ ] Arrêter plus tôt
+- [x] Entraîner plus longtemps
+- [ ] Garder des poids petits
+hint: Lequel des deux scores a encore quelque chose à apprendre ?
+why: Sur les images d'entraînement, il n'y a presque plus rien à gagner. Continuer n'apprend que leur bruit.
+
+== play decay
+title: Retenir les poids
+q: Mets $d = 8$, puis augmente $\lambda$, qui rend les grands coefficients coûteux. Trouve le $\lambda$ qui donne la plus petite erreur blanche. Que se passe-t-il quand il est trop grand ?
+lab: overfit
+
+== choice third
+q: Tu essaies $100$ réglages et tu gardes celui qui a le meilleur score de validation : $94\,\%$. Quel sera sans doute son score sur des données vraiment nouvelles ?
+- [ ] Plus de $94\,\%$
+- [ ] Exactement $94\,\%$
+- [x] Un peu moins de $94\,\%$
+hint: Parmi $100$ essais, le gagnant est bon, mais aussi chanceux.
+why: En choisissant, tu t'es aussi ajusté à l'ensemble de validation. C'est pour cela qu'un troisième ensemble, le **test**, sert une seule fois, tout à la fin.
+
+== read keep
+title: À retenir
+- Juge un modèle sur des données qu'il n'a jamais vues.
+- Erreur d'entraînement basse, erreur de validation haute : surapprentissage.
+- Contre lui : plus de données, des poids plus petits, s'arrêter à temps.

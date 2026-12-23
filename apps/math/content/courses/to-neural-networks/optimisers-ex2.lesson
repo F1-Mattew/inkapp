@@ -1,0 +1,56 @@
+id: optimisers-ex2
+title: Exercises 2: momentum, Adam
+see: to-neural-networks/optimisers
+summary: Practice: proofs, a valley by hand, choosing a setting
+minutes: 34
+
+== write e1
+q: Show that with a constant slope $g$ and $v_0 = 0$, $v_k = g\,\frac{1 - \beta^k}{1 - \beta}$. After how many steps is $v$ above $90\,\%$ of its limit for $\beta = 0.9$? ($\ln 0.1 \approx -2.303$, $\ln 0.9 \approx -0.105$)
+hint: A geometric sum.
+solution:
+- $v_k = g\,(1 + \beta + \ldots + \beta^{k - 1}) = g\,\frac{1 - \beta^k}{1 - \beta}$
+- The limit is $\frac{g}{1 - \beta}$, so we need $1 - 0.9^k > 0.9$, that is $0.9^k < 0.1$.
+- $k > \frac{-2.303}{-0.105} \approx 21.9$: from $22$ steps on.
+
+== write e2
+q: The slope is $g$, then $-g$, then $g$, and so on. Show that the size of $v$ goes to $\frac{g}{1 + \beta}$.
+hint: At the limit, $v$ keeps its size and changes its sign at each step.
+solution:
+- Call $a$ the size: after a slope $g$, $v = a$; just before, $v = -a$.
+- $a = \beta \times (-a) + g$, so $a\,(1 + \beta) = g$.
+- $a = \frac{g}{1 + \beta}$. With $\beta = 0.9$: $0.53\,g$ instead of $g$.
+
+== write e3
+q: Valley $f(x, y) = \frac{1}{2}\left(\frac{x^2}{50} + y^2\right)$, plain descent. For which $\eta$ does $y$ not blow up? With $\eta = 1$, by how much is $x$ multiplied in $100$ steps? ($0.98^{100} \approx 0.133$)
+solution:
+- $\frac{\partial f}{\partial y} = y$, so $y \leftarrow (1 - \eta)\,y$: we need $0 < \eta < 2$.
+- $\frac{\partial f}{\partial x} = \frac{x}{50}$, so $x \leftarrow \left(1 - \frac{\eta}{50}\right) x = 0.98\,x$.
+- In $100$ steps: $0.98^{100} \approx 0.133$. $y$ is done at the first step, $x$ is still far away.
+
+== number e4
+q: Adam, $\beta_1 = 0.9$. The first two slopes are $2$ and $4$. Compute $\hat{m}$ after the second step.
+answer: 3.05
+tolerance: 0.01
+hint: $m = 0.9 \times 0.2 + 0.1 \times 4$, then divide by $1 - 0.9^2$.
+why: $\frac{0.58}{0.19} \approx 3.05$: a mean of $2$ and $4$, a little closer to the last one.
+
+== write e5
+q: Why divide by $1 - \beta_1^k$? Take a constant slope $g$ and compute $m_k$, starting from $m_0 = 0$.
+solution:
+- $m_k = (1 - \beta_1)\,g\,(1 + \beta_1 + \ldots + \beta_1^{k - 1})$
+- $= (1 - \beta_1)\,g\,\frac{1 - \beta_1^k}{1 - \beta_1} = g\,(1 - \beta_1^k)$
+- Too small by exactly the factor $1 - \beta_1^k$. Dividing by it gives $g$ back.
+
+== choice e6
+q: The batch goes from $32$ to $128$ and nothing else changes. After the same number of **epochs**, the loss is higher than before. Why?
+- [ ] The gradient is less exact
+- [x] There were four times fewer steps
+- [ ] Large batches forget examples
+- [ ] Chance alone
+hint: Count the steps in one epoch.
+why: Steadier steps allow a larger $\eta$: people usually raise both together.
+
+== number e7
+q: A batch of $256$ examples does not fit in memory. You add up the gradients of small batches of $32$ before each step. How many small batches make one step?
+answer: 8
+why: $\frac{256}{32} = 8$. A mean can be computed in pieces: this is *gradient accumulation*.
