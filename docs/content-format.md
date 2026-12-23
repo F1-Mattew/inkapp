@@ -116,8 +116,16 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 | `spread` | types the mean and the spread of some values (exploring: moves four values) | 1: four values, square by square; 2: five values, down to the standard deviation |
 | `bell` | finds the centre and the width of a bell | 1: on the dashed curve; 2: from 400 draws |
 | `bell-area` | links edges and areas under a bell (exploring: drags both edges) | 1: places the edges for 68, 95 or 99.7%; 2: types three areas |
+| `combine` | reaches a point with `s u + t v` | 1: whole numbers; 2: halves; 3: from the numbers, the path shows only once checked |
+| `dot` | links the dot product to the picture (exploring: drags both arrows, with the shadow) | 1: types the two products and their sum; 2: both lengths and the cosine too; 3: drags `v` to reach a given product |
+| `projection` | finds the point of a line closest to `v` | 1: drags it; 2: types `u.v`, `u.u`, `t` and the point |
 | `matrix-grid` | drags the images of `i` and `j` | 1: turns, flips, stretches; 2: any small matrix; 3: from the numbers, the grid shows only once checked |
 | `matrix-point` | puts the point where the matrix sends it | 1: with the two arrows drawn; 2: from the numbers |
+| `compose` | types the product of two matrices (exploring: two moves out of six, in both orders) | 1: simple moves, with pictures; 2: any small matrices, `AB` or `BA` |
+| `determinant` | links the determinant to an area (exploring: drags `i` and `j`) | 1: types `ad`, `bc` and the difference; 2: drags `j` to reach a given determinant; 3: the determinant of a product |
+| `inverse` | goes back to where a point came from | 1: reads it in the moved grid; 2: types the inverse, determinant 1 or -1; 3: any determinant |
+| `eigen` | finds an arrow that the matrix does not turn | 1: the image is drawn; 2: it shows only once checked; 3: types the sum, the product and the two eigenvalues |
+| `layer` | types `Wx`, `Wx + b`, then the ReLU (exploring: shifts the moved grid) | 1: two inputs; 2: three |
 | `gradient-arrow` | turns the arrow uphill (exploring: drags the point) | 1: round hills; 2: stretched ones; 3: a hill and a basin |
 | `steepest` | taps the point where the slope is steepest | 1: one hill; 2: a hill and a basin |
 | `descent-step` | puts the point where the next step lands | 1: the slope is given; 2: only the formula; 3: two steps ahead |
