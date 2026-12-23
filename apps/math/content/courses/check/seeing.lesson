@@ -1,0 +1,49 @@
+id: seeing
+title: 2. Greys and thin lines
+summary: Can everything be told apart?
+minutes: 4
+
+== ask network
+q: Can you tell apart the black points, the white points and the grey area?
+lab: train
+- [ ] Yes
+- [ ] With an effort
+- [ ] No
+
+== ask paths
+q: One path is black, the other is white. Can you follow each of them to its end?
+lab: adam
+- [ ] Yes
+- [ ] Only the black one
+- [ ] No
+
+== lab pick
+q: At the top, $f$. Below, four small curves. Touch the one that shows its slopes, then tap **Check**.
+lab: slope-curve
+
+== ask small
+q: On the card before this one, were the four small curves easy to tell apart, and to touch?
+- [ ] Yes
+- [ ] Hard to see
+- [ ] Hard to touch
+
+== ask curved
+q: Drag the square on the left. On the right, can you tell the dashed shape from the plain one?
+lab: jacobian
+- [ ] Yes
+- [ ] Only once the pen is up
+- [ ] No
+
+== ask map
+q: Drag the point on the map, on the right. The line on the left moves with it.
+lab: fit-line
+- [ ] Both follow, clean
+- [ ] They lag behind
+- [ ] Marks stay
+
+== ask window
+q: Drag the grey window across the picture on the left.
+lab: convolution
+- [ ] It follows
+- [ ] It lags behind
+- [ ] I can't grab it

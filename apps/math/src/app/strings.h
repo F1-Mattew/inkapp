@@ -41,7 +41,7 @@ typedef struct {
 	const char *review_done;
 	const char *score;        /* "%d of %d right the first time" */
 	const char *scheduled;    /* "%d exercises will come back for review" */
-	const char *next_lesson, *next_course;
+	const char *next_lesson, *next_course, *your_answers;
 	const char *back_to_course;
 	const char *back_home;
 	const char *show_question;

@@ -27,6 +27,7 @@ typedef enum {
 	ITEM_WRITE,  /* work it out on paper, then compare with the solution */
 	ITEM_PLAY,   /* a lab to explore: move things and look, no question */
 	ITEM_LAB,    /* a lab as an exercise (lab/lab.h): a new problem each time */
+	ITEM_ASK,    /* what did you see? No right answer; with a lab to try, or something to do */
 } ItemKind;
 
 typedef enum {
@@ -106,8 +107,10 @@ typedef struct {
 
 /* The two sides of Math Lab ("kind:" in course.txt):
  *   full   theory and many exercises, one chapter per topic;
- *   short  one idea per lesson; its "see:" links point at the full side. */
-typedef enum { COURSE_FULL, COURSE_SHORT } CourseKind;
+ *   short  one idea per lesson; its "see:" links point at the full side;
+ * and
+ *   check  no maths: tries the app on this tablet, step by step. */
+typedef enum { COURSE_FULL, COURSE_SHORT, COURSE_CHECK } CourseKind;
 
 typedef struct {
 	char   *id;

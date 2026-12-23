@@ -18,7 +18,8 @@ Run `make preview` to render every card into `build/preview/` (as first shown, a
 
 ```
 id: my-course          # unique, no spaces; used in save files: never change it
-kind: short                     # short = one idea per lesson; full (default) = theory and many exercises
+kind: short                     # short = one idea per lesson; full (default) = theory and many exercises;
+                                # check = tries the app on the tablet, no maths
 title: My course
 subtitle: One line shown under the title
 
@@ -30,7 +31,7 @@ unit: 2. Reading formulas
 lesson: sigma.lesson
 ```
 
-The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names.
+The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names. The `check` course has a button at the top instead: nothing done in it counts for the reviews, the levels or "Continue".
 
 The order of the lessons is the order of this file: do not put numbers in the names of the lesson files, so that a chapter can be added in the middle.
 
@@ -94,6 +95,7 @@ An item can point somewhere more precise than its lesson with its own `see:` lin
 
 | `play` | Moves things in an interactive view and looks. No question, no score. | `q:`, `lab:` |
 | `lab` | Solves an interactive problem, different each time. They get 3 tries, then see the answer. "Another one" gives a new problem at their level. | `q:`, `lab:` |
+| `ask` | Tries something (in an interactive view if there is a `lab:`), then says what they saw. No right answer, no score; the answer goes to `data/attempts.log`. | `q:`, 2 or 3 short options, all `- [ ]` |
 
 ### Labs
 

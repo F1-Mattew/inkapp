@@ -73,6 +73,13 @@ void home_render(App *a)
 		ui_button(ui, ID_LANG_BASE + l, rect_make(m + l * (bw + dp(ui, 12)), dp(ui, 22), bw, bh), STRINGS[l].translate_to,
 		          l == (int) a->lang ? BTN_PRIMARY : BTN_QUIET);
 	}
+	for (int i = 0; i < a->lib.ncourses; i++) { /* the check of the tablet, out of the way of the maths */
+		Course *co = &a->lib.courses[i];
+		if (co->kind != COURSE_CHECK) continue;
+		int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), course_title_in(co, a->lang)) + dp(ui, 60);
+		ui_button(ui, ID_COURSE_BASE + i, rect_make(W - dp(ui, 140) - bw, dp(ui, 22), bw, dp(ui, 76)), course_title_in(co, a->lang), BTN_QUIET);
+		break;
+	}
 	int y = dp(ui, 170);
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, 76), (float) m, y, S.app_name, GRAY_BLACK);
 	y += dp(ui, 70);
@@ -317,7 +324,11 @@ void summary_render(App *a)
 	int     y = H / 4;
 	draw_text_centered(c, FONT_SERIF_BOLD, dp(ui, 64), rect_make(0, y, W, dp(ui, 80)), r->review ? S.review_done : S.lesson_done, GRAY_BLACK);
 	y += dp(ui, 150);
-	if (!r->review) {
+	if (!r->review && r->course->kind == COURSE_CHECK) { /* on screen too: they can be read out or photographed */
+		draw_text_centered(c, FONT_SANS_BOLD, dp(ui, FS_LABEL), rect_make(0, y, W, dp(ui, 60)), S.your_answers, GRAY_DARK);
+		draw_text_centered(c, FONT_SANS_BOLD, dp(ui, FS_BODY), rect_make(0, y + dp(ui, 80), W, dp(ui, 60)), r->answers, GRAY_BLACK);
+		y += dp(ui, 220);
+	} else if (!r->review) {
 		int sz = dp(ui, 110);
 		int sw = 3 * sz + 2 * (sz / 5);
 		ui_stars(c, (W - sw) / 2, y, sz, r->stars, 3);
@@ -334,7 +345,7 @@ void summary_render(App *a)
 		y += rich_height(rt) + dp(ui, 40);
 		rich_free(rt);
 	}
-	if (a->prog->streak > 0) {
+	if (a->prog->streak > 0 && !(r->course && r->course->kind == COURSE_CHECK)) {
 		snprintf(buf, sizeof buf, S.streak, a->prog->streak);
 		draw_text_centered(c, FONT_SANS_BOLD, dp(ui, FS_LABEL), rect_make(0, y, W, dp(ui, 60)), buf, GRAY_BLACK);
 	}
