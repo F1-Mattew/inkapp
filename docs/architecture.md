@@ -114,5 +114,5 @@ Every file but the logs is written atomically (temporary file, `fsync`, `rename`
 ## Testing
 
 - `make test` runs the unit tests (`tests/test_main.c`), validates all content, and runs the guided simulator tour (`tests/sim/tour.txt`). The tour taps, writes and erases, and checks that progress was saved.
-- `make preview` renders every card and reports overflow. `build/host/mathlab --root build/root --data /tmp/x --only COURSE-ID --preview DIR` renders one course.
+- `make preview` renders every card and reports overflow. `build/host/mathlab --root build/root --data /tmp/x --only COURSE-ID --preview DIR` renders one course, and `--only COURSE-ID/LESSON-ID` one lesson.
 - `make screenshots` updates `docs/screenshots`.

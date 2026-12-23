@@ -9,7 +9,7 @@
  * --record DIR records the session (input, timeouts, screen refreshes) into
  * DIR, with a copy of the data folder as it was at start (see
  * platform/session.h). Off unless asked for: a recording holds handwriting.
- * --preview DIR [--only COURSE-ID] (simulator build) renders every card.
+ * --preview DIR [--only COURSE[/LESSON]] (simulator build) renders every card.
  * --today DAYS pins the date (days since 1970-01-01), for tests.
  *
  * --root is the install folder holding fonts/ and content/ (default: the

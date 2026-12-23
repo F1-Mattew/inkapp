@@ -5,7 +5,11 @@
 #include "lab.h"
 
 /* functions.c */
-extern const LabDef LAB_MATCH_CURVE;
+extern const LabDef LAB_MATCH_CURVE, LAB_MATCH_LINE, LAB_RATE, LAB_GROWTH;
+/* machines.c */
+extern const LabDef LAB_MACHINE, LAB_LOGS;
+/* chance.c */
+extern const LabDef LAB_FREQUENCIES, LAB_CASES, LAB_BALANCE, LAB_SPREAD, LAB_BELL, LAB_BELL_AREA;
 /* matrices.c */
 extern const LabDef LAB_MATRIX_GRID, LAB_MATRIX_POINT;
 /* gradients.c */

@@ -262,11 +262,12 @@ RichText *rich_layout(const char *src, RichStyle st, char **err)
 		l->asc           = 0;
 		l->desc          = 0;
 		int  right       = l->x0;
-		bool any         = false;
+		bool any = false, display = false;
 		for (int i = 0; i < rt->ntoks; i++) {
 			Token *t = &rt->toks[i];
 			if (t->line != li || t->kind == TK_PARA) continue;
-			any     = true;
+			any = true;
+			display |= t->kind == TK_DISPLAY;
 			l->asc  = MB_MAX(l->asc, t->asc);
 			l->desc = MB_MAX(l->desc, t->desc);
 			right   = MB_MAX(right, t->x + t->w);
@@ -282,7 +283,7 @@ RichText *rich_layout(const char *src, RichStyle st, char **err)
 		if (para_start && li > 0) y += st.para_gap;
 		if (any) {
 			int lead = MB_MAX(0, fm.line_height - (fm.ascent + fm.descent));
-			int extra = (l->asc + l->desc > fm.ascent + fm.descent) ? st.px / 6 : 0; /* tall formulas need air */
+			int extra = display ? st.px / 3 : (l->asc + l->desc > fm.ascent + fm.descent) ? st.px / 6 : 0; /* formulas need air */
 			y += lead / 2 + extra + l->asc;
 			l->y_baseline = y;
 			y += l->desc + lead - lead / 2 + extra;
