@@ -29,6 +29,13 @@ Written against cpuinfo `0d9e8c7` and PyTorch `16bfae6` (23 Dec 2026). To apply 
 > |---|---|---|
 > | musl | `neon=0 vfpv3=0 neon_fma=0` | `neon=1 vfpv3=1 neon_fma=1` |
 > | glibc 2.19 target | `neon=1 vfpv3=1 neon_fma=1` | `neon=1 vfpv3=1 neon_fma=1` |
+>
+> End to end, an ExecuTorch program using the XNNPACK backend (static, ARMv7, musl), also under `qemu-arm-static -cpu cortex-a7`:
+>
+> - before: `Failed to initialize, XNNPACK status: 0x5`, and the backend is not available;
+> - after: the model runs, and its output matches a separate C implementation (largest difference 2.3e-5).
+>
+> The fix and this description were prepared with an AI assistant.
 
 [PR 470](https://github.com/pytorch/cpuinfo/pull/470) (open) also edits `hwcap.c`, for another reason. Whichever lands second may need a small rebase.
 
