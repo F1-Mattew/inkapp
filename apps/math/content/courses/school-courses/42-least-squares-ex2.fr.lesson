@@ -2,6 +2,7 @@
 # Même licence que le reste du cours (CC BY-SA), voir LICENSE.md.
 id: least-squares-ex2
 title: Exercices 2 : moindres carrés
+see: school-courses/least-squares
 summary: Entraînement : une régression complète à la main
 minutes: 18
 

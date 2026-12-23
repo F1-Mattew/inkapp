@@ -1,0 +1,105 @@
+id: several-variables
+title: Cours : plusieurs variables et gradient
+summary: Dérivées partielles, gradient, directions, points critiques
+minutes: 25
+
+== read functions
+title: Une fonction de deux variables
+Une fonction $f(x, y)$ donne un nombre à chaque point $(x, y)$. On peut la voir comme une hauteur au-dessus du plan.
+
+Une **ligne de niveau** relie les points où $f$ a la même valeur, comme sur une carte de randonnée. Pour $f(x, y) = x^2 + y^2$, les lignes de niveau sont des cercles autour de l'origine.
+
+Lignes serrées : la hauteur change vite. Lignes écartées : c'est presque plat.
+
+== play map
+title: Regarde
+q: Déplace le point sur la carte. La flèche est le *gradient*, défini deux cartes plus loin. Compare sa longueur avec l'écart entre les lignes.
+lab: gradient-arrow
+
+== read partial
+title: Dérivées partielles
+On fixe $y$ et on ne fait bouger que $x$ : $f$ devient une fonction d'une seule variable, avec une dérivée ordinaire. C'est la **dérivée partielle** par rapport à $x$ :
+$$\frac{\partial f}{\partial x}(x, y) = \lim_{h \to 0} \frac{f(x + h, y) - f(x, y)}{h}$$
+De même, $\frac{\partial f}{\partial y}$ est la pente quand seul $y$ bouge.
+
+**En pratique** : on traite les autres variables comme des nombres, et on applique les règles habituelles.
+
+== steps partial-example
+title: Exemple : $f(x, y) = x^3 y + 4y^2$
+- Par rapport à $x$ : $y$ est un nombre, donc $x^3 y$ donne $3x^2 y$ et $4y^2$ donne $0$.
+- $\frac{\partial f}{\partial x} = 3x^2 y$.
+- Par rapport à $y$ : $x^3$ est un nombre, donc $x^3 y$ donne $x^3$ et $4y^2$ donne $8y$.
+- $\frac{\partial f}{\partial y} = x^3 + 8y$.
+
+== number check-partial
+q: Pour la même fonction $f(x, y) = x^3 y + 4y^2$, calcule $\frac{\partial f}{\partial y}$ en $(2, 1)$.
+answer: 16
+why: $x^3 + 8y = 8 + 8 = 16$.
+
+== read gradient
+title: Le gradient et les petits déplacements
+Le **gradient** rassemble les dérivées partielles : $\nabla f = \left( \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right)$.
+
+Pour un petit déplacement $(h, k)$, la variation de $f$ est proche du produit scalaire du gradient et du déplacement :
+$$f(x + h, y + k) - f(x, y) \approx \frac{\partial f}{\partial x}\,h + \frac{\partial f}{\partial y}\,k = \nabla f \cdot (h, k)$$
+Chaque variable apporte sa pente fois son déplacement.
+
+== number check-approx
+q: $f(1, 2) = 5$ et $\nabla f(1, 2) = (8, 3)$. Estime $f(1.1, 2)$.
+answer: 5.8
+hint: Le déplacement est $(0.1, 0)$.
+why: $5 + 8 \times 0.1 + 3 \times 0 = 5.8$.
+
+== read direction
+title: Pourquoi le gradient pointe vers le haut
+On avance un peu dans la direction d'un vecteur $u$ de longueur $1$. La pente dans cette direction est
+$$\nabla f \cdot u = \|\nabla f\|\cos\theta$$
+où $\theta$ est l'angle entre $u$ et le gradient.
+- Elle est la plus grande quand $\theta = 0$ : **le long du gradient**. La pente vaut alors $\|\nabla f\|$.
+- Elle est la plus petite quand $u$ pointe à l'opposé : $-\nabla f$ est la descente la plus rapide.
+- Elle est nulle à angle droit : la hauteur n'y change pas. C'est la direction de la ligne de niveau, donc le gradient coupe les lignes de niveau à angle droit.
+
+== choice check-direction
+q: $\nabla f = (3, 4)$ en un point. Quelle est la pente la plus forte en ce point ?
+- [ ] $3$
+- [ ] $4$
+- [x] $5$
+- [ ] $7$
+hint: C'est la longueur du gradient.
+why: $\sqrt{3^2 + 4^2} = 5$, dans la direction du gradient lui-même.
+
+== read chain
+title: La règle de la chaîne pour une perte
+Un modèle prédit $wx + b$, et la bonne réponse est $t$. L'erreur est $e = wx + b - t$ et la perte est $L = e^2$.
+
+Changer $w$ change $e$, qui change $L$. Les pentes se multiplient :
+$$\frac{\partial L}{\partial w} = 2e \times x \qquad \frac{\partial L}{\partial b} = 2e \times 1$$
+car $e$ change $x$ fois plus vite que $w$, et aussi vite que $b$.
+
+Avec plusieurs exemples, la perte est la moyenne des carrés, et son gradient est la moyenne des gradients.
+
+== steps mse
+title: Exemple : deux exemples, $(1, 3)$ et $(2, 5)$, avec $w = 1$, $b = 0$
+- Erreurs : $1 - 3 = -2$ et $2 - 5 = -3$.
+- Perte : $\frac{4 + 9}{2} = 6.5$.
+- $\frac{\partial L}{\partial w} = \frac{2 \times (-2) \times 1 + 2 \times (-3) \times 2}{2} = \frac{-4 - 12}{2} = -8$.
+- $\frac{\partial L}{\partial b} = \frac{2 \times (-2) + 2 \times (-3)}{2} = -5$.
+- Les deux sont négatives : augmenter $w$ et $b$ fait baisser la perte.
+
+== read critical
+title: Là où le gradient est nul
+En un minimum ou un maximum, toutes les pentes sont nulles : $\nabla f = (0, 0)$. Un tel point est dit **critique**. Pour les trouver, on résout les deux équations $\frac{\partial f}{\partial x} = 0$ et $\frac{\partial f}{\partial y} = 0$.
+
+Un point critique peut être
+- un **minimum**, comme $x^2 + y^2$ à l'origine,
+- un **maximum**, comme $-x^2 - y^2$,
+- un **point selle** : ça monte dans une direction et ça descend dans une autre, comme à un col de montagne.
+
+== choice check-saddle
+q: Qu'est-ce que l'origine pour $f(x, y) = x^2 - y^2$ ?
+- [ ] Un minimum
+- [ ] Un maximum
+- [x] Un point selle
+- [ ] Pas un point critique
+hint: Marche le long de l'axe des $x$, puis le long de l'axe des $y$.
+why: Le gradient $(2x, -2y)$ y est nul. Le long de $x$ la fonction monte, le long de $y$ elle descend.

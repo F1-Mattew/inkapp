@@ -1,0 +1,117 @@
+id: matrices
+title: Lesson: vectors and matrices
+summary: Dot product, matrix times vector, products, determinant, inverse
+minutes: 25
+
+== read vectors
+title: Vectors
+A vector $u = \mat{a \\ b}$ is a move: $a$ sideways, $b$ up. It is also written $(a, b)$.
+- **Adding** two vectors is making one move after the other: $\mat{a \\ b} + \mat{c \\ d} = \mat{a + c \\ b + d}$.
+- **Multiplying** by a number $t$ stretches the move: $t\,\mat{a \\ b} = \mat{ta \\ tb}$. If $t$ is negative, it also turns back.
+
+A **combination** of $u$ and $v$ is $s\,u + t\,v$: so many times $u$, then so many times $v$.
+
+== number check-combination
+q: $2\,(1, -3) + (4, 1) = (6, \ldots)$. Give the missing number.
+answer: -5
+why: $2 \times (-3) + 1 = -5$.
+
+== read dot
+title: Length and dot product
+For $u = (a, b)$ and $v = (c, d)$:
+- the **length** (or norm) of $u$ is $\|u\| = \sqrt{a^2 + b^2}$ (Pythagoras);
+- the **dot product** is the number $u \cdot v = ac + bd$.
+
+The dot product measures how much two vectors go the same way:
+$$u \cdot v = \|u\|\,\|v\|\cos\theta$$
+where $\theta$ is the angle between them. It is positive when they agree, negative when they oppose each other, and **zero exactly when they are at a right angle**.
+
+== number check-dot
+q: Compute $(2, 3) \cdot (4, -1)$.
+answer: 5
+why: $2 \times 4 + 3 \times (-1) = 8 - 3 = 5$. Positive: the angle is less than a right angle.
+
+== read linear
+title: A matrix is a linear move
+A move $T$ of the plane is **linear** when it respects combinations: $T(s\,u + t\,v) = s\,T(u) + t\,T(v)$.
+
+Every vector is a combination of $i = (1, 0)$ and $j = (0, 1)$: $\mat{x \\ y} = x\,i + y\,j$. So a linear move is known as soon as $T(i)$ and $T(j)$ are. The **matrix** of $T$ holds them, as its columns:
+$$\mat{a & b \\ c & d}: \quad T(i) = \mat{a \\ c}, \quad T(j) = \mat{b \\ d}$$
+
+== read product-vector
+title: Matrix times vector
+Two ways to see the same calculation:
+$$\mat{a & b \\ c & d}\,\mat{x \\ y} = x\,\mat{a \\ c} + y\,\mat{b \\ d} = \mat{ax + by \\ cx + dy}$$
+- **By columns**: $x$ times the first column plus $y$ times the second. This shows where the point goes.
+- **By rows**: each result is the dot product of a row and the vector. This is the quickest by hand.
+
+== steps product-example
+title: Example: $\mat{3 & -1 \\ 2 & 4}\,\mat{2 \\ 5}$
+- First row: $3 \times 2 + (-1) \times 5 = 1$.
+- Second row: $2 \times 2 + 4 \times 5 = 24$.
+- The result is $\mat{1 \\ 24}$.
+- Check by columns: $2\,(3, 2) + 5\,(-1, 4) = (6 - 5, 4 + 20) = (1, 24)$.
+
+== read composition
+title: Product of two matrices
+$AB$ is the matrix of the move "**first $B$, then $A$**". So its columns are $A$ applied to the columns of $B$.
+
+By rows: the number in row $m$ and column $n$ of $AB$ is the dot product of row $m$ of $A$ and column $n$ of $B$.
+$$\mat{a & b \\ c & d}\,\mat{e & f \\ g & h} = \mat{ae + bg & af + bh \\ ce + dg & cf + dh}$$
+**The order matters.** In general $AB \ne BA$: turning then stretching is not stretching then turning.
+
+== steps composition-example
+title: Example: a quarter turn, then a shear
+- The quarter turn to the left is $R = \mat{0 & -1 \\ 1 & 0}$, the shear is $S = \mat{1 & 2 \\ 0 & 1}$.
+- "First $R$, then $S$" is the product $SR$.
+- First column: $S\,\mat{0 \\ 1} = \mat{2 \\ 1}$. Second column: $S\,\mat{-1 \\ 0} = \mat{-1 \\ 0}$.
+- So $SR = \mat{2 & -1 \\ 1 & 0}$.
+- The other order gives $RS = \mat{0 & -1 \\ 1 & 2}$: a different move.
+
+== choice check-order
+q: Which product means "first $B$, then $A$, then $C$"?
+- [ ] $BAC$
+- [x] $CAB$
+- [ ] $ABC$
+- [ ] $BCA$
+hint: The vector is on the right. Which matrix touches it first?
+why: In $CAB\,v$, the vector meets $B$ first, then $A$, then $C$. Read from right to left.
+
+== read determinant
+title: The determinant
+$$\det \mat{a & b \\ c & d} = ad - bc$$
+It says what the move does to areas:
+- every area is multiplied by $|ad - bc|$;
+- if it is negative, the plane is also turned over, as in a mirror;
+- if it is **zero**, the plane is flattened onto a line (or a point): the two columns have the same direction.
+
+== read inverse
+title: The inverse
+When $\det A \ne 0$, one matrix undoes $A$:
+$$A^{-1} = \frac{1}{ad - bc}\,\mat{d & -b \\ -c & a}$$
+Then $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, the matrix that moves nothing.
+
+If $\det A = 0$, there is no inverse: a flattened plane cannot be unfolded.
+
+The equation $A\,v = w$ asks "which $v$ lands on $w$?" Its answer is $v = A^{-1}w$.
+
+== steps solve
+title: Method: solve $2x + y = 5$ and $x + y = 3$
+- As a matrix: $\mat{2 & 1 \\ 1 & 1}\,\mat{x \\ y} = \mat{5 \\ 3}$.
+- Determinant: $2 \times 1 - 1 \times 1 = 1$, not zero: one solution.
+- Inverse: $\mat{1 & -1 \\ -1 & 2}$.
+- $\mat{x \\ y} = \mat{1 & -1 \\ -1 & 2}\,\mat{5 \\ 3} = \mat{2 \\ 1}$.
+- Check: $2 \times 2 + 1 = 5$ and $2 + 1 = 3$.
+
+== read shapes
+title: Other sizes
+An $m \times n$ matrix has $m$ rows and $n$ columns. It takes a vector of $n$ numbers and gives a vector of $m$ numbers.
+
+The product of an $m \times n$ matrix and an $n \times p$ matrix is $m \times p$. The two inner sizes must be equal.
+
+A layer of a neural network with $n$ inputs and $m$ neurons is an $m \times n$ matrix of weights, one row per neuron: $y = Wx + b$. The vector $b$ holds the biases.
+
+== number check-size
+q: A layer takes $4$ inputs and has $3$ neurons. How many weights are in its matrix $W$?
+answer: 12
+why: $W$ is $3 \times 4$: one row of $4$ weights for each neuron.

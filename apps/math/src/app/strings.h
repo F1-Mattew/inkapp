@@ -59,6 +59,8 @@ typedef struct {
 	const char *translate_to;  /* short label of the button that shows this language: "EN", "FR" */
 	const char *full_course;   /* top-bar button that opens the full course on this topic */
 	const char *too_hard;      /* shown after a miss: open the full course */
+	const char *lesson;        /* the same two, from an exercise set to the lesson of its own course */
+	const char *too_hard_lesson;
 	const char *back_to;       /* "Back to: %s" (the lesson you came from) */
 } Strings;
 

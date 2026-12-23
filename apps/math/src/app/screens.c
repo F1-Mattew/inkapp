@@ -192,7 +192,7 @@ void course_render(App *a)
 	Canvas *c  = a->canvas;
 	Course *co = &a->lib.courses[a->course];
 	int     W = c->w, H = c->h, m = dp(ui, 50);
-	draw_top_bar(a, course_title_in(co, a->lang), true, false);
+	draw_top_bar(a, course_title_in(co, a->lang), a->canvas->w - dp(&a->ui, 50));
 
 	/* flatten units and lessons into rows */
 	int  nrows = co->nunits + co->nlessons;

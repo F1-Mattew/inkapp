@@ -2,6 +2,7 @@
 # Même licence que le reste du cours (CC BY-SA), voir LICENSE.md.
 id: least-squares-ex1
 title: Exercices 1 : moindres carrés
+see: school-courses/least-squares
 summary: Application directe : résidus, b₁, b₀, R², prévisions
 minutes: 12
 

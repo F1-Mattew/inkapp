@@ -414,6 +414,15 @@ static const char *cur_see(App *a)
 	return ref;
 }
 
+/* What the button after a miss says: an exercise set points at the lesson of its own course. */
+static const char *too_hard_label(App *a)
+{
+	int ci, li;
+	const char *ref = cur_see(a);
+	if (ref && library_find(&a->lib, ref, &ci, &li) && &a->lib.courses[ci] == a->run.seq[a->run.pos].course) return S.too_hard_lesson;
+	return S.too_hard;
+}
+
 /* Leave this lesson (its place is kept) for the full course, which offers a way back. */
 static void open_full_course(App *a)
 {
@@ -752,7 +761,7 @@ static int lab_feedback(App *a, int x, int y, int w)
 		const char *label;
 		ButtonStyle style;
 	} b[] = {
-		{ missed, ID_SEE_COURSE, S.too_hard, BTN_PRIMARY },
+		{ missed, ID_SEE_COURSE, too_hard_label(a), BTN_PRIMARY },
 		{ r->done, ID_LAB_AGAIN, S.another, BTN_SECONDARY },
 		{ !r->done && r->lab_again, ID_CONTINUE, S.skip, BTN_QUIET },
 	};
@@ -829,10 +838,10 @@ static int panel_content_in(App *a, Rect area)
 		if (r->done && !r->correct && it->kind != ITEM_WRITE && cur_see(a)) {
 			/* missed: offer the full course, on the same line so that nothing moves down */
 			int bh = dp(ui, 68);
-			int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), S.too_hard) + dp(ui, 60);
-			ui_button(ui, ID_SEE_COURSE, rect_make(f.x + f.w - bw, f.y, bw, bh), S.too_hard, BTN_SECONDARY);
+			int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), too_hard_label(a)) + dp(ui, 60);
+			ui_button(ui, ID_SEE_COURSE, rect_make(f.x + f.w - bw, f.y, bw, bh), too_hard_label(a), BTN_SECONDARY);
 		}
-		f.y += dp(ui, 70);
+		f.y += dp(ui, it->kind == ITEM_CHOICE ? 76 : 70);
 	}
 	if (r->done && item_is_exercise(it)) {
 		if (it->kind == ITEM_NUMBER && !r->correct) {
@@ -865,7 +874,7 @@ static int panel_content_in(App *a, Rect area)
 		} else if (r->done && !r->correct && cur_see(a)) {
 			/* in place of the "did you get it" buttons, so the paper below is never covered */
 			int bh = dp(ui, 110);
-			ui_button(ui, ID_SEE_COURSE, rect_make(f.x, f.y, f.w, bh), S.too_hard, BTN_SECONDARY);
+			ui_button(ui, ID_SEE_COURSE, rect_make(f.x, f.y, f.w, bh), too_hard_label(a), BTN_SECONDARY);
 			f.y += bh + gap;
 		}
 	}
@@ -998,32 +1007,23 @@ void lesson_render(App *a)
 
 	/* top bar with progress */
 	const char *title = r->review ? S.review : lesson_in(r->seq[0].lesson, a->lang)->title;
-	draw_top_bar(a, title, true, false);
+	bool foldable = item_is_exercise(it), translate = can_translate(a), see = cur_see(a) != NULL;
+	int  gap = dp(ui, 10), tw = dp(ui, 130), cw = dp(ui, 190), bh = dp(ui, 80);
+	/* the buttons, from the right: fold, translate, course. The title gets what is left. */
+	int  tx  = W - (foldable ? top_h : dp(ui, 20)) - gap - tw;
+	int  cx  = (translate ? tx : tx + tw) - gap - cw;
+	int  end = see ? cx : translate ? tx : foldable ? W - top_h : W - dp(ui, 50);
+	draw_top_bar(a, title, end - 2 * gap);
 	ui_progress(c, rect_make(0, top_h - dp(ui, 10), W, dp(ui, 8)), r->pos, r->nseq);
-	bool foldable = item_is_exercise(it);
-	if (foldable) {
-		/* fold the question away to get more paper (top-right corner) */
-		canvas_fill_rect(c, rect_make(W - top_h, 0, top_h, top_h - dp(ui, 12)), GRAY_WHITE);
+	int by = (top_h - dp(ui, 12) - bh) / 2;
+	if (foldable) /* fold the question away to get more paper */
 		ui_icon_button(ui, r->collapsed ? ID_EXPAND : ID_COLLAPSE, rect_make(W - top_h, 0, top_h, top_h - dp(ui, 12)),
 		               r->collapsed ? ICON_CHEVRON_DOWN : ICON_CHEVRON_UP, false, true);
-	}
-	if (can_translate(a)) {
-		/* show this card in the other language (left of the fold button) */
-		int  bw = dp(ui, 130), bh = dp(ui, 80);
-		int  bx = W - (foldable ? top_h : dp(ui, 20)) - bw - dp(ui, 10);
-		Rect tb = rect_make(bx, (top_h - dp(ui, 12) - bh) / 2, bw, bh);
-		canvas_fill_rect(c, rect_make(tb.x - dp(ui, 20), 0, tb.w + dp(ui, 20), top_h - dp(ui, 12)), GRAY_WHITE);
-		ui_button(ui, ID_TRANSLATE, tb, STRINGS[r->translated ? a->lang : lang_other(a->lang)].translate_to,
+	if (translate) /* show this card in the other language */
+		ui_button(ui, ID_TRANSLATE, rect_make(tx, by, tw, bh), STRINGS[r->translated ? a->lang : lang_other(a->lang)].translate_to,
 		          r->translated ? BTN_PRIMARY : BTN_SECONDARY);
-	}
-	if (cur_see(a)) {
-		/* the full course on this topic (left of the translate button) */
-		int  bw = dp(ui, 190), bh = dp(ui, 80);
-		int  right = W - (foldable ? top_h : dp(ui, 20)) - (can_translate(a) ? dp(ui, 130) + dp(ui, 10) : 0);
-		Rect cb    = rect_make(right - bw - dp(ui, 10), (top_h - dp(ui, 12) - bh) / 2, bw, bh);
-		canvas_fill_rect(c, rect_make(cb.x - dp(ui, 20), 0, cb.w + dp(ui, 20), top_h - dp(ui, 12)), GRAY_WHITE);
-		ui_button(ui, ID_SEE_COURSE, cb, S.full_course, BTN_QUIET);
-	}
+	if (see) /* the full course on this topic, or the lesson of this exercise set */
+		ui_button(ui, ID_SEE_COURSE, rect_make(cx, by, cw, bh), too_hard_label(a) == S.too_hard ? S.full_course : S.lesson, BTN_QUIET);
 
 	/* panel: measure, then draw on white */
 	int  panel_bottom;

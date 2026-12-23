@@ -2,6 +2,7 @@
 # https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
 id: derivative-number-ex1
 title: Exercices 1 : nombre dérivé
+see: school-courses/derivative-number
 summary: Calculer un nombre dérivé avec la définition
 minutes: 12
 

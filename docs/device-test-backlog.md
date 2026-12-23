@@ -28,6 +28,7 @@ it: close inkapp, wait a few seconds, plug the cable in.
 | 14 | Handles under the pen | Grab the two handles of **Two handles** when they are close together, and the tip of a gradient arrow. | The nearest one follows and does not jump under the pen. If it is hard to grab, note which. |
 | 15 | Redirect after three misses | In **Move a curve**, miss an exercise three times, tap **Too hard? Full course**, then **Back to: …**. | The chapter is outlined in the full course; the way back finds the same card with its answer shown. |
 | 16 | Levels too easy or too hard | Do the four short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
+| 17 | Exercise back to its lesson | In **Maths for neural networks**, miss an exercise of a set, tap **Stuck? Read the lesson**, then **Back to: …**. | The lesson of the same chapter is outlined; the way back finds the same card. |
 
 ## Watch for
 

@@ -2,7 +2,7 @@ id: matrix-moves
 title: Une matrice déplace tout le plan
 summary: Lire une matrice par ses colonnes, puis l'appliquer à un point
 minutes: 12
-see: school-courses/lines
+see: to-neural-networks/matrices
 
 == play explore
 title: Deux flèches déplacent tout
@@ -58,7 +58,7 @@ why: On peut atteindre la même boîte de deux façons, dont une retournée. L'o
 
 == choice sam
 q: Sam calcule $\mat{1 & 2 \\ 3 & 4}\,\mat{1 \\ 2}$ et trouve $\mat{7 \\ 10}$. La bonne réponse est $\mat{5 \\ 11}$. Qu'a fait Sam ?
-- [ ] Sam s'est trompé dans une addition
+- [ ] Sam a fait une faute d'addition
 - [x] Sam a pris les lignes comme flèches au lieu des colonnes
 - [ ] Sam a échangé les deux nombres du vecteur
 hint: Calcule $1\,(1, 2) + 2\,(3, 4)$.

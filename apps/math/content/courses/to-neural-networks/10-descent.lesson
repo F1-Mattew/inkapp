@@ -1,0 +1,107 @@
+id: descent
+title: Lesson: gradient descent
+summary: The algorithm, the learning rate, batches, momentum
+minutes: 25
+
+== read problem
+title: The problem
+We look for the $x$ that makes $f(x)$ as small as possible.
+
+For $x^2 - 4x + 7$ we can solve $f'(x) = 0$. For the loss of a neural network, with thousands of weights, nobody can solve the equations. But we can always compute the **slope at one point**.
+
+Gradient descent uses only that: look at the slope, take a step down, start again.
+
+== read algorithm
+title: The algorithm
+Choose a starting point $x_0$ and a **learning rate** $\eta > 0$. Then repeat:
+$$x_{n+1} = x_n - \eta\,f'(x_n)$$
+Stop when the slope is almost zero, when $f$ no longer goes down, or after a fixed number of steps.
+
+**Why it goes down.** For a small move $h$, $f(x + h) \approx f(x) + f'(x)\,h$. With $h = -\eta f'(x)$, the change is about $-\eta\,f'(x)^2$, which is never positive. This is true only for **small** moves: that is why $\eta$ matters.
+
+== steps example
+title: Example: $f(x) = x^2 - 4x + 7$, $x_0 = 0$, $\eta = 0.1$
+- $f'(x) = 2x - 4$.
+- $f'(0) = -4$, so $x_1 = 0 + 0.4 = 0.4$.
+- $f'(0.4) = -3.2$, so $x_2 = 0.4 + 0.32 = 0.72$.
+- The minimum is at $x = 2$: we are getting closer, in smaller and smaller steps.
+
+== number check-step
+q: Continue: compute $x_3$ from $x_2 = 0.72$.
+answer: 0.976
+tolerance: 0.001
+hint: $f'(0.72) = 2 \times 0.72 - 4 = -2.56$
+why: $x_3 = 0.72 + 0.1 \times 2.56 = 0.976$.
+
+== play rate
+title: The learning rate
+q: Change $\eta$ and watch the first four steps. Find the three behaviours: sliding down one side, jumping from side to side, flying away.
+lab: descent-rate
+
+== read convergence
+title: Which learning rates work?
+Take a bowl $f(x) = \frac{c}{2}(x - m)^2$. Its slope is $c(x - m)$, so one step gives
+$$x_{n+1} - m = (1 - \eta c)(x_n - m)$$
+Each step multiplies the distance to the bottom by $1 - \eta c$:
+- $0 < \eta c < 1$: it slides down one side;
+- $\eta c = 1$: it reaches the bottom in one step;
+- $1 < \eta c < 2$: it jumps from side to side, but closer each time;
+- $\eta c > 2$: it goes further away each time. It **diverges**.
+
+The more curved the bowl (large $c$), the smaller $\eta$ must be.
+
+== choice check-regime
+q: $f(x) = 2x^2$ and $\eta = 0.3$. What happens?
+- [ ] It slides down one side
+- [x] It jumps from side to side and gets closer
+- [ ] It bounces for ever at the same distance
+- [ ] It diverges
+hint: $f'(x) = 4x$, so $c = 4$. Compute $1 - \eta c$.
+why: $1 - 1.2 = -0.2$: the sign changes at each step, and the distance is divided by $5$.
+
+== read several
+title: With several variables
+The gradient takes the place of the derivative, and all the variables move **together**:
+$$(x, y)_{\text{new}} = (x, y) - \eta\,\nabla f(x, y)$$
+One $\eta$ serves every direction. In a long valley, steep across and flat along, the steep direction limits $\eta$, and the flat one then goes very slowly.
+
+== steps two
+title: Example: $f(x, y) = x^2 + 10y^2$ from $(10, 1)$ with $\eta = 0.05$
+- $\nabla f = (2x, 20y)$. At $(10, 1)$ it is $(20, 20)$.
+- First step: $(10 - 1, 1 - 1) = (9, 0)$. The steep direction is done.
+- At $(9, 0)$ the gradient is $(18, 0)$: next point $(8.1, 0)$.
+- Then $(7.29, 0)$: $x$ loses only $10\%$ at each step.
+- With $\eta$ above $0.1$, $y$ would diverge: we cannot simply go faster.
+
+== read stochastic
+title: Batches
+The loss is a mean over all the examples. With a million of them, one exact gradient is slow.
+
+**Stochastic** gradient descent computes the gradient on a small random **batch**, for example $64$ examples. The direction is a little wrong, but each step costs thousands of times less.
+- One **epoch** = every example used once.
+- Steps per epoch = number of examples $\div$ batch size.
+
+The loss no longer goes down at every step: it trembles, and goes down on average.
+
+== read momentum
+title: Momentum and Adam
+**Momentum** keeps a memory of the past gradients $g$, like a ball that rolls:
+$$v \leftarrow \beta v + g \qquad x \leftarrow x - \eta v$$
+Often $\beta = 0.9$. In a valley, the jumps from side to side cancel out in $v$, and the moves along the valley add up.
+
+**Adam** also gives each weight its own step size: smaller where the gradients have been large. It is the usual first choice for neural networks.
+
+== number check-momentum
+q: With $\beta = 0.9$ and a gradient that stays equal to $1$, $v$ grows towards a limit. Which one?
+answer: 10
+hint: At the limit $v$ no longer changes: $v = 0.9v + 1$.
+why: $0.1v = 1$ gives $v = 10$: on a steady slope, momentum goes ten times faster.
+
+== read traps
+title: What can go wrong
+- **Diverging**: the loss grows, then becomes infinite. Divide $\eta$ by $10$.
+- **Creeping**: the loss goes down very slowly. Multiply $\eta$ by $3$ or $10$.
+- **Plateaus and saddles**: the slope is almost zero without being at a minimum. Momentum helps to cross them.
+- **Local minima**: the descent stops in the nearest valley, not always the deepest one. The starting point matters.
+
+In practice: try $\eta = 0.1$, $0.01$, $0.001$, draw the loss for each, and keep the largest one that goes down steadily.

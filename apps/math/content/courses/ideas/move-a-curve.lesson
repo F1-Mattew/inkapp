@@ -2,7 +2,7 @@ id: move-a-curve
 title: Move a curve without redrawing it
 summary: Three numbers slide, lift and stretch any curve
 minutes: 10
-see: school-courses/lines
+see: to-neural-networks/transformations
 
 == play explore
 title: Two handles

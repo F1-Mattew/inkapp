@@ -1,0 +1,72 @@
+id: descent-ex1
+title: Exercises 1: gradient descent
+see: to-neural-networks/descent
+summary: Direct application: steps, signs, learning rate
+minutes: 14
+
+== number e1
+q: $f(x) = x^2$, $x_0 = 5$, $\eta = 0.1$. Compute $x_1$.
+answer: 4
+why: $f'(5) = 10$, so $x_1 = 5 - 0.1 \times 10 = 4$.
+
+== number e2
+q: Continue: compute $x_2$.
+answer: 3.2
+why: $f'(4) = 8$, so $x_2 = 4 - 0.8 = 3.2$.
+
+== number e3
+q: At $x_0 = 2$ the slope is $-6$, and $\eta = 0.5$. Compute $x_1$.
+answer: 5
+hint: Subtracting a negative number is adding.
+why: $x_1 = 2 - 0.5 \times (-6) = 2 + 3 = 5$.
+
+== choice e4
+q: The slope at the current point is positive. The next step goes...
+- [x] to the left ($x$ decreases)
+- [ ] to the right ($x$ increases)
+- [ ] nowhere
+why: The function rises to the right, so down is to the left.
+
+== lab e5
+q: Put the point where the next step lands.
+lab: descent-step
+hint: $x_1 = x_0 - \eta\,f'(x_0)$
+why: $x_1 = x_0 - \eta\,f'(x_0)$: multiply, then subtract.
+
+== lab e6
+q: Choose $\eta$ so that the last step lands in the marked zone.
+lab: descent-rate
+hint: Creeping: raise $\eta$. Jumping: lower it.
+why: The right $\eta$ is about $1$ divided by the curvature of the bowl.
+
+== choice e7
+q: The loss goes $4.00$, $3.99$, $3.98$, $3.97$. What do you try?
+- [x] A larger learning rate
+- [ ] A smaller learning rate
+- [ ] Another loss
+why: It goes down steadily but very slowly: the steps are too short.
+
+== choice e8
+q: The loss goes $4$, $30$, $900$, then "infinite". What do you try?
+- [ ] A larger learning rate
+- [x] A smaller learning rate
+- [ ] More data
+why: Each step lands higher than the one before: the descent diverges.
+
+== number e9
+q: At $(x, y) = (1, 2)$, $\nabla f = (4, -6)$ and $\eta = 0.1$. Give the new value of $y$.
+answer: 2.6
+why: $2 - 0.1 \times (-6) = 2.6$. And $x$ becomes $1 - 0.4 = 0.6$.
+
+== number e10
+q: $f(x) = 3x^2$. Which $\eta$ reaches the minimum in one step, from anywhere?
+answer: 1/6
+hint: $f'(x) = 6x$. You need $x - \eta \times 6x = 0$.
+why: $\eta = \frac{1}{6} \approx 0.167$: one divided by the curvature $6$.
+
+== lab e11
+q: Find the slope from the formula, then place the next step.
+lab: descent-step
+level: 2
+hint: The slope of $c(x - m)^2$ is $2c(x - m)$.
+why: Differentiate, evaluate at $x_0$, multiply by $\eta$, subtract.

@@ -1,0 +1,117 @@
+id: matrices
+title: Cours : vecteurs et matrices
+summary: Produit scalaire, matrice fois vecteur, produits, déterminant, inverse
+minutes: 25
+
+== read vectors
+title: Les vecteurs
+Un vecteur $u = \mat{a \\ b}$ est un déplacement : $a$ sur le côté, $b$ vers le haut. On l'écrit aussi $(a, b)$.
+- **Additionner** deux vecteurs, c'est faire un déplacement puis l'autre : $\mat{a \\ b} + \mat{c \\ d} = \mat{a + c \\ b + d}$.
+- **Multiplier** par un nombre $t$ étire le déplacement : $t\,\mat{a \\ b} = \mat{ta \\ tb}$. Si $t$ est négatif, il repart aussi en sens inverse.
+
+Une **combinaison** de $u$ et $v$ est $s\,u + t\,v$ : tant de fois $u$, puis tant de fois $v$.
+
+== number check-combination
+q: $2\,(1, -3) + (4, 1) = (6, \ldots)$. Donne le nombre manquant.
+answer: -5
+why: $2 \times (-3) + 1 = -5$.
+
+== read dot
+title: Longueur et produit scalaire
+Pour $u = (a, b)$ et $v = (c, d)$ :
+- la **longueur** (ou norme) de $u$ est $\|u\| = \sqrt{a^2 + b^2}$ (Pythagore) ;
+- le **produit scalaire** est le nombre $u \cdot v = ac + bd$.
+
+Le produit scalaire mesure à quel point deux vecteurs vont dans le même sens :
+$$u \cdot v = \|u\|\,\|v\|\cos\theta$$
+où $\theta$ est l'angle entre les deux. Il est positif quand ils s'accordent, négatif quand ils s'opposent, et **nul exactement quand ils sont à angle droit**.
+
+== number check-dot
+q: Calcule $(2, 3) \cdot (4, -1)$.
+answer: 5
+why: $2 \times 4 + 3 \times (-1) = 8 - 3 = 5$. Positif : l'angle est plus petit qu'un angle droit.
+
+== read linear
+title: Une matrice est un déplacement linéaire
+Un déplacement $T$ du plan est **linéaire** quand il respecte les combinaisons : $T(s\,u + t\,v) = s\,T(u) + t\,T(v)$.
+
+Tout vecteur est une combinaison de $i = (1, 0)$ et $j = (0, 1)$ : $\mat{x \\ y} = x\,i + y\,j$. On connaît donc un déplacement linéaire dès qu'on connaît $T(i)$ et $T(j)$. La **matrice** de $T$ les contient, en colonnes :
+$$\mat{a & b \\ c & d}: \quad T(i) = \mat{a \\ c}, \quad T(j) = \mat{b \\ d}$$
+
+== read product-vector
+title: Matrice fois vecteur
+Deux façons de voir le même calcul :
+$$\mat{a & b \\ c & d}\,\mat{x \\ y} = x\,\mat{a \\ c} + y\,\mat{b \\ d} = \mat{ax + by \\ cx + dy}$$
+- **Par colonnes** : $x$ fois la première colonne plus $y$ fois la deuxième. On voit où va le point.
+- **Par lignes** : chaque résultat est le produit scalaire d'une ligne et du vecteur. C'est le plus rapide à la main.
+
+== steps product-example
+title: Exemple : $\mat{3 & -1 \\ 2 & 4}\,\mat{2 \\ 5}$
+- Première ligne : $3 \times 2 + (-1) \times 5 = 1$.
+- Deuxième ligne : $2 \times 2 + 4 \times 5 = 24$.
+- Le résultat est $\mat{1 \\ 24}$.
+- Vérification par colonnes : $2\,(3, 2) + 5\,(-1, 4) = (6 - 5, 4 + 20) = (1, 24)$.
+
+== read composition
+title: Produit de deux matrices
+$AB$ est la matrice du déplacement « **d'abord $B$, puis $A$** ». Ses colonnes sont donc $A$ appliquée aux colonnes de $B$.
+
+Par lignes : le nombre de $AB$ à la ligne $m$ et à la colonne $n$ est le produit scalaire de la ligne $m$ de $A$ et de la colonne $n$ de $B$.
+$$\mat{a & b \\ c & d}\,\mat{e & f \\ g & h} = \mat{ae + bg & af + bh \\ ce + dg & cf + dh}$$
+**L'ordre compte.** En général $AB \ne BA$ : tourner puis étirer n'est pas étirer puis tourner.
+
+== steps composition-example
+title: Exemple : un quart de tour, puis un cisaillement
+- Le quart de tour vers la gauche est $R = \mat{0 & -1 \\ 1 & 0}$, le cisaillement est $S = \mat{1 & 2 \\ 0 & 1}$.
+- « D'abord $R$, puis $S$ » est le produit $SR$.
+- Première colonne : $S\,\mat{0 \\ 1} = \mat{2 \\ 1}$. Deuxième colonne : $S\,\mat{-1 \\ 0} = \mat{-1 \\ 0}$.
+- Donc $SR = \mat{2 & -1 \\ 1 & 0}$.
+- L'autre ordre donne $RS = \mat{0 & -1 \\ 1 & 2}$ : un déplacement différent.
+
+== choice check-order
+q: Quel produit veut dire « d'abord $B$, puis $A$, puis $C$ » ?
+- [ ] $BAC$
+- [x] $CAB$
+- [ ] $ABC$
+- [ ] $BCA$
+hint: Le vecteur est à droite. Quelle matrice le touche en premier ?
+why: Dans $CAB\,v$, le vecteur rencontre $B$ d'abord, puis $A$, puis $C$. On lit de droite à gauche.
+
+== read determinant
+title: Le déterminant
+$$\det \mat{a & b \\ c & d} = ad - bc$$
+Il dit ce que le déplacement fait aux aires :
+- chaque aire est multipliée par $|ad - bc|$ ;
+- s'il est négatif, le plan est aussi retourné, comme dans un miroir ;
+- s'il est **nul**, le plan est aplati sur une droite (ou un point) : les deux colonnes ont la même direction.
+
+== read inverse
+title: L'inverse
+Quand $\det A \ne 0$, une matrice défait $A$ :
+$$A^{-1} = \frac{1}{ad - bc}\,\mat{d & -b \\ -c & a}$$
+Alors $A^{-1}A = AA^{-1} = \mat{1 & 0 \\ 0 & 1}$, la matrice qui ne déplace rien.
+
+Si $\det A = 0$, il n'y a pas d'inverse : on ne peut pas déplier un plan aplati.
+
+L'équation $A\,v = w$ demande « quel $v$ arrive en $w$ ? » Sa réponse est $v = A^{-1}w$.
+
+== steps solve
+title: Méthode : résoudre $2x + y = 5$ et $x + y = 3$
+- Avec une matrice : $\mat{2 & 1 \\ 1 & 1}\,\mat{x \\ y} = \mat{5 \\ 3}$.
+- Déterminant : $2 \times 1 - 1 \times 1 = 1$, non nul : une seule solution.
+- Inverse : $\mat{1 & -1 \\ -1 & 2}$.
+- $\mat{x \\ y} = \mat{1 & -1 \\ -1 & 2}\,\mat{5 \\ 3} = \mat{2 \\ 1}$.
+- Vérification : $2 \times 2 + 1 = 5$ et $2 + 1 = 3$.
+
+== read shapes
+title: D'autres tailles
+Une matrice $m \times n$ a $m$ lignes et $n$ colonnes. Elle prend un vecteur de $n$ nombres et donne un vecteur de $m$ nombres.
+
+Le produit d'une matrice $m \times n$ par une matrice $n \times p$ est $m \times p$. Les deux tailles intérieures doivent être égales.
+
+Une couche d'un réseau de neurones avec $n$ entrées et $m$ neurones est une matrice de poids $m \times n$, une ligne par neurone : $y = Wx + b$. Le vecteur $b$ contient les biais.
+
+== number check-size
+q: Une couche reçoit $4$ entrées et a $3$ neurones. Combien y a-t-il de poids dans sa matrice $W$ ?
+answer: 12
+why: $W$ est $3 \times 4$ : une ligne de $4$ poids par neurone.

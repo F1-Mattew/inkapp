@@ -1,0 +1,88 @@
+id: descent-ex2
+title: Exercices 2 : la descente de gradient
+see: to-neural-networks/descent
+summary: Entraînement : convergence, deux variables, lots, inertie
+minutes: 25
+
+== write e1
+q: $f(x) = (x - 4)^2$, $x_0 = 0$, $\eta = 0.25$. Calcule $x_1$, $x_2$ et $x_3$. Que devient la distance au minimum ?
+solution:
+- $f'(x) = 2(x - 4)$.
+- $x_1 = 0 - 0.25 \times (-8) = 2$.
+- $x_2 = 2 - 0.25 \times (-4) = 3$.
+- $x_3 = 3 - 0.25 \times (-2) = 3.5$.
+- Les distances sont $4$, $2$, $1$, $0.5$ : chaque pas les divise par deux, car $1 - 0.25 \times 2 = 0.5$.
+
+== number e2
+q: Même descente. Après combien de pas la distance au minimum passe-t-elle pour la première fois sous $0.01$ ?
+answer: 9
+hint: Après $n$ pas, la distance est $\frac{4}{2^n}$.
+hint: Il faut $2^n > 400$.
+why: $2^8 = 256$ ne suffit pas, $2^9 = 512$ suffit. Donc $n = 9$.
+
+== number e3
+q: $f(x) = 5x^2$. La descente converge quand $0 < \eta < M$. Que vaut $M$ ?
+answer: 0.2
+hint: $f'(x) = 10x$ : la distance est multipliée par $1 - 10\eta$.
+why: $1 - 10\eta$ doit rester au-dessus de $-1$ : $10\eta < 2$, donc $\eta < 0.2$.
+
+== write e4
+q: $f(x, y) = x^2 + 4y^2$, depuis $(4, 1)$ avec $\eta = 0.1$. Calcule deux pas. Quelle variable arrive la première ?
+hint: $\nabla f = (2x, 8y)$
+solution:
+- En $(4, 1)$ : $\nabla f = (8, 8)$. Premier pas : $(4 - 0.8, 1 - 0.8) = (3.2, 0.2)$.
+- En $(3.2, 0.2)$ : $\nabla f = (6.4, 1.6)$. Deuxième pas : $(2.56, 0.04)$.
+- $y$ est multiplié par $1 - 0.8 = 0.2$ à chaque fois, $x$ seulement par $1 - 0.2 = 0.8$.
+- $y$, la direction raide, arrive la première. $x$ est lent.
+
+== number e5
+q: Il y a $60\,000$ images, en lots de $100$. Combien de pas fait-on en $3$ époques ?
+answer: 1800
+why: $60\,000 \div 100 = 600$ pas par époque, et $3 \times 600 = 1800$.
+
+== write e6
+q: Un modèle prédit $wx$, avec les données $(1, 3)$ et $(2, 6)$. Montre que $L(w) = 2.5(w - 3)^2$, puis fais deux pas depuis $w = 0$ avec $\eta = 0.1$.
+hint: La perte est la moyenne de $(w - 3)^2$ et $(2w - 6)^2$.
+solution:
+- $(2w - 6)^2 = 4(w - 3)^2$, donc $L(w) = \frac{(w - 3)^2 + 4(w - 3)^2}{2} = 2.5(w - 3)^2$.
+- $L'(w) = 5(w - 3)$.
+- Premier pas : $w = 0 - 0.1 \times (-15) = 1.5$.
+- Deuxième pas : $w = 1.5 - 0.1 \times (-7.5) = 2.25$.
+- On va vers $3$, en divisant chaque fois la distance par deux.
+
+== number e7
+q: Inertie : $v_0 = 0$, $x_0 = 0$, $\beta = 0.5$, $\eta = 0.1$. Le gradient vaut $4$ aux deux premiers pas. Calcule $x_2$.
+answer: -1
+hint: $v_1 = 0.5 \times 0 + 4 = 4$, donc $x_1 = -0.4$.
+hint: $v_2 = 0.5 \times 4 + 4 = 6$.
+why: $x_2 = -0.4 - 0.1 \times 6 = -1$. Sans inertie, ce serait $-0.8$.
+
+== choice e8
+q: $f(x) = x^4 - 2x^2$ a ses minimums en $-1$ et $1$, et un maximum en $0$. La descente part exactement de $x_0 = 0$. Que se passe-t-il ?
+- [ ] Elle va vers $1$
+- [ ] Elle va vers $-1$
+- [x] Elle ne bouge jamais
+- [ ] Elle diverge
+hint: Calcule $f'(0)$.
+why: $f'(x) = 4x^3 - 4x$ et $f'(0) = 0$ : le pas est nul. C'est une des raisons pour lesquelles les poids partent de petites valeurs au hasard, et non de zéro.
+
+== lab e9
+q: Deux pas d'avance : place le point sur $x_2$.
+lab: descent-step
+level: 3
+hint: Calcule d'abord $x_1$ sur papier, puis sa pente.
+why: Il faut recalculer la pente en $x_1$ : elle y est plus petite.
+
+== lab e10
+q: Choisis $\eta$ à partir de la formule. Les pas apparaissent quand tu vérifies.
+lab: descent-rate
+level: 2
+hint: Pour $c(x - m)^2$, la courbure est $2c$. Essaie $\eta = \frac{1}{2c}$.
+why: Avec $\eta = \frac{1}{2c}$, le premier pas tombe au fond.
+
+== lab e11
+q: Une longue vallée. Trouve un $\eta$ qui finit dans la zone en pointillés.
+lab: descent-rate
+level: 3
+hint: Lis d'abord la direction raide : le coefficient de $y^2$ limite $\eta$.
+why: La direction raide fixe le plus grand $\eta$ possible, et la direction plate le voudrait aussi grand que possible.

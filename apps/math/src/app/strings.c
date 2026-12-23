@@ -61,6 +61,8 @@ const Strings STRINGS[LANG_COUNT] = {
 	.translate_to    = "EN",
 	.full_course     = "Course",
 	.too_hard        = "Too hard? Full course",
+	.lesson          = "Lesson",
+	.too_hard_lesson = "Stuck? Read the lesson",
 	.back_to         = "Back to: %s",
 },
 [LANG_FR] = {
@@ -123,6 +125,8 @@ const Strings STRINGS[LANG_COUNT] = {
 	.translate_to    = "FR",
 	.full_course     = "Cours",
 	.too_hard        = "Trop dur ? Cours complet",
+	.lesson          = "Cours",
+	.too_hard_lesson = "Un doute ? Revoir le cours",
 	.back_to         = "Retour à : %s",
 },
 };

@@ -1,0 +1,114 @@
+id: transformations
+title: Cours : transformations de fonctions
+summary: Décalages, étirements, miroirs et forme canonique
+minutes: 18
+
+== read vertical
+title: Décaler vers le haut ou vers le bas
+La courbe de $f$ est l'ensemble des points $(x, f(x))$. Prenons un nombre $k$.
+
+La courbe de $y = f(x) + k$ est celle de $f$ décalée de $k$ **vers le haut** (vers le bas si $k$ est négatif) : en chaque $x$, la hauteur augmente de $k$.
+
+== read horizontal
+title: Décaler vers la gauche ou vers la droite
+La courbe de $y = f(x - h)$ est celle de $f$ décalée de $h$ **vers la droite** (vers la gauche si $h$ est négatif).
+
+**Pourquoi.** Le point $(x, y)$ est sur la nouvelle courbe quand $y = f(x - h)$. Cela veut dire que le point $(x - h, y)$ est sur l'ancienne. Le nouveau point est cet ancien point, $h$ plus à droite.
+figure:
+  axes -3 6 -1 6
+  xlabel x
+  ylabel y
+  curve x^2
+  curve (x - 3)^2 + 1
+  point 0 0
+  point 3 1 (3, 1)
+  height 430
+
+== number check-shift
+q: Le point $(2, 5)$ est sur la courbe de $f$. Quel $x$ a la hauteur $5$ sur la courbe de $y = f(x - 4)$, à coup sûr ?
+answer: 6
+hint: La courbe se décale de $4$ vers la droite, et chaque point avec elle.
+why: $f(6 - 4) = f(2) = 5$ : le point $(2, 5)$ est devenu $(6, 5)$.
+
+== read stretch
+title: Étirer et retourner
+La courbe de $y = a\,f(x)$ multiplie chaque hauteur par $a$ :
+- $a > 1$ : étirée en s'éloignant de l'axe des $x$ ; $0 < a < 1$ : aplatie vers lui ;
+- $a = -1$ : retournée, comme dans un miroir posé sur l'axe des $x$.
+
+Les points de l'axe des $x$ ne bougent pas : $a \times 0 = 0$.
+
+La courbe de $y = f(-x)$ est aussi une image dans un miroir, mais par rapport à l'axe des $y$ : la gauche et la droite sont échangées.
+
+== read inside
+title: Multiplier à l'intérieur
+La courbe de $y = f(bx)$, avec $b > 0$, est celle de $f$ dont toutes les distances à l'axe des $y$ sont **divisées par $b$**. Avec $b = 2$, tout arrive deux fois plus tôt : la courbe est deux fois plus étroite.
+
+S'il y a aussi un décalage, on met d'abord $b$ en facteur :
+$$f(bx - c) = f\left(b\left(x - \frac{c}{b}\right)\right)$$
+Le décalage est $\frac{c}{b}$, et non $c$.
+
+== choice check-inside
+q: Comment obtient-on la courbe de $y = f(2x - 6)$ à partir de celle de $f$ ?
+- [ ] Deux fois plus étroite, puis décalée de $6$ vers la droite
+- [x] Deux fois plus étroite, puis décalée de $3$ vers la droite
+- [ ] Deux fois plus large, puis décalée de $3$ vers la droite
+- [ ] Deux fois plus étroite, puis décalée de $3$ vers la gauche
+hint: Écris $2x - 6 = 2(x - 3)$.
+why: $f(2x - 6) = f(2(x - 3))$ : on rétrécit d'abord, puis on décale de $3$ vers la droite.
+
+== read all
+title: Tout ensemble : où va un point ?
+Pour $y = a\,f(x - h) + k$, un point $(p, q)$ de la courbe de $f$ va en
+$$(p + h,\; a q + k)$$
+- Sur le côté : on ajoute $h$.
+- En hauteur : on multiplie **d'abord** par $a$, **puis** on ajoute $k$.
+
+L'ordre compte : $2q + 3$ n'est pas $2(q + 3)$.
+
+== steps method
+title: Méthode : tracer $y = -2(x + 1)^2 + 3$ à partir de $y = x^2$
+- On lit les trois nombres : $a = -2$, $h = -1$ (car $x + 1 = x - (-1)$), $k = 3$.
+- Le point le plus bas $(0, 0)$ va en $(0 - 1, -2 \times 0 + 3) = (-1, 3)$.
+- Le point $(1, 1)$ va en $(1 - 1, -2 \times 1 + 3) = (0, 1)$.
+- Par symétrie, $(-2, 1)$ est aussi sur la courbe.
+- $a$ est négatif, donc la courbe s'ouvre vers le bas : $(-1, 3)$ est son point **le plus haut**.
+
+== read vertex
+title: La forme canonique
+Toute fonction $f(x) = ax^2 + bx + c$ avec $a \ne 0$ est un $x^2$ déplacé :
+$$f(x) = a(x - h)^2 + k \quad \text{avec} \quad h = -\frac{b}{2a},\; k = f(h)$$
+**Pourquoi.** On développe : $a(x - h)^2 + k = ax^2 - 2ahx + ah^2 + k$. Les termes en $x$ sont égaux quand $-2ah = b$.
+
+Le point $(h, k)$ est le **sommet** : le point le plus bas si $a > 0$, le plus haut si $a < 0$.
+
+== steps vertex-example
+title: Exemple : $f(x) = 2x^2 - 12x + 13$
+- $a = 2$ et $b = -12$, donc $h = -\frac{-12}{2 \times 2} = 3$.
+- $k = f(3) = 18 - 36 + 13 = -5$.
+- Donc $f(x) = 2(x - 3)^2 - 5$.
+- On vérifie en développant : $2(x^2 - 6x + 9) - 5 = 2x^2 - 12x + 13$.
+- Le minimum est $-5$, atteint en $x = 3$.
+
+== number check-vertex
+q: Quelle est la plus petite valeur de $f(x) = x^2 - 8x + 20$ ?
+answer: 4
+hint: $h = -\frac{b}{2a} = 4$. Calcule ensuite $f(4)$.
+why: $f(4) = 16 - 32 + 20 = 4$, donc $f(x) = (x - 4)^2 + 4$.
+
+== read relu
+title: Additionner des courbes déplacées
+Soit $r(x) = \max(0, x)$, la *ReLU* des réseaux de neurones. On additionne trois copies déplacées :
+$$y = r(x) - 2\,r(x - 1) + r(x - 2)$$
+- avant $0$ : les trois valent $0$ ;
+- de $0$ à $1$ : pente $1$ ;
+- de $1$ à $2$ : pente $1 - 2 = -1$ ;
+- après $2$ : pente $1 - 2 + 1 = 0$, à la hauteur $0$.
+
+Le résultat est un triangle. Avec assez de copies, ces sommes suivent de près n'importe quelle courbe. C'est ce que fait une couche de neurones.
+figure:
+  axes -1 4 -0.5 1.5
+  xlabel x
+  ylabel y
+  curve (x + abs(x)) / 2 - (x - 1) - abs(x - 1) + (x - 2 + abs(x - 2)) / 2
+  height 320

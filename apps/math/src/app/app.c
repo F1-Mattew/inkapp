@@ -177,18 +177,15 @@ void app_set_lang(App *a, Lang lang)
 
 Lang lang_other(Lang lang) { return lang == LANG_EN ? LANG_FR : LANG_EN; }
 
-void draw_top_bar(App *a, const char *title, bool back, bool close)
+void draw_top_bar(App *a, const char *title, int title_end)
 {
 	UI  *ui = &a->ui;
 	int  W  = a->canvas->w;
 	int  h  = dp(ui, 120);
-	if (back) ui_icon_button(ui, ID_BACK, rect_make(0, 0, h, h), ICON_BACK, false, true);
-	if (close) ui_icon_button(ui, ID_CLOSE, rect_make(W - h, 0, h, h), ICON_CLOSE, false, true);
-	int   px  = dp(ui, FS_LABEL);
-	int   x0  = back ? h : dp(ui, 50);
-	int   x1  = close ? W - h : W - dp(ui, 50);
-	char *t   = text_ellipsize(FONT_SANS_BOLD, px, title, x1 - x0);
-	draw_text(a->canvas, FONT_SANS_BOLD, px, (float) x0, (h + px * 7 / 10) / 2, t, GRAY_BLACK);
+	ui_icon_button(ui, ID_BACK, rect_make(0, 0, h, h), ICON_BACK, false, true);
+	int   px = dp(ui, FS_LABEL);
+	char *t  = text_ellipsize(FONT_SANS_BOLD, px, title, title_end - h);
+	draw_text(a->canvas, FONT_SANS_BOLD, px, (float) h, (h + px * 7 / 10) / 2, t, GRAY_BLACK);
 	free(t);
 	canvas_hline(a->canvas, 0, W, h - 1, dp(ui, 2), GRAY_LIGHT);
 }

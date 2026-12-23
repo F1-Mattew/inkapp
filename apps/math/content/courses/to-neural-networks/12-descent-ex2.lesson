@@ -1,0 +1,88 @@
+id: descent-ex2
+title: Exercises 2: gradient descent
+see: to-neural-networks/descent
+summary: Practice: convergence, two variables, batches, momentum
+minutes: 25
+
+== write e1
+q: $f(x) = (x - 4)^2$, $x_0 = 0$, $\eta = 0.25$. Compute $x_1$, $x_2$ and $x_3$. What happens to the distance to the minimum?
+solution:
+- $f'(x) = 2(x - 4)$.
+- $x_1 = 0 - 0.25 \times (-8) = 2$.
+- $x_2 = 2 - 0.25 \times (-4) = 3$.
+- $x_3 = 3 - 0.25 \times (-2) = 3.5$.
+- The distances are $4$, $2$, $1$, $0.5$: each step halves them, because $1 - 0.25 \times 2 = 0.5$.
+
+== number e2
+q: Same descent. After how many steps is the distance to the minimum below $0.01$ for the first time?
+answer: 9
+hint: After $n$ steps the distance is $\frac{4}{2^n}$.
+hint: You need $2^n > 400$.
+why: $2^8 = 256$ is not enough, $2^9 = 512$ is. So $n = 9$.
+
+== number e3
+q: $f(x) = 5x^2$. The descent converges when $0 < \eta < M$. What is $M$?
+answer: 0.2
+hint: $f'(x) = 10x$: the distance is multiplied by $1 - 10\eta$.
+why: $1 - 10\eta$ must stay above $-1$: $10\eta < 2$, so $\eta < 0.2$.
+
+== write e4
+q: $f(x, y) = x^2 + 4y^2$, from $(4, 1)$ with $\eta = 0.1$. Compute two steps. Which variable arrives first?
+hint: $\nabla f = (2x, 8y)$
+solution:
+- At $(4, 1)$: $\nabla f = (8, 8)$. First step: $(4 - 0.8, 1 - 0.8) = (3.2, 0.2)$.
+- At $(3.2, 0.2)$: $\nabla f = (6.4, 1.6)$. Second step: $(2.56, 0.04)$.
+- $y$ is multiplied by $1 - 0.8 = 0.2$ each time, $x$ only by $1 - 0.2 = 0.8$.
+- $y$, the steep direction, arrives first. $x$ is slow.
+
+== number e5
+q: There are $60\,000$ images, in batches of $100$. How many steps are there in $3$ epochs?
+answer: 1800
+why: $60\,000 \div 100 = 600$ steps per epoch, and $3 \times 600 = 1800$.
+
+== write e6
+q: A model predicts $wx$, with the data $(1, 3)$ and $(2, 6)$. Show that $L(w) = 2.5(w - 3)^2$, then do two steps from $w = 0$ with $\eta = 0.1$.
+hint: The loss is the mean of $(w - 3)^2$ and $(2w - 6)^2$.
+solution:
+- $(2w - 6)^2 = 4(w - 3)^2$, so $L(w) = \frac{(w - 3)^2 + 4(w - 3)^2}{2} = 2.5(w - 3)^2$.
+- $L'(w) = 5(w - 3)$.
+- First step: $w = 0 - 0.1 \times (-15) = 1.5$.
+- Second step: $w = 1.5 - 0.1 \times (-7.5) = 2.25$.
+- It goes towards $3$, halving the distance each time.
+
+== number e7
+q: Momentum: $v_0 = 0$, $x_0 = 0$, $\beta = 0.5$, $\eta = 0.1$. The gradient is $4$ at the first two steps. Compute $x_2$.
+answer: -1
+hint: $v_1 = 0.5 \times 0 + 4 = 4$, so $x_1 = -0.4$.
+hint: $v_2 = 0.5 \times 4 + 4 = 6$.
+why: $x_2 = -0.4 - 0.1 \times 6 = -1$. Without momentum it would be $-0.8$.
+
+== choice e8
+q: $f(x) = x^4 - 2x^2$ has its minima at $-1$ and $1$, and a maximum at $0$. The descent starts exactly at $x_0 = 0$. What happens?
+- [ ] It goes to $1$
+- [ ] It goes to $-1$
+- [x] It never moves
+- [ ] It diverges
+hint: Compute $f'(0)$.
+why: $f'(x) = 4x^3 - 4x$ and $f'(0) = 0$: the step is $0$. This is one reason why weights start at small random values, not at zero.
+
+== lab e9
+q: Two steps ahead: put the point on $x_2$.
+lab: descent-step
+level: 3
+hint: Compute $x_1$ on paper first, then its slope.
+why: The slope must be computed again at $x_1$: it is smaller there.
+
+== lab e10
+q: Choose $\eta$ from the formula. The steps appear when you check.
+lab: descent-rate
+level: 2
+hint: For $c(x - m)^2$, the curvature is $2c$. Try $\eta = \frac{1}{2c}$.
+why: With $\eta = \frac{1}{2c}$, the first step lands on the bottom.
+
+== lab e11
+q: A long valley. Find an $\eta$ that ends in the dashed zone.
+lab: descent-rate
+level: 3
+hint: Read the steep direction first: the coefficient of $y^2$ limits $\eta$.
+why: The steep direction sets the largest possible $\eta$, and the flat one needs it as large as possible.

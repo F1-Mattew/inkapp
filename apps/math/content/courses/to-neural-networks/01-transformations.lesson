@@ -1,0 +1,114 @@
+id: transformations
+title: Lesson: transformations of functions
+summary: Shifts, stretches, mirrors, and the vertex form
+minutes: 18
+
+== read vertical
+title: Shifting up or down
+The curve of $f$ is the set of points $(x, f(x))$. Take a number $k$.
+
+The curve of $y = f(x) + k$ is the curve of $f$ moved **up by $k$** (down if $k$ is negative): at every $x$, the height gains $k$.
+
+== read horizontal
+title: Shifting left or right
+The curve of $y = f(x - h)$ is the curve of $f$ moved **right by $h$** (left if $h$ is negative).
+
+**Why.** The point $(x, y)$ is on the new curve when $y = f(x - h)$. That means the point $(x - h, y)$ is on the old curve. The new point is this old point, $h$ further right.
+figure:
+  axes -3 6 -1 6
+  xlabel x
+  ylabel y
+  curve x^2
+  curve (x - 3)^2 + 1
+  point 0 0
+  point 3 1 (3, 1)
+  height 430
+
+== number check-shift
+q: The point $(2, 5)$ is on the curve of $f$. Which $x$ has the height $5$ on the curve of $y = f(x - 4)$, for sure?
+answer: 6
+hint: The curve moves right by $4$, and every point with it.
+why: $f(6 - 4) = f(2) = 5$: the point $(2, 5)$ became $(6, 5)$.
+
+== read stretch
+title: Stretching and turning over
+The curve of $y = a\,f(x)$ multiplies every height by $a$:
+- $a > 1$: stretched away from the $x$-axis; $0 < a < 1$: flattened towards it;
+- $a = -1$: turned over, as in a mirror lying on the $x$-axis.
+
+The points on the $x$-axis do not move: $a \times 0 = 0$.
+
+The curve of $y = f(-x)$ is a mirror image too, but in the $y$-axis: left and right are swapped.
+
+== read inside
+title: Multiplying inside
+The curve of $y = f(bx)$, with $b > 0$, is the curve of $f$ with every distance to the $y$-axis **divided by $b$**. With $b = 2$, everything happens twice as early, so the curve is twice as narrow.
+
+When there is also a shift, take $b$ out first:
+$$f(bx - c) = f\left(b\left(x - \frac{c}{b}\right)\right)$$
+The shift is $\frac{c}{b}$, not $c$.
+
+== choice check-inside
+q: How does the curve of $y = f(2x - 6)$ come from the curve of $f$?
+- [ ] Twice as narrow, then moved right by $6$
+- [x] Twice as narrow, then moved right by $3$
+- [ ] Twice as wide, then moved right by $3$
+- [ ] Twice as narrow, then moved left by $3$
+hint: Write $2x - 6 = 2(x - 3)$.
+why: $f(2x - 6) = f(2(x - 3))$: narrower first, then a shift of $3$ to the right.
+
+== read all
+title: All together: where does a point go?
+For $y = a\,f(x - h) + k$, a point $(p, q)$ of the curve of $f$ goes to
+$$(p + h,\; a q + k)$$
+- Sideways: add $h$.
+- In height: **first** multiply by $a$, **then** add $k$.
+
+The order matters: $2q + 3$ is not $2(q + 3)$.
+
+== steps method
+title: Method: draw $y = -2(x + 1)^2 + 3$ from $y = x^2$
+- Read the three numbers: $a = -2$, $h = -1$ (because $x + 1 = x - (-1)$), $k = 3$.
+- The lowest point $(0, 0)$ goes to $(0 - 1, -2 \times 0 + 3) = (-1, 3)$.
+- The point $(1, 1)$ goes to $(1 - 1, -2 \times 1 + 3) = (0, 1)$.
+- By symmetry, $(-2, 1)$ is on the curve too.
+- $a$ is negative, so the curve opens downwards: $(-1, 3)$ is its **highest** point.
+
+== read vertex
+title: The vertex form
+Every function $f(x) = ax^2 + bx + c$ with $a \ne 0$ is a moved $x^2$:
+$$f(x) = a(x - h)^2 + k \quad \text{with} \quad h = -\frac{b}{2a},\; k = f(h)$$
+**Why.** Expand: $a(x - h)^2 + k = ax^2 - 2ahx + ah^2 + k$. The terms in $x$ agree when $-2ah = b$.
+
+The point $(h, k)$ is the **vertex**: the lowest point if $a > 0$, the highest if $a < 0$.
+
+== steps vertex-example
+title: Example: $f(x) = 2x^2 - 12x + 13$
+- $a = 2$ and $b = -12$, so $h = -\frac{-12}{2 \times 2} = 3$.
+- $k = f(3) = 18 - 36 + 13 = -5$.
+- So $f(x) = 2(x - 3)^2 - 5$.
+- Check by expanding: $2(x^2 - 6x + 9) - 5 = 2x^2 - 12x + 13$.
+- The minimum is $-5$, reached at $x = 3$.
+
+== number check-vertex
+q: What is the smallest value of $f(x) = x^2 - 8x + 20$?
+answer: 4
+hint: $h = -\frac{b}{2a} = 4$. Then compute $f(4)$.
+why: $f(4) = 16 - 32 + 20 = 4$, so $f(x) = (x - 4)^2 + 4$.
+
+== read relu
+title: Adding moved curves
+Let $r(x) = \max(0, x)$, the *ReLU* used in neural networks. Add three moved copies:
+$$y = r(x) - 2\,r(x - 1) + r(x - 2)$$
+- before $0$: all three are $0$;
+- from $0$ to $1$: slope $1$;
+- from $1$ to $2$: slope $1 - 2 = -1$;
+- after $2$: slope $1 - 2 + 1 = 0$, at height $0$.
+
+The result is a triangle. With enough copies, such sums follow any curve closely. This is what a layer of neurons does.
+figure:
+  axes -1 4 -0.5 1.5
+  xlabel x
+  ylabel y
+  curve (x + abs(x)) / 2 - (x - 1) - abs(x - 1) + (x - 2 + abs(x - 2)) / 2
+  height 320

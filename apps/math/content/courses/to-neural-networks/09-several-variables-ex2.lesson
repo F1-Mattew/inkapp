@@ -1,0 +1,77 @@
+id: several-variables-ex2
+title: Exercises 2: the gradient
+see: to-neural-networks/several-variables
+summary: Practice: directions, critical points, the gradient of a loss
+minutes: 25
+
+== write e1
+q: Compute the gradient of $f(x, y) = x^2 y - 3xy^2$ at $(1, -1)$.
+hint: One variable at a time. The other one is a number.
+solution:
+- $\frac{\partial f}{\partial x} = 2xy - 3y^2$. At $(1, -1)$: $-2 - 3 = -5$.
+- $\frac{\partial f}{\partial y} = x^2 - 6xy$. At $(1, -1)$: $1 + 6 = 7$.
+- $\nabla f(1, -1) = (-5, 7)$.
+
+== number e2
+q: $\nabla f = (3, 4)$ at a point. What is the slope in the direction $u = (-0.8, 0.6)$?
+answer: 0
+hint: The slope in the direction $u$ is $\nabla f \cdot u$, for a vector $u$ of length $1$.
+why: $3 \times (-0.8) + 4 \times 0.6 = 0$: this direction follows the contour line.
+
+== number e3
+q: Same gradient, $(3, 4)$. What is the slope in the direction $(1, 0)$?
+answer: 3
+why: $3 \times 1 + 4 \times 0 = 3$: the first partial derivative.
+
+== write e4
+q: Find the critical point of $f(x, y) = x^2 + 2y^2 - 4x + 4y + 1$, and the value of $f$ there. Is it a minimum?
+hint: Both partial derivatives must be $0$.
+solution:
+- $\frac{\partial f}{\partial x} = 2x - 4 = 0$ gives $x = 2$.
+- $\frac{\partial f}{\partial y} = 4y + 4 = 0$ gives $y = -1$.
+- $f(2, -1) = 4 + 2 - 8 - 4 + 1 = -5$.
+- $f(x, y) = (x - 2)^2 + 2(y + 1)^2 - 5$: the squares are never negative, so it is a minimum.
+
+== number e5
+q: $f(x, y) = x^2 + xy + y^2 - 3x$ has one critical point. Give its $x$.
+answer: 2
+hint: The two equations are $2x + y - 3 = 0$ and $x + 2y = 0$.
+hint: The second one gives $x = -2y$. Put it into the first one.
+why: $-4y + y = 3$ gives $y = -1$, so $x = 2$.
+
+== choice e6
+q: What is the origin for $f(x, y) = x^2 - 3y^2$?
+- [ ] A minimum
+- [ ] A maximum
+- [x] A saddle
+why: Up along $x$, down along $y$, and the gradient is $(0, 0)$.
+
+== write e7
+q: A model predicts $wx + b$. Data: $(1, 3)$ and $(3, 5)$. With $w = 2$ and $b = 0$, compute the errors, the loss (mean of the squares) and its gradient.
+hint: Error = prediction $-$ right answer. For one example, $\frac{\partial L}{\partial w} = 2ex$ and $\frac{\partial L}{\partial b} = 2e$.
+solution:
+- Predictions $2$ and $6$: errors $e = -1$ and $e = 1$.
+- Loss: $\frac{1 + 1}{2} = 1$.
+- $\frac{\partial L}{\partial w} = \frac{2 \times (-1) \times 1 + 2 \times 1 \times 3}{2} = 2$.
+- $\frac{\partial L}{\partial b} = \frac{-2 + 2}{2} = 0$.
+- $w$ must go down. For now, $b$ makes no difference.
+
+== number e8
+q: Same data and model, now with $w = 1$ and $b = 2$. What is the loss?
+answer: 0
+hint: Compute the two predictions.
+why: $1 + 2 = 3$ and $3 + 2 = 5$: both are exact. The gradient is $(0, 0)$ here: the minimum is reached.
+
+== lab e9
+q: A stretched hill or valley. Turn the arrow the steepest way up.
+lab: gradient-arrow
+level: 2
+hint: Not towards the top: at a right angle to the line next to the point.
+why: The gradient depends only on the slope at the point.
+
+== lab e10
+q: A hill and a basin. Tap the point where the slope is steepest.
+lab: steepest
+level: 2
+hint: Heights do not matter, only the spacing of the lines.
+why: Up or down, a steep slope is where the lines are close together.
