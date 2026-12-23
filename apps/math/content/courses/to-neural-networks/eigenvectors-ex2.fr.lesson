@@ -1,0 +1,78 @@
+id: eigenvectors-ex2
+title: Exercices 2 : projections, vecteurs propres
+see: to-neural-networks/eigenvectors
+summary: Entraînement : méthodes entières, puissances, vallées, directions principales
+minutes: 32
+
+== write e1
+q: Trouve les valeurs propres et les vecteurs propres de $\mat{1 & 2 \\ 3 & 2}$.
+hint: D'abord la trace et le déterminant.
+solution:
+- Trace $3$, déterminant $2 - 6 = -4$ : $\lambda = 4$ et $\lambda = -1$.
+- $\lambda = 4$ : $-3x + 2y = 0$, donc $v = (2, 3)$.
+- $\lambda = -1$ : $2x + 2y = 0$, donc $v = (1, -1)$.
+- Vérification : $A\,(2, 3) = (8, 12) = 4\,(2, 3)$.
+
+== write e2
+q: $A = \mat{2 & 1 \\ 1 & 2}$ a pour vecteurs propres $(1, 1)$ avec $\lambda = 3$ et $(1, -1)$ avec $\lambda = 1$. Calcule $A^4\,(3, 1)$ sans calculer $A^4$.
+hint: Écris $(3, 1) = s\,(1, 1) + t\,(1, -1)$.
+solution:
+- $s + t = 3$ et $s - t = 1$ : $s = 2$ et $t = 1$.
+- $A^4\,(3, 1) = 2 \times 3^4\,(1, 1) + 1 \times 1^4\,(1, -1)$.
+- $= (162, 162) + (1, -1) = (163, 161)$.
+- Presque le long de $(1, 1)$ : la plus grande valeur propre l'a emporté.
+
+== write e3
+q: Les points $(1, 2)$, $(2, 3)$, $(3, 7)$ devraient être sur une droite $y = mx$ passant par l'origine. On pose $u = (1, 2, 3)$ et $v = (2, 3, 7)$. Montre que le meilleur $m$ est le $t$ d'une projection, et calcule-le.
+hint: La somme des erreurs au carré est $\|v - m\,u\|^2$.
+solution:
+- Les erreurs sont $2 - m$, $3 - 2m$, $7 - 3m$ : le vecteur $v - m\,u$.
+- Sa longueur est la plus petite quand $m\,u$ est le projeté de $v$.
+- $m = \frac{u \cdot v}{u \cdot u} = \frac{2 + 6 + 21}{1 + 4 + 9} = \frac{29}{14} \approx 2.07$.
+- Les moindres carrés sont une projection, dans un espace qui a une dimension par donnée.
+
+== number e4
+q: Une perte a un bol de valeurs propres $20$ et $0.5$. Quel taux d'apprentissage ne faut-il pas dépasser ?
+answer: 0.1
+hint: $\eta < \frac{2}{\lambda}$ pour le plus grand $\lambda$.
+why: $\frac{2}{20} = 0.1$.
+
+== write e5
+q: Même bol, avec $\eta = 0.05$. Par combien l'erreur est-elle multipliée à chaque pas le long de chaque axe ? Combien de pas pour diviser la lente par deux ? Prends $\ln 0.5 \approx -0.693$ et $\ln 0.975 \approx -0.0253$.
+solution:
+- Axe raide : $1 - 0.05 \times 20 = 0$ : fini en un pas.
+- Axe plat : $1 - 0.05 \times 0.5 = 0.975$.
+- $0.975^n = 0.5$ donne $n = \frac{0.693}{0.0253} \approx 27$ pas.
+- Le rapport $\frac{20}{0.5} = 40$ des valeurs propres dit à quel point la vallée est difficile.
+
+== write e6
+q: Des données centrées ont $\Var(x) = 5$, $\Var(y) = 5$ et $\Cov(x, y) = 4$. Trouve les directions principales. Quelle part de la variance totale la première garde-t-elle ?
+solution:
+- $C = \mat{5 & 4 \\ 4 & 5}$ : trace $10$, déterminant $9$, donc $\lambda = 9$ et $\lambda = 1$.
+- $\lambda = 9$ : $-4x + 4y = 0$, direction $(1, 1)$.
+- $\lambda = 1$ : $4x + 4y = 0$, direction $(1, -1)$, à angle droit avec la première.
+- Part : $\frac{9}{9 + 1} = 90\%$ avec un nombre au lieu de deux.
+
+== choice e7
+q: $P = \mat{0.8 & 0.4 \\ 0.4 & 0.2}$ projette sur la droite de $(2, 1)$. Quelles sont ses valeurs propres ?
+- [x] $1$ et $0$
+- [ ] $0.8$ et $0.2$
+- [ ] $2$ et $1$
+- [ ] $1$ et $-1$
+hint: Que fait la projection à un point de la droite ? À un point à angle droit ?
+why: Un point de la droite ne bouge pas : $\lambda = 1$. Un point à angle droit va à l'origine : $\lambda = 0$. Somme $1$, produit $0.16 - 0.16 = 0$.
+
+== write e8
+q: Montre que les vecteurs propres d'une matrice symétrique avec $\lambda_1 \ne \lambda_2$ sont à angle droit. Sers-toi de : pour $A$ symétrique, $(Au) \cdot v = u \cdot (Av)$.
+solution:
+- Soit $Au = \lambda_1 u$ et $Av = \lambda_2 v$.
+- $(Au) \cdot v = \lambda_1\,(u \cdot v)$ et $u \cdot (Av) = \lambda_2\,(u \cdot v)$.
+- Ils sont égaux, donc $(\lambda_1 - \lambda_2)(u \cdot v) = 0$.
+- $\lambda_1 \ne \lambda_2$, donc $u \cdot v = 0$.
+
+== number e9
+q: Un gradient remonte à travers $20$ couches égales dont la plus grande valeur propre est $1.1$. Par combien est-il multiplié, environ ? Prends $1.1^{10} \approx 2.6$.
+answer: 6.76
+tolerance: 0.1
+hint: $1.1^{20} = (1.1^{10})^2$
+why: $2.6^2 = 6.76$. Avec $1.5$ au lieu de $1.1$, ce serait plus de $3000$.

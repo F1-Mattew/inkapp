@@ -1,0 +1,75 @@
+id: vectors
+title: Des flèches qui s'additionnent
+summary: Tant de fois celle-ci, tant de fois celle-là
+minutes: 10
+see: to-neural-networks/matrices
+
+== play explore
+title: Deux flèches, tous les endroits
+q: Fais glisser la fin du chemin noir : $s$ fois $u$, puis $t$ fois $v$. Y a-t-il un endroit du plan que tu ne peux pas atteindre ?
+lab: combine
+
+== read rule
+title: Un vecteur est un déplacement
+$u = \mat{2 \\ 1}$ veut dire : $2$ vers la droite, $1$ vers le haut. L'endroit où il commence n'a pas d'importance.
+- **Additionner** : un déplacement après l'autre. $\mat{2 \\ 1} + \mat{-1 \\ 1} = \mat{1 \\ 2}$.
+- **Multiplier par un nombre** : l'étirer. $3\,\mat{2 \\ 1} = \mat{6 \\ 3}$. Avec un nombre négatif, il fait demi-tour.
+
+$s\,u + t\,v$ est une **combinaison linéaire** de $u$ et $v$.
+
+== lab reach
+q: Atteins $w$ avec $s\,u + t\,v$.
+lab: combine
+hint: Fais glisser la fin du chemin, ou change $s$ et $t$ l'un après l'autre.
+hint: Reculer le long d'une flèche, c'est un nombre négatif.
+why: Il n'y a qu'un couple $(s, t)$ : ce sont les coordonnées de $w$ comptées en $u$ et $v$.
+
+== lab halves
+q: Cette fois, il faut aussi des moitiés.
+lab: combine
+level: 2
+hint: Imagine la grille penchée faite avec $u$ et $v$. $w$ est au milieu d'un côté ou d'une case.
+why: Deux flèches de directions différentes font une grille de tout le plan.
+
+== steps solve
+title: Seulement avec les nombres
+- Trouver $s$ et $t$ avec $s\,\mat{2 \\ 1} + t\,\mat{-1 \\ 1} = \mat{1 \\ 5}$.
+- Une équation par ligne : $2s - t = 1$ et $s + t = 5$.
+- On les additionne : $3s = 6$, donc $s = 2$.
+- Puis $t = 5 - 2 = 3$. Vérifie la première ligne : $4 - 3 = 1$.
+
+== lab numbers
+q: Le chemin est caché jusqu'à la vérification. Calcule d'abord $s$ et $t$.
+lab: combine
+level: 3
+hint: Deux lignes, deux équations.
+hint: Multiplie une ligne pour que $s$ ou $t$ disparaisse quand tu additionnes ou soustrais.
+why: Atteindre un point, c'est résoudre un système. L'image et les équations disent la même chose.
+
+== choice stuck
+q: $u = \mat{2 \\ -1}$ et $v = \mat{-4 \\ 2}$. Quels endroits $s\,u + t\,v$ peut-il atteindre ?
+- [ ] Tout le plan
+- [x] Seulement une droite qui passe par l'origine
+- [ ] Seulement l'origine
+- [ ] Seulement les points à coordonnées entières
+hint: Compare $v$ et $-2\,u$.
+why: $v = -2u$ : la deuxième flèche n'apporte aucune direction nouvelle. On dit qu'ils sont *linéairement dépendants*.
+
+== read length
+title: Quelle longueur ?
+Les deux nombres d'un vecteur sont les côtés d'un triangle rectangle. Sa **longueur**, ou *norme*, est le troisième côté :
+$$\left\|\mat{a \\ b}\right\| = \sqrt{a^2 + b^2}$$
+Avec plus de nombres, la même règle : $\sqrt{a^2 + b^2 + c^2 + \ldots}$
+
+== number distance
+q: Un modèle change deux mots en vecteurs $(2, 7)$ et $(5, 3)$. À quelle distance sont-ils l'un de l'autre ?
+answer: 5
+hint: La flèche de l'un à l'autre : soustrais.
+hint: $(3, -4)$. Puis sa longueur.
+why: $\sqrt{3^2 + (-4)^2} = \sqrt{25} = 5$. Des mots de sens proches reçoivent des vecteurs proches.
+
+== read keep
+title: À retenir
+- Un vecteur est un déplacement, et aussi une liste de nombres : un point, une image, un mot.
+- $s\,u + t\,v$ : tant de fois $u$, tant de fois $v$. Deux directions différentes atteignent tout le plan.
+- Longueur : Pythagore. Distance : la longueur de la différence.

@@ -1,0 +1,60 @@
+id: matrix-product
+title: One move after another
+summary: Multiplying matrices is doing one move, then the next
+minutes: 8
+see: to-neural-networks/matrices
+
+== play explore
+title: Both orders at once
+q: Six moves for $A$, six for $B$. On the left: $B$ first, then $A$. On the right: $A$ first. Find a pair for which both pictures are the same.
+lab: compose
+
+== read rule
+title: Read from right to left
+In $AB\,v$ the vector meets $B$ first. So $AB$ is the matrix of the move "$B$, then $A$", like $f(g(x))$ for functions.
+
+To find it, follow the arrows $i$ and $j$:
+- the first column of $AB$ is $A$ times the first column of $B$;
+- the second column of $AB$ is $A$ times the second column of $B$.
+
+== steps example
+title: Stretch, then a quarter turn
+- $B = \mat{2 & 0 \\ 0 & 1}$ doubles the width. $A = \mat{0 & -1 \\ 1 & 0}$ is a quarter turn to the left.
+- First column of $B$: $\mat{2 \\ 0}$. After $A$: $\mat{0 \\ 2}$.
+- Second column: $\mat{0 \\ 1}$. After $A$: $\mat{-1 \\ 0}$.
+- $AB = \mat{0 & -1 \\ 2 & 0}$. The other order gives $BA = \mat{0 & -2 \\ 1 & 0}$.
+
+== lab pictures
+q: You see the letter before, then after $B$. Imagine what $A$ does to it, and fill in $AB$.
+lab: compose
+hint: Columns of $AB$: where do $i$ and $j$ end up after both moves?
+hint: First column: $A$ times the first column of $B$.
+why: One matrix now does both moves at once.
+
+== read rows
+title: Faster by hand: rows and columns
+Each number of $AB$ is a dot product: **row of $A$** with **column of $B$**.
+$$\mat{1 & 2 \\ 3 & 4}\,\mat{5 & 6 \\ 7 & 8} = \mat{1 \times 5 + 2 \times 7 & \ldots \\ \ldots & \ldots} = \mat{19 & 22 \\ 43 & 50}$$
+
+== lab numbers
+q: Mind which product is asked.
+lab: compose
+level: 2
+hint: $BA$: rows of $B$, columns of $A$.
+hint: Top left: first row with first column.
+why: Four dot products. The first matrix gives the rows, the second one the columns.
+
+== choice sizes
+q: Layer $1$: matrix $W_1$ with $4$ rows and $3$ columns. Layer $2$: $W_2$ with $2$ rows and $4$ columns. Which product describes both layers together?
+- [ ] $W_1 W_2$, with $4$ rows and $4$ columns
+- [x] $W_2 W_1$, with $2$ rows and $3$ columns
+- [ ] $W_2 W_1$, with $4$ rows and $4$ columns
+- [ ] No product is possible
+hint: The input meets $W_1$ first: it must be on the right.
+why: $2 \times 4$ times $4 \times 3$: the inner sizes agree, the outer ones remain, $2 \times 3$. $3$ inputs, $2$ outputs.
+
+== read keep
+title: What to keep
+- $AB$: first $B$, then $A$.
+- In general $AB \ne BA$.
+- Matrices in a row are worth a single one. That is why a network needs an activation between its layers.

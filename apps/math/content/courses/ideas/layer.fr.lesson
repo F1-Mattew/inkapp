@@ -1,0 +1,63 @@
+id: layer
+title: Une couche bouge l'espace
+summary: Les poids tournent et étirent, les biais décalent, la ReLU plie
+minutes: 8
+see: to-neural-networks/matrices
+
+== play explore
+title: Que fait le biais ?
+q: La matrice a déjà tourné et étiré la grille. Fais glisser le point : quelle partie de l'image ne change jamais ?
+lab: layer
+
+== read rule
+title: Tourner, décaler, plier
+$$y = \max(0,\ W x + b)$$
+- $Wx$ : les **poids** tournent, étirent et penchent l'espace. L'origine reste en place.
+- $+ b$ : les **biais** décalent tout de la même quantité.
+- $\max(0, \ldots)$ : la **ReLU** remplace chaque nombre négatif par $0$. Elle plie l'espace le long des axes.
+
+== lab two
+q: Deux entrées, deux neurones. Remplis de gauche à droite.
+lab: layer
+hint: Chaque ligne de $W$ est un neurone. Fais son produit scalaire avec $x$.
+hint: Puis ajoute le biais de ce neurone. Un nombre négatif devient $0$.
+why: Un des deux neurones est éteint : il dit $0$ pour cette entrée. Pour une autre entrée, ce sera peut-être l'autre.
+
+== choice rows
+q: Une couche a une matrice $W$ à $5$ lignes et $8$ colonnes. Que prend-elle et que donne-t-elle ?
+- [x] Elle prend $8$ nombres et en donne $5$
+- [ ] Elle prend $5$ nombres et en donne $8$
+- [ ] Elle prend $40$ nombres et en donne $1$
+- [ ] Elle prend $13$ nombres et en donne $13$
+hint: Une ligne par neurone, et un poids par entrée.
+why: Chacun des $5$ neurones a $8$ poids, un par entrée, et donne un nombre.
+
+== lab three
+q: Trois entrées maintenant, toujours deux neurones.
+lab: layer
+level: 2
+hint: Trois produits par ligne.
+hint: Écris les trois produits sur ton papier, puis additionne-les.
+why: De trois nombres à deux : la couche garde un résumé.
+
+== number count
+q: Une couche prend $100$ nombres et en donne $20$. Combien a-t-elle de poids et de biais en tout ?
+answer: 2020
+hint: $20$ lignes de $100$ poids, et un biais par neurone.
+why: $20 \times 100 + 20 = 2020$.
+
+== choice linear
+q: Sam construit $10$ couches sans aucune ReLU. Que vaut ce réseau ?
+- [ ] Dix fois plus fort qu'une couche
+- [x] Exactement aussi fort qu'une seule couche
+- [ ] Il ne peut rien calculer
+- [ ] Cela dépend des biais
+hint: Qu'est-ce qu'un produit de matrices ?
+why: $W_2(W_1 x + b_1) + b_2 = (W_2 W_1)\,x + (W_2 b_1 + b_2)$ : une matrice, un décalage. Seul un pli entre les deux apporte du nouveau.
+see: to-neural-networks/functions
+
+== read keep
+title: À retenir
+- Lignes de $W$ : les neurones. Colonnes : les entrées.
+- $W$ tourne et étire, $b$ décale, la ReLU plie.
+- Un réseau plie l'espace encore et encore, jusqu'à ce qu'une droite puisse séparer les classes.

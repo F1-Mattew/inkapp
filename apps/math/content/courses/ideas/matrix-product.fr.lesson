@@ -1,0 +1,60 @@
+id: matrix-product
+title: Un mouvement après l'autre
+summary: Multiplier des matrices, c'est faire un mouvement, puis le suivant
+minutes: 8
+see: to-neural-networks/matrices
+
+== play explore
+title: Les deux ordres à la fois
+q: Six mouvements pour $A$, six pour $B$. À gauche : $B$ d'abord, puis $A$. À droite : $A$ d'abord. Trouve une paire pour laquelle les deux images sont les mêmes.
+lab: compose
+
+== read rule
+title: Lire de droite à gauche
+Dans $AB\,v$, le vecteur rencontre d'abord $B$. $AB$ est donc la matrice du mouvement « $B$, puis $A$ », comme $f(g(x))$ pour les fonctions.
+
+Pour la trouver, suis les flèches $i$ et $j$ :
+- la première colonne de $AB$ est $A$ fois la première colonne de $B$ ;
+- la deuxième colonne de $AB$ est $A$ fois la deuxième colonne de $B$.
+
+== steps example
+title: Étirer, puis un quart de tour
+- $B = \mat{2 & 0 \\ 0 & 1}$ double la largeur. $A = \mat{0 & -1 \\ 1 & 0}$ est un quart de tour vers la gauche.
+- Première colonne de $B$ : $\mat{2 \\ 0}$. Après $A$ : $\mat{0 \\ 2}$.
+- Deuxième colonne : $\mat{0 \\ 1}$. Après $A$ : $\mat{-1 \\ 0}$.
+- $AB = \mat{0 & -1 \\ 2 & 0}$. L'autre ordre donne $BA = \mat{0 & -2 \\ 1 & 0}$.
+
+== lab pictures
+q: Tu vois la lettre avant, puis après $B$. Imagine ce que $A$ lui fait, et remplis $AB$.
+lab: compose
+hint: Colonnes de $AB$ : où arrivent $i$ et $j$ après les deux mouvements ?
+hint: Première colonne : $A$ fois la première colonne de $B$.
+why: Une seule matrice fait maintenant les deux mouvements d'un coup.
+
+== read rows
+title: Plus vite à la main : lignes et colonnes
+Chaque nombre de $AB$ est un produit scalaire : **ligne de $A$** avec **colonne de $B$**.
+$$\mat{1 & 2 \\ 3 & 4}\,\mat{5 & 6 \\ 7 & 8} = \mat{1 \times 5 + 2 \times 7 & \ldots \\ \ldots & \ldots} = \mat{19 & 22 \\ 43 & 50}$$
+
+== lab numbers
+q: Regarde bien quel produit est demandé.
+lab: compose
+level: 2
+hint: $BA$ : lignes de $B$, colonnes de $A$.
+hint: En haut à gauche : première ligne avec première colonne.
+why: Quatre produits scalaires. La première matrice donne les lignes, la seconde les colonnes.
+
+== choice sizes
+q: Couche $1$ : matrice $W_1$ à $4$ lignes et $3$ colonnes. Couche $2$ : $W_2$ à $2$ lignes et $4$ colonnes. Quel produit décrit les deux couches ensemble ?
+- [ ] $W_1 W_2$, à $4$ lignes et $4$ colonnes
+- [x] $W_2 W_1$, à $2$ lignes et $3$ colonnes
+- [ ] $W_2 W_1$, à $4$ lignes et $4$ colonnes
+- [ ] Aucun produit n'est possible
+hint: L'entrée rencontre d'abord $W_1$ : elle doit être à droite.
+why: $2 \times 4$ fois $4 \times 3$ : les tailles du milieu vont ensemble, celles du bord restent, $2 \times 3$. $3$ entrées, $2$ sorties.
+
+== read keep
+title: À retenir
+- $AB$ : d'abord $B$, puis $A$.
+- En général, $AB \ne BA$.
+- Des matrices à la suite n'en valent qu'une. Voilà pourquoi un réseau a besoin d'une activation entre ses couches.

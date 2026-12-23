@@ -1,0 +1,106 @@
+id: eigenvectors
+title: Cours : projections et vecteurs propres
+summary: Le point le plus proche d'une droite, directions gardées par une matrice, directions principales
+minutes: 28
+
+== read projection
+title: Projection sur une droite
+Soit $u \ne 0$ qui dirige une droite passant par l'origine. Le **projeté orthogonal** de $v$ sur cette droite est son point le plus proche de $v$ :
+$$p = t\,u, \qquad t = \frac{u \cdot v}{u \cdot u}$$
+**Pourquoi.** Le reste $r = v - t\,u$ doit être à angle droit avec $u$ : $u \cdot v - t\,(u \cdot u) = 0$.
+
+Tout autre point de la droite est plus loin : d'après Pythagore, le carré de sa distance est $\|r\|^2$ plus quelque chose de positif.
+
+== play slide
+title: Regarde
+q: Déplace $v$ et le point. Vérifie que la plus courte distance est toujours à l'angle droit.
+lab: projection
+
+== steps method-projection
+title: Méthode : $u = (3, 1)$, $v = (4, 8)$
+- $u \cdot v = 12 + 8 = 20$ et $u \cdot u = 9 + 1 = 10$.
+- $t = \frac{20}{10} = 2$, donc $p = (6, 2)$.
+- Reste : $r = (4, 8) - (6, 2) = (-2, 6)$.
+- Vérification : $u \cdot r = -6 + 6 = 0$.
+- Distance de $v$ à la droite : $\sqrt{4 + 36} = \sqrt{40} \approx 6.32$.
+
+== number check-t
+q: $u = (1, 2)$ et $v = (5, 5)$. Calcule $t$.
+answer: 3
+why: $u \cdot v = 15$ et $u \cdot u = 5$ : $t = 3$.
+
+== read unit
+title: Avec un vecteur unitaire
+Si $\|u\| = 1$, alors $u \cdot u = 1$ et $t = u \cdot v$ : le produit scalaire **est** la coordonnée de $v$ le long de $u$.
+
+Pour fabriquer un vecteur unitaire à partir de $u$, on le divise par sa longueur : $\frac{u}{\|u\|}$.
+
+Un produit scalaire avec un vecteur fixe est une mesure : « combien de $u$ y a-t-il dans $v$ ? » Les neurones, les scores d'attention et les filtres mesurent tous ainsi.
+
+== read eigen
+title: Vecteurs propres et valeurs propres
+Un vecteur $v \ne 0$ est un **vecteur propre** de $A$ s'il existe un nombre $\lambda$ tel que
+$$A v = \lambda v$$
+$\lambda$ est la **valeur propre**. Tous les multiples de $v$ (sauf $0$) sont des vecteurs propres avec le même $\lambda$.
+
+Exemple : $\mat{3 & 1 \\ 0 & 2}\,\mat{1 \\ -1} = \mat{2 \\ -2}$ : $(1, -1)$ est un vecteur propre avec $\lambda = 2$.
+
+== choice check-eigen
+q: $A = \mat{4 & 1 \\ 2 & 3}$. Lequel est un vecteur propre ?
+- [ ] $(1, 0)$
+- [ ] $(2, 1)$
+- [x] $(1, 1)$
+- [ ] $(0, 1)$
+hint: Multiplie chacun par $A$.
+why: $A\,(1, 1) = (5, 5) = 5\,(1, 1)$. Mais $A\,(2, 1) = (9, 7)$ n'est pas un multiple de $(2, 1)$.
+
+== read characteristic
+title: Trouver les valeurs propres
+$Av = \lambda v$ veut dire $(A - \lambda I)\,v = 0$ avec $v \ne 0$ : la matrice $A - \lambda I$ aplatit quelque chose, donc son déterminant est nul.
+$$(a - \lambda)(d - \lambda) - bc = 0$$
+On développe :
+$$\lambda^2 - (a + d)\,\lambda + (ad - bc) = 0$$
+Donc la **somme** des valeurs propres est $a + d$ (la *trace*) et leur **produit** est $\det A$.
+
+== steps method-eigen
+title: Méthode : $A = \mat{4 & 1 \\ 2 & 3}$
+- Trace $7$, déterminant $12 - 2 = 10$.
+- Deux nombres de somme $7$ et de produit $10$ : $\lambda = 5$ et $\lambda = 2$.
+- Pour $\lambda = 5$ : $A - 5I = \mat{-1 & 1 \\ 2 & -2}$. Première ligne : $-x + y = 0$, donc $v = (1, 1)$.
+- Pour $\lambda = 2$ : $A - 2I = \mat{2 & 1 \\ 2 & 1}$. $2x + y = 0$, donc $v = (1, -2)$.
+- Vérification : $A\,(1, -2) = (2, -4) = 2\,(1, -2)$.
+
+== read cases
+title: Trois cas
+L'équation $\lambda^2 - (a + d)\lambda + \det A = 0$ a pour discriminant $\Delta = (a + d)^2 - 4 \det A$.
+- $\Delta > 0$ : deux valeurs propres, deux directions.
+- $\Delta = 0$ : une seule valeur propre.
+- $\Delta < 0$ : aucune parmi les nombres réels : la matrice tourne tout.
+
+Si $A$ est **symétrique** ($b = c$), alors $\Delta = (a - d)^2 + 4b^2 \ge 0$ : il y a toujours des valeurs propres réelles, et leurs directions sont à **angle droit**.
+
+== number check-trace
+q: $\mat{6 & 2 \\ 2 & 3}$ a pour valeur propre $7$. Quelle est l'autre ?
+answer: 2
+why: La somme est $6 + 3 = 9$, donc l'autre est $2$. Vérification : $7 \times 2 = 14 = 18 - 4$.
+
+== read powers
+title: Puissances d'une matrice
+On écrit $v$ avec les vecteurs propres : $v = s\,v_1 + t\,v_2$. Alors
+$$A^n v = s\,\lambda_1^n\,v_1 + t\,\lambda_2^n\,v_2$$
+- Le terme avec le plus grand $|\lambda|$ l'emporte : presque toutes les flèches finissent le long de son vecteur propre.
+- Tous les $|\lambda| < 1$ : tout tend vers $0$. Un $|\lambda| > 1$ : ça explose.
+
+== read hessian
+title: Vallées et taux d'apprentissage
+Près de son minimum, une perte ressemble à un bol. Les vecteurs propres de sa matrice de dérivées secondes sont les axes du bol, les valeurs propres disent à quel point il est raide le long de chacun.
+
+Un pas de descente de gradient multiplie l'erreur le long de chaque axe par $1 - \eta\lambda$. Elle ne diminue que si $|1 - \eta\lambda| < 1$, donc $\eta < \frac{2}{\lambda}$ pour le **plus grand** $\lambda$. Le plus petit avance alors lentement : une longue vallée.
+
+== read pca
+title: Directions principales
+Prenons des données centrées. Leur **matrice de covariance** est symétrique :
+$$C = \mat{\Var(x) & \Cov(x, y) \\ \Cov(x, y) & \Var(y)}$$
+Son vecteur propre de plus grande valeur propre est la direction où les données sont le plus dispersées, et la valeur propre est la variance dans cette direction.
+
+L'*analyse en composantes principales* ne garde que les premières directions, et projette les données dessus : moins de nombres, peu de perte.

@@ -1,0 +1,97 @@
+id: dot-product
+title: Do two arrows agree?
+summary: The dot product, and the shadow of one arrow on another
+minutes: 14
+see: to-neural-networks/matrices
+
+== play explore
+title: One number for two arrows
+q: Turn $v$ around the origin. When is $u \cdot v$ large, zero, negative? The grey bar is the shadow of $v$ on the line of $u$.
+lab: dot
+
+== read rule
+title: Multiply, then add
+$$u \cdot v = u_1 v_1 + u_2 v_2$$
+This number says how much the two arrows **agree**:
+- positive: they go the same way, more or less;
+- zero: they are at a right angle;
+- negative: they go against each other.
+
+== lab cells
+q: Compute the dot product, step by step.
+lab: dot
+hint: Top number times top number, bottom times bottom.
+hint: Then add the two products, with their signs.
+why: The sign must match the picture: a small angle gives a positive number, a wide one a negative number.
+
+== lab aim
+q: Drag $v$ until $u \cdot v$ is the number asked. Many answers are right.
+lab: dot
+level: 3
+hint: Choose one coordinate of $v$, then find the other one.
+hint: For $0$: swap the two numbers of $u$ and change one sign.
+why: All the right answers lie on a line, at a right angle to $u$.
+
+== read neuron
+title: That is what a neuron does
+$w \cdot x + b$: the neuron compares the input $x$ with its weights $w$.
+
+The inputs with $w \cdot x + b = 0$ lie on a line at a right angle to $w$. On one side the neuron says yes, on the other side no. This line is its **decision boundary**.
+
+== read cosine
+title: Only the direction
+A long arrow gives a large product, even if it does not agree much. To compare directions only, divide by the two lengths:
+$$\cos \theta = \frac{u \cdot v}{\|u\|\,\|v\|}$$
+It goes from $1$ (same direction) through $0$ (right angle) to $-1$ (opposite). Models use this *cosine similarity* to compare words, images or songs.
+
+== lab angle
+q: Product, two lengths, then the cosine.
+lab: dot
+level: 2
+hint: $\|u\| = \sqrt{u_1^2 + u_2^2}$. All the lengths are whole numbers here.
+hint: Divide the product by both lengths.
+why: Whatever the lengths, the cosine stays between $-1$ and $1$.
+
+== play shadow
+title: The closest point
+q: Slide the point along the line of $u$. Where is it closest to $v$? What angle do you see there?
+lab: projection
+
+== steps foot
+title: Finding the shadow
+- The shadow, or **projection**, is a point $t\,u$ of the line. We want $t$.
+- What is left, $v - t\,u$, is at a right angle to $u$: $u \cdot (v - t\,u) = 0$.
+- So $u \cdot v = t\,(u \cdot u)$ and $t = \frac{u \cdot v}{u \cdot u}$.
+- Example: $u = (2, 1)$, $v = (1, 3)$: $t = \frac{5}{5} = 1$, the shadow is $u$ itself.
+
+== lab place
+q: Put the point where the line is closest to $v$.
+lab: projection
+see: to-neural-networks/eigenvectors
+hint: The dashed line must be at a right angle to the line of $u$.
+hint: $t = \frac{u \cdot v}{u \cdot u}$
+why: The shortest way to a line is the perpendicular one.
+
+== lab compute
+q: Now with the formula, down to the point.
+lab: projection
+level: 2
+see: to-neural-networks/eigenvectors
+hint: $u \cdot u = u_1^2 + u_2^2$
+hint: The last two cells: $t$ times each number of $u$.
+why: Two dot products, one division, then stretch $u$.
+
+== choice sam
+q: $u = (1, 1)$ and $v = (-3, 2)$. Sam says: "$u \cdot v = -1$, so the angle is $-1$ degree." What is right?
+- [ ] Sam is right
+- [ ] The product is $5$
+- [x] The product is $-1$: the angle is a little more than a right angle
+- [ ] The product is $-1$: the arrows are opposite
+hint: Which angle gives a cosine a little below $0$?
+why: $\cos \theta = \frac{-1}{\sqrt{2}\,\sqrt{13}} \approx -0.2$: about $101$ degrees. The product is not the angle, its sign says on which side of the right angle we are.
+
+== read keep
+title: What to keep
+- $u \cdot v$: multiply number by number, add. Its sign tells whether they agree.
+- $u \cdot v = 0$: a right angle.
+- The shadow of $v$ on $u$ is $\frac{u \cdot v}{u \cdot u}\,u$: the point of the line closest to $v$.

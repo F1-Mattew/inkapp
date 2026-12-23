@@ -1,0 +1,90 @@
+id: determinant
+title: Les aires, et le retour
+summary: Combien une matrice agrandit, et comment la défaire
+minutes: 13
+see: to-neural-networks/matrices
+
+== play explore
+title: Une aire, un nombre
+q: Fais glisser $i$ et $j$. Le nombre est l'aire de la forme grise. Quand est-il nul ? Quand est-il négatif ? Regarde la lettre.
+lab: determinant
+
+== read rule
+title: Le déterminant
+$$\det \mat{a & b \\ c & d} = ad - bc$$
+C'est l'aire de l'image du carré unité, avec un signe :
+- $\det = 3$ : toutes les aires deviennent trois fois plus grandes ;
+- $\det = -3$ : pareil, et le plan est retourné, comme dans un miroir ;
+- $\det = 0$ : le plan est aplati.
+
+== lab cells
+q: Calcule le déterminant, puis compare avec l'image.
+lab: determinant
+hint: $a$ et $d$ descendent de gauche à droite, $b$ et $c$ sont les deux autres.
+hint: Soustraire un nombre négatif, c'est ajouter.
+why: Négatif : le F est vu dans un miroir. La taille du nombre est l'aire.
+
+== lab reach
+q: $i$ ne bouge pas. Fais glisser $j$ pour donner à $A$ le déterminant demandé.
+lab: determinant
+level: 2
+hint: Les colonnes de $A$ sont $i$ et $j$. Écris $ad - bc$ avec $b$ et $d$ inconnus.
+hint: Faire glisser $j$ parallèlement à $i$ ne change pas l'aire.
+why: Base fois hauteur : seule compte la distance de $j$ à la droite de $i$, et de quel côté il est.
+
+== lab twice
+q: Deux mouvements à la suite. Que deviennent les aires ?
+lab: determinant
+level: 3
+hint: D'abord les deux déterminants.
+hint: Tu n'as pas besoin de calculer $AB$.
+why: Fois $\det B$, puis fois $\det A$ : $\det(AB) = \det A \times \det B$.
+
+== play back
+title: D'où vient-il ?
+q: $\mat{x \\ y}$ est arrivé sur le point rond. Fais-le glisser : la formule montre d'où il vient. Compte le long de la grille penchée.
+lab: inverse
+
+== lab origin
+q: Quels $x$ et $y$ arrivent sur le point noir ?
+lab: inverse
+hint: $x$ compte les pas le long de $i$, $y$ les pas le long de $j$.
+hint: Ou résous les deux équations, une par ligne.
+why: Les coordonnées dans la grille penchée sont le point de départ. C'est cela, résoudre $Av = w$.
+
+== read inverse
+title: Une matrice pour tout défaire
+$$A^{-1} = \frac{1}{\det A}\,\mat{d & -b \\ -c & a}$$
+On échange $a$ et $d$, on change les signes de $b$ et $c$, on divise tout par le déterminant.
+
+$A^{-1}A$ est $\mat{1 & 0 \\ 0 & 1}$ : le mouvement qui ne bouge rien.
+
+== lab invert
+q: Ici, le déterminant est $1$ ou $-1$.
+lab: inverse
+level: 2
+hint: D'abord le déterminant. S'il est $-1$, les quatre signes changent à la fin.
+hint: $d$ et $a$ échangent leurs places, $b$ et $c$ changent de signe.
+why: Vérifie un nombre : la première ligne de $A$ avec la première colonne de $A^{-1}$ doit donner $1$.
+
+== choice flat
+q: $\det A = 0$. Pourquoi n'y a-t-il pas d'inverse ?
+- [ ] Parce que $A$ est la matrice nulle
+- [x] Parce que des points différents arrivent au même endroit
+- [ ] Parce que les nombres sont trop grands
+- [ ] Parce que les aires deviennent négatives
+hint: Essaie $\mat{1 & 2 \\ 2 & 4}$ sur $(2, 0)$ et sur $(0, 1)$.
+why: Les deux arrivent sur $(2, 4)$. De là, personne ne peut dire d'où venait le point.
+
+== lab fractions
+q: Un déterminant quelconque : n'oublie pas de diviser.
+lab: inverse
+level: 3
+hint: Écris $\mat{d & -b \\ -c & a}$ sur ton papier, puis divise par $\det A$.
+why: Si $A$ rend les aires $4$ fois plus grandes, $A^{-1}$ les rend $4$ fois plus petites.
+
+== read keep
+title: À retenir
+- $\det A = ad - bc$ : le facteur de toutes les aires, négatif après un retournement.
+- $\det A = 0$ : aplati, pas de retour.
+- $A^{-1}$ défait $A$ et résout $Av = w$ : $v = A^{-1}w$.

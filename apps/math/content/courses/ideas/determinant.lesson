@@ -1,0 +1,90 @@
+id: determinant
+title: Areas, and the way back
+summary: How much a matrix stretches, and how to undo it
+minutes: 13
+see: to-neural-networks/matrices
+
+== play explore
+title: One area, one number
+q: Drag $i$ and $j$. The number is the area of the grey shape. When is it zero? When is it negative? Watch the letter.
+lab: determinant
+
+== read rule
+title: The determinant
+$$\det \mat{a & b \\ c & d} = ad - bc$$
+It is the area of the image of the unit square, with a sign:
+- $\det = 3$: every area becomes three times larger;
+- $\det = -3$: the same, and the plane is turned over, like in a mirror;
+- $\det = 0$: the plane is flattened.
+
+== lab cells
+q: Compute the determinant, then compare with the picture.
+lab: determinant
+hint: $a$ and $d$ go down from left to right, $b$ and $c$ are the other two.
+hint: Subtracting a negative number is adding.
+why: Negative: the F is seen in a mirror. The size of the number is the area.
+
+== lab reach
+q: $i$ does not move. Drag $j$ to give $A$ the determinant asked.
+lab: determinant
+level: 2
+hint: The columns of $A$ are $i$ and $j$. Write $ad - bc$ with $b$ and $d$ unknown.
+hint: Sliding $j$ parallel to $i$ does not change the area.
+why: Base times height: only the distance from $j$ to the line of $i$ counts, and on which side it is.
+
+== lab twice
+q: Two moves in a row. What happens to the areas?
+lab: determinant
+level: 3
+hint: First the two determinants.
+hint: You do not need to compute $AB$.
+why: Times $\det B$, then times $\det A$: $\det(AB) = \det A \times \det B$.
+
+== play back
+title: Where did it come from?
+q: $\mat{x \\ y}$ has landed on the round point. Drag it: the formula shows where it came from. Count along the slanted grid.
+lab: inverse
+
+== lab origin
+q: Which $x$ and $y$ land on the black point?
+lab: inverse
+hint: $x$ counts the steps along $i$, $y$ the steps along $j$.
+hint: Or solve the two equations, one per line.
+why: The coordinates in the slanted grid are the starting point. This is what solving $Av = w$ means.
+
+== read inverse
+title: One matrix to undo them all
+$$A^{-1} = \frac{1}{\det A}\,\mat{d & -b \\ -c & a}$$
+Swap $a$ and $d$, change the signs of $b$ and $c$, divide everything by the determinant.
+
+$A^{-1}A$ is $\mat{1 & 0 \\ 0 & 1}$: the move that moves nothing.
+
+== lab invert
+q: Here the determinant is $1$ or $-1$.
+lab: inverse
+level: 2
+hint: Determinant first. If it is $-1$, all four signs change at the end.
+hint: $d$ and $a$ change places, $b$ and $c$ change sign.
+why: Check one number: first row of $A$ with first column of $A^{-1}$ must give $1$.
+
+== choice flat
+q: $\det A = 0$. Why is there no inverse?
+- [ ] Because $A$ is the zero matrix
+- [x] Because different points land on the same place
+- [ ] Because the numbers are too large
+- [ ] Because areas become negative
+hint: Try $\mat{1 & 2 \\ 2 & 4}$ on $(2, 0)$ and on $(0, 1)$.
+why: Both land on $(2, 4)$. From there, nobody can say where the point came from.
+
+== lab fractions
+q: Any determinant: do not forget to divide.
+lab: inverse
+level: 3
+hint: Write $\mat{d & -b \\ -c & a}$ on your paper, then divide by $\det A$.
+why: If $A$ makes areas $4$ times larger, $A^{-1}$ makes them $4$ times smaller.
+
+== read keep
+title: What to keep
+- $\det A = ad - bc$: the factor of all the areas, negative after a flip.
+- $\det A = 0$: flattened, no way back.
+- $A^{-1}$ undoes $A$ and solves $Av = w$: $v = A^{-1}w$.

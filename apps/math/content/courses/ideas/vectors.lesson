@@ -1,0 +1,75 @@
+id: vectors
+title: Arrows that add up
+summary: So many times this one, so many times that one
+minutes: 10
+see: to-neural-networks/matrices
+
+== play explore
+title: Two arrows, every place
+q: Drag the end of the black path: $s$ times $u$, then $t$ times $v$. Is there a place in the plane that you cannot reach?
+lab: combine
+
+== read rule
+title: A vector is a move
+$u = \mat{2 \\ 1}$ means: $2$ to the right, $1$ up. Where it starts does not matter.
+- **Add**: one move after the other. $\mat{2 \\ 1} + \mat{-1 \\ 1} = \mat{1 \\ 2}$.
+- **Multiply by a number**: stretch it. $3\,\mat{2 \\ 1} = \mat{6 \\ 3}$. With a negative number it turns back.
+
+$s\,u + t\,v$ is a **linear combination** of $u$ and $v$.
+
+== lab reach
+q: Reach $w$ with $s\,u + t\,v$.
+lab: combine
+hint: Drag the end of the path, or change $s$ and $t$ one at a time.
+hint: Going back along an arrow is a negative number.
+why: There is only one pair $(s, t)$: these are the coordinates of $w$ counted in $u$ and $v$.
+
+== lab halves
+q: This time you also need halves.
+lab: combine
+level: 2
+hint: Imagine the slanted grid made of $u$ and $v$. $w$ is in the middle of a side or of a cell.
+why: Two arrows with different directions make a grid of the whole plane.
+
+== steps solve
+title: With numbers only
+- Find $s$ and $t$ with $s\,\mat{2 \\ 1} + t\,\mat{-1 \\ 1} = \mat{1 \\ 5}$.
+- One equation per line: $2s - t = 1$ and $s + t = 5$.
+- Add them: $3s = 6$, so $s = 2$.
+- Then $t = 5 - 2 = 3$. Check the first line: $4 - 3 = 1$.
+
+== lab numbers
+q: The path is hidden until you check. Compute $s$ and $t$ first.
+lab: combine
+level: 3
+hint: Two lines, two equations.
+hint: Multiply one line so that $s$ or $t$ disappears when you add or subtract.
+why: Reaching a point is solving a system. The picture and the equations say the same thing.
+
+== choice stuck
+q: $u = \mat{2 \\ -1}$ and $v = \mat{-4 \\ 2}$. Which places can $s\,u + t\,v$ reach?
+- [ ] The whole plane
+- [x] Only one line through the origin
+- [ ] Only the origin
+- [ ] Only the points with whole coordinates
+hint: Compare $v$ with $-2\,u$.
+why: $v = -2u$: the second arrow brings no new direction. We say that they are *linearly dependent*.
+
+== read length
+title: How long is it?
+The two numbers of a vector are the sides of a right triangle. Its **length**, or *norm*, is the third side:
+$$\left\|\mat{a \\ b}\right\| = \sqrt{a^2 + b^2}$$
+With more numbers, the same rule: $\sqrt{a^2 + b^2 + c^2 + \ldots}$
+
+== number distance
+q: A model turns two words into the vectors $(2, 7)$ and $(5, 3)$. How far apart are they?
+answer: 5
+hint: The arrow from one to the other: subtract.
+hint: $(3, -4)$. Then its length.
+why: $\sqrt{3^2 + (-4)^2} = \sqrt{25} = 5$. Words with close meanings get close vectors.
+
+== read keep
+title: What to keep
+- A vector is a move, and also a list of numbers: a point, an image, a word.
+- $s\,u + t\,v$: so many times $u$, so many times $v$. Two different directions reach the whole plane.
+- Length: Pythagoras. Distance: the length of the difference.
