@@ -61,6 +61,10 @@ char *file_read_all(const char *path, size_t *out_len); /* NUL-terminated, NULL 
 bool  file_write_atomic(const char *path, const void *data, size_t len);
 bool  file_exists(const char *path);
 bool  dir_ensure(const char *path); /* mkdir -p */
+/* Writes everything to the disk, then makes the kernel forget what it remembers of
+ * it, so that a computer reading the storage over USB gets the files as they are
+ * (docs/research/DEVICE-FACTS.md, part 14). Needs root. */
+bool  disk_forget_cache(void);
 char *path_join(const char *a, const char *b);
 
 /* Strings. */

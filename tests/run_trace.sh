@@ -30,12 +30,13 @@ echo 0 > "$TMP/sys/class/power_supply/ac/online"
 START=$(date +%s)
 INKAPP_SYSFS="$TMP/sys" PATH="$TMP/bin:$PATH" build/host/inkapp-traced --trace "$T.usb" --onboard "$TMP/onboard" --lock "$TMP/lock" --while "sleep 30" --tail 60 &
 WP=$!
-sleep 30 &
+(cd "$TMP/onboard" && exec sleep 30) &
 SP=$!
 wait $WP
 kill $SP 2> /dev/null || true
 [ $(($(date +%s) - START)) -le 5 ] || { cat "$T.usb"; echo "trace: the watcher did not stop on the cable"; exit 1; }
 grep -q "a cable was plugged in: stopping" "$T.usb" || { cat "$T.usb"; echo "trace: no cable line"; exit 1; }
+grep -q "storage sleep\[[0-9]*\] uses it" "$T.usb" || { cat "$T.usb"; echo "trace: a program using the storage is not named"; exit 1; }
 # a second watcher with the same lock exits at once (one at a time)
 flock "$TMP/lock" build/host/inkapp-traced --trace "$T" --lock "$TMP/lock" --for 5 || true
 

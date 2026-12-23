@@ -18,6 +18,9 @@
  *            programs write there
  *   power    suspend and resume, battery and charger
  *   sys      front light, Wi-Fi
+ *   storage  who has files open on the shared storage, at the start and when
+ *            the cable comes: one that keeps it open while Nickel shares it
+ *            over USB makes the computer read old contents
  *
  * Started in the background by the launch scripts (inkapp.sh, mathlab.sh,
  * chess.sh). Only one runs at a time (a lock file). It stays while a process
@@ -390,6 +393,43 @@ static bool interesting_file(const char *t)
 
 static bool g_usb; /* a cable was plugged in: storage about to be shared */
 
+/* Programs using the storage. After it was shared once, a file left open since
+ * before that has a path without the mount point in front. */
+static void trace_storage_users(const char *onboard)
+{
+	struct stat root;
+	DIR        *procs = stat(onboard, &root) == 0 ? opendir("/proc") : NULL;
+	if (!procs) return;
+	struct dirent *p;
+	while ((p = readdir(procs))) {
+		int pid = atoi(p->d_name);
+		if (pid <= 0 || pid == getpid()) continue;
+		char dir[64], first[512] = "";
+		int  uses = 0, left = 0;
+		snprintf(dir, sizeof dir, "/proc/%d/fd", pid);
+		DIR           *fds = opendir(dir);
+		struct dirent *e;
+		static const char *const own[] = { "cwd", "exe" };
+		for (int i = 0; i < 2 || (fds && (e = readdir(fds))); i++) {
+			char        link[400], target[512];
+			struct stat st;
+			if (i < 2) snprintf(link, sizeof link, "/proc/%d/%s", pid, own[i]);
+			else snprintf(link, sizeof link, "%s/%s", dir, e->d_name);
+			ssize_t n = stat(link, &st) == 0 && st.st_dev == root.st_dev ? readlink(link, target, sizeof target - 1) : 0;
+			if (n <= 0) continue;
+			target[n]   = 0;
+			bool behind = !str_starts_with(target, onboard);
+			if (!uses++ || (behind && !left)) snprintf(first, sizeof first, "%s", target);
+			left += behind;
+		}
+		if (fds) closedir(fds);
+		char comm[64] = "?";
+		if (uses && proc_stat(pid, comm, sizeof comm, NULL, NULL, NULL, NULL))
+			trace_line("storage", "%s[%d] uses it %d time(s), %d from before it was last shared: %s", comm, pid, uses, left, first);
+	}
+	closedir(procs);
+}
+
 static void watch_nickel_files(bool first)
 {
 	if (g_nickel < 0) return;
@@ -712,6 +752,7 @@ int main(int argc, char **argv)
 	}
 	scan_procs(true);
 	watch_nickel_files(true);
+	trace_storage_users(onboard);
 	if (chdir("/") != 0) { /* keep nothing busy on /mnt/onboard but the trace file */ }
 
 	open_syslog();
@@ -775,6 +816,8 @@ int main(int argc, char **argv)
 	}
 	if (g_syslog_pid > 0) kill(g_syslog_pid, SIGTERM);
 	if (g_stop) trace_line("traced", "signal %d: stopping", (int) g_stop);
+	if (g_usb) trace_storage_users(onboard);
 	trace_line("traced", "stop");
+	disk_forget_cache(); /* if an app crashed, nobody else did it */
 	return 0;
 }

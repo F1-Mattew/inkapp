@@ -290,3 +290,20 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 **For the next session.** Restart the Kobo after installing and ejecting, before testing: it then reads the storage afresh. If the files come back clean, that points to the storage not being released before the USB session.
 
 **What the readable part shows** (12:21:13–12:21:30): −/+ taps drawn in about 50 ms, results about 50 ms after the pen lifts, a new screen about 200 ms after a tap. No crash line. No interactive exercise was checked (`attempts.log` does not exist), so items 13–31 of the backlog are still open.
+
+## Part 14: eighth test (Math Lab, the guided check), 23 Dec 2026, evening
+
+**Moving graphs fell apart.** The learner's only complaint: graphs crumble while they move, as soon as they get complex. The whole view went out with DU, which draws black and white only and leaves a pixel alone when asked for gray (`fbink.h`, `WFM_DU`). Fixed by sending what DU can show and leaving 260 ms between two frames; to check on the device.
+
+**The files read back old again, as in parts 9 and 13: the cause, reproduced.** This time the installed files and everything older read back intact, and the files the test wrote read back as contents that had crossed USB earlier. The Kobo had not been restarted since 22 Dec 22:28.
+
+- The Kobo's kernel (4.9.77 sources) shares the storage by reading the block device through its page cache (`f_mass_storage.c`: `vfs_read`). A file written on the Kobo goes to the disk without passing through that cache. FAT does not empty it when unmounted (ext4 does, `invalidate_bdev`); it is emptied when the last user of the device goes (`__blkdev_put`).
+- So if one program keeps a file open while Nickel shares the storage, the device never loses its last user, and the next time a computer reads, over USB, what it had read or written there **before**.
+- Tried on a computer, with a small ext4 disk unmounted with `umount -l` while a file was open: the new file was complete on the disk (25600 blocks of 25600) and none of it was read through the device. After `echo 1 > /proc/sys/vm/drop_caches`: all of it.
+
+**What follows.**
+- The files are most likely intact on the Kobo. A restart empties the cache: **restart it before connecting it**, and nothing written there should be deleted or replaced because of what a computer reads before that. The "damaged" files of parts 9 and 13 were probably intact too.
+- inkapp's programs now write everything out and empty that cache when they give the screen back to Nickel (`disk_forget_cache`).
+- Which program keeps the storage open is not known. `inkapp-traced` now names those that use it, at its start and when the cable comes (`storage` lines); "from before it was last shared" points to the culprit.
+
+Not confirmed on the device yet: the restart will tell.
