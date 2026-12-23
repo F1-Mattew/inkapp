@@ -1,0 +1,56 @@
+id: directions
+title: A slope in any direction
+summary: The gradient tells the slope of every path
+minutes: 7
+see: to-neural-networks/several-variables
+
+== play explore
+title: Choose your path
+q: Turn the black arrow $d$. The number $\nabla f \cdot d$ is the slope of this path. When is it largest? Zero? How does the path then lie on the map?
+lab: directional
+
+== read rule
+title: One dot product
+If $d$ is a direction of length $1$, the slope along $d$ is
+$$\nabla f \cdot d = \frac{\partial f}{\partial x}\,d_1 + \frac{\partial f}{\partial y}\,d_2 = \|\nabla f\|\,\cos \theta$$
+where $\theta$ is the angle with the gradient.
+- $\theta = 0$: the steepest way up, slope $\|\nabla f\|$.
+- a right angle: slope $0$, along the contour line.
+- $180$ degrees: the steepest way down.
+
+== lab aim
+q: The grey arrow is $\nabla f$. Turn the black one so that the slope is the one asked.
+lab: directional
+hint: $\nabla f \cdot d = \|\nabla f\| \cos \theta$: which cosine do you need?
+hint: $\cos 60 = \frac{1}{2}$ and $\cos 120 = -\frac{1}{2}$, in degrees.
+why: For every slope except the two extremes, there are two paths, one on each side of the gradient.
+
+== lab blind
+q: Now without the gradient: only the map.
+lab: directional
+level: 2
+hint: The gradient crosses the contour lines at a right angle, towards the larger numbers.
+hint: Slope $0$: stay on the line. Slope $-\|\nabla f\|$: cross it straight, downwards.
+why: The map alone is enough to walk level or to go down fastest.
+
+== lab numbers
+q: The slope along $d$, with numbers.
+lab: directional
+level: 3
+hint: Slope along $x$ times the first number of $d$, and so on.
+why: Each variable brings its slope times its share of the step.
+
+== choice random
+q: A model has a million weights. All are moved a little, at random. What is the slope of such a path most likely to be, compared with $\|\nabla f\|$?
+- [ ] About $\|\nabla f\|$
+- [ ] About half of it
+- [x] Almost $0$
+- [ ] About $-\|\nabla f\|$
+hint: With so many directions, which angle do two arrows taken at random make?
+why: In a space with many dimensions, two random directions are almost always at a right angle. Trying at random is hopeless; the gradient gives the way at once.
+
+== read keep
+title: What to keep
+- Slope along a direction $d$ of length $1$: $\nabla f \cdot d$.
+- Largest along $\nabla f$, zero along a contour line, smallest along $-\nabla f$.
+- One gradient answers for all the directions at once.

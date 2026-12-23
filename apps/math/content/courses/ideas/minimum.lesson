@@ -1,0 +1,62 @@
+id: minimum
+title: Finding the lowest point
+summary: Where the slope is zero, and which zero is the right one
+minutes: 9
+see: school-courses/variations
+
+== play explore
+title: Two hollows
+q: Drag the point to the lowest place of the curve. How many places have the slope $0$?
+lab: minimum
+
+== read rule
+title: From minus to plus
+At the bottom of a hollow the curve is flat: $f'(x) = 0$. But a top is flat too. The **sign** of $f'$ tells which is which:
+- $f'$ goes from $-$ to $+$: down, then up. A **minimum**.
+- $f'$ goes from $+$ to $-$: up, then down. A **maximum**.
+- $f'$ keeps its sign: just a rest on the way.
+
+== lab sign
+q: Here is $f'$, not $f$. Put the point where $f$ has a hollow.
+lab: minimum
+hint: The curve you see is the slope. Where is it zero?
+hint: Among these places, look for the one with $f'$ below the axis on the left and above on the right.
+why: The dashed curve is $f$: it goes down while $f'$ is negative, then climbs.
+
+== lab parabola
+q: Now by computing: derivative, zero, value.
+lab: minimum
+level: 2
+hint: Solve $f'(x) = 0$: a very simple equation.
+hint: The minimum is the value of $f$ there, not of $f'$.
+why: A parabola that opens upwards has a single hollow.
+
+== steps cubic
+title: Two zeros: $f(x) = x^3 - 3x^2 - 9x + 1$
+- $f'(x) = 3x^2 - 6x - 9 = 3\,(x^2 - 2x - 3)$
+- Two numbers with sum $2$ and product $-3$: $x = -1$ and $x = 3$.
+- $f'$ is negative between them. So $-1$ is a top and $3$ a hollow.
+- $f(3) = 27 - 27 - 27 + 1 = -26$
+
+== lab two-zeros
+q: Same method. The hollow is at $x_2$.
+lab: minimum
+level: 3
+hint: Divide $f'(x)$ by $3$, then look for a sum and a product.
+hint: For $x^2 + px + q$: the two zeros have the sum $-p$ and the product $q$.
+why: Between the two zeros $f'$ is negative: $f$ goes down from $x_1$ to $x_2$.
+
+== choice local
+q: Gradient descent stops in the left hollow of the first card, which is not the deepest. Why?
+- [ ] The learning rate is zero
+- [x] The slope there is zero, and it only sees the slope
+- [ ] There is no other hollow
+- [ ] The function is not smooth
+hint: What does it use to choose its next step?
+why: This is a **local** minimum. In networks with many weights, most flat places are passes with a way out, and the hollows found are often good enough.
+
+== read keep
+title: What to keep
+- At a minimum, $f'(x) = 0$. The converse is false.
+- From $-$ to $+$: minimum. From $+$ to $-$: maximum.
+- To train a model is to look for a low place of its loss.

@@ -14,8 +14,14 @@ extern const LabDef LAB_FREQUENCIES, LAB_CASES, LAB_BALANCE, LAB_SPREAD, LAB_BEL
 extern const LabDef LAB_COMBINE, LAB_DOT, LAB_PROJECTION, LAB_EIGEN;
 /* matrices.c */
 extern const LabDef LAB_MATRIX_GRID, LAB_MATRIX_POINT, LAB_COMPOSE, LAB_DETERMINANT, LAB_INVERSE, LAB_LAYER;
+/* derivatives.c */
+extern const LabDef LAB_SECANT, LAB_TANGENT, LAB_SLOPE_CURVE, LAB_MINIMUM;
+/* rules.c */
+extern const LabDef LAB_RULES, LAB_CHAIN;
 /* gradients.c */
-extern const LabDef LAB_GRADIENT_ARROW, LAB_STEEPEST;
+extern const LabDef LAB_GRADIENT_ARROW, LAB_STEEPEST, LAB_PARTIAL, LAB_DIRECTIONAL;
+/* jacobian.c */
+extern const LabDef LAB_JACOBIAN;
 /* descent.c */
 extern const LabDef LAB_DESCENT_STEP, LAB_DESCENT_RATE;
 /* graphs.c */

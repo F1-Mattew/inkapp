@@ -1,0 +1,58 @@
+id: jacobian-ex1
+title: Exercices 1 : la jacobienne
+see: to-neural-networks/jacobian
+summary: Application directe : tableaux de pentes, petits pas, couches
+minutes: 17
+
+== lab e1
+q: Les quatre pentes au point donné.
+lab: jacobian
+hint: Une ligne par sortie.
+why: Des gradients écrits l'un sous l'autre.
+
+== choice e2
+q: $F(x, y) = (x + y,\ xy,\ 3)$. Quelle est la taille de $J$ ?
+- [ ] $2$ lignes, $3$ colonnes
+- [x] $3$ lignes, $2$ colonnes
+- [ ] $3$ lignes, $3$ colonnes
+- [ ] $2$ lignes, $2$ colonnes
+why: Trois sorties, deux entrées. La dernière ligne est $(0, 0)$ : la sortie $3$ ne bouge jamais.
+
+== number e3
+q: $F(x, y) = (x y^2,\ x - y)$. Calcule $\frac{\partial y_1}{\partial y}$, la pente en haut à droite de $J$, en $(2, 3)$.
+answer: 12
+why: $2xy = 2 \times 2 \times 3 = 12$.
+
+== lab e4
+q: Où mène le petit pas ?
+lab: jacobian
+level: 3
+hint: $F(p) + J h$
+why: Une tangente, avec des vecteurs.
+
+== lab e5
+q: La jacobienne d'une couche.
+lab: jacobian
+level: 2
+hint: Chaque ligne de $W$ fois la pente de son neurone.
+why: Une matrice diagonale à gauche multiplie les lignes.
+
+== number e6
+q: $J_F = \mat{1 & 2 \\ 0 & 3}$ et $J_G = \mat{4 & -1}$, une seule ligne. Quel est le deuxième nombre de $J_{G \circ F}$ ?
+answer: 5
+hint: La ligne avec la deuxième colonne.
+why: $4 \times 2 + (-1) \times 3 = 5$. La ligne entière est $(4, 5)$.
+
+== choice e7
+q: Quelle est la jacobienne de $F(x) = Wx + b$ par rapport à $b$ ?
+- [ ] $W$
+- [ ] $0$
+- [x] L'identité : des uns sur la diagonale, des zéros ailleurs
+- [ ] $b$
+why: La sortie $i$ suit le biais $i$ avec la pente $1$, et ignore les autres.
+
+== number e8
+q: On remonte à travers une couche : $g = (2, -1)$ arrive, les pentes de l'activation sont $0$ et $1$, et $W = \mat{5 & 1 \\ 3 & 4}$. Quel est le gradient sur la première entrée ?
+answer: -3
+hint: $\delta = (0, -1)$, puis $W^T \delta$.
+why: Première colonne de $W$ avec $\delta$ : $5 \times 0 + 3 \times (-1) = -3$.

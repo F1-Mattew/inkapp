@@ -1,0 +1,90 @@
+id: jacobian
+title: Cours : la jacobienne
+summary: Fonctions à plusieurs sorties, règle de la chaîne avec des matrices, rétropropagation en vecteurs
+minutes: 24
+
+== read functions
+title: Plusieurs entrées, plusieurs sorties
+Une couche prend un vecteur et donne un vecteur : $y = F(x)$ avec $x = (x_1, \ldots, x_n)$ et $y = (y_1, \ldots, y_m)$.
+
+Chaque sortie $y_i$ est une fonction de toutes les entrées, donc elle a $n$ dérivées partielles. En tout, $m \times n$ pentes.
+
+== read definition
+title: La matrice jacobienne
+$$J = \mat{\frac{\partial y_1}{\partial x_1} & \ldots & \frac{\partial y_1}{\partial x_n} \\ \ldots & & \ldots \\ \frac{\partial y_m}{\partial x_1} & \ldots & \frac{\partial y_m}{\partial x_n}}$$
+- $m$ lignes (sorties) et $n$ colonnes (entrées), comme la matrice d'une couche.
+- La ligne $i$ est le gradient de $y_i$, écrit à plat.
+- Avec une seule sortie, $J$ est une seule ligne : le gradient.
+
+== steps method
+title: Méthode : $F(x, y) = (x^2 y,\ 5x + y^3)$ en $(1, 2)$
+- Première sortie $x^2 y$ : pentes $2xy$ et $x^2$.
+- Deuxième sortie $5x + y^3$ : pentes $5$ et $3y^2$.
+- $J = \mat{2xy & x^2 \\ 5 & 3y^2}$
+- En $(1, 2)$ : $J = \mat{4 & 1 \\ 5 & 12}$.
+
+== read linear
+title: La meilleure matrice près d'un point
+Pour un petit pas $h = (h_1, \ldots, h_n)$ :
+$$F(p + h) \approx F(p) + J(p)\,h$$
+Chaque sortie additionne les contributions de toutes les entrées : pente fois pas. Vue de près, $F$ déplace l'espace comme la matrice $J$.
+
+En dimension deux, $\det J$ dit par combien $F$ multiplie les petites aires.
+
+== play bend
+title: Regarde
+q: La forme courbée est $F$, celle en pointillés est $J$. Elles partent du point noir dans les mêmes directions.
+lab: jacobian
+
+== number check-step
+q: $F(p) = (3, 7)$ et $J = \mat{2 & -1 \\ 0 & 4}$. Estime la première sortie en $p + (0.1, 0.3)$.
+answer: 2.9
+why: $3 + 2 \times 0.1 - 1 \times 0.3 = 2.9$.
+
+== read bricks
+title: Trois jacobiennes à connaître
+- **Partie linéaire** $y = Wx + b$ : $J = W$. Le biais ne bouge pas.
+- **Activation** $y_i = \phi(x_i)$, nombre par nombre : une matrice diagonale avec $\phi'(x_1), \phi'(x_2), \ldots$ Chaque sortie ne voit que sa propre entrée.
+- **Perte** $L(y)$, une seule sortie : une seule ligne, le gradient de $L$.
+
+== read chain
+title: La règle de la chaîne avec des matrices
+Si $y = F(x)$ et $z = G(y)$, alors
+$$J_{G \circ F} = J_G \times J_F$$
+**Pourquoi.** Un pas $h$ sur $x$ donne le pas $J_F h$ sur $y$, qui donne $J_G J_F h$ sur $z$.
+
+Nombre par nombre : $\frac{\partial z_i}{\partial x_k} = \sum_j \frac{\partial z_i}{\partial y_j}\,\frac{\partial y_j}{\partial x_k}$. Un terme pour chaque chemin de $x_k$ à $z_i$ : le long d'un chemin, on multiplie ; entre les chemins, on additionne.
+
+== steps layer
+title: Une couche entière : $W = \mat{2 & -1 \\ 3 & 1}$, $x = (1, 4)$, ReLU
+- $z = Wx = (2 - 4,\ 3 + 4) = (-2, 7)$
+- Pentes de la ReLU : $0$ pour $-2$, $1$ pour $7$.
+- $J = \mat{0 & 0 \\ 0 & 1}\,\mat{2 & -1 \\ 3 & 1} = \mat{0 & 0 \\ 3 & 1}$
+- Le premier neurone est éteint : sa ligne est nulle.
+
+== choice check-relu
+q: Même couche, avec $x = (3, 1)$. Que vaut $J$ ?
+- [ ] $\mat{0 & 0 \\ 3 & 1}$
+- [x] $\mat{2 & -1 \\ 3 & 1}$
+- [ ] $\mat{1 & 0 \\ 0 & 1}$
+hint: Recalcule $z$.
+why: $z = (5, 10)$ : les deux neurones sont allumés, les deux pentes valent $1$, donc $J = W$.
+
+== read backward
+title: Pourquoi à l'envers
+Pour $x \to y \to z \to L$, le gradient de $L$ est
+$$g_x = g_z \times J_2 \times J_1$$
+$g_z$ est une seule **ligne**. Deux façons de calculer :
+- par la droite, $J_2 J_1$ d'abord : une matrice fois une matrice, $n^3$ produits pour $n$ neurones ;
+- par la gauche, $g_z J_2$ d'abord : une ligne fois une matrice, seulement $n^2$.
+
+Avec $n = 1000$, c'est mille fois plus rapide. Partir de la perte, c'est exactement la **rétropropagation**.
+
+== read vector
+title: Remonter à travers une couche
+Pour $y = \phi(Wx + b)$, avec le gradient $g$ de la perte qui arrive sur $y$ (écrit en colonnes) :
+- $\delta_i = g_i\,\phi'(z_i)$ : à travers l'activation.
+- Gradient sur les entrées : $W^T \delta$. Lignes et colonnes échangent leurs places, car on suit les chemins dans l'autre sens.
+- Gradient sur les poids : $\frac{\partial L}{\partial w_{ij}} = \delta_i\,x_j$. Sur les biais : $\delta_i$.
+
+On n'écrit jamais aucune jacobienne : seuls des vecteurs voyagent.

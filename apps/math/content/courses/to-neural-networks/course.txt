@@ -43,22 +43,32 @@ lesson: eigenvectors.lesson
 lesson: eigenvectors-ex1.lesson
 lesson: eigenvectors-ex2.lesson
 
-unit: 8. Several variables and the gradient
+unit: 8. Derivatives and the chain rule
+lesson: chain-rule.lesson
+lesson: chain-rule-ex1.lesson
+lesson: chain-rule-ex2.lesson
+
+unit: 9. Several variables and the gradient
 lesson: several-variables.lesson
 lesson: several-variables-ex1.lesson
 lesson: several-variables-ex2.lesson
 
-unit: 9. Gradient descent
+unit: 10. The Jacobian
+lesson: jacobian.lesson
+lesson: jacobian-ex1.lesson
+lesson: jacobian-ex2.lesson
+
+unit: 11. Gradient descent
 lesson: descent.lesson
 lesson: descent-ex1.lesson
 lesson: descent-ex2.lesson
 
-unit: 10. Neural networks and backpropagation
+unit: 12. Neural networks and backpropagation
 lesson: backpropagation.lesson
 lesson: backpropagation-ex1.lesson
 lesson: backpropagation-ex2.lesson
 
-unit: 11. Convolutional networks
+unit: 13. Convolutional networks
 lesson: convolution.lesson
 lesson: convolution-ex1.lesson
 lesson: convolution-ex2.lesson

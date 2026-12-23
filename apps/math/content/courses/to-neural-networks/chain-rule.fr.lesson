@@ -1,0 +1,109 @@
+id: chain-rule
+title: Cours : la dérivation en chaîne
+summary: Dérivées de $e^x$, $\ln$, produits, quotients et fonctions composées
+minutes: 26
+
+== read reminder
+title: D'où l'on part
+Le nombre dérivé $f'(a)$ est la limite de $\frac{f(a + h) - f(a)}{h}$ quand $h$ tend vers $0$. On connaît déjà : $(x^n)' = n x^{n-1}$, $(f + g)' = f' + g'$ et $(k f)' = k f'$.
+
+Ce chapitre ajoute ce dont un réseau de neurones a besoin : exponentielles, logarithmes, produits, quotients, et surtout des fonctions dans des fonctions.
+
+== read exp
+title: La dérivée de $e^x$
+$$\frac{e^{x + h} - e^x}{h} = e^x \times \frac{e^h - 1}{h}$$
+Le second facteur ne dépend pas de $x$. Le nombre $e$ est choisi pour qu'il tende vers $1$ : avec $h = 0.01$, il vaut déjà $1.005$. Donc
+$$(e^x)' = e^x$$
+La courbe monte aussi vite qu'elle est haute. Pour une autre base, $(b^x)' = \ln(b)\,b^x$.
+
+== read log
+title: La dérivée de $\ln x$
+$\ln$ défait $e^x$ : sa courbe est l'image dans un miroir, et ses pentes sont les inverses. Là où $e^y = x$, l'exponentielle a pour pente $x$, donc le logarithme a pour pente $\frac{1}{x}$ :
+$$(\ln x)' = \frac{1}{x} \qquad (x > 0)$$
+Raide près de $0$, presque plate pour les grands $x$ : avec la perte $-\ln p$, une très mauvaise prédiction donne une pente très forte.
+
+== number check-log
+q: $f(x) = 6 \ln x - x^2$. Calcule $f'(2)$.
+answer: -1
+why: $f'(x) = \frac{6}{x} - 2x$, donc $f'(2) = 3 - 4 = -1$.
+
+== read product
+title: Produits et quotients
+$$(uv)' = u'v + uv' \qquad \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$$
+**Pourquoi, pour le produit.** Pour un petit pas, $u$ devient $u + u'h$ et $v$ devient $v + v'h$. Leur produit est $uv + (u'v + uv')\,h + u'v'h^2$. On divise ce qui s'est ajouté par $h$ : le dernier terme garde un $h$ et disparaît.
+
+Le quotient en découle : on écrit $u = \frac{u}{v} \times v$ et on applique la règle du produit.
+
+== play grow
+title: Voir la règle du produit
+q: Diminue $h$. Les deux bandes restent proportionnelles à $h$, le coin foncé rétrécit bien plus vite.
+lab: rules
+
+== steps method-product
+title: Méthode : $f(x) = x^2 e^x$ et $g(x) = \frac{e^x}{x}$
+- $f$ : $u = x^2$, $v = e^x$, $u' = 2x$, $v' = e^x$.
+- $f'(x) = 2x\,e^x + x^2 e^x = (x^2 + 2x)\,e^x$
+- $g$ : $u = e^x$, $v = x$, $u' = e^x$, $v' = 1$.
+- $g'(x) = \frac{x e^x - e^x}{x^2} = \frac{(x - 1)\,e^x}{x^2}$
+
+== read chain
+title: La règle de la chaîne
+Soit $y = f(u)$ avec $u = g(x)$. Alors
+$$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
+$$(f(g(x)))' = f'(g(x)) \times g'(x)$$
+**Pourquoi.** Un petit pas $h$ sur $x$ déplace $u$ d'environ $g'(x)\,h$. C'est un petit pas pour $f$, qui le multiplie par $f'(u)$.
+
+$f'$ est prise **en $g(x)$**, la valeur qui arrive vraiment là.
+
+== play stretch
+title: Voir la règle de la chaîne
+q: Réduis le pas $h$ et regarde les trois rapports. Le troisième est toujours le produit des deux premiers.
+lab: chain
+
+== read usual
+title: Quatre cas à connaître par cœur
+- $(u^n)' = n\,u^{n-1}\,u'$
+- $(e^u)' = u'\,e^u$
+- $(\ln u)' = \frac{u'}{u}$
+- $\left(\frac{1}{u}\right)' = -\frac{u'}{u^2}$
+
+Chacun est « pente de l'extérieur, prise à l'intérieur, fois pente de l'intérieur ».
+
+== steps method-chain
+title: Méthode : $f(x) = \ln(1 + x^2)$ et $g(x) = e^{-x^2/2}$
+- $f$ : à l'intérieur $u = 1 + x^2$, $u' = 2x$.
+- $f'(x) = \frac{u'}{u} = \frac{2x}{1 + x^2}$
+- $g$ : à l'intérieur $u = -\frac{x^2}{2}$, $u' = -x$.
+- $g'(x) = -x\,e^{-x^2/2}$ : nulle en $0$, le sommet de la cloche.
+
+== choice check-chain
+q: Quelle est la dérivée de $(5x + 2)^3$ ?
+- [ ] $3\,(5x + 2)^2$
+- [x] $15\,(5x + 2)^2$
+- [ ] $15x^2$
+- [ ] $(15x)^2$
+hint: N'oublie pas la pente de l'intérieur.
+why: $3u^2 \times u'$ avec $u' = 5$.
+
+== read sigmoid
+title: La sigmoïde
+$\sigma(x) = \frac{1}{1 + e^{-x}}$ change tout nombre en probabilité. Avec $u = 1 + e^{-x}$ et $u' = -e^{-x}$ :
+$$\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)\,(1 - \sigma(x))$$
+car $\frac{e^{-x}}{1 + e^{-x}} = 1 - \sigma(x)$.
+
+La pente se calcule à partir de la sortie seule. Elle vaut au plus $\frac{1}{4}$, en $x = 0$ : dix sigmoïdes à la suite divisent le gradient par au moins $4^{10}$, environ un million.
+
+== number check-sigmoid
+q: Une sigmoïde donne $0.8$. Quelle est sa pente à cet endroit ?
+answer: 0.16
+why: $0.8 \times (1 - 0.8) = 0.16$.
+
+== read long
+title: Des chaînes plus longues
+Pour $x \to u \to v \to y$ :
+$$\frac{dy}{dx} = \frac{dy}{dv} \times \frac{dv}{du} \times \frac{du}{dx}$$
+- **À l'aller** : on calcule $u$, puis $v$, puis $y$, et on les garde.
+- **Les pentes** : on calcule chacune à la valeur gardée.
+- **On multiplie**.
+
+Si tous les facteurs sont plus petits que $1$, le produit disparaît ; s'ils sont plus grands que $1$, il explose. C'est la difficulté principale des réseaux profonds.

@@ -126,7 +126,16 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 | `inverse` | goes back to where a point came from | 1: reads it in the moved grid; 2: types the inverse, determinant 1 or -1; 3: any determinant |
 | `eigen` | finds an arrow that the matrix does not turn | 1: the image is drawn; 2: it shows only once checked; 3: types the sum, the product and the two eigenvalues |
 | `layer` | types `Wx`, `Wx + b`, then the ReLU (exploring: shifts the moved grid) | 1: two inputs; 2: three |
+| `secant` | fills three cells (exploring: drags B towards A) | 1: two rates, then the slope; 2: the rate as a formula in h |
+| `tangent` | turns a line until it touches the curve at A | 1: a parabola; 2: a cubic |
+| `slope-curve` | taps the curve of the slopes among four (exploring: drags the point along f) | 1: one or two flat places; 2: three, or a flat place without a turn |
+| `rules` | fills the derivative (exploring: grows a rectangle u × v) | 1: a cubic; 2: x², ln x and 1/x at a point; 3: a product |
+| `chain` | fills values, slopes and their product (exploring: a small step passed on) | 1: two functions; 2: three |
+| `minimum` | finds the lowest point (exploring: a curve with two hollows) | 1: from the curve of f′; 2: a parabola by computing; 3: a cubic |
+| `partial` | fills the partial derivatives (exploring: two slices through a map) | 1: a formula in x and y, then the gradient; 2: a loss with two examples |
 | `gradient-arrow` | turns the arrow uphill (exploring: drags the point) | 1: round hills; 2: stretched ones; 3: a hill and a basin |
+| `directional` | turns the direction d until the slope along it is the one asked | 1: the gradient is drawn; 2: only the map; 3: three cells |
+| `jacobian` | fills the four slopes (exploring: a square and its bent image) | 1: at a point; 2: of a layer; 3: estimates F(p + h) |
 | `steepest` | taps the point where the slope is steepest | 1: one hill; 2: a hill and a basin |
 | `descent-step` | puts the point where the next step lands | 1: the slope is given; 2: only the formula; 3: two steps ahead |
 | `descent-rate` | chooses the learning rate | 1: the steps follow; 2: they show only once checked; 3: a long valley, two variables |

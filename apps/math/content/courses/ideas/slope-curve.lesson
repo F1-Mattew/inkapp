@@ -1,0 +1,58 @@
+id: slope-curve
+title: The curve of the slopes
+summary: Read $f'$ on the picture of $f$
+minutes: 6
+see: school-courses/derivative-functions
+
+== play explore
+title: Two curves at once
+q: Drag the point along $f$. Below, the height is the slope of the grey line. Where does the lower curve cross the axis?
+lab: slope-curve
+
+== read rule
+title: A slope for every $x$
+$f'(x)$ is a function too. Its height is the slope of $f$:
+- $f$ climbs: $f'$ is above the axis;
+- $f$ goes down: $f'$ is below;
+- $f$ is flat: $f'$ is on the axis;
+- $f$ is steep: $f'$ is far from the axis.
+
+== lab pick
+q: At the top, $f$. Below, four curves. Tap the one that shows its slopes.
+lab: slope-curve
+hint: Find the flat places of $f$: there, $f'$ is on the axis.
+hint: Then look at the left end: does $f$ climb or go down?
+why: Flat places first, then the sign. The height of $f$ itself does not matter.
+
+== choice up
+q: $f$ is replaced by $f + 5$: the whole curve moves up. What happens to $f'$?
+- [ ] It also moves up by $5$
+- [x] It does not change
+- [ ] It is multiplied by $5$
+- [ ] It moves to the left
+hint: Are the slopes different after the move?
+why: Moving a hill up does not make it steeper. A constant has the derivative $0$.
+
+== lab wild
+q: More turns now. Careful: a flat place is not always a top or a bottom.
+lab: slope-curve
+level: 2
+hint: Count the flat places, then the places where $f'$ meets the axis.
+hint: If $f$ climbs, rests, then climbs again, $f'$ touches the axis without crossing it.
+why: $f'$ crosses the axis only where $f$ turns round.
+
+== read loss
+title: Slopes that vanish
+The sigmoid squeezes every number between $0$ and $1$. Far from $0$ it is almost flat: its slope is almost $0$.
+figure:
+  axes -6 6 0 1.1
+  curve 1/(1+exp(-x))
+  curve exp(-x)/(1+exp(-x))^2
+  height 380
+A neuron stuck there no longer learns: whatever the error, almost no slope comes back. This is one reason why ReLU, with its slope of $1$, has replaced it in the middle of networks.
+
+== read keep
+title: What to keep
+- $f'$ draws the slopes of $f$: above the axis when $f$ climbs, below when it goes down.
+- Tops and bottoms of $f$ are places where $f'$ crosses zero.
+- A flat curve gives no slope, and a model does not learn from it.

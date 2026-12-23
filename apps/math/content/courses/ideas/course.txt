@@ -24,7 +24,15 @@ lesson: eigenvectors.lesson
 lesson: layer.lesson
 
 unit: 3. Calculus
+lesson: tangent.lesson
+lesson: slope-curve.lesson
+lesson: derivative-rules.lesson
+lesson: chain-rule.lesson
+lesson: minimum.lesson
+lesson: partials.lesson
 lesson: gradient.lesson
+lesson: directions.lesson
+lesson: jacobian.lesson
 
 unit: 4. Optimisation and neural networks
 lesson: gradient-descent.lesson

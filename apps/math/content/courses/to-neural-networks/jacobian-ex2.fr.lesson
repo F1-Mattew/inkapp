@@ -1,0 +1,62 @@
+id: jacobian-ex2
+title: Exercices 2 : la jacobienne
+see: to-neural-networks/jacobian
+summary: Entraînement : coordonnées polaires, deux couches à la main, softmax, coûts
+minutes: 34
+
+== write e1
+q: $F(r, \theta) = (r \cos \theta,\ r \sin \theta)$ change une distance et un angle en un point. Calcule $J$ et $\det J$. Sers-toi de $\cos' = -\sin$ et $\sin' = \cos$.
+hint: $\cos^2 \theta + \sin^2 \theta = 1$
+solution:
+- $J = \mat{\cos \theta & -r \sin \theta \\ \sin \theta & r \cos \theta}$
+- $\det J = r \cos^2 \theta + r \sin^2 \theta = r$
+- Les petites aires sont multipliées par $r$ : loin du centre, un même petit angle balaie plus.
+
+== write e2
+q: Deux couches : $W_1 = \mat{1 & 2 \\ -1 & 1}$, ReLU, puis $W_2 = \mat{3 & 1}$. Pour $x = (2, 1)$, calcule la jacobienne de la sortie.
+solution:
+- $z = W_1 x = (4, -1)$ : pentes $1$ et $0$.
+- Par la gauche : $W_2 \times \mat{1 & 0 \\ 0 & 0} = \mat{3 & 0}$.
+- Puis $\mat{3 & 0} \times W_1 = \mat{3 & 6}$.
+- Vérification : près de ce point, la sortie est $3\,(x_1 + 2x_2) = 3x_1 + 6x_2$.
+
+== write e3
+q: Même réseau, avec la cible $t = 10$ et la perte $L = (y - t)^2$. Calcule le gradient de $L$ sur $W_1$.
+hint: Remonte : $y$, puis les deux neurones, puis $\delta_i x_j$.
+solution:
+- $y = 3 \times 4 + 1 \times 0 = 12$, donc $\frac{\partial L}{\partial y} = 2 \times (12 - 10) = 4$.
+- Sur les sorties de la première couche : $4 \times (3, 1) = (12, 4)$.
+- À travers la ReLU : $\delta = (12, 0)$.
+- $\delta_i x_j$ : $\mat{24 & 12 \\ 0 & 0}$. Le neurone éteint n'apprend pas.
+
+== number e4
+q: Trois couches de $100$ neurones chacune. Combien de produits faut-il pour $J_3 J_2 J_1$, matrice par matrice, par rapport à une ligne qui traverse les trois ? Donne le rapport.
+answer: 66.67
+tolerance: 0.5
+hint: Matrice fois matrice : $100^3$, deux fois. Ligne fois matrice : $100^2$, trois fois.
+why: $\frac{2 \times 1\,000\,000}{3 \times 10\,000} \approx 67$.
+
+== write e5
+q: Softmax avec deux nombres : $p_1 = \frac{e^{a}}{e^{a} + e^{b}}$ et $p_2 = 1 - p_1$. Montre que $J = \mat{p_1 p_2 & -p_1 p_2 \\ -p_1 p_2 & p_1 p_2}$.
+hint: Divise le haut et le bas par $e^a$ : une sigmoïde apparaît.
+solution:
+- $p_1 = \frac{1}{1 + e^{-(a - b)}} = \sigma(a - b)$
+- $\sigma' = \sigma(1 - \sigma)$, donc $\frac{\partial p_1}{\partial a} = p_1 p_2$ et $\frac{\partial p_1}{\partial b} = -p_1 p_2$.
+- $p_2 = 1 - p_1$ a les pentes opposées.
+- $\det J = 0$ : ajouter le même nombre à $a$ et à $b$ ne change rien.
+
+== choice e6
+q: Chaque jacobienne d'un réseau profond a des nombres si petits que chaque couche divise la longueur du gradient par $2$. Que se passe-t-il dans les premières couches ?
+- [ ] Elles apprennent le plus vite
+- [x] Elles n'apprennent presque plus
+- [ ] Rien de particulier
+- [ ] La perte devient négative
+why: Le gradient les atteint en dernier, après toutes les divisions. De bons premiers poids, la ReLU, la normalisation et les connexions résiduelles luttent tous contre cela.
+
+== write e7
+q: $F(x, y) = (x^2 - y,\ x + y^2)$. Estime $F(1.1, 1.9)$ à partir de $F(1, 2)$, puis calcule la valeur exacte.
+solution:
+- $F(1, 2) = (-1, 5)$ et $J = \mat{2x & -1 \\ 1 & 2y} = \mat{2 & -1 \\ 1 & 4}$.
+- $h = (0.1, -0.1)$ : $J h = (0.2 + 0.1,\ 0.1 - 0.4) = (0.3, -0.3)$.
+- Estimation : $(-0.7, 4.7)$.
+- Exact : $(1.21 - 1.9,\ 1.1 + 3.61) = (-0.69, 4.71)$. L'erreur est $0.01$, de la taille de $h^2$.

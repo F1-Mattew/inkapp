@@ -1,0 +1,55 @@
+id: partials
+title: Une variable à la fois
+summary: Dérivées partielles : tout le reste ne bouge pas
+minutes: 7
+see: to-neural-networks/several-variables
+
+== play explore
+title: Deux coupes dans une colline
+q: Fais glisser le point sur la carte. À droite, la colline coupée le long du trait plein, puis le long du trait en pointillés. Trouve un endroit où les deux pentes sont nulles.
+lab: partial
+
+== read rule
+title: On fixe $y$
+$\frac{\partial f}{\partial x}$ est la pente quand **seul $x$** bouge. $y$ est traité comme un nombre quelconque.
+
+Exemple : $f(x, y) = 3x^2 + 5xy - y^2$
+- $\frac{\partial f}{\partial x} = 6x + 5y$ : ici, $5y$ est le nombre devant $x$, et $y^2$ une constante.
+- $\frac{\partial f}{\partial y} = 5x - 2y$ : ici, $5x$ est le nombre devant $y$.
+
+== lab formula
+q: Les deux dérivées partielles, puis le gradient en un point.
+lab: partial
+hint: Pour la première ligne, lis $y$ comme si c'était un nombre comme $4$.
+hint: Le terme en $xy$ donne quelque chose dans les deux lignes.
+why: Ensemble, les deux pentes forment le gradient $\nabla f$.
+
+== steps errors
+title: Une perte avec deux exemples
+- Un modèle prédit $wx + b$. Les erreurs sont $e_1 = w x_1 + b - t_1$ et $e_2 = w x_2 + b - t_2$.
+- La perte est $L = e_1^2 + e_2^2$.
+- $b$ seul bouge : chaque erreur le suit, donc $\frac{\partial L}{\partial b} = 2e_1 + 2e_2$.
+- $w$ seul bouge : chaque erreur le suit $x$ fois plus vite, donc $\frac{\partial L}{\partial w} = 2e_1 x_1 + 2e_2 x_2$.
+
+== lab loss
+q: Deux erreurs, puis les deux pentes de la perte.
+lab: partial
+level: 2
+hint: Erreur : prédiction moins cible.
+hint: Pour $w$, multiplie chaque erreur par son propre $x$ avant d'additionner.
+why: Ces deux nombres sont tout ce dont un pas d'entraînement de ce modèle a besoin.
+
+== choice meaning
+q: Pour une perte, $\frac{\partial L}{\partial w} = 0$ et $\frac{\partial L}{\partial b} = 6$. Qu'est-ce que cela dit ?
+- [ ] Le minimum est atteint
+- [ ] $w$ ne sert à rien
+- [x] Pour l'instant, seul un changement de $b$ aide : il faut le baisser
+- [ ] $b$ doit devenir $6$
+hint: En un minimum, combien de pentes doivent être nulles ?
+why: En un minimum, les deux pentes doivent être nulles. Ici, $L$ augmente avec $b$, donc $b$ doit baisser.
+
+== read keep
+title: À retenir
+- $\frac{\partial f}{\partial x}$ : seul $x$ bouge, le reste est fait de nombres.
+- Les règles habituelles s'appliquent, rien de nouveau à apprendre.
+- Un modèle à un million de poids a un million de dérivées partielles.

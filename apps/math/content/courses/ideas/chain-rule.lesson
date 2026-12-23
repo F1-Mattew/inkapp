@@ -1,0 +1,58 @@
+id: chain-idea
+title: Slopes that multiply
+summary: The chain rule: one function inside another
+minutes: 8
+see: to-neural-networks/chain-rule
+
+== play explore
+title: A small step, passed on
+q: The black segment is a small step on $x$. Follow it: the first function stretches it, then the second one. Move $x$: which stretch changes?
+lab: chain
+
+== read rule
+title: The chain rule
+If $u$ moves $2$ times as fast as $x$, and $y$ moves $3$ times as fast as $u$, then $y$ moves $6$ times as fast as $x$:
+$$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
+One thing to watch: the slope of the second function is taken **at $u$**, not at $x$.
+
+== steps example
+title: Example: $y = (3x - 1)^2$ at $x = 2$
+- Inside: $u = 3x - 1 = 5$. Its slope is $3$.
+- Outside: $y = u^2$. Its slope is $2u = 10$.
+- $\frac{dy}{dx} = 10 \times 3 = 30$
+
+== lab two
+q: Value in the middle, slope of each function, then their product.
+lab: chain
+hint: First $u$. The slope $\frac{dy}{du}$ needs it.
+hint: $(u^2)' = 2u$, $(u^3)' = 3u^2$, $(\sqrt{u})' = \frac{1}{2\sqrt{u}}$, $(\ln u)' = \frac{1}{u}$, $\left(\frac{1}{u}\right)' = -\frac{1}{u^2}$, $(e^u)' = e^u$.
+why: Forward for the values, then multiply the slopes.
+
+== number loss
+q: $L = (2w - 7)^2$. Compute $\frac{dL}{dw}$ at $w = 3$.
+answer: -4
+hint: $u = 2w - 7 = -1$.
+why: $2u \times 2 = 2 \times (-1) \times 2 = -4$. Negative: raising $w$ lowers the loss.
+
+== lab three
+q: Three functions in a row. Nothing new, just one more factor.
+lab: chain
+level: 2
+hint: Fill in $u$, then $v$, from left to right.
+hint: $\frac{dy}{dx} = \frac{dy}{dv} \times \frac{dv}{du} \times \frac{du}{dx}$
+why: A network with a hundred layers does the same, with a hundred factors.
+
+== choice sam
+q: $y = e^{-5x}$. What is $\frac{dy}{dx}$?
+- [ ] $e^{-5x}$
+- [x] $-5\,e^{-5x}$
+- [ ] $-5x\,e^{-5x - 1}$
+- [ ] $e^{-5}$
+hint: Inside: $u = -5x$. Outside: $e^u$.
+why: $e^u$ has the slope $e^u$, and $u$ has the slope $-5$.
+
+== read keep
+title: What to keep
+- One function in another: the slopes multiply.
+- Each slope is taken at the value that arrives there.
+- Backpropagation is this rule, started from the end.

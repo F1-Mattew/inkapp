@@ -12,7 +12,8 @@ const LabDef *const LABS[] = { &LAB_MACHINE, &LAB_MATCH_LINE, &LAB_RATE, &LAB_MA
 	                           &LAB_FREQUENCIES, &LAB_CASES, &LAB_BALANCE, &LAB_SPREAD, &LAB_BELL, &LAB_BELL_AREA,
 	                           &LAB_COMBINE, &LAB_DOT, &LAB_PROJECTION, &LAB_MATRIX_GRID, &LAB_MATRIX_POINT, &LAB_COMPOSE,
 	                           &LAB_DETERMINANT, &LAB_INVERSE, &LAB_EIGEN, &LAB_LAYER,
-	                           &LAB_GRADIENT_ARROW, &LAB_STEEPEST, &LAB_DESCENT_STEP, &LAB_DESCENT_RATE,
+	                           &LAB_SECANT, &LAB_TANGENT, &LAB_SLOPE_CURVE, &LAB_MINIMUM, &LAB_RULES, &LAB_CHAIN,
+	                           &LAB_PARTIAL, &LAB_GRADIENT_ARROW, &LAB_STEEPEST, &LAB_DIRECTIONAL, &LAB_JACOBIAN, &LAB_DESCENT_STEP, &LAB_DESCENT_RATE,
 	                           &LAB_GRAPH_FORWARD, &LAB_GRAPH_BACKWARD, &LAB_GRAPH_MISTAKE,
 	                           &LAB_CONVOLUTION, &LAB_WHICH_KERNEL, &LAB_POOLING };
 const int LAB_COUNT = (int) MB_ARRAY_LEN(LABS);
@@ -283,6 +284,18 @@ void lab_cell(LabView *v, const Lab *l, int k, Rect r, double right)
 	if (wrong) canvas_line(ui->c, (float) r.x + 6, (float) (r.y + r.h - 6), (float) (r.x + r.w - 6), (float) r.y + 6, (float) dp(ui, 4), GRAY_BLACK);
 	int s = dp(ui, 130), w = MB_MAX(s, r.w), h = MB_MAX(s, r.h);
 	lab_spot(v, k, rect_make(r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h), false);
+}
+
+void lab_sum(char *buf, size_t n, const double *c, const char *const *what, int count)
+{
+	size_t k = 0;
+	for (int i = 0; i < count && k < n; i++) {
+		if (!c[i]) continue;
+		const char *sign = c[i] < 0 ? (k ? " - " : "-") : k ? " + " : "";
+		double      a    = fabs(c[i]);
+		k += a == 1 && what[i][0] ? (size_t) snprintf(buf + k, n - k, "%s%s", sign, what[i]) : (size_t) snprintf(buf + k, n - k, "%s%g%s", sign, a, what[i]);
+	}
+	if (!k) snprintf(buf, n, "0");
 }
 
 /* Marching squares. Every other line is drawn stronger, like on a map. */
