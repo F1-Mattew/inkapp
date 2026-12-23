@@ -18,12 +18,14 @@
 #include "../apps/math/src/learn/path.h"
 #include "../apps/math/src/learn/progress.h"
 
+#include <fcntl.h>
 #include <math.h>
 #include <poll.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int g_checks, g_failures;
@@ -404,6 +406,58 @@ static void test_shapes(void)
 	ink_stroke_end(d);
 	CHECK(ink_page(d)->strokes[0].n == 2 && !rect_empty(dirty));
 	ink_free(d);
+}
+
+/* A damaged progress file is noticed, and yesterday's is read instead. */
+static void test_damaged_progress(void)
+{
+	char dir[] = "/tmp/mb-dmg-XXXXXX";
+	CHECK(mkdtemp(dir));
+	char     *path = path_join(dir, "progress.txt"), *bak = path_join(dir, "progress.txt.bak");
+	Progress *p    = progress_load(path);
+	progress_finish_lesson(p, "c/one", 10, 10, 100);
+	CHECK(progress_save(p) && !file_exists(bak));
+	progress_free(p);
+
+	struct timespec old[2] = { { .tv_sec = 1000000 }, { .tv_sec = 1000000 } };
+	CHECK(utimensat(AT_FDCWD, path, old, 0) == 0); /* the next day */
+	p = progress_load(path);
+	progress_finish_lesson(p, "c/two", 10, 10, 101);
+	CHECK(progress_save(p) && file_exists(bak));
+	progress_finish_lesson(p, "c/three", 10, 10, 101);
+	CHECK(progress_save(p));
+	progress_free(p);
+	p = progress_load(path);
+	CHECK(p->nlessons == 3);
+	progress_free(p);
+
+	size_t len;
+	char  *good = file_read_all(path, &len), *hurt = xmalloc(len + 1);
+	int    fooled = 0;
+	for (size_t i = 0; i < len; i++) { /* one byte changed, anywhere */
+		memcpy(hurt, good, len);
+		hurt[i] ^= 1;
+		file_write_atomic(path, hurt, len);
+		p = progress_load(path);
+		fooled += p->nlessons != 1 || strcmp(p->lessons[0].key, "c/one");
+		progress_free(p);
+	}
+	CHECK(fooled <= 1); /* only the last line break, which says nothing */
+	file_write_atomic(path, good, len / 2);
+	p = progress_load(path);
+	CHECK(p->nlessons == 1);
+	CHECK(progress_save(p)); /* the damaged file does not replace the backup */
+	progress_free(p);
+	p = progress_load(bak);
+	CHECK(p->nlessons == 1 && !strcmp(p->lessons[0].key, "c/one"));
+	progress_free(p);
+	unlink(path);
+	unlink(bak);
+	rmdir(dir);
+	free(good);
+	free(hurt);
+	free(path);
+	free(bak);
 }
 
 static void test_highlighter(void)
@@ -980,6 +1034,21 @@ static void test_labs(void)
 	}
 	Lab l;
 	CHECK(!lab_load(&l, "nothing 1 2 0 0 0 0 0 0 0") && !lab_load(&l, "steepest 1"));
+	/* a damaged file: numbers out of all bounds are brought back or refused, and can be drawn */
+	int unsafe = 0;
+	for (int i = 0; i < LAB_COUNT; i++) {
+		static const char *const WILD[] = { "-1", "7", "99", "-2147483648", "4294967296", "1e300", "nan", "-inf" };
+		for (int k = 0; k < 64; k++) {
+			StrBuf b = { 0 };
+			sb_appendf(&b, "%s %d %d %d", LABS[i]->id, k - 9, k * 7919, k & 1);
+			for (int q = 0; q < LAB_P; q++) sb_appendf(&b, " %s", WILD[(k * (q + 3) + k / 8) % 8]);
+			LabView v;
+			if (lab_load(&l, b.data)) lab_draw(&l, &v, &ui, rect_make(0, 0, 1164, l.def->height), false, false);
+			unsafe += l.def != LABS[i] || l.level < 1 || l.level > l.def->levels;
+			sb_free(&b);
+		}
+	}
+	CHECK(unsafe == 0);
 	/* dragging: the handle goes where the pen is, on the steppers' grid */
 	lab_new(&l, lab_find("match-curve"), 1, 3, false);
 	l.def->drag(&l, 0, 1.62, -0.9);
@@ -1070,6 +1139,7 @@ int main(void)
 	test_path();
 	test_ink();
 	test_shapes();
+	test_damaged_progress();
 	test_highlighter();
 	test_pens_and_colours();
 	test_precise_eraser_and_lasso();
