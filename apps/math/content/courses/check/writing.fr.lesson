@@ -1,0 +1,38 @@
+id: writing
+title: 4. Écrire
+summary: L'encre, l'écriture convertie, les cases
+minutes: 5
+
+== ask ink
+q: Écris quelques mots sur le papier à points ci-dessous, à ta vitesse habituelle.
+- [ ] L'encre suit
+- [ ] Elle traîne
+- [ ] Il manque des bouts
+
+== ask scribble
+q: Écris un mot, puis gribouille dessus au stylet, comme pour le noircir. Il doit disparaître.
+- [ ] Il disparaît
+- [ ] Il reste
+- [ ] D'autres mots partent aussi
+
+== ask formula
+q: Écris $3x + 2 = 11$ ci-dessous. Touche-le **deux fois de suite avec un doigt**, puis choisis **Formule**.
+- [ ] Juste
+- [ ] Une erreur
+- [ ] Faux, ou rien
+
+== ask text
+q: Écris *la pente est nulle ici* ci-dessous, touche-le deux fois avec un doigt, puis choisis **Texte**.
+- [ ] Juste
+- [ ] Une ou deux erreurs
+- [ ] Faux, ou rien
+
+== lab cells
+q: Touche une case vide, tape un nombre, touche **Suivant**, et ainsi de suite jusqu'à la dernière. N'importe quel nombre convient. Touche ensuite **Vérifier** : les cases fausses sont barrées.
+lab: graph-backward
+
+== ask keys
+q: Sur la carte précédente, les cases et les touches étaient-elles faciles à toucher ?
+- [ ] Oui
+- [ ] Cases trop petites
+- [ ] Des appuis sont perdus

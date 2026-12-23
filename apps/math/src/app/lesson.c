@@ -273,8 +273,10 @@ void lesson_start(App *a, Course *c, int li)
 	r->nseq         = L->nitems;
 	r->seq          = xmalloc((size_t) r->nseq * sizeof(SeqEntry));
 	for (int i = 0; i < L->nitems; i++) r->seq[i] = (SeqEntry) { c, L, i };
-	free(a->prog->resume);
-	a->prog->resume = progress_key(c->id, L->id, NULL);
+	if (c->kind != COURSE_CHECK) { /* "Continue" stays on the course being learned */
+		free(a->prog->resume);
+		a->prog->resume = progress_key(c->id, L->id, NULL);
+	}
 	run_begin(a);
 }
 
@@ -341,6 +343,12 @@ static void finish_run(App *a)
 {
 	Run *r = &a->run;
 	item_leave(a);
+	r->answers[0] = 0;
+	for (int i = 0, n = 0; i < r->nseq && n + 16 < (int) sizeof r->answers; i++) {
+		if (r->seq[i].lesson->items[r->seq[i].item].kind != ITEM_ASK) continue;
+		bool given = r->states[i].visited && r->states[i].done && r->states[i].chosen >= 0;
+		n += snprintf(r->answers + n, sizeof r->answers - (size_t) n, "%s%d %c", n ? ", " : "", i + 1, given ? 'A' + r->states[i].chosen : '?');
+	}
 	if (!r->review) {
 		SeqEntry *e = &r->seq[0];
 		char     *k = progress_key(e->course->id, e->lesson->id, NULL);
@@ -390,7 +398,7 @@ void lesson_outcome(App *a, bool success)
 	r->done    = true;
 	r->correct = success;
 	r->keypad  = false;
-	if (r->lab_again) { /* extra practice: the card keeps its first result */
+	if (r->lab_again || r->seq[r->pos].course->kind == COURSE_CHECK) { /* extra practice: the card keeps its first result; a check has none */
 		lesson_save(a);
 		return;
 	}
@@ -465,6 +473,7 @@ static Action primary_action(App *a)
 	Item *it = cur_item(a);
 	switch (it->kind) {
 	case ITEM_READ:
+	case ITEM_ASK: /* nobody has to answer */
 	case ITEM_PLAY: return (Action) { ID_CONTINUE, S.continue_ };
 	case ITEM_STEPS:
 		return r->revealed < it->nsteps ? (Action) { ID_NEXT_STEP, S.next_step } : (Action) { ID_CONTINUE, S.continue_ };
@@ -493,6 +502,13 @@ static void choose(App *a, int k)
 {
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
+	if (it->kind == ITEM_ASK && k >= 0 && k < it->nchoices) { /* it can be changed */
+		r->chosen = k;
+		r->done   = true;
+		labcard_answered(a);
+		lesson_save(a);
+		return;
+	}
 	if (r->done || k < 0 || k >= it->nchoices || (r->wrong_mask & (1u << k))) return;
 	r->chosen = k;
 	if (it->choices[k].correct) {
@@ -715,6 +731,31 @@ static void flow_choices(Flow *f, App *a, Item *it)
 	}
 }
 
+/* The answers of an "ask" card, side by side: a view may take most of the card. */
+static void flow_answers(Flow *f, App *a, Item *it)
+{
+	UI       *ui = &a->ui;
+	Run      *r  = &a->run;
+	int       gap = dp(ui, 18), w = (f->w - (it->nchoices - 1) * gap) / it->nchoices, h = dp(ui, 110);
+	RichText *rt[3];
+	for (int i = 0; i < it->nchoices; i++) {
+		RichStyle st = { .px = dp(ui, FS_LABEL), .font = FONT_SANS, .width = w - dp(ui, 40), .center = true };
+		char     *t  = xasprintf("**%c.** %s", 'A' + i, it->choices[i].text);
+		rt[i]        = rich_layout(t, st, NULL);
+		h            = MB_MAX(h, rich_height(rt[i]) + dp(ui, 48));
+		free(t);
+	}
+	for (int i = 0; i < it->nchoices; i++) {
+		Rect box    = rect_make(f->x + i * (w + gap), f->y, w, h);
+		bool chosen = r->done && r->chosen == i, pressed = ui->pressed == ID_CHOICE_BASE + i;
+		canvas_round_rect(a->canvas, box, dp(ui, 18), chosen || pressed ? GRAY_LIGHT : GRAY_WHITE, dp(ui, chosen ? 6 : 3), chosen ? GRAY_BLACK : GRAY_MID);
+		rich_draw(a->canvas, rt[i], box.x + dp(ui, 20), box.y + (h - rich_height(rt[i])) / 2, GRAY_BLACK);
+		rich_free(rt[i]);
+		ui_hit(ui, ID_CHOICE_BASE + i, box);
+	}
+	f->y += h + gap;
+}
+
 /* The feedback line in the language of the card ("Correct!" -> "Correct !"). */
 static const char *feedback_in(const char *fb, Lang lang)
 {
@@ -808,6 +849,7 @@ static int panel_content_in(App *a, Rect area)
 	if (it->lab) f.y += labcard_draw(a, f.x, f.y, f.w) + gap;
 	if (it->kind == ITEM_STEPS) flow_steps(&f, it->steps, r->revealed);
 	if (it->kind == ITEM_CHOICE) flow_choices(&f, a, it);
+	if (it->kind == ITEM_ASK) flow_answers(&f, a, it);
 	if (it->kind == ITEM_NUMBER) {
 		/* answer field */
 		int  h   = dp(ui, 110);

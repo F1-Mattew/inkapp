@@ -1,0 +1,20 @@
+id: seen
+title: What did you see?
+summary: Two questions without a right answer
+minutes: 1
+
+== ask drag
+q: Drag the tip of $v$.
+lab: dot
+- [ ] It follows
+- [ ] It lags behind
+- [ ] I can't grab it
+
+== lab pick
+q: Not an exercise here: it is not reviewed.
+lab: slope-curve
+
+== ask small
+q: Easy to touch?
+- [ ] Yes
+- [ ] No
