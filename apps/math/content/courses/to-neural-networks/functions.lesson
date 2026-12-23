@@ -1,0 +1,122 @@
+id: functions
+title: Lesson: functions and composition
+summary: Input, output, domain, composition, inverse
+minutes: 25
+
+== read definition
+title: What a function is
+A **function** $f$ gives to each input $x$ of a set $D$ exactly one output, written $f(x)$.
+- $D$ is the **domain**: the inputs that are allowed.
+- $f(x)$ is the **image** of $x$; $x$ is a **pre-image** of $f(x)$.
+- The **range** is the set of all the outputs.
+
+One input never has two outputs. But two inputs may share an output: for $f(x) = x^2$, $f(-3) = f(3) = 9$.
+
+== read domain
+title: Finding the domain
+Three things are forbidden:
+- dividing by $0$: $\frac{1}{x - 2}$ needs $x \ne 2$;
+- the square root of a negative number: $\sqrt{x + 5}$ needs $x \ge -5$;
+- the logarithm of a number that is not positive: $\ln(x)$ needs $x > 0$.
+
+== choice check-domain
+q: What is the domain of $f(x) = \frac{\sqrt{x}}{x - 4}$?
+- [ ] $x \ne 4$
+- [ ] $x \ge 0$
+- [x] $x \ge 0$ and $x \ne 4$
+- [ ] $x > 4$
+why: The root needs $x \ge 0$ and the division needs $x \ne 4$: both at once.
+
+== read graph
+title: The graph
+The **graph** of $f$ is the set of all the points $(x, f(x))$.
+- Read $f(a)$: go to $a$ on the horizontal axis, then up or down to the curve.
+- Solve $f(x) = k$: follow the horizontal line at height $k$ and read the $x$ of every meeting point.
+
+A vertical line meets a graph at most once: otherwise one input would have two outputs.
+
+== number check-graph
+q: Here is the graph of $f(x) = x^2 - 4x + 3$. How many solutions does $f(x) = 3$ have?
+figure:
+  axes -1 5 -2 5
+  xlabel x
+  ylabel y
+  curve x^2 - 4*x + 3
+  hline 3
+  height 420
+answer: 2
+why: The line at height $3$ meets the curve at $x = 0$ and at $x = 4$. Check: $16 - 16 + 3 = 3$.
+
+== read composition
+title: Composition
+To **compose** $f$ and $g$ is to put the output of one into the other:
+$$(g \circ f)(x) = g(f(x))$$
+Read "$g$ after $f$": $f$ works first, although it is written second.
+
+To find the formula, replace **every** $x$ of $g$ by the whole $f(x)$, in brackets.
+
+== steps method-compose
+title: Method: $f(x) = 2x - 1$ and $g(x) = x^2 + x$
+- $g(f(x)) = (2x - 1)^2 + (2x - 1)$: both $x$ of $g$ are replaced.
+- Expand: $4x^2 - 4x + 1 + 2x - 1 = 4x^2 - 2x$.
+- The other order: $f(g(x)) = 2(x^2 + x) - 1 = 2x^2 + 2x - 1$.
+- Check at $x = 1$: $g(f(1)) = g(1) = 2$ and $4 - 2 = 2$.
+
+== number check-compose
+q: $f(x) = x - 6$ and $g(x) = x^2$. Compute $f(g(2))$.
+answer: -2
+why: $g$ first: $g(2) = 4$, then $f(4) = -2$. The other order gives $g(f(2)) = 16$.
+
+== read decompose
+title: Taking a function apart
+The other way round is just as useful: see a complicated function as simple ones in a row.
+
+$h(x) = (3x + 1)^2$: first $u = 3x + 1$, then $u^2$.
+
+$L = (wx + b - t)^2$: multiply, add, subtract, square. Four simple steps. Backpropagation works on exactly this list.
+
+To find the steps, ask: "if I compute $h(5)$ by hand, what do I do first, what next?"
+
+== read linear
+title: Two linear functions in a row
+Let $f(x) = ax + b$ and $g(x) = cx + d$. Then
+$$g(f(x)) = c(ax + b) + d = (ca)\,x + (cb + d)$$
+It is again a linear function, with slope $ca$.
+
+**Consequence.** Linear layers in a row are worth only one. A network must put something that is not linear between them: the activation.
+
+== read inverse
+title: The inverse function
+The **inverse** $f^{-1}$ undoes $f$: if $y = f(x)$, then $x = f^{-1}(y)$.
+- It exists only if two different inputs never give the same output. $x^2$ has no inverse on all numbers; it has one, $\sqrt{x}$, for $x \ge 0$.
+- Its graph is the graph of $f$ mirrored in the line $y = x$, because input and output change places.
+- Careful: $f^{-1}(x)$ is not $\frac{1}{f(x)}$.
+
+== steps method-inverse
+title: Method: the inverse of $f(x) = \frac{x}{2} + 3$
+- Write $y = \frac{x}{2} + 3$ and look for $x$.
+- Undo the last operation: $y - 3 = \frac{x}{2}$.
+- Then the one before: $x = 2(y - 3)$.
+- So $f^{-1}(y) = 2y - 6$. Check: $f(4) = 5$ and $f^{-1}(5) = 4$.
+
+== number check-inverse
+q: $f(x) = 5x - 2$. Compute $f^{-1}(13)$.
+answer: 3
+why: Which $x$ gives $13$? $5x = 15$, so $x = 3$.
+
+== read pieces
+title: Functions in pieces
+A function may use one rule here and another there:
+- the **absolute value**: $|x| = x$ if $x \ge 0$, and $-x$ if $x < 0$;
+- the **ReLU**: $\max(0, x) = x$ if $x > 0$, and $0$ otherwise.
+
+First find in which piece the input is, then use the rule of that piece.
+
+== read many
+title: Several inputs, several outputs
+Nothing forces the input to be a single number.
+- $f(x_1, x_2) = 2x_1 - x_2$ takes two numbers and gives one.
+- An image classifier takes $784$ pixels and gives $10$ scores.
+- A language model takes a text and gives one probability for each possible next word.
+
+They are all functions, and they compose in the same way. The only condition: the output of the first must be a possible input of the second.

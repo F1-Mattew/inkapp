@@ -1,0 +1,89 @@
+id: slope
+title: Pente : à quelle vitesse ça change ?
+summary: Un nombre pour une droite, un nombre entre deux points d'une courbe
+minutes: 12
+see: school-courses/lines
+
+== play explore
+title: Deux nombres font une droite
+q: Fais glisser le point de l'axe vertical, puis l'autre. Quel nombre de la formule suit chacun ? Regarde la petite marche en pointillés.
+lab: match-line
+
+== read rule
+title: On part, puis on monte
+$$y = mx + p$$
+- $p$ est le départ de la droite : sa hauteur en $x = 0$.
+- $m$ est la **pente** : de combien $y$ change quand $x$ augmente de $1$.
+
+$m > 0$ : la droite monte. $m < 0$ : elle descend. $m = 0$ : elle est plate.
+
+== lab place
+q: Mets ta droite sur celle en pointillés.
+lab: match-line
+hint: Commence par $p$ : où la droite en pointillés coupe-t-elle l'axe vertical ?
+hint: De là, avance d'un pas à droite. De combien la droite monte-t-elle ou descend-elle ? C'est $m$.
+why: Deux nombres suffisent : une hauteur de départ et une montée par pas.
+
+== steps points
+title: La pente entre deux points
+- Une droite passe par $(1, 5)$ et $(4, -1)$.
+- $x$ change de $\Delta x = 4 - 1 = 3$. $\Delta$ (*delta*) veut dire « changement de ».
+- $y$ change de $\Delta y = -1 - 5 = -6$ : arrivée moins départ, dans le même ordre.
+- $m = \frac{\Delta y}{\Delta x} = \frac{-6}{3} = -2$ : on descend de $2$ à chaque pas.
+- Puis $5 = -2 \times 1 + p$ donne $p = 7$ : la droite est $y = -2x + 7$.
+
+== lab through
+q: Trouve la droite qui passe par les deux points. Elle ne s'affiche que quand tu vérifies.
+lab: match-line
+level: 3
+hint: D'abord $m = \frac{\Delta y}{\Delta x}$, toujours dans le même ordre.
+hint: Puis mets un des points dans $y = mx + p$ pour trouver $p$.
+why: Deux points fixent une seule droite : $m$ avec les changements, puis $p$ avec l'un des points.
+
+== play curve
+title: Et sur une courbe ?
+q: Fais glisser $A$ et $B$. La pente de la droite $AB$ dépend de leur place. Amène $B$ tout près de $A$ : à quoi ressemble la droite ?
+lab: rate
+
+== read average
+title: Le taux de variation moyen
+Une courbe n'a pas une seule pente. Mais entre deux de ses points, on peut toujours demander : de combien $y$ a-t-il changé pour chaque unité de $x$ ?
+$$\frac{\Delta y}{\Delta x} = \frac{f(b) - f(a)}{b - a}$$
+C'est la pente de la droite qui passe par les deux points. Un exemple connu : la vitesse moyenne, c'est la distance parcourue divisée par la durée.
+
+== lab rate
+q: Lis les deux changements, puis calcule le taux de $A$ à $B$.
+lab: rate
+hint: Suis les pointillés : d'abord de côté, puis vers le haut ou le bas.
+hint: Si $B$ est plus bas que $A$, $\Delta y$ est négatif.
+why: Les deux changements, puis une division. Le signe dit si ça monte ou si ça descend.
+see: school-courses/derivative-number
+
+== lab aim
+q: $A$ ne bouge pas. Place $B$ pour que le taux de $A$ à $B$ soit celui qui est écrit, la pente de la droite en pointillés.
+lab: rate
+level: 2
+hint: La droite $AB$ doit avoir la direction de celle en pointillés.
+hint: Suis la droite en pointillés depuis $A$ jusqu'à ce qu'elle retrouve la courbe.
+why: Le taux est la pente de la droite qui passe par les deux points : $B$ est donc là où elle retrouve la courbe.
+
+== choice flat
+q: De $a$ à $b$, le taux moyen d'une courbe est $0$. Que sais-tu à coup sûr ?
+- [ ] La courbe est plate entre $a$ et $b$
+- [x] $f(a) = f(b)$
+- [ ] $f(a) = 0$
+- [ ] La courbe a un point le plus bas entre les deux
+hint: Une fraction vaut $0$ quand son numérateur vaut $0$.
+why: Seules les deux extrémités comptent. Entre les deux, la courbe peut monter puis redescendre.
+
+== number training
+q: Après $200$ pas d'entraînement, la perte est $3.5$. Après $600$ pas, elle est $1.5$. De combien change-t-elle pour $100$ pas, en moyenne ?
+answer: -0.5
+hint: $\Delta y = 1.5 - 3.5$, pour $4$ fois $100$ pas.
+why: $\frac{1.5 - 3.5}{4} = -0.5$ par centaine de pas. Le signe moins dit qu'elle baisse.
+
+== read keep
+title: À retenir
+- Pente : changement de $y$ pour une unité de $x$. $m = \frac{\Delta y}{\Delta x}$.
+- Sur une courbe, deux points donnent un taux moyen.
+- Quand les deux points se rejoignent, le taux moyen devient la pente **au** point : la dérivée.

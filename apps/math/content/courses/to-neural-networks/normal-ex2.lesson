@@ -1,0 +1,62 @@
+id: normal-ex2
+title: Exercises 2: normal distribution
+see: to-neural-networks/normal
+summary: Practice: outliers, comparing models, first weights
+minutes: 24
+
+== write e1
+q: A sensor measures with a normal error, $\mu = 0$ and $\sigma = 0.5$ mm. What share of the measurements is wrong by more than $1$ mm? By more than $0.5$ mm?
+hint: "Wrong by more than" counts both sides.
+solution:
+- $1 = 2\sigma$: outside of $2\sigma$ there is $1 - 0.95 = 0.05$.
+- $0.5 = \sigma$: outside of $\sigma$ there is $1 - 0.68 = 0.32$.
+
+== write e2
+q: Sam got $78$ in a test with $\mu = 70$, $\sigma = 4$. Lee got $85$ in one with $\mu = 75$, $\sigma = 10$. Who did better, compared with the others?
+solution:
+- Sam: $z = \frac{78 - 70}{4} = 2$.
+- Lee: $z = \frac{85 - 75}{10} = 1$.
+- Sam: about $2.5\%$ did better than that, against $16\%$ for Lee.
+
+== number e3
+q: A layer has $400$ inputs of size about $1$. Which $\sigma$ for the weights keeps the sum near $1$, with $\sigma = \frac{1}{\sqrt{n}}$?
+answer: 0.05
+why: $\frac{1}{\sqrt{400}} = \frac{1}{20} = 0.05$.
+
+== write e4
+q: Same layer, but someone chooses $\sigma = 1$. How large are the sums, usually? What does a sigmoid do with them?
+hint: Add up the variances.
+solution:
+- $400$ terms of variance $1$: variance $400$, standard deviation $20$.
+- $\sigma(20)$ is almost $1$ and $\sigma(-20)$ almost $0$: the sigmoid is flat there.
+- Flat means slope $0$: the weights would hardly learn.
+
+== choice e5
+q: Training images have pixels with $\mu = 0.5$ and $\sigma = 0.25$. You standardise them. What happens to a black pixel, $x = 0$?
+- [ ] $0$
+- [x] $-2$
+- [ ] $2$
+- [ ] $-0.125$
+hint: $z = \frac{x - \mu}{\sigma}$
+why: $\frac{0 - 0.5}{0.25} = -2$. At test time, use the same $\mu$ and $\sigma$, those of the training images.
+
+== write e6
+q: The gradient on one example has a standard deviation of $8$. Compute the standard deviation of the mean gradient over a batch of $16$, then of $64$. What does it cost, and what does it bring?
+solution:
+- $16$ examples: $\frac{8}{4} = 2$. $64$ examples: $\frac{8}{8} = 1$.
+- Four times the work for half of the noise.
+- This is why small batches are often enough: many noisy steps beat a few precise ones.
+
+== write e7
+q: Two measurements are $t_1 = 4$ and $t_2 = 10$, each equal to an unknown $m$ plus normal noise. Show that the most likely $m$ is their mean.
+hint: Make $(4 - m)^2 + (10 - m)^2$ as small as possible.
+solution:
+- The largest density is the smallest $S(m) = (4 - m)^2 + (10 - m)^2$.
+- $S'(m) = -2(4 - m) - 2(10 - m) = 4m - 28$.
+- $S'(m) = 0$ gives $m = 7$, which is $\frac{4 + 10}{2}$.
+
+== number e8
+q: A factory drops all the parts further than $3\sigma$ from the target. About how many good parts out of $10\,000$ does it drop for nothing?
+answer: 30
+hint: $1 - 0.997$
+why: $0.003 \times 10\,000 = 30$.

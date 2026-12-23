@@ -1,0 +1,64 @@
+id: normal-ex1
+title: Exercises 1: normal distribution
+see: to-neural-networks/normal
+summary: Direct application: reading bells, areas, z
+minutes: 16
+
+== lab e1
+q: Find $\mu$ and $\sigma$ of the dashed bell.
+lab: bell
+hint: Centre first, then the width.
+why: $\mu$ is under the top. The curve bends the other way at $\mu + \sigma$.
+
+== lab e2
+q: Place the edges around the centre.
+lab: bell-area
+hint: $68$, $95$, $99.7$: one, two, three $\sigma$.
+why: $\mu - k\sigma$ and $\mu + k\sigma$.
+
+== number e3
+q: $\mu = 50$ and $\sigma = 6$. What is the $z$ of $x = 41$?
+answer: -1.5
+why: $\frac{41 - 50}{6} = -1.5$.
+
+== number e4
+q: $\mu = 50$ and $\sigma = 6$. Which $x$ has $z = 2.5$?
+answer: 65
+why: $50 + 2.5 \times 6 = 65$.
+
+== lab e5
+q: Areas from the rule and the symmetry.
+lab: bell-area
+level: 2
+hint: From the centre: $34$, $47.5$, $49.85$.
+why: Add on both sides of the centre, subtract on the same side.
+
+== choice e6
+q: Two bells: A with $\sigma = 1$, B with $\sigma = 3$. Which sentence is right?
+- [ ] B is higher and wider
+- [x] B is lower and wider
+- [ ] B has a larger area
+- [ ] B is further to the right
+why: Both areas are $1$. Three times as wide means three times lower.
+
+== number e7
+q: $X$ has $\mu = 10$ and $\sigma = 2$. What is the standard deviation of $-3X + 1$?
+answer: 6
+why: $|-3| \times 2 = 6$. Adding $1$ does not change the spread.
+
+== number e8
+q: $X$ and $Y$ are independent, with $\sigma_X = 5$ and $\sigma_Y = 12$. What is the standard deviation of $X + Y$?
+answer: 13
+why: $\sqrt{25 + 144} = 13$.
+
+== lab e9
+q: From $400$ draws, find the bell.
+lab: bell
+level: 2
+hint: Middle of the bars, then two thirds of them within one $\sigma$.
+why: Data are never exactly a bell: a small error is normal.
+
+== number e10
+q: $\sigma = 10$. How many draws are needed so that their mean has a standard deviation of $1$?
+answer: 100
+why: $\frac{10}{\sqrt{n}} = 1$ gives $n = 100$.

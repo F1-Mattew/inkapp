@@ -1,0 +1,83 @@
+id: chance
+title: Chance, drawn and counted
+summary: What a probability is, and how many draws it takes to see it
+minutes: 12
+see: to-neural-networks/probability
+
+== play explore
+title: Draw, again and again
+q: A bag holds $10$ balls, $5$ of them black. We draw one, look, and put it back, $n$ times. The curve shows the share of black so far. Raise $n$ slowly: what happens to the wobbles?
+lab: frequencies
+
+== read rule
+title: A probability is a share, in the long run
+One draw cannot be predicted. The **share** over many draws can: it settles down near one number, the **probability**. This is the *law of large numbers*.
+
+A probability is between $0$ (never) and $1$ (always). When all the outcomes are equally likely:
+$$P = \frac{\text{cases that count}}{\text{all the cases}}$$
+
+== lab bag
+q: How many of the $10$ balls are black? You choose how many draws you look at.
+lab: frequencies
+hint: With $n = 10$ the curve can be far off. Raise $n$ until it stays level.
+hint: Put the dashed line on the end of the curve. Its height is $k$ tenths.
+why: The more draws, the closer the share is to $\frac{k}{10}$. Nothing else tells you what is in the bag.
+
+== choice late
+q: A fair coin has just given heads five times in a row. What is the probability of heads on the next throw?
+- [ ] Less than $\frac{1}{2}$: tails is due
+- [x] $\frac{1}{2}$
+- [ ] More than $\frac{1}{2}$: it is on a streak
+- [ ] $\frac{1}{64}$
+hint: Does the coin remember?
+why: The throws are **independent**: the coin has no memory. The share comes back to $\frac{1}{2}$ because the five heads are drowned by thousands of others, not because they are repaid.
+
+== lab count
+q: Two dice $A$ and $B$, and their sum $X$. How many cases give each of these values?
+lab: cases
+hint: Each square of the table is one case, all equally likely. Count the squares.
+hint: Equal sums lie on a slanting line.
+why: There are more ways to make a middle sum than an extreme one.
+
+== read law
+title: The distribution
+$X$ is a **random variable**: a number that depends on chance. The list of its values with their probabilities is its **distribution**.
+
+The probabilities of all the values add up to $1$: something always happens. So "at least" is often easier from the other side:
+$$P(X \ge 1) = 1 - P(X = 0)$$
+
+== number least
+q: A detector misses $1$ image out of $2$. It looks at $3$ independent images of the same object. What is the probability that it sees the object at least once?
+answer: 7/8
+hint: First: the probability that it misses all three.
+hint: Independent: multiply. $\frac{1}{2} \times \frac{1}{2} \times \frac{1}{2}$.
+why: $1 - \frac{1}{8} = \frac{7}{8} = 0.875$.
+
+== lab rules
+q: Other dice, another rule for $X$. This time you fill in the table in your head, or on the paper.
+lab: cases
+level: 2
+hint: Read the rule under the title: a sum, the largest of the two, or their distance.
+hint: Two faces with the same number still count as two cases.
+why: Whatever the rule, the method is the same: list all the cases, then count.
+
+== lab three
+q: Three colours now. $k$ balls are black, $j$ are grey, the others white. Find both numbers.
+lab: frequencies
+level: 2
+hint: Raise $n$ first. The black curve is for $k$, the grey one for $j$.
+why: Each colour has its own share, and the three shares add up to $1$.
+
+== choice test
+q: Model A was right on $9$ of $10$ test images. Model B on $870$ of $1000$. Which sentence is right?
+- [ ] A is better: $0.9 > 0.87$
+- [ ] B is better: it was right more often
+- [x] We do not know yet: $10$ images are too few
+hint: Think of the curve with $n = 10$.
+why: With $10$ images, one lucky answer changes the share by $0.1$. A model that is right $7$ times out of $10$ in the long run gets $9$ or more about once in seven tests. Test sets must be large.
+
+== read keep
+title: What to keep
+- Probability: the share in the long run. Few draws say little.
+- Equally likely cases: count and divide. Independent events: multiply.
+- All the probabilities add up to $1$. A classifier ends with exactly this: a distribution over the possible answers.

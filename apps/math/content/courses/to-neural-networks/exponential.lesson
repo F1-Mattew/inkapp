@@ -1,0 +1,126 @@
+id: exponential
+title: Lesson: exponentials and logarithms
+summary: Growth by a factor, the number e, the rules of logarithms
+minutes: 28
+
+== read definition
+title: Exponential functions
+For a base $b > 0$, the **exponential** function is $f(x) = b^x$: the variable is in the exponent.
+
+The rules of powers hold for all numbers $x$ and $y$:
+- $b^{x+y} = b^x \times b^y$
+- $b^{-x} = \frac{1}{b^x}$
+- $(b^x)^y = b^{xy}$
+- $b^0 = 1$ and $b^{1/2} = \sqrt{b}$
+
+Do not confuse $2^x$ with $x^2$: for $x = 10$, $2^{10} = 1024$ but $10^2 = 100$.
+
+== read shape
+title: The shape of the curve
+figure:
+  axes -4 4 -0.5 8
+  xlabel x
+  ylabel y
+  curve 2^x
+  curve 0.5^x
+  point 0 1
+  height 420
+- $b^x$ is always positive.
+- All the curves go through $(0, 1)$.
+- $b > 1$: it climbs, from almost $0$ to as high as you like. $0 < b < 1$: the same curve in a mirror, because $\left(\frac{1}{2}\right)^x = 2^{-x}$.
+
+== read model
+title: Growing by a factor
+$y = a \times b^x$ starts at $a$ and is multiplied by $b$ for each unit of $x$.
+- $+ 5\%$ each year: $b = 1.05$. $- 20\%$: $b = 0.8$.
+- Two points are enough to find it: for $(x_1, y_1)$ and $(x_2, y_2)$, $b^{x_2 - x_1} = \frac{y_2}{y_1}$.
+
+== steps method-points
+title: Method: through $(1, 6)$ and $(3, 54)$
+- Two units apart: $b^2 = \frac{54}{6} = 9$.
+- $b > 0$, so $b = 3$.
+- Go back to $x = 0$: $a = \frac{6}{3} = 2$.
+- $y = 2 \times 3^x$. Check: $2 \times 27 = 54$.
+
+== number check-model
+q: A loss of $16$ is multiplied by $\frac{1}{2}$ every $100$ training steps. What is it after $400$ steps?
+answer: 1
+why: $16 \times \left(\frac{1}{2}\right)^4 = 1$.
+
+== read number-e
+title: The number $e$
+Among all the bases, one is special: $e \approx 2.71828$.
+
+The slope of the curve $b^x$ is always proportional to its height. For $b = e$, the slope is **equal** to the height:
+$$(e^x)' = e^x$$
+At $x = 0$ the height is $1$ and the slope is $1$. This is why $e$ appears everywhere derivatives do. $e^x$ is also written $\exp(x)$.
+
+$e$ is also the limit of $\left(1 + \frac{1}{n}\right)^n$ for large $n$: $100\%$ of growth, cut into infinitely many small steps.
+
+== read logarithm
+title: The logarithm
+For $N > 0$, $\log_b N$ is **the exponent that gives $N$**:
+$$\log_b N = n \Leftrightarrow b^n = N$$
+- $\log_2 8 = 3$, $\log_{10} 1000 = 3$, $\log_2 \frac{1}{4} = -2$
+- $\log_b 1 = 0$ and $\log_b b = 1$
+- $\ln$ is the logarithm with base $e$.
+
+It is the inverse function of $b^x$: $\log_b(b^x) = x$ and $b^{\log_b N} = N$. A number that is not positive has no logarithm.
+
+== play ruler
+title: See it
+q: Change $n$, then $b$. The same place on the line has two names: the number above, its logarithm below.
+lab: logs
+
+== number check-log
+q: Compute $\log_3 81$.
+answer: 4
+why: $3^4 = 81$.
+
+== read rules
+title: The rules
+For $A > 0$ and $B > 0$, in every base:
+- $\log(AB) = \log A + \log B$
+- $\log \frac{A}{B} = \log A - \log B$
+- $\log(A^n) = n \log A$
+
+**Proof** of the first one: let $A = b^p$ and $B = b^q$. Then $AB = b^{p+q}$, so its logarithm is $p + q$.
+
+Change of base: $\log_b N = \frac{\ln N}{\ln b}$. All the logarithms are the same function, up to a factor.
+
+== steps method-solve
+title: Method: solve $5 \times 2^x = 60$
+- First isolate the power: $2^x = 12$.
+- Take $\ln$ on both sides: $\ln(2^x) = \ln 12$.
+- The exponent comes down: $x \ln 2 = \ln 12$.
+- $x = \frac{\ln 12}{\ln 2} \approx \frac{2.485}{0.693} \approx 3.58$. Plausible: $2^3 = 8$ and $2^4 = 16$.
+
+== choice check-rules
+q: Which one is equal to $\ln 12$?
+- [ ] $\ln 3 \times \ln 4$
+- [x] $2 \ln 2 + \ln 3$
+- [ ] $\ln 10 + \ln 2$
+- [ ] $(\ln 2)^2 + \ln 3$
+hint: $12 = 2^2 \times 3$
+why: $\ln(2^2 \times 3) = 2 \ln 2 + \ln 3$. $\ln 10 + \ln 2$ is $\ln 20$.
+
+== read curve-log
+title: The curve of $\ln$
+figure:
+  axes -1 8 -3 3
+  xlabel x
+  ylabel y
+  curve ln(x)
+  point 1 0
+  point 2.718 1 (e, 1)
+  height 420
+- Defined only for $x > 0$. Negative before $1$, positive after.
+- It climbs forever, but more and more slowly: its slope is $\frac{1}{x}$.
+- Near $0$ it falls without limit.
+
+== read uses
+title: Where you will meet them
+- **Sigmoid**: $\sigma(u) = \frac{1}{1 + e^{-u}}$ turns any number into a number between $0$ and $1$.
+- **Softmax**: $\frac{e^{u_i}}{e^{u_1} + \ldots + e^{u_n}}$ turns scores into probabilities.
+- **Log loss**: $-\ln p$, where $p$ is the probability given to the right answer.
+- **Logarithmic scales**: learning rates are tried as $0.1$, $0.01$, $0.001$, equal steps of the logarithm.

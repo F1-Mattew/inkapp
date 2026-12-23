@@ -1,0 +1,83 @@
+id: bell-curve
+title: The bell curve
+summary: Two numbers describe most of the noise in the world
+minutes: 12
+see: to-neural-networks/normal
+
+== play sums
+title: Why is the middle so full?
+q: Two dice $A$ and $B$, and all their sums. The bars count how often each sum appears. Which sum is the most frequent, and why?
+lab: cases
+
+== read sum
+title: Add up many small chances
+With two dice the bars make a roof. Add up ten dice, or a hundred, and the roof turns into a smooth **bell**, whatever the dice: there are many ways to land in the middle, very few to land at the ends.
+
+This is why the bell is everywhere: heights, measurement errors, noise. Each is the sum of many small independent effects.
+
+== play explore
+title: Two numbers, one bell
+q: Drag the top, then the side. $\mu$ is the centre, $\sigma$ the width. When the bell gets wider, why must it get lower?
+lab: bell
+
+== read area
+title: Areas are probabilities
+Under the bell, a probability is an **area**: $P(a \le X \le b)$ is the area between $a$ and $b$. The whole area is $1$, so a wider bell must be lower.
+
+For every bell, whatever $\mu$ and $\sigma$:
+- $68\%$ of the draws are within $1\,\sigma$ of the centre,
+- $95\%$ within $2\,\sigma$,
+- $99.7\%$ within $3\,\sigma$.
+
+== lab match
+q: Put your bell on the dashed one.
+lab: bell
+hint: First the centre. Then change $\sigma$ until the heights agree.
+hint: The sides change from curving down to curving up exactly one $\sigma$ away from the centre.
+why: $\mu$ slides the bell, $\sigma$ stretches it sideways and lowers it.
+
+== lab interval
+q: Place the two edges so that the grey area holds the percentage written, with the centre in the middle.
+lab: bell-area
+hint: $68\%$: one $\sigma$ on each side. $95\%$: two. $99.7\%$: three.
+hint: Compute $\mu - k\sigma$ and $\mu + k\sigma$.
+why: Only the distance to the centre, counted in $\sigma$, matters.
+
+== steps tail
+title: One side only
+- Test scores follow a bell with $\mu = 60$ and $\sigma = 10$. What share is above $80$?
+- $80$ is $2\,\sigma$ above the centre.
+- Between $40$ and $80$: $95\%$. So $5\%$ are outside.
+- The bell is symmetric: half of them on each side. Above $80$: $2.5\%$.
+
+== lab areas
+q: How much is in each grey area, in percent? Use $68$, $95$, $99.7$ and the symmetry.
+lab: bell-area
+level: 2
+hint: Count the distance of each edge to $\mu$, in $\sigma$.
+hint: Each half of the bell is $50\%$. From the centre to one $\sigma$: $34\%$. To two: $47.5\%$.
+why: Cut the bell at the centre, then add or subtract the halves $34$, $47.5$, $49.85$.
+
+== lab data
+q: Here are $400$ draws. Which bell do they come from? One step off is accepted.
+lab: bell
+level: 2
+hint: $\mu$: the middle of the bars. $\sigma$: about two thirds of the bars are within one $\sigma$.
+hint: The bars almost end at $3\,\sigma$ from the centre.
+why: With real data, $\mu$ and $\sigma$ are the mean and the standard deviation of the draws.
+see: school-courses/variance
+
+== choice weights
+q: Before training, the weights of a network are drawn from a bell with $\mu = 0$ and $\sigma = 0.1$. Which weight would be very surprising?
+- [ ] $-0.05$
+- [ ] $0.12$
+- [ ] $0$
+- [x] $0.5$
+hint: Count each one in $\sigma$.
+why: $0.5$ is $5\,\sigma$ away: less than one draw in a million. Starting weights must be small, different and centred on $0$.
+
+== read keep
+title: What to keep
+- Many small independent effects added up make a bell.
+- $\mu$: where. $\sigma$: how wide. $68$ - $95$ - $99.7$ within one, two, three $\sigma$.
+- Always ask: how many $\sigma$ from the centre?

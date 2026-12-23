@@ -1,0 +1,83 @@
+id: bell-curve
+title: La courbe en cloche
+summary: Deux nombres décrivent presque tout le bruit du monde
+minutes: 12
+see: to-neural-networks/normal
+
+== play sums
+title: Pourquoi y a-t-il tant de monde au milieu ?
+q: Deux dés $A$ et $B$, et toutes leurs sommes. Les barres comptent combien de fois chaque somme apparaît. Quelle somme est la plus fréquente, et pourquoi ?
+lab: cases
+
+== read sum
+title: Ajoute beaucoup de petits hasards
+Avec deux dés, les barres font un toit. Additionne dix dés, ou cent, et le toit devient une **cloche** lisse, quels que soient les dés : il y a beaucoup de façons de tomber au milieu, très peu de tomber aux extrémités.
+
+Voilà pourquoi la cloche est partout : les tailles, les erreurs de mesure, le bruit. Chacun est la somme de beaucoup de petits effets indépendants.
+
+== play explore
+title: Deux nombres, une cloche
+q: Fais glisser le sommet, puis le côté. $\mu$ est le centre, $\sigma$ la largeur. Quand la cloche s'élargit, pourquoi doit-elle s'abaisser ?
+lab: bell
+
+== read area
+title: Les aires sont des probabilités
+Sous la cloche, une probabilité est une **aire** : $P(a \le X \le b)$ est l'aire entre $a$ et $b$. L'aire totale vaut $1$, donc une cloche plus large doit être plus basse.
+
+Pour toutes les cloches, quels que soient $\mu$ et $\sigma$ :
+- $68\%$ des tirages sont à moins de $1\,\sigma$ du centre,
+- $95\%$ à moins de $2\,\sigma$,
+- $99.7\%$ à moins de $3\,\sigma$.
+
+== lab match
+q: Mets ta cloche sur celle en pointillés.
+lab: bell
+hint: D'abord le centre. Puis change $\sigma$ jusqu'à ce que les hauteurs coïncident.
+hint: Les côtés cessent d'être bombés et deviennent creux exactement à un $\sigma$ du centre.
+why: $\mu$ fait glisser la cloche, $\sigma$ l'étire en largeur et l'abaisse.
+
+== lab interval
+q: Place les deux bords pour que l'aire grise contienne le pourcentage écrit, avec le centre au milieu.
+lab: bell-area
+hint: $68\%$ : un $\sigma$ de chaque côté. $95\%$ : deux. $99.7\%$ : trois.
+hint: Calcule $\mu - k\sigma$ et $\mu + k\sigma$.
+why: Seule compte la distance au centre, comptée en $\sigma$.
+
+== steps tail
+title: Un seul côté
+- Des notes suivent une cloche avec $\mu = 60$ et $\sigma = 10$. Quelle part dépasse $80$ ?
+- $80$ est à $2\,\sigma$ au-dessus du centre.
+- Entre $40$ et $80$ : $95\%$. Il en reste donc $5\%$ dehors.
+- La cloche est symétrique : la moitié de chaque côté. Au-dessus de $80$ : $2.5\%$.
+
+== lab areas
+q: Combien y a-t-il dans chaque aire grise, en pour cent ? Sers-toi de $68$, $95$, $99.7$ et de la symétrie.
+lab: bell-area
+level: 2
+hint: Compte la distance de chaque bord à $\mu$, en $\sigma$.
+hint: Chaque moitié de la cloche vaut $50\%$. Du centre à un $\sigma$ : $34\%$. À deux : $47.5\%$.
+why: Coupe la cloche au centre, puis ajoute ou enlève les moitiés $34$, $47.5$, $49.85$.
+
+== lab data
+q: Voici $400$ tirages. De quelle cloche viennent-ils ? Un cran d'écart est accepté.
+lab: bell
+level: 2
+hint: $\mu$ : le milieu des barres. $\sigma$ : environ deux tiers des tirages sont à moins d'un $\sigma$.
+hint: Les barres s'arrêtent presque à $3\,\sigma$ du centre.
+why: Avec de vraies données, $\mu$ et $\sigma$ sont la moyenne et l'écart type des tirages.
+see: school-courses/variance
+
+== choice weights
+q: Avant l'entraînement, les poids d'un réseau sont tirés d'une cloche avec $\mu = 0$ et $\sigma = 0.1$. Quel poids serait très surprenant ?
+- [ ] $-0.05$
+- [ ] $0.12$
+- [ ] $0$
+- [x] $0.5$
+hint: Compte chacun en $\sigma$.
+why: $0.5$ est à $5\,\sigma$ : moins d'un tirage sur un million. Les poids de départ doivent être petits, différents et centrés sur $0$.
+
+== read keep
+title: À retenir
+- Beaucoup de petits effets indépendants additionnés font une cloche.
+- $\mu$ : où. $\sigma$ : quelle largeur. $68$ - $95$ - $99.7$ à moins d'un, deux, trois $\sigma$.
+- Toujours se demander : à combien de $\sigma$ du centre ?

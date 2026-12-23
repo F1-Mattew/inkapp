@@ -1,0 +1,103 @@
+id: mean-and-spread
+title: Le centre et la dispersion
+summary: Où ça s'équilibre, et à quelle distance sont d'habitude les valeurs
+minutes: 12
+see: school-courses/variance
+
+== play explore
+title: Mets la poutre à plat
+q: Chaque boule a le même poids. Fais glisser l'appui jusqu'à ce que la poutre soit à plat. Où est-il alors ?
+lab: balance
+
+== read rule
+title: La moyenne est le point d'équilibre
+La **moyenne** $\mu$ (*mu*) de plusieurs valeurs est leur somme divisée par leur nombre. La poutre est à plat exactement là : ce qui tire à gauche vaut ce qui tire à droite.
+
+Une boule très éloignée tire fort : une seule valeur extrême déplace beaucoup la moyenne.
+
+== lab level
+q: Mets l'appui au point d'équilibre.
+lab: balance
+hint: La poutre descend du côté qui tire le plus : rapproche l'appui de ce côté.
+hint: Ou calcule : additionne les valeurs, divise par leur nombre.
+why: La moyenne : somme des valeurs divisée par leur nombre.
+see: school-courses/mean
+
+== read expectation
+title: Avec des probabilités : l'espérance
+Une variable aléatoire $X$ a aussi un point d'équilibre. Chaque valeur pèse autant que sa probabilité :
+$$E(X) = x_1 p_1 + x_2 p_2 + \ldots$$
+C'est la moyenne de $X$ sur un très grand nombre de tirages : l'**espérance**.
+
+== lab weights
+q: Chaque boule vaut une probabilité de $0.1$. La poutre n'aide plus : calcule, puis place l'appui.
+lab: balance
+level: 2
+hint: Multiplie chaque valeur par sa probabilité, puis additionne.
+hint: Attention aux signes : les valeurs de gauche sont négatives.
+why: $E(X)$ est une somme pondérée : les valeurs fois les probabilités.
+see: school-courses/expectation
+
+== play apart
+title: Même centre, autre dispersion
+q: Quatre valeurs. Écarte-les sans déplacer leur moyenne. Que fait $\sigma$ ? La bande grise va de $\mu - \sigma$ à $\mu + \sigma$.
+lab: spread
+
+== steps spread
+title: Mesurer la dispersion
+- Valeurs $1$, $3$, $5$, $7$ : moyenne $\mu = 4$.
+- Écarts à la moyenne : $-3$, $-1$, $1$, $3$. Leur somme est toujours $0$ : elle ne dit rien.
+- On les met donc au carré : $9$, $1$, $1$, $9$. Plus de signe, et les grands écarts comptent davantage.
+- La moyenne des carrés est la **variance** : $\sigma^2 = \frac{20}{4} = 5$.
+- Sa racine est l'**écart type** : $\sigma = \sqrt{5} \approx 2.24$, dans la même unité que les valeurs.
+
+== lab variance
+q: Trouve la moyenne, les quatre carrés, puis la variance.
+lab: spread
+hint: D'abord la moyenne. Puis enlève-la de chaque valeur et mets au carré.
+hint: La variance est la moyenne des quatre carrés.
+why: Moyenne, écarts, carrés, et encore une moyenne.
+
+== choice shift
+q: Tu ajoutes $100$ à chaque valeur. Que se passe-t-il ?
+- [ ] $\mu$ et $\sigma$ augmentent tous les deux de $100$
+- [x] $\mu$ augmente de $100$, $\sigma$ ne change pas
+- [ ] $\mu$ ne change pas, $\sigma$ augmente de $100$
+- [ ] $\sigma$ est multiplié par $10$
+hint: Fais glisser tous les points ensemble. Leurs écarts changent-ils ?
+why: Le centre suit, les écarts restent. Mais si tu multiplies chaque valeur par $3$, $\sigma$ est multiplié par $3$.
+
+== lab deviation
+q: Cinq valeurs. Va jusqu'à $\sigma$.
+lab: spread
+level: 2
+hint: Les carrés, sur ton papier : il y en a cinq, puis leur moyenne.
+hint: $\sigma$ est la racine carrée de la variance.
+why: Trois lignes sur le papier, quel que soit le nombre de valeurs.
+
+== read scale
+title: Mettre les entrées à la même échelle
+Les âges vont de $0$ à $100$, les revenus de $0$ à $100\,000$. Dans un réseau, le revenu écraserait l'âge. On **standardise** donc chaque entrée :
+$$z = \frac{x - \mu}{\sigma}$$
+Ensuite, chaque entrée a pour moyenne $0$ et pour écart type $1$. $z = 2$ se lit : « deux écarts types au-dessus de la moyenne ».
+
+== number z
+q: Des tailles ont $\mu = 170$ et $\sigma = 8$. Quel est le $z$ de quelqu'un qui mesure $158$ ?
+answer: -1.5
+hint: $158 - 170$, puis divise par $\sigma$.
+why: $\frac{158 - 170}{8} = -1.5$ : un écart type et demi sous la moyenne.
+
+== lab table
+q: Seulement les nombres, maintenant. Où est l'équilibre ?
+lab: balance
+level: 3
+hint: $x_1 p_1 + x_2 p_2 + \ldots$
+hint: Regroupe les produits négatifs, puis les positifs.
+why: La même somme pondérée, sans l'image.
+see: school-courses/expectation
+
+== read keep
+title: À retenir
+- Moyenne, ou espérance : le point d'équilibre, $E(X) = x_1 p_1 + x_2 p_2 + \ldots$
+- Variance : la moyenne des carrés des écarts. Sa racine $\sigma$ est la distance habituelle à la moyenne.
+- L'*erreur quadratique moyenne* d'un modèle est la même idée : la moyenne de ses erreurs au carré.

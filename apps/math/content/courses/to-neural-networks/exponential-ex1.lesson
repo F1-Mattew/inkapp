@@ -1,0 +1,74 @@
+id: exponential-ex1
+title: Exercises 1: exponentials and logs
+see: to-neural-networks/exponential
+summary: Direct application: powers, curves, rules of logarithms
+minutes: 18
+
+== number e1
+q: Compute $2^{-3}$, as a fraction.
+answer: 1/8
+why: $2^{-3} = \frac{1}{2^3} = \frac{1}{8}$.
+
+== number e2
+q: Write $\frac{3^7 \times 3^{-2}}{3^3}$ as a whole number.
+answer: 9
+why: $7 - 2 - 3 = 2$ and $3^2 = 9$.
+
+== lab e3
+q: Find the base of the dashed curve.
+lab: growth
+hint: Read the height at $x = 1$.
+why: $b^1 = b$.
+
+== lab e4
+q: Find the start and the factor.
+lab: growth
+level: 2
+hint: $a$ at $x = 0$, then $a \times b$ at $x = 1$.
+why: Two readings, two numbers.
+
+== number e5
+q: A price goes up by $8\%$ each year. By which number is it multiplied each year?
+answer: 1.08
+why: $1 + \frac{8}{100} = 1.08$.
+
+== lab e6
+q: Four logarithms.
+lab: logs
+hint: Ask for the exponent.
+why: $\log_b N$ is the exponent that gives $N$.
+
+== number e7
+q: Compute $\log_{10} 0.001$.
+answer: -3
+why: $0.001 = 10^{-3}$.
+
+== number e8
+q: Compute $\ln(e^5) - \ln 1$.
+answer: 5
+why: $\ln$ undoes $\exp$, and $\ln 1 = 0$.
+
+== lab e9
+q: Only the rules.
+lab: logs
+level: 2
+hint: Product: add. Quotient: subtract. Power: multiply.
+why: The three rules, once each.
+
+== choice e10
+q: Which one is **not** defined?
+- [ ] $\ln 0.5$
+- [ ] $e^{-100}$
+- [x] $\ln(-2)$
+- [ ] $\log_2 1$
+why: No power of $e$ is negative. $\ln 0.5$ is only a negative number.
+
+== number e11
+q: Solve $3^x = \frac{1}{9}$.
+answer: -2
+why: $\frac{1}{9} = 3^{-2}$.
+
+== number e12
+q: Solve $\log_2 x = 6$.
+answer: 64
+why: $x = 2^6 = 64$.

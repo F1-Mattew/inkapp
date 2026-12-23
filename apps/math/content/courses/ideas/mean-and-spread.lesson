@@ -1,0 +1,103 @@
+id: mean-and-spread
+title: The centre and the spread
+summary: Where it balances, and how far the values usually are
+minutes: 12
+see: school-courses/variance
+
+== play explore
+title: Keep the beam level
+q: Every ball has the same weight. Drag the support until the beam is level. Where is it then?
+lab: balance
+
+== read rule
+title: The mean is the balance point
+The **mean** $\mu$ (*mu*) of some values is their sum divided by how many they are. The beam is level exactly there: what pulls on the left is worth what pulls on the right.
+
+One ball far away pulls hard: a single extreme value moves the mean a lot.
+
+== lab level
+q: Put the support at the balance point.
+lab: balance
+hint: The beam goes down on the side that pulls harder: move the support towards it.
+hint: Or compute: add the values, divide by how many there are.
+why: The mean: sum of the values divided by their number.
+see: school-courses/mean
+
+== read expectation
+title: With probabilities: the expectation
+A random variable $X$ has a balance point too. Each value weighs as much as its probability:
+$$E(X) = x_1 p_1 + x_2 p_2 + \ldots$$
+It is the mean of $X$ over a very large number of draws: the **expectation**.
+
+== lab weights
+q: Each ball is worth a probability of $0.1$. The beam no longer helps: compute, then place the support.
+lab: balance
+level: 2
+hint: Multiply each value by its probability, then add.
+hint: Mind the signs: the values on the left are negative.
+why: $E(X)$ is a weighted sum: values times probabilities.
+see: school-courses/expectation
+
+== play apart
+title: Same centre, other spread
+q: Four values. Move them apart without moving their mean. What does $\sigma$ do? The grey band goes from $\mu - \sigma$ to $\mu + \sigma$.
+lab: spread
+
+== steps spread
+title: Measuring the spread
+- Values $1$, $3$, $5$, $7$: mean $\mu = 4$.
+- Distances to the mean: $-3$, $-1$, $1$, $3$. Their sum is always $0$: it says nothing.
+- So square them: $9$, $1$, $1$, $9$. No sign left, and large distances count more.
+- The mean of the squares is the **variance**: $\sigma^2 = \frac{20}{4} = 5$.
+- Its root is the **standard deviation**: $\sigma = \sqrt{5} \approx 2.24$, in the same unit as the values.
+
+== lab variance
+q: Find the mean, the four squares, then the variance.
+lab: spread
+hint: Mean first. Then subtract it from each value and square.
+hint: The variance is the mean of the four squares.
+why: Mean, distances, squares, mean again.
+
+== choice shift
+q: You add $100$ to every value. What happens?
+- [ ] $\mu$ and $\sigma$ both go up by $100$
+- [x] $\mu$ goes up by $100$, $\sigma$ does not change
+- [ ] $\mu$ does not change, $\sigma$ goes up by $100$
+- [ ] $\sigma$ is multiplied by $10$
+hint: Slide all the points together. Do their distances change?
+why: The centre moves along, the distances stay. But if you multiply every value by $3$, $\sigma$ is multiplied by $3$.
+
+== lab deviation
+q: Five values. Go all the way to $\sigma$.
+lab: spread
+level: 2
+hint: The squares go on your paper: five of them, then their mean.
+hint: $\sigma$ is the square root of the variance.
+why: Three lines on paper, whatever the number of values.
+
+== read scale
+title: Putting inputs on the same scale
+Ages go from $0$ to $100$, incomes from $0$ to $100\,000$. In a network, the income would drown the age. So each input is **standardised**:
+$$z = \frac{x - \mu}{\sigma}$$
+Afterwards every input has mean $0$ and standard deviation $1$. $z = 2$ reads: "two standard deviations above the mean".
+
+== number z
+q: Heights have $\mu = 170$ and $\sigma = 8$. What is the $z$ of someone who is $158$ tall?
+answer: -1.5
+hint: $158 - 170$, then divide by $\sigma$.
+why: $\frac{158 - 170}{8} = -1.5$: one and a half standard deviations below the mean.
+
+== lab table
+q: Only the numbers now. Where does it balance?
+lab: balance
+level: 3
+hint: $x_1 p_1 + x_2 p_2 + \ldots$
+hint: Put the negative products together, then the positive ones.
+why: The same weighted sum, without the picture.
+see: school-courses/expectation
+
+== read keep
+title: What to keep
+- Mean, or expectation: the balance point, $E(X) = x_1 p_1 + x_2 p_2 + \ldots$
+- Variance: the mean of the squared distances. Its root $\sigma$ is the usual distance to the mean.
+- The *mean squared error* of a model is the same idea: the mean of its squared mistakes.

@@ -1,0 +1,64 @@
+id: normal-ex1
+title: Exercices 1 : loi normale
+see: to-neural-networks/normal
+summary: Application directe : lire des cloches, des aires, z
+minutes: 16
+
+== lab e1
+q: Trouve $\mu$ et $\sigma$ de la cloche en pointillés.
+lab: bell
+hint: Le centre d'abord, puis la largeur.
+why: $\mu$ est sous le sommet. La courbe change de courbure en $\mu + \sigma$.
+
+== lab e2
+q: Place les bords autour du centre.
+lab: bell-area
+hint: $68$, $95$, $99.7$ : un, deux, trois $\sigma$.
+why: $\mu - k\sigma$ et $\mu + k\sigma$.
+
+== number e3
+q: $\mu = 50$ et $\sigma = 6$. Quel est le $z$ de $x = 41$ ?
+answer: -1.5
+why: $\frac{41 - 50}{6} = -1.5$.
+
+== number e4
+q: $\mu = 50$ et $\sigma = 6$. Quel $x$ a $z = 2.5$ ?
+answer: 65
+why: $50 + 2.5 \times 6 = 65$.
+
+== lab e5
+q: Des aires avec la règle et la symétrie.
+lab: bell-area
+level: 2
+hint: Depuis le centre : $34$, $47.5$, $49.85$.
+why: On ajoute de part et d'autre du centre, on soustrait du même côté.
+
+== choice e6
+q: Deux cloches : A avec $\sigma = 1$, B avec $\sigma = 3$. Quelle phrase est juste ?
+- [ ] B est plus haute et plus large
+- [x] B est plus basse et plus large
+- [ ] B a une plus grande aire
+- [ ] B est plus à droite
+why: Les deux aires valent $1$. Trois fois plus large veut dire trois fois plus basse.
+
+== number e7
+q: $X$ a $\mu = 10$ et $\sigma = 2$. Quel est l'écart type de $-3X + 1$ ?
+answer: 6
+why: $|-3| \times 2 = 6$. Ajouter $1$ ne change pas la dispersion.
+
+== number e8
+q: $X$ et $Y$ sont indépendantes, avec $\sigma_X = 5$ et $\sigma_Y = 12$. Quel est l'écart type de $X + Y$ ?
+answer: 13
+why: $\sqrt{25 + 144} = 13$.
+
+== lab e9
+q: À partir de $400$ tirages, retrouve la cloche.
+lab: bell
+level: 2
+hint: Milieu des barres, puis deux tiers des tirages à moins d'un $\sigma$.
+why: Des données ne sont jamais exactement une cloche : une petite erreur est normale.
+
+== number e10
+q: $\sigma = 10$. Combien de tirages faut-il pour que leur moyenne ait un écart type de $1$ ?
+answer: 100
+why: $\frac{10}{\sqrt{n}} = 1$ donne $n = 100$.

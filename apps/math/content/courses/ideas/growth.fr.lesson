@@ -1,0 +1,104 @@
+id: growth
+title: Grandir en multipliant
+summary: Les exponentielles, et les logarithmes qui changent les produits en sommes
+minutes: 14
+see: to-neural-networks/exponential
+
+== play explore
+title: Le même facteur à chaque pas
+q: Fais glisser le point au-dessus de $1$. Pour quels $b$ la courbe descend-elle au lieu de monter ? Puis fais glisser celui de l'axe vertical.
+lab: growth
+
+== read rule
+title: Ajouter ou multiplier
+Sur une droite, chaque pas à droite **ajoute** le même nombre. Sur une **exponentielle** $y = a \times b^x$, chaque pas **multiplie** par le même nombre $b$ :
+- $a$ est la valeur en $x = 0$, car $b^0 = 1$ ;
+- $b > 1$ : elle grandit, de plus en plus vite ;
+- $0 < b < 1$ : elle diminue vers $0$ sans jamais l'atteindre.
+
+== lab base
+q: Mets ta courbe sur celle en pointillés.
+lab: growth
+hint: La courbe est à $1$ quand $x = 0$. À quelle hauteur est-elle en $x = 1$ ?
+why: De $x = 0$ à $x = 1$, la hauteur est multipliée une fois par $b$. La hauteur en $1$ est donc $b$ lui-même.
+
+== lab both
+q: Maintenant, le départ change aussi.
+lab: growth
+level: 2
+hint: D'abord $a$ : la hauteur en $x = 0$.
+hint: Puis $b$ : la hauteur en $1$ divisée par la hauteur en $0$.
+why: $a$ se lit en $0$. Le rapport entre deux voisins est $b$, partout sur la courbe.
+
+== number decay
+q: Un taux d'apprentissage part de $0.8$ et est divisé par deux à chaque époque. Que vaut-il après $3$ époques ?
+answer: 0.1
+hint: $0.8 \times 0.5^3$
+why: $0.8 \to 0.4 \to 0.2 \to 0.1$. Une *époque* est un passage sur tous les exemples.
+
+== play ruler
+title: La question à l'envers
+q: Au-dessus de la ligne, les puissances de $b$. En dessous, les exposants. Change $n$, puis $b$. Le **logarithme** répond à : quel exposant donne ce nombre ?
+lab: logs
+
+== lab read
+q: Remplis les quatre cases vides.
+lab: logs
+hint: « Combien de fois faut-il multiplier par la base, en partant de $1$ ? »
+hint: Pour une fraction plus petite que $1$, on divise : l'exposant est négatif.
+why: $\log_b N = n$ et $b^n = N$ disent la même chose.
+
+== read log-rules
+title: Les produits deviennent des sommes
+$8 \times 4 = 2^3 \times 2^2 = 2^5$ : quand on multiplie, les exposants s'ajoutent. Un logarithme **est** un exposant, donc :
+- $\log(A \times B) = \log A + \log B$
+- $\log \frac{A}{B} = \log A - \log B$
+- $\log(A^n) = n \log A$
+
+La base n'a pas d'importance. La plus utilisée est $e \approx 2.718$ : sa courbe $e^x$ a partout une pente égale à sa hauteur. Son logarithme s'écrit $\ln$.
+
+== lab rules
+q: Tu ne connais que $\log A$ et $\log B$. Trouve les quatre autres.
+lab: logs
+level: 2
+hint: $\times$ devient $+$, $\div$ devient $-$.
+hint: $\frac{1}{B^2}$, c'est $B^{-2}$.
+why: Tu n'as jamais eu besoin de $A$ et $B$ eux-mêmes.
+
+== choice sam
+q: Sam écrit : $\ln(A + B) = \ln A + \ln B$. Qu'en dis-tu ?
+- [ ] Vrai pour tous les nombres positifs
+- [x] Faux : c'est la règle pour $\ln(A \times B)$
+- [ ] Vrai seulement pour la base $e$
+- [ ] Faux : c'est $\ln A \times \ln B$
+hint: Essaie $A = B = 1$ : $\ln 1 = 0$.
+why: Avec $A = B = 1$, Sam trouverait $\ln 2 = 0$, alors que seul $\ln 1$ vaut $0$. Il n'y a pas de règle pour le logarithme d'une somme.
+
+== read loss
+title: Pourquoi les modèles aiment les logarithmes
+Un modèle de langue donne une probabilité à chaque mot. La probabilité d'un texte est le **produit** de toutes. Pour $1000$ mots, ce nombre est si petit qu'un ordinateur l'arrondit à $0$.
+
+Avec les logarithmes, le produit devient une somme, et rien n'est perdu. La perte habituelle pour une réponse est $-\ln p$, où $p$ est la probabilité donnée à la bonne :
+- $p = 1$ : perte $0$ ;
+- $p = 0.5$ : perte $0.69$ ;
+- $p = 0.01$ : perte $4.6$.
+
+== number text
+q: Un modèle donne les probabilités $0.1$, $0.01$ et $0.1$ à trois mots de suite. Que vaut $\log_{10}$ de la probabilité des trois ensemble ?
+answer: -4
+hint: $0.1 = 10^{-1}$ et $0.01 = 10^{-2}$. Additionne les logarithmes.
+why: $-1 - 2 - 1 = -4$ : le produit est $10^{-4} = 0.0001$.
+
+== lab points
+q: Plus de courbe, seulement deux de ses points. Trouve $a$ et $b$.
+lab: growth
+level: 3
+hint: Divise une hauteur par l'autre : combien de pas séparent les points ?
+hint: Deux pas d'écart : le rapport est $b^2$. Puis reviens à $x = 0$ pour trouver $a$.
+why: Le rapport des hauteurs est $b$ à la puissance du nombre de pas. Puis on divise par $b$ autant de fois qu'il faut pour revenir à $0$.
+
+== read keep
+title: À retenir
+- $a \times b^x$ : on part de $a$, on multiplie par $b$ à chaque pas.
+- $\log$ demande l'exposant, et change $\times$ en $+$.
+- $-\ln p$ est une petite perte quand le modèle était sûr et avait raison, une énorme quand il était sûr et avait tort.

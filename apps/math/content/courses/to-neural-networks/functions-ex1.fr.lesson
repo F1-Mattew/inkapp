@@ -1,0 +1,83 @@
+id: functions-ex1
+title: Exercices 1 : fonctions
+see: to-neural-networks/functions
+summary: Application directe : images, domaines, compositions, réciproques
+minutes: 16
+
+== number e1
+q: $f(x) = 3x^2 - x$. Calcule $f(-2)$.
+answer: 14
+hint: Mets $-2$ entre parenthèses partout.
+why: $3 \times (-2)^2 - (-2) = 12 + 2 = 14$.
+
+== number e2
+q: $f(x) = 4x - 7$. Quel $x$ a pour image $5$ ?
+answer: 3
+why: $4x - 7 = 5$ donne $4x = 12$.
+
+== lab e3
+q: Vers l'avant, puis vers l'arrière.
+lab: machine
+hint: En arrière : défais d'abord la dernière opération.
+why: Chaque opération a son contraire.
+
+== choice e4
+q: Quelle fonction est définie pour tous les nombres ?
+- [ ] $\frac{1}{x}$
+- [ ] $\sqrt{x - 1}$
+- [x] $\frac{1}{x^2 + 1}$
+- [ ] $\ln x$
+hint: Cherche une division par $0$, une racine d'un nombre négatif, un logarithme d'un nombre négatif.
+why: $x^2 + 1$ vaut au moins $1$ : jamais $0$.
+
+== lab e5
+q: Quels sont les deux nombres cachés dans les boîtes ?
+lab: machine
+level: 2
+hint: Changement de $y$ divisé par changement de $x$.
+why: Deux exemples donnent le multiplicateur, puis un seul donne ce qui est ajouté.
+
+== number e6
+q: $f(x) = x + 4$ et $g(x) = 3x$. Calcule $g(f(1))$.
+answer: 15
+why: $f(1) = 5$, puis $g(5) = 15$.
+
+== number e7
+q: Mêmes fonctions. Calcule $f(g(1))$.
+answer: 7
+why: $g(1) = 3$, puis $f(3) = 7$.
+
+== lab e8
+q: Deux machines, deux ordres.
+lab: machine
+level: 3
+hint: Une boîte à la fois.
+why: Mettre au carré et ajouter ne s'échangent pas.
+
+== choice e9
+q: $f(x) = x^2$ et $g(x) = x + 1$. Que vaut $f(g(x))$ ?
+- [ ] $x^2 + 1$
+- [x] $x^2 + 2x + 1$
+- [ ] $x^3 + x^2$
+- [ ] $2x + 1$
+hint: $f$ met au carré tout ce qu'elle reçoit.
+why: $(x + 1)^2 = x^2 + 2x + 1$.
+
+== number e10
+q: $f(x) = 2x + 6$. Calcule $f^{-1}(0)$.
+answer: -3
+why: $2x + 6 = 0$ donne $x = -3$.
+
+== number e11
+q: Calcule $|{-4}| + \max(0, -4) + \max(0, 3)$.
+answer: 7
+why: $4 + 0 + 3 = 7$.
+
+== choice e12
+q: $h(x) = \sqrt{5x + 1}$. Quelles étapes, dans l'ordre ?
+- [ ] racine, $\times 5$, $+ 1$
+- [ ] $+ 1$, $\times 5$, racine
+- [x] $\times 5$, $+ 1$, racine
+- [ ] $\times 5$, racine, $+ 1$
+hint: Calcule $h(3)$ à la main.
+why: $h(3)$ : $15$, puis $16$, puis $4$.
