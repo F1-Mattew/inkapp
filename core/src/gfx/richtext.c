@@ -179,6 +179,16 @@ static void new_line(RichText *rt, int x0)
 	rt->lines[rt->nlines++] = l;
 }
 
+/* A line may start with token i: after a space, except before the French
+ * two-part punctuation (" :", " ?") and inside quotes. */
+static bool can_break(const RichText *rt, int i)
+{
+	const Token *t = &rt->toks[i], *p = i ? t - 1 : NULL;
+	if (!t->space_before) return false;
+	if (t->kind == TK_WORD && (strchr(":;?!", t->text[0]) || str_starts_with(t->text, "\xC2\xBB"))) return false;
+	return !(p && p->kind == TK_WORD && !strcmp(p->text, "\xC2\xAB"));
+}
+
 RichText *rich_layout(const char *src, RichStyle st, char **err)
 {
 	RichText *rt = xcalloc(1, sizeof *rt);
@@ -207,7 +217,7 @@ RichText *rich_layout(const char *src, RichStyle st, char **err)
 		}
 	}
 
-	/* break into lines: a break is allowed only before a token with space_before */
+	/* break into lines */
 	new_line(rt, 0);
 	int x = 0;
 	for (int i = 0; i < rt->ntoks; i++) {
@@ -230,10 +240,10 @@ RichText *rich_layout(const char *src, RichStyle st, char **err)
 		}
 		/* width of the unbreakable chunk starting here */
 		int chunk = t->w;
-		for (int j = i + 1; j < rt->ntoks && !rt->toks[j].space_before && (rt->toks[j].kind == TK_WORD || rt->toks[j].kind == TK_MATH); j++)
-			chunk += rt->toks[j].w;
+		for (int j = i + 1; j < rt->ntoks && !can_break(rt, j) && (rt->toks[j].kind == TK_WORD || rt->toks[j].kind == TK_MATH); j++)
+			chunk += rt->toks[j].w + (rt->toks[j].space_before ? space_w : 0);
 		int lead = (t->space_before && x > rt->lines[rt->nlines - 1].x0) ? space_w : 0;
-		if (x + lead + chunk > st.width && x > rt->lines[rt->nlines - 1].x0 && t->space_before) {
+		if (x + lead + chunk > st.width && x > rt->lines[rt->nlines - 1].x0 && can_break(rt, i)) {
 			new_line(rt, indent);
 			x    = indent;
 			lead = 0;

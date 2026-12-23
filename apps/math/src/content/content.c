@@ -64,11 +64,14 @@ static void field_append(char **field, const char *text, bool new_para)
 
 const char *item_kind_name(ItemKind k)
 {
-	static const char *names[] = { "read", "steps", "choice", "number", "write" };
+	static const char *names[] = { "read", "steps", "choice", "number", "write", "play", "lab" };
 	return names[k];
 }
 
-bool item_is_exercise(const Item *it) { return it->kind == ITEM_CHOICE || it->kind == ITEM_NUMBER || it->kind == ITEM_WRITE; }
+bool item_is_exercise(const Item *it)
+{
+	return it->kind == ITEM_CHOICE || it->kind == ITEM_NUMBER || it->kind == ITEM_WRITE || it->kind == ITEM_LAB;
+}
 
 /* ---- figures ------------------------------------------------------------------ */
 
@@ -247,7 +250,7 @@ void lesson_free(Lesson *l)
 
 static bool parse_kind(const char *s, ItemKind *k)
 {
-	for (int i = ITEM_READ; i <= ITEM_WRITE; i++)
+	for (int i = ITEM_READ; i <= ITEM_LAB; i++)
 		if (!strcmp(s, item_kind_name((ItemKind) i))) {
 			*k = (ItemKind) i;
 			return true;
@@ -304,7 +307,15 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 		if (!it->text) content_errors_add(errs, file, ln, "write needs a question (q:)");
 		if (it->nsteps == 0) content_errors_add(errs, file, ln, "write needs a 'solution:' with '- steps'");
 		break;
+	case ITEM_PLAY:
+	case ITEM_LAB:
+		if (!it->text) content_errors_add(errs, file, ln, "%s needs a sentence saying what to do (q:)", item_kind_name(it->kind));
+		if (!it->lab) content_errors_add(errs, file, ln, "%s needs 'lab:'", item_kind_name(it->kind));
+		else if (it->level < 1 || it->level > it->lab->levels)
+			content_errors_add(errs, file, ln, "level must be 1 to %d for lab '%s'", it->lab->levels, it->lab->id);
+		break;
 	}
+	if (it->lab && it->kind != ITEM_PLAY && it->kind != ITEM_LAB) content_errors_add(errs, file, ln, "only play and lab cards have a 'lab:'");
 	check_text(it->title, "title", file, ln, errs);
 	check_text(it->text, "text", file, ln, errs);
 	check_text(it->why, "why", file, ln, errs);
@@ -363,7 +374,7 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 			}
 			ItemKind k;
 			if (!parse_kind(rest, &k)) {
-				content_errors_add(errs, file, lineno, "unknown item kind '%s' (read, steps, choice, number, write)", rest);
+				content_errors_add(errs, file, lineno, "unknown item kind '%s' (read, steps, choice, number, write, play, lab)", rest);
 				it = NULL;
 				continue;
 			}
@@ -372,6 +383,7 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 			memset(it, 0, sizeof *it);
 			it->kind    = k;
 			it->line    = lineno;
+			it->level   = 1;
 			it->id      = id && *id ? xstrdup(id) : xasprintf("%d", L->nitems);
 			cur         = NULL;
 			blank       = false;
@@ -416,6 +428,13 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 				free(it->answer);
 				it->answer = xstrdup(value);
 				cur        = NULL;
+			} else if (!strcmp(key, "lab")) {
+				it->lab = lab_find(value);
+				if (!it->lab) content_errors_add(errs, file, lineno, "unknown lab '%s'", value);
+				cur = NULL;
+			} else if (!strcmp(key, "level")) {
+				it->level = atoi(value);
+				cur       = NULL;
 			} else if (!strcmp(key, "tolerance")) {
 				char *err = NULL;
 				if (!expr_eval_const(value, &it->tolerance, &err) || it->tolerance <= 0) {
@@ -556,6 +575,7 @@ static void translation_check(const Lesson *L, const Lesson *T, const char *file
 			content_errors_add(errs, file, ln, "'see:' must be the same as in the English item");
 		if (a->kind == ITEM_NUMBER && (a->answer_value != b->answer_value || a->tolerance != b->tolerance))
 			content_errors_add(errs, file, ln, "answer or tolerance differs from the English item");
+		if (a->lab != b->lab || a->level != b->level) content_errors_add(errs, file, ln, "'lab:' and 'level:' must be the same as in the English item");
 	}
 }
 

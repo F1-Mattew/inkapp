@@ -1,0 +1,22 @@
+id: labs
+title: Interactive cards
+summary: Something to move, then to solve
+minutes: 3
+
+== play
+title: Move the curve
+q: Drag the bottom of the curve. Watch the formula.
+lab: match-curve
+
+== lab curve
+q: Put your curve on the dashed one.
+lab: match-curve
+hint: The bottom of the dashed curve is at $(h, k)$.
+hint: $x - h$ is zero at $x = h$.
+why: $y = (x - h)^2 + k$ has its bottom at $(h, k)$.
+see: full-demo/powers
+
+== lab tap
+q: Tap the point where the slope is steepest.
+lab: steepest
+why: The lines are closest together there.

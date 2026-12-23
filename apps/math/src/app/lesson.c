@@ -91,6 +91,7 @@ static void item_enter(App *a)
 		memcpy(r->input, st->input, sizeof r->input);
 		r->feedback = st->feedback ? xstrdup(st->feedback) : NULL;
 	}
+	labcard_enter(a, st);
 
 	/* scratch work is kept per item; reviews start on a blank page */
 	char *dir = r->review ? xasprintf("%s/ink/review/%s/%s", a->data_dir, e->course->id, e->lesson->id)
@@ -118,7 +119,7 @@ static void item_leave(App *a)
 		*st = (ItemState) { .visited = true, .revealed = r->revealed, .hints = r->hints, .attempts = r->attempts,
 		                    .done = r->done, .correct = r->correct, .solution_open = r->solution_open,
 		                    .wrong_mask = r->wrong_mask, .chosen = r->chosen,
-		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL };
+		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL, .lab = r->lab, .lab_again = r->lab_again };
 		memcpy(st->input, r->input, sizeof st->input);
 	}
 	if (r->ink && r->ink->dirty && r->ink_path) {
@@ -132,6 +133,7 @@ static void item_leave(App *a)
  * data/runs/<course>/<lesson>.txt:
  *   pos P / first F / exercises E / items N
  *   item I revealed hints attempts done correct solution_open wrong_mask chosen |input
+ *   lab I extra-practice <lab_save()>, for an interactive exercise
  * Removed when the lesson is finished. Reviews are short and not kept. */
 
 static char *run_path(App *a)
@@ -156,6 +158,11 @@ static void run_file_save(App *a)
 		if (!st->visited) continue;
 		sb_appendf(&b, "item %d %d %d %d %d %d %d %u %d |%s\n", i, st->revealed, st->hints, st->attempts, st->done,
 		           st->correct, st->solution_open, st->wrong_mask, st->chosen, st->input);
+		if (st->lab.def) {
+			char lab[256];
+			lab_save(&st->lab, lab, sizeof lab);
+			sb_appendf(&b, "lab %d %d %s\n", i, st->lab_again, lab);
+		}
 	}
 	if (!file_write_atomic(path, b.data, b.len)) LOG_WARN("could not save %s", path);
 	sb_free(&b);
@@ -174,7 +181,7 @@ static bool run_file_load(App *a)
 	int   pos = -1, first = 0, ex = 0, n = -1;
 	char *save = NULL;
 	for (char *line = strtok_r(data, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
-		int      i, rev, hints, att, done, corr, sol, chosen;
+		int      i, rev, hints, att, done, corr, sol, chosen, used = 0, again;
 		unsigned wm;
 		if (sscanf(line, "pos %d", &pos) == 1 || sscanf(line, "first %d", &first) == 1 ||
 		    sscanf(line, "exercises %d", &ex) == 1 || sscanf(line, "items %d", &n) == 1)
@@ -188,6 +195,11 @@ static bool run_file_load(App *a)
                                           .chosen = chosen };
 			const char *in = strchr(line, '|');
 			if (in) snprintf(st->input, sizeof st->input, "%s", in + 1);
+		} else if (sscanf(line, "lab %d %d %n", &i, &again, &used) == 2 && used && i >= 0 && i < r->nseq) {
+			ItemState *st = &r->states[i];
+			st->lab_again = again;
+			/* a blind problem that was answered comes back with its picture */
+			if (lab_load(&st->lab, line + used)) st->lab.shown = st->attempts > 0 || st->done;
 		}
 	}
 	free(data);
@@ -372,12 +384,16 @@ static void next_item(App *a)
 }
 
 /* An exercise has its final outcome. */
-static void record_outcome(App *a, bool success)
+void lesson_outcome(App *a, bool success)
 {
 	Run *r     = &a->run;
 	r->done    = true;
 	r->correct = success;
 	r->keypad  = false;
+	if (r->lab_again) { /* extra practice: the card keeps its first result */
+		lesson_save(a);
+		return;
+	}
 	r->exercises++;
 	if (success) r->first_try_correct++;
 	char *k = item_key(a);
@@ -421,7 +437,7 @@ static void open_full_course(App *a)
 	a->list_page = -1 - li;
 }
 
-static void set_feedback(App *a, const char *msg)
+void lesson_feedback(App *a, const char *msg)
 {
 	free(a->run.feedback);
 	a->run.feedback = msg ? xstrdup(msg) : NULL;
@@ -439,11 +455,15 @@ static Action primary_action(App *a)
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
 	switch (it->kind) {
-	case ITEM_READ: return (Action) { ID_CONTINUE, S.continue_ };
+	case ITEM_READ:
+	case ITEM_PLAY: return (Action) { ID_CONTINUE, S.continue_ };
 	case ITEM_STEPS:
 		return r->revealed < it->nsteps ? (Action) { ID_NEXT_STEP, S.next_step } : (Action) { ID_CONTINUE, S.continue_ };
 	case ITEM_CHOICE: return r->done ? (Action) { ID_CONTINUE, S.continue_ } : (Action) { 0, S.continue_ };
 	case ITEM_NUMBER: return r->done ? (Action) { ID_CONTINUE, S.continue_ } : (Action) { ID_ANSWER, S.answer };
+	case ITEM_LAB:
+		if (r->done) return (Action) { ID_CONTINUE, S.continue_ };
+		return (Action) { r->lab_moves ? ID_LAB_CHECK : 0, S.check }; /* nothing new to check: off */
 	case ITEM_WRITE:
 		if (r->done) return (Action) { ID_CONTINUE, S.continue_ };
 		if (!r->solution_open) return (Action) { ID_SOLUTION, S.solution };
@@ -467,8 +487,8 @@ static void choose(App *a, int k)
 	if (r->done || k < 0 || k >= it->nchoices || (r->wrong_mask & (1u << k))) return;
 	r->chosen = k;
 	if (it->choices[k].correct) {
-		set_feedback(a, S.correct);
-		record_outcome(a, r->attempts == 0 && r->hints == 0);
+		lesson_feedback(a, S.correct);
+		lesson_outcome(a, r->attempts == 0 && r->hints == 0);
 		return;
 	}
 	r->wrong_mask |= 1u << k;
@@ -477,11 +497,11 @@ static void choose(App *a, int k)
 	int remaining = 0;
 	for (int i = 0; i < it->nchoices; i++) remaining += !(r->wrong_mask & (1u << i)) && !it->choices[i].correct;
 	if (r->attempts >= 2 || remaining == 0) {
-		set_feedback(a, S.not_quite);
-		record_outcome(a, false);
+		lesson_feedback(a, S.not_quite);
+		lesson_outcome(a, false);
 	} else {
 		char *m = xasprintf("%s %s", S.not_quite, S.try_again);
-		set_feedback(a, m);
+		lesson_feedback(a, m);
 		free(m);
 		if (r->hints < it->nhints) r->hints++;
 	}
@@ -493,17 +513,17 @@ static void check_number(App *a)
 	Item *it = cur_item(a);
 	if (!r->input[0]) return;
 	if (item_check_number(it, r->input)) {
-		set_feedback(a, S.correct);
-		record_outcome(a, r->attempts == 0 && r->hints == 0);
+		lesson_feedback(a, S.correct);
+		lesson_outcome(a, r->attempts == 0 && r->hints == 0);
 		return;
 	}
 	r->attempts++;
 	if (r->attempts >= MAX_NUMBER_ATTEMPTS) {
-		set_feedback(a, S.not_quite);
-		record_outcome(a, false);
+		lesson_feedback(a, S.not_quite);
+		lesson_outcome(a, false);
 	} else {
 		char *m = xasprintf("%s %s", S.not_quite, S.try_again);
-		set_feedback(a, m);
+		lesson_feedback(a, m);
 		free(m);
 		if (r->hints < it->nhints) r->hints++;
 	}
@@ -522,7 +542,7 @@ void lesson_tap(App *a, int id)
 {
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
-	if (nb_tap(a, id)) return;
+	if (nb_tap(a, id) || labcard_tap(a, id)) return;
 	switch (id) {
 	case ID_BACK: {
 		Course *c  = r->course;
@@ -554,8 +574,8 @@ void lesson_tap(App *a, int id)
 		return;
 	case ID_GOT_IT:
 	case ID_NOT_YET:
-		set_feedback(a, NULL);
-		record_outcome(a, id == ID_GOT_IT && r->hints == 0);
+		lesson_feedback(a, NULL);
+		lesson_outcome(a, id == ID_GOT_IT && r->hints == 0);
 		return;
 	case ID_PAGE_PREV:
 		if (r->ink->cur > 0) r->ink->cur--;
@@ -717,6 +737,35 @@ static int panel_content(App *a, Rect area)
 	return bottom;
 }
 
+/* Under a lab: right or wrong, then another problem or the full course. */
+static int lab_feedback(App *a, int x, int y, int w)
+{
+	UI  *ui = &a->ui;
+	Run *r  = &a->run;
+	if (!r->feedback && !r->lab_again) return 0;
+	if (r->feedback) draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) x, y + dp(ui, 50), feedback_in(r->feedback, shown_lang(a)), GRAY_BLACK);
+	int  right = x + w, bh = dp(ui, 76);
+	bool missed = r->done && !lab_right(&r->lab) && cur_see(a);
+	struct {
+		bool        on;
+		int         id;
+		const char *label;
+		ButtonStyle style;
+	} b[] = {
+		{ missed, ID_SEE_COURSE, S.too_hard, BTN_PRIMARY },
+		{ r->done, ID_LAB_AGAIN, S.another, BTN_SECONDARY },
+		{ !r->done && r->lab_again, ID_CONTINUE, S.skip, BTN_QUIET },
+	};
+	for (int i = 0; i < 3; i++) {
+		if (!b[i].on) continue;
+		int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), b[i].label) + dp(ui, 50);
+		right -= bw;
+		ui_button(ui, b[i].id, rect_make(right, y, bw, bh), b[i].label, b[i].style);
+		right -= dp(ui, 14);
+	}
+	return dp(ui, 92);
+}
+
 static int panel_content_in(App *a, Rect area)
 {
 	UI   *ui = &a->ui;
@@ -747,6 +796,7 @@ static int panel_content_in(App *a, Rect area)
 	if (it->figure) {
 		f.y += figure_draw(ui, it->figure, f.x, f.y, f.w) + gap;
 	}
+	if (it->lab) f.y += labcard_draw(a, f.x, f.y, f.w) + gap;
 	if (it->kind == ITEM_STEPS) flow_steps(&f, it->steps, r->revealed);
 	if (it->kind == ITEM_CHOICE) flow_choices(&f, a, it);
 	if (it->kind == ITEM_NUMBER) {
@@ -765,13 +815,16 @@ static int panel_content_in(App *a, Rect area)
 		}
 		f.y += h + gap;
 	}
-	for (int i = 0; i < r->hints && i < it->nhints; i++) {
+	/* the view of a lab needs the room: one hint at a time, then the explanation in its place */
+	if (it->kind == ITEM_LAB) f.y += lab_feedback(a, f.x, f.y, f.w);
+	int nhints = it->kind == ITEM_LAB && r->done ? 0 : MB_MIN(r->hints, it->nhints);
+	for (int i = it->kind == ITEM_LAB ? MB_MAX(nhints - 1, 0) : 0; i < nhints; i++) {
 		char lab[32];
 		snprintf(lab, sizeof lab, it->nhints > 1 ? "%s %d" : "%s", S.hint, i + 1);
 		flow_box(&f, lab, it->hints[i], false);
 		f.y += gap / 2;
 	}
-	if (r->feedback) {
+	if (r->feedback && it->kind != ITEM_LAB) {
 		draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) f.x, f.y + dp(ui, 44), feedback_in(r->feedback, shown_lang(a)), GRAY_BLACK);
 		if (r->done && !r->correct && it->kind != ITEM_WRITE && cur_see(a)) {
 			/* missed: offer the full course, on the same line so that nothing moves down */
@@ -836,11 +889,15 @@ static int panel_full_bottom(App *a, Rect area)
 		r->solution_open = true;
 		r->feedback      = (char *) S.not_quite;
 	}
-	int bottom = panel_content(a, area);
-	/* the same in the other language, so that translating never covers the paper */
-	if (can_translate(a)) {
-		r->translated = !r->translated;
-		bottom        = MB_MAX(bottom, panel_content(a, area));
+	int  bottom = 0;
+	bool done   = r->done;
+	/* in both languages, so that translating never covers the paper */
+	for (int tr = 0; tr < (can_translate(a) ? 2 : 1); tr++, r->translated = !r->translated) {
+		bottom = MB_MAX(bottom, panel_content(a, area));
+		for (r->hints = 1, r->done = false; it->kind == ITEM_LAB && r->hints <= it->nhints; r->hints++) /* they take turns */
+			bottom = MB_MAX(bottom, panel_content(a, area));
+		r->hints = it->nhints;
+		r->done  = done;
 	}
 	*r = keep;
 	return bottom;
@@ -1013,7 +1070,7 @@ void lesson_render(App *a)
  * Renders every item twice (as first shown, and with everything revealed) and
  * reports panels that do not fit on the screen. Used by `make preview`.
  */
-int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir)
+int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir, const char *only)
 {
 	int overflow = 0;
 	dir_ensure(dir);
@@ -1021,6 +1078,7 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 	for (int lang = 0; lang < LANG_COUNT; lang++)
 	for (int ci = 0; ci < a->lib.ncourses; ci++) {
 		Course *c = &a->lib.courses[ci];
+		if (only && strcmp(c->id, only)) continue;
 		for (int li = 0; li < c->nlessons; li++) {
 			if (!lesson_has(&c->lessons[li], (Lang) lang)) continue;
 			a->lang = (Lang) lang;
@@ -1039,7 +1097,7 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 						r->done          = true;
 						r->correct       = false;
 						if (it->kind == ITEM_NUMBER) snprintf(r->input, sizeof r->input, "%s", it->answer);
-						set_feedback(a, item_is_exercise(it) ? S.not_quite : NULL);
+						lesson_feedback(a, item_is_exercise(it) ? S.not_quite : NULL);
 					}
 					app_refresh(a, REFRESH_UI);
 					/* measure the natural panel height */

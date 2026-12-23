@@ -43,5 +43,11 @@ grep -q "card shown in fr" "$DATA/log.txt" || { echo "card not translated"; exit
 # a missed exercise leads to the full course, which leads back to the same card
 "$BIN" --root "$ROOT" --data "$DATA/redirect" --sim tests/sim/redirect.txt --shots "$SHOTS" 2> "$DATA/redirect.log" || { cat "$DATA/redirect.log"; exit 1; }
 grep -q "full course full-demo/signed-numbers opened from card 3" "$DATA/redirect.log" && grep -q "lesson resumed at card 3" "$DATA/redirect.log" || { cat "$DATA/redirect.log"; echo "no way to the full course and back"; exit 1; }
+# interactive cards: every answer is logged, "another one" counts for the level only, and a drag replays
+"$BIN" --root "$ROOT" --data "$DATA/labs" --today 20000 --sim tests/sim/labs.txt --shots "$SHOTS" --record "$DATA/labs-rec" 2> "$DATA/labs.log" || { cat "$DATA/labs.log"; exit 1; }
+[ "$(cut -d' ' -f2,3,5,6 "$DATA/labs/attempts.log" | tr '\n' ';')" = "lab=match-curve level=1 try=1 right=0;lab=match-curve level=1 try=2 right=0;lab=match-curve level=1 try=3 right=1;lab=steepest level=1 try=1 right=1;" ] || { cat "$DATA/labs/attempts.log"; echo "wrong answers logged"; exit 1; }
+grep -q "^lab steepest 1 1 0 1" "$DATA/labs/mastery.txt" || { cat "$DATA/labs/mastery.txt"; echo "mastery not saved"; exit 1; }
+grep -q "^item full-demo/labs/tap " "$DATA/labs/progress.txt" || { cat "$DATA/labs/progress.txt"; echo "lab result not saved"; exit 1; }
+./tests/replay.sh "$BIN" "$DATA/labs-rec" "$DATA/labs-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "interactive session does not replay identically"; exit 1; }
 echo "simulator tour OK: $COUNT screenshots in $SHOTS; recorded and replayed $REFRESHES refreshes"
 rm -r "$DATA"

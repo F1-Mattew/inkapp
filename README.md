@@ -14,9 +14,10 @@ It also carries **ExecuTorch**, PyTorch's on-device runtime. Networks trained in
 Three apps in this repository are built on it: Math Lab, Chess, and the launcher that lists them.
 
 <p align="center">
-  <img src="docs/screenshots/ink.png" width="30%" alt="Math Lab: a question with handwritten working under it">
-  <img src="docs/screenshots/convert.png" width="30%" alt="Handwriting converted to a typeset formula">
-  <img src="docs/screenshots/chess.png" width="30%" alt="Chess against the bot">
+  <img src="docs/screenshots/lab.png" width="24%" alt="Math Lab: dragging two arrows moves the whole grid of a matrix">
+  <img src="docs/screenshots/ink.png" width="24%" alt="Math Lab: a question with handwritten working under it">
+  <img src="docs/screenshots/convert.png" width="24%" alt="Handwriting converted to a typeset formula">
+  <img src="docs/screenshots/chess.png" width="24%" alt="Chess against the bot">
 </p>
 
 ## What the core gives an app
@@ -26,7 +27,7 @@ Three apps in this repository are built on it: Math Lab, Chess, and the launcher
 | Screen | An 8-bit canvas with a colour plane. `screen_update` sends only the rectangles that changed, with the right waveform: grey (GL16), fast black and white for ink (DU), Kaleido colour (GLRC16), or a flash to clear ghosting. | `core/src/platform/screen.c`, `gfx/canvas.c` |
 | Input | The pen (tip, eraser end, side button, pressure), multitouch, palm rejection and the page-turn buttons. Everything is mapped to screen coordinates for the current rotation. | `platform/kobo/kobo.c` |
 | Living beside Nickel | The app saves Nickel's screen and grabs the panel at start. It gives the panel back only once the pen has left, so no tap leaks into Nickel. It paints over Nickel's pop-ups, steps aside for sleep and comes back on wake, keeps Nickel's auto-sleep timer honest, and quits within a second when a USB cable is plugged in. | `platform/kobo/kobo.c` |
-| Drawing and text | Anti-aliased shapes, TrueType text with a glyph cache, rich text, and a TeX-like formula engine (fractions, roots, sums, integrals, accents). | `core/src/gfx` |
+| Drawing and text | Anti-aliased shapes, TrueType text with a glyph cache, rich text, and a TeX-like formula engine (fractions, roots, sums, integrals, matrices, accents). | `core/src/gfx` |
 | Widgets | Immediate-mode buttons, icons and tap targets sized in physical units. | `core/src/ui` |
 | Ink | The five Kobo notebook pens and colours, stroke and precise erasers, lasso, shape clean-up, undo and redo, pages, and ink files. | `core/src/ink` |
 | Handwriting | Offline recognition of formulas and French or English text, with small networks of about 1.1 MB each. | `core/src/recog`, [docs/recognition.md](docs/recognition.md) |
@@ -104,7 +105,7 @@ The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`)
 
 ## The apps
 
-- **Math Lab** (`apps/math/`): exercises with scratch paper for the stylus under every question. Handwriting turns into formulas or text, with instant feedback and spaced review. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
+- **Math Lab** (`apps/math/`): maths from curves to neural networks, on two sides. Short lessons take one idea and let you move it: drag a curve, the arrows of a matrix or a learning rate, then solve problems that are different every time. When one is too hard, a button opens the full course on that topic. Every question has scratch paper under it, and handwriting turns into formulas or text. English and French. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
 - **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
 - **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 

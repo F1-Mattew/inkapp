@@ -1,0 +1,32 @@
+# Interactive cards in the full demo (tests/run_sim.sh, with a fixed date:
+# the problems depend on it).
+tap 600 1180
+tap 600 640
+shot 31-play
+# drag the bottom of the curve, then flatten it with the stepper
+pen 631 588 640 580 700 540 777 515
+tap 940 957
+shot 32-play-moved
+# an exercise: Check is off until something moves; two wrong answers bring two hints
+tap 1080 1610
+tap 1080 1610
+tap 564 895
+tap 1080 1610
+tap 564 895
+tap 1080 1610
+shot 33-lab-hint
+# the right place, with the pen: the bottom of the curve on the dashed one
+pen 704 525 600 500 338 527
+tap 1080 1610
+shot 34-lab-right
+# another one, skipped; the next lab is answered by tapping a point
+tap 1140 1010
+shot 35-lab-another
+tap 1140 1010
+shot 36-lab-tap
+tap 1000 700
+tap 1080 1610
+shot 37-lab-tap-right
+# back to the first exercise: it is as it was left
+tap 890 1610
+shot 38-lab-kept

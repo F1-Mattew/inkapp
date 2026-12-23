@@ -1,0 +1,93 @@
+id: gradient
+title: Le gradient pointe vers le haut
+summary: Deux pentes dans une flèche, et de quel côté le coût baisse
+minutes: 12
+see: school-courses/derivative-number
+
+== play explore
+title: Une carte des hauteurs
+q: Chaque ligne relie des points de même hauteur, comme sur une carte de randonnée. Fais glisser le point et observe la flèche : quand est-elle longue, et comment traverse-t-elle les lignes ?
+lab: gradient-arrow
+
+== read idea
+title: Deux pentes dans une flèche
+Une fonction $f(x, y)$ donne une hauteur à chaque point du plan. En un point, il y a deux pentes simples :
+- $\frac{\partial f}{\partial x}$ : la pente si seul $x$ bouge,
+- $\frac{\partial f}{\partial y}$ : la pente si seul $y$ bouge.
+
+Ensemble, elles forment le **gradient** $\nabla f = \left( \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right)$. Cette flèche pointe là où $f$ monte le plus vite. Elle est plus longue quand la pente est plus forte, et elle traverse les lignes de la carte à angle droit.
+
+== lab arrow
+q: Tourne la flèche pour qu'elle monte le plus vite possible. Lis les hauteurs sur les lignes.
+lab: gradient-arrow
+hint: De quel côté les nombres augmentent-ils ? La flèche doit aller par là.
+hint: Traverse la ligne la plus proche à angle droit.
+why: Le long d'une ligne de la carte, la hauteur ne change pas. Toute la montée se fait à angle droit.
+
+== steps compute
+title: Calculer un gradient : $f(x, y) = x^2 + 3xy$ en $(1, 2)$
+- Seul $x$ bouge : $y$ est alors un nombre ordinaire. $\frac{\partial f}{\partial x} = 2x + 3y$.
+- Seul $y$ bouge : cette fois $x$ est le nombre ordinaire, et $x^2$ ne change pas. $\frac{\partial f}{\partial y} = 3x$.
+- En $(1, 2)$ : $\frac{\partial f}{\partial x} = 2 + 6 = 8$ et $\frac{\partial f}{\partial y} = 3$.
+- Donc $\nabla f(1, 2) = (8, 3)$ : en ce point, $x$ compte plus que $y$.
+
+== number partial
+q: $f(x, y) = x^2 y$. Que vaut $\frac{\partial f}{\partial x}$ en $(3, 2)$ ?
+answer: 12
+hint: Seul $x$ bouge : $y$ est un nombre, comme le $5$ de $5x^2$.
+hint: $\frac{\partial f}{\partial x} = 2xy$
+why: Avec $y$ fixé, la dérivée de $x^2 y$ est $2xy$. En $(3, 2)$ : $2 \times 3 \times 2 = 12$.
+see: school-courses/derivative-functions
+
+== lab steep
+q: Touche le point où la pente est la plus forte.
+lab: steepest
+hint: Entre deux lignes, la hauteur change toujours d'autant. Où marche-t-on le moins pour passer d'une ligne à la suivante ?
+why: Des lignes serrées veulent dire un grand changement de hauteur sur une petite distance : un long gradient.
+
+== lab stretched
+q: Une colline ou une vallée étirée. Le chemin tout droit vers le sommet n'est plus le plus raide. Tourne la flèche.
+lab: gradient-arrow
+level: 2
+hint: Oublie le sommet. Regarde seulement la ligne à côté du point.
+hint: À angle droit de cette ligne, vers les plus grands nombres.
+why: Le gradient ne connaît que la pente là où il se trouve, pas la position du sommet. C'est pour cela que l'apprentissage peut zigzaguer.
+
+== steps weights
+title: Le gradient d'un petit modèle
+- Un modèle prédit $w x + b$. Pour un exemple, $x = 2$ et la bonne réponse est $5$.
+- Avec $w = 1$ et $b = 1$, il prédit $3$. L'erreur est $e = 3 - 5 = -2$ et le coût est $e^2 = 4$.
+- Le coût est $(2w + b - 5)^2$. Seul $w$ bouge : $\frac{\partial L}{\partial w} = 2e \times 2 = -8$.
+- Seul $b$ bouge : $\frac{\partial L}{\partial b} = 2e = -4$.
+- $\nabla L = (-8, -4)$ pointe vers le haut. Pour **baisser** le coût, on va à l'opposé : on augmente $w$ et $b$, et $w$ deux fois plus.
+
+== number weights-2
+q: Même modèle $w x + b$, avec $w = 2$, $b = 0$ et un exemple : $x = 3$, bonne réponse $4$. Que vaut $\frac{\partial L}{\partial w}$ pour le coût $L = (wx + b - 4)^2$ ?
+answer: 12
+hint: L'erreur est $e = 2 \times 3 + 0 - 4$.
+hint: $\frac{\partial L}{\partial w} = 2 \times e \times x$
+why: $e = 6 - 4 = 2$, donc $\frac{\partial L}{\partial w} = 2 \times 2 \times 3 = 12$. C'est positif : augmenter $w$ augmenterait le coût, donc $w$ doit diminuer.
+see: school-courses/derivative-functions
+
+== choice direction
+q: Avec les poids actuels, $\nabla L = (-8, 2)$. Quel petit changement de $(w, b)$ fait le plus baisser le coût ?
+- [ ] $(-0.8, 0.2)$
+- [x] $(0.8, -0.2)$
+- [ ] $(0.2, -0.8)$
+- [ ] $(-0.2, 0.8)$
+hint: Le gradient pointe vers le haut. De quel côté descend-on ?
+why: On descend exactement à l'opposé du gradient : $-\nabla L = (8, -2)$, ici multiplié par $0.1$.
+
+== lab two-hills
+q: Une colline et une cuvette. De quel côté monte-t-on à partir d'ici ?
+lab: gradient-arrow
+level: 3
+hint: Lis les nombres sur les lignes proches du point : de quel côté augmentent-ils ?
+hint: À angle droit de la ligne la plus proche, vers les plus grands nombres.
+why: La même règle sur n'importe quel relief : en travers de la ligne, vers les plus grands nombres.
+
+== read keep
+title: À retenir
+- Le gradient rassemble les pentes, une par variable.
+- Il pointe vers le haut, à angle droit des lignes de même hauteur. Sa longueur est la raideur.
+- Pour baisser un coût, on marche à l'opposé. La leçon suivante fait exactement cela, pas après pas.

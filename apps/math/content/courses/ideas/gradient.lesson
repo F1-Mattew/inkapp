@@ -1,0 +1,93 @@
+id: gradient
+title: The gradient points uphill
+summary: Two slopes in one arrow, and which way lowers a loss
+minutes: 12
+see: school-courses/derivative-number
+
+== play explore
+title: A map of heights
+q: Each line joins points of the same height, like on a hiking map. Drag the point and watch the arrow: when is it long, and how does it cross the lines?
+lab: gradient-arrow
+
+== read idea
+title: Two slopes in one arrow
+A function $f(x, y)$ gives a height to every point of the plane. At a point, there are two simple slopes:
+- $\frac{\partial f}{\partial x}$: the slope if only $x$ moves,
+- $\frac{\partial f}{\partial y}$: the slope if only $y$ moves.
+
+Put together, they make the **gradient** $\nabla f = \left( \frac{\partial f}{\partial x}, \frac{\partial f}{\partial y} \right)$. This arrow points where $f$ climbs fastest. It is longer where the slope is steeper, and it crosses the lines of the map at a right angle.
+
+== lab arrow
+q: Turn the arrow so that it climbs as fast as possible. Read the heights on the lines.
+lab: gradient-arrow
+hint: Which way do the numbers grow? The arrow must go that way.
+hint: Cross the nearest line at a right angle.
+why: Along a line of the map the height does not change. All the climbing is done at a right angle to it.
+
+== steps compute
+title: Compute a gradient: $f(x, y) = x^2 + 3xy$ at $(1, 2)$
+- Move only $x$: $y$ is then an ordinary number. $\frac{\partial f}{\partial x} = 2x + 3y$.
+- Move only $y$: now $x$ is the ordinary number, and $x^2$ does not change. $\frac{\partial f}{\partial y} = 3x$.
+- At $(1, 2)$: $\frac{\partial f}{\partial x} = 2 + 6 = 8$ and $\frac{\partial f}{\partial y} = 3$.
+- So $\nabla f(1, 2) = (8, 3)$: at this point, $x$ matters more than $y$.
+
+== number partial
+q: $f(x, y) = x^2 y$. What is $\frac{\partial f}{\partial x}$ at $(3, 2)$?
+answer: 12
+hint: Only $x$ moves: $y$ is a number, like the $5$ in $5x^2$.
+hint: $\frac{\partial f}{\partial x} = 2xy$
+why: With $y$ fixed, the derivative of $x^2 y$ is $2xy$. At $(3, 2)$: $2 \times 3 \times 2 = 12$.
+see: school-courses/derivative-functions
+
+== lab steep
+q: Tap the point where the slope is steepest.
+lab: steepest
+hint: Between two lines the height changes by the same amount. Where do you walk the least from one line to the next?
+why: Lines close together mean a big change of height over a short distance: a long gradient.
+
+== lab stretched
+q: A stretched hill or valley. The straight way to the top is no longer the steepest. Turn the arrow.
+lab: gradient-arrow
+level: 2
+hint: Forget the top. Look only at the line next to the point.
+hint: At a right angle to that line, towards the bigger numbers.
+why: The gradient knows only the slope where it stands, not where the top is. This is why learning can zigzag.
+
+== steps weights
+title: The gradient of a small model
+- A model predicts $w x + b$. For one example, $x = 2$ and the right answer is $5$.
+- With $w = 1$ and $b = 1$ it predicts $3$. The error is $e = 3 - 5 = -2$ and the loss is $e^2 = 4$.
+- The loss is $(2w + b - 5)^2$. Moving only $w$: $\frac{\partial L}{\partial w} = 2e \times 2 = -8$.
+- Moving only $b$: $\frac{\partial L}{\partial b} = 2e = -4$.
+- $\nabla L = (-8, -4)$ points uphill. To **lower** the loss, go the other way: raise $w$ and $b$, and $w$ twice as much.
+
+== number weights-2
+q: Same model $w x + b$, with $w = 2$, $b = 0$, and one example: $x = 3$, right answer $4$. What is $\frac{\partial L}{\partial w}$ for the loss $L = (wx + b - 4)^2$?
+answer: 12
+hint: The error is $e = 2 \times 3 + 0 - 4$.
+hint: $\frac{\partial L}{\partial w} = 2 \times e \times x$
+why: $e = 6 - 4 = 2$, so $\frac{\partial L}{\partial w} = 2 \times 2 \times 3 = 12$. It is positive: raising $w$ would raise the loss, so $w$ must go down.
+see: school-courses/derivative-functions
+
+== choice direction
+q: At the current weights, $\nabla L = (-8, 2)$. Which small change of $(w, b)$ lowers the loss the most?
+- [ ] $(-0.8, 0.2)$
+- [x] $(0.8, -0.2)$
+- [ ] $(0.2, -0.8)$
+- [ ] $(-0.2, 0.8)$
+hint: The gradient points uphill. Which way is downhill?
+why: Downhill is exactly the opposite of the gradient: $-\nabla L = (8, -2)$, here times $0.1$.
+
+== lab two-hills
+q: A hill and a basin. Which way is up from here?
+lab: gradient-arrow
+level: 3
+hint: Read the numbers on the lines near the point: which way do they grow?
+hint: At a right angle to the nearest line, towards the bigger numbers.
+why: The same rule on any landscape: across the line, towards the bigger numbers.
+
+== read keep
+title: What to keep
+- The gradient collects the slopes, one for each variable.
+- It points uphill, at a right angle to the lines of equal height. Its length is the steepness.
+- To lower a loss, walk against it. The next lesson does exactly this, step after step.

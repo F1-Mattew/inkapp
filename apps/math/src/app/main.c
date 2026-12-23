@@ -9,6 +9,7 @@
  * --record DIR records the session (input, timeouts, screen refreshes) into
  * DIR, with a copy of the data folder as it was at start (see
  * platform/session.h). Off unless asked for: a recording holds handwriting.
+ * --preview DIR [--only COURSE-ID] (simulator build) renders every card.
  * --today DAYS pins the date (days since 1970-01-01), for tests.
  *
  * --root is the install folder holding fonts/ and content/ (default: the
@@ -25,7 +26,7 @@
 #include <unistd.h>
 
 void app_run(App *a);
-int  lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir);
+int  lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const char *dir, const char *only);
 #ifdef MB_SIM
 void sim_save_png(const Canvas *c, const char *path);
 #endif
@@ -108,6 +109,9 @@ int main(int argc, char **argv)
 	app_settings_load(&app);
 	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
+	char *mastery = path_join(app.data_dir, "mastery.txt");
+	app.mastery   = mastery_load(mastery);
+	free(mastery);
 
 	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date here */
 	app.today = today_days();
@@ -121,9 +125,12 @@ int main(int argc, char **argv)
 	app.screen = SCR_HOME;
 
 #ifdef MB_SIM
+	const char *only = NULL;
+	for (int i = 1; i + 1 < argc; i++)
+		if (!strcmp(argv[i], "--only")) only = argv[i + 1];
 	for (int i = 1; i < argc; i++)
 		if (!strcmp(argv[i], "--preview") && i + 1 < argc) {
-			int over = lesson_preview_all(&app, sim_save_png, argv[i + 1]);
+			int over = lesson_preview_all(&app, sim_save_png, argv[i + 1], only);
 			printf("preview: %d panel(s) too tall\n", over);
 			session_record_stop();
 			platform_shutdown();
@@ -135,6 +142,7 @@ int main(int argc, char **argv)
 	session_record_stop();
 	platform_shutdown();
 	progress_free(app.prog);
+	mastery_free(app.mastery);
 	library_free(&app.lib);
 	canvas_free(app.canvas);
 	canvas_free(app.shown);

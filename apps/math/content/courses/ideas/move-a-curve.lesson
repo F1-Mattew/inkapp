@@ -1,0 +1,99 @@
+id: move-a-curve
+title: Move a curve without redrawing it
+summary: Three numbers slide, lift and stretch any curve
+minutes: 10
+see: school-courses/lines
+
+== play explore
+title: Two handles
+q: Drag the bottom of the curve, then the second handle. Which number of the formula follows each move?
+lab: match-curve
+
+== read rule
+title: Three numbers, three moves
+Take any curve $y = f(x)$. Then
+$$y = a\,f(x - h) + k$$
+is the same curve, moved:
+- $h$ slides it sideways: to the **right** when $h$ is positive,
+- $k$ lifts it: up when $k$ is positive,
+- $a$ stretches it away from the axis, and turns it over when $a$ is negative.
+
+You never redraw the curve. You only change three numbers.
+
+== lab place
+q: Put your curve on the dashed one.
+lab: match-curve
+hint: Look at the lowest point of the dashed curve. Your curve must have its lowest point there.
+hint: The lowest point is at $(h, k)$: read $h$ on the horizontal axis and $k$ on the vertical one.
+why: $(x - h)^2$ is never negative and is $0$ only at $x = h$. So the lowest point of $y = (x - h)^2 + k$ is $(h, k)$.
+
+== steps minus
+title: Why does a minus sign move it to the right?
+- Compare $y = f(x)$ and $y = f(x - 3)$ at one place: $x = 5$.
+- The new curve computes $f(5 - 3) = f(2)$. At $5$ it has the height the old curve had at $2$.
+- The same happens everywhere: each height arrives $3$ units later. So the curve is $3$ units further right.
+- For $y = f(x + 3)$, each height arrives $3$ units earlier: the curve moves left.
+
+== choice sign
+q: Where is the lowest point of $y = (x + 2)^2 - 1$?
+- [ ] $(2, -1)$
+- [x] $(-2, -1)$
+- [ ] $(-1, 2)$
+- [ ] $(-2, 1)$
+hint: Which $x$ makes the square equal to $0$?
+why: $x + 2 = x - (-2)$, so $h = -2$. The square is $0$ at $x = -2$, and what is left is $-1$.
+
+== lab stretch
+q: Now the dashed curve is also stretched or turned over. Find all three numbers.
+lab: match-curve
+level: 2
+hint: Place the lowest (or highest) point first. Then look one unit to its right.
+hint: One unit to the right of that point, the curve has moved by exactly $a$.
+why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$. One step to the side tells you $a$.
+
+== read neuron
+title: A neuron is a moved curve
+The most used building block of neural networks is the **ReLU**, $f(x) = \max(0, x)$: flat, then a ramp of slope $1$.
+A neuron computes for example $y = \max(0, 2x - 6)$. Take the $2$ out: $2x - 6 = 2(x - 3)$, so
+$$y = 2\,f(x - 3)$$
+It is the ReLU, starting $3$ further right and twice as steep.
+figure:
+  axes -2 7 -1 6
+  xlabel x
+  ylabel y
+  curve (x + abs(x)) / 2
+  curve (x - 3) + abs(x - 3)
+  point 3 0 starts at 3
+  height 460
+
+== number neuron-start
+q: A neuron computes $y = \max(0, 4x - 10)$. From which value of $x$ does it start to rise?
+answer: 2.5
+hint: It starts to rise where the inside is exactly $0$.
+hint: Solve $4x - 10 = 0$.
+why: $4x - 10 = 4(x - 2.5)$: the ReLU moved $2.5$ to the right, then made $4$ times steeper. The $-10$ is called the *bias* of the neuron. It decides where the neuron switches on.
+see: school-courses/equations
+
+== choice sam
+q: Sam wants $y = x^2$ moved $3$ to the right and twice as high. Sam writes $y = (2x - 3)^2$. What is right?
+- [ ] Sam's formula is correct
+- [x] $y = 2(x - 3)^2$
+- [ ] $y = 2(x + 3)^2$
+- [ ] $y = (x - 3)^2 + 2$
+hint: Where is the lowest point of Sam's curve? It should be at $x = 3$.
+why: Sam's curve has its lowest point where $2x - 3 = 0$, at $1.5$. To make a curve twice as high, multiply the **result** by $2$, outside the square.
+
+== lab blind
+q: Another curve, the same three moves. This time your curve shows only when you check: find the numbers before.
+lab: match-curve
+level: 3
+hint: The thin curve is $f$ itself. Follow its corner (or its starting point) to the dashed curve: that gives $h$ and $k$.
+hint: One unit to the right of the corner, $f$ is at $1$. How far has the dashed curve gone there? That is $a$.
+why: Nothing here depends on the square. The three numbers do the same to every curve.
+
+== read keep
+title: What to keep
+- Inside the brackets, you change **when** things happen: $x - h$ moves right by $h$.
+- Outside, you change **how high**: $+ k$ lifts, $\times a$ stretches.
+
+A neural network adds many copies of one simple curve, each with its own three numbers. Training is the search for these numbers.

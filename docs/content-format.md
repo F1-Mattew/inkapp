@@ -84,6 +84,34 @@ An item can point somewhere more precise than its lesson with its own `see:` lin
 | `number` | Types a number on a keypad. They get 3 tries. | `q:`, `answer:` |
 | `write` | Works it out on paper, reveals the solution step by step, then says whether they got it. | `q:`, `solution:` with `- step` lines |
 
+| `play` | Moves things in an interactive view and looks. No question, no score. | `q:`, `lab:` |
+| `lab` | Solves an interactive problem, different each time. They get 3 tries, then see the answer. "Another one" gives a new problem at their level. | `q:`, `lab:` |
+
+### Labs
+
+`lab:` names the interactive view and `level:` (1 if left out) how hard the problem is. The numbers change every time, so `q:`, `hint:` and `why:` must be true for all of them.
+
+```
+== lab place
+q: Put your curve on the dashed one.
+lab: match-curve
+level: 2
+hint: Place the lowest (or highest) point first.
+why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
+```
+
+| Lab | The learner | Levels |
+|---|---|---|
+| `match-curve` | puts $y = a f(x - h) + k$ on the dashed curve | 1: `h` and `k`; 2: `a` too; 3: another curve, shown only once checked |
+| `matrix-grid` | drags the images of `i` and `j` | 1: turns, flips, stretches; 2: any small matrix; 3: from the numbers, the grid shows only once checked |
+| `matrix-point` | puts the point where the matrix sends it | 1: with the two arrows drawn; 2: from the numbers |
+| `gradient-arrow` | turns the arrow uphill (exploring: drags the point) | 1: round hills; 2: stretched ones; 3: a hill and a basin |
+| `steepest` | taps the point where the slope is steepest | 1: one hill; 2: a hill and a basin |
+| `descent-step` | puts the point where the next step lands | 1: the slope is given; 2: only the formula; 3: two steps ahead |
+| `descent-rate` | chooses the learning rate | 1: the steps follow; 2: they show only once checked; 3: a long valley, two variables |
+
+In a review, a lab comes back at the level the learner has reached, never below the one in the file. Two problems in a row solved at the first try open the next level, two missed in a row go back one.
+
 ### Fields
 
 | Field | Meaning |
@@ -125,6 +153,7 @@ Formulas use a LaTeX subset:
 | `\alpha` ... `\omega`, `\Delta`, `\Sigma`, ... | Greek letters |
 | `\cdot \times \div \pm \le \ge \ne \approx \to \implies \iff \in \partial \infty` | symbols |
 | `\ln \log \exp \sin \cos \min \max \Var \Cov \Cor \E` | upright function names (`\operatorname{name}` for others) |
+| `\mat{a & b \\ c & d}`, `\mat{x \\ y}` | matrices and column vectors |
 | `\text{...}`, `\mathrm{...}`, `\mathbf{...}` | upright text, roman, bold |
 | `\boxed{...}` | a framed result |
 | `\, \; \quad \qquad` | spaces |
@@ -166,7 +195,7 @@ apps/math/content/courses/school-courses/
 ```
 
 - `course.fr.txt` holds `title:`, `subtitle:` and one `unit:` line per unit, in the same order as `course.txt`. Lessons are not listed again.
-- A translated lesson is a full copy of the English file with the words translated. It must keep the same `id:`, the same items in the same order (with the same item ids), the same `[x]` options, the same number of steps and hints, a `why:` and a `figure:` exactly where the English item has one, and the same answers. Translate figure labels too.
+- A translated lesson is a full copy of the English file with the words translated. It must keep the same `id:`, the same items in the same order (with the same item ids), the same `[x]` options, the same `lab:` and `level:`, the same number of steps and hints, a `why:` and a `figure:` exactly where the English item has one, and the same answers. Translate figure labels too.
 - `make check` compares every translation with its English lesson and names each difference. A translation with an error is not used: the app shows the English lesson instead.
 - A lesson without a translation is shown in English.
 

@@ -1,0 +1,7 @@
+title: Des courbes aux réseaux de neurones
+subtitle: Une idée par leçon : la manipuler, la comprendre, s'en servir
+
+unit: 1. Bases
+unit: 2. Algèbre linéaire
+unit: 3. Dérivées
+unit: 4. Optimisation et réseaux de neurones

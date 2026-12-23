@@ -66,6 +66,17 @@ static Rect changed_cols(App *a, int y0, int y1)
 	return x1 < 0 ? rect_make(0, 0, 0, 0) : rect_make(x0, y0, x1 - x0 + 1, y1 - y0);
 }
 
+void app_present_changes(App *a, Rect area, RefreshMode mode)
+{
+	area   = rect_intersect(area, rect_make(0, 0, a->canvas->w, a->canvas->h));
+	Rect d = { 0 };
+	for (int y = area.y; y < area.y + area.h; y++) {
+		Rect row = changed_cols(a, y, y + 1);
+		if (!rect_empty(row)) d = rect_union(d, row);
+	}
+	app_present_rect(a, d, mode);
+}
+
 /*
  * Redraw the current screen and send only what changed. Changed rows are
  * grouped in bands so that, e.g., a new button at the bottom and a new
@@ -217,10 +228,12 @@ void app_run(App *a)
 		if (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) timeout = 30;
 		else if (a->screen == SCR_LESSON && a->run.drawing && !a->run.shaped) timeout = 100; /* shape hold */
 		Run *rn       = &a->run;
-		bool pen_busy = a->screen == SCR_LESSON && (rn->drawing || rn->erasing || rn->lassoing || rn->drag);
+		bool pen_busy = a->screen == SCR_LESSON && (rn->drawing || rn->erasing || rn->lassoing || rn->drag || rn->lab_held);
+		if (timeout < 0 && a->screen == SCR_LESSON && rn->lab_pending) timeout = 60;
 		if (timeout < 0 && !rect_empty(a->ink_debt) && !pen_busy) timeout = 600;
 		if (!session_wait_event(&ev, timeout)) {
 			/* idle: flush pending ink */
+			if (a->screen == SCR_LESSON) labcard_event(a, NULL);
 			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);
 			/* the pen rests: give the fresh ink its soft edges and the dots
 			 * around it back (the fast waveform drew them black or white) */
@@ -232,7 +245,7 @@ void app_run(App *a)
 			continue;
 		}
 		if (ev.type == EV_PEN_DOWN || ev.type == EV_PEN_MOVE) a->stylus_seen = true;
-		if (a->screen == SCR_LESSON && lesson_ink_event(a, &ev)) continue;
+		if (a->screen == SCR_LESSON && (labcard_event(a, &ev) || lesson_ink_event(a, &ev))) continue;
 
 		switch (ev.type) {
 		case EV_PEN_DOWN:

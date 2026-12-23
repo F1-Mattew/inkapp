@@ -1,0 +1,18 @@
+# The short side of Math Lab: one idea per lesson, to move, see and use.
+# Every lesson names the full chapter to fall back on with "see:".
+id: ideas
+kind: short
+title: From curves to neural networks
+subtitle: One idea per lesson: move it, understand it, use it
+
+unit: 1. Foundations
+lesson: move-a-curve.lesson
+
+unit: 2. Linear algebra
+lesson: matrix-moves.lesson
+
+unit: 3. Calculus
+lesson: gradient.lesson
+
+unit: 4. Optimisation and neural networks
+lesson: gradient-descent.lesson
