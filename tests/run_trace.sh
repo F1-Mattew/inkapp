@@ -16,9 +16,9 @@ printf '#!/bin/sh\necho "Dec 22 old line 1"\necho "Dec 22 old line 2"\nsleep 1\n
 chmod +x "$TMP/bin/logread"
 # the watcher: follows a process, sees a file Nickel would write, stops after the tail
 ( sleep 1; echo x > "$TMP/onboard/.kobo/KoboReader.sqlite-wal"; exec sleep 2 ) &
-PATH="$TMP/bin:$PATH" build/host/inkapp-traced --trace "$T" --onboard "$TMP/onboard" --lock "$TMP/lock" --while "sleep 2" --tail 1
+PATH="$TMP/bin:$PATH" build/host/inkapp-traced --trace "$T" --onboard "$TMP/onboard" --lock "$TMP/lock" --while "sleep 2" --tail 2
 grep -q "old line" "$T" && { cat "$T"; echo "trace: old syslog lines copied"; exit 1; }
-for want in "traced start" "syslog following the system log (2 older" "syslog Dec 22 nickel: new line" "KoboReader.sqlite-wal created" "proc exec .* sleep 2" "no inkapp program for 1 s: stopping"; do
+for want in "traced start" "syslog following the system log (2 older" "syslog Dec 22 nickel: new line" "KoboReader.sqlite-wal created" "proc exec .* sleep 2" "no inkapp program for 2 s: stopping"; do
 	grep -q "$want" "$T" || { cat "$T"; echo "trace: missing '$want'"; exit 1; }
 done
 # plugging in a computer (charger "online" 0 -> 2, as on the Libra Colour)
