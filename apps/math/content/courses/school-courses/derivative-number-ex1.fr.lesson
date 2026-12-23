@@ -1,77 +1,74 @@
-# D'après Sésamath, Manuel 1re S (2015), chapitre A3, exercices
-# https://manuel.sesamath.net (licence libre). Exercices choisis et mis en cartes.
+# Écrit pour cette application. Ce chapitre reprenait le manuel 1re S (2015) ;
+# il a été remplacé tant que la licence exacte de ce manuel n'est pas confirmée.
 id: derivative-number-ex1
-title: Exercices 1 : nombre dérivé
+title: Exercices 1 : nombre dérivé et tangente
 see: school-courses/derivative-number
-summary: Calculer un nombre dérivé avec la définition
+summary: Application directe : taux de variation, lecture de pentes
 minutes: 12
 
 == number e1
-title: Accroissement moyen
-q: $f(x) = 3x^2$. Calcule l'accroissement moyen de $f$ entre $1$ et $2$.
-answer: 9
-why: $\frac{12 - 3}{2 - 1} = 9$.
+q: $f(x) = x^2$. Calcule le taux de variation de $f$ entre $1$ et $3$.
+answer: 4
+why: $\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$.
 
-== choice e2
-title: Taux d'accroissement
-q: $f(x) = -3x^2$. Que vaut $\frac{f(2 + h) - f(2)}{h}$ ?
-- [x] $-3h - 12$
-- [ ] $-12$
-- [ ] $-3h^2 - 12h$
-why: $-3(4 + 4h + h^2) + 12 = -12h - 3h^2$, puis on divise par $h$.
+== number e2
+q: $f(x) = 3x + 1$. Calcule le taux de variation entre $0$ et $5$.
+answer: 3
+why: $\frac{16 - 1}{5} = 3$. Pour une droite, c'est toujours la pente.
 
-== number e3
-title: Nombre dérivé
-q: $f(x) = -3x^2$. Donne $f'(2)$.
-answer: -12
-why: $-3h - 12 \to -12$ quand $h \to 0$.
+== write e3
+q: $f(x) = x^2$. Simplifie $\frac{f(2 + h) - f(2)}{h}$ et déduis-en $f'(2)$.
+solution:
+- $f(2 + h) = 4 + 4h + h^2$.
+- $\frac{4 + 4h + h^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h$.
+- Quand $h$ tend vers $0$ : $f'(2) = 4$.
 
 == number e4
-title: Nombre dérivé
-q: $f(x) = -\frac{2}{x}$. Donne $f'(1)$.
-answer: 2
-hint: $\frac{f(1 + h) - f(1)}{h} = \frac{2}{h + 1}$.
-why: $\frac{2}{h + 1} \to 2$ quand $h \to 0$.
+q: $f(x) = 5x - 2$. Combien vaut $f'(a)$, pour tout $a$ ?
+answer: 5
+why: La tangente à une droite est la droite elle-même : sa pente vaut $5$ partout.
 
 == number e5
-title: Nombre dérivé
-q: $f(x) = -x^2 + 7x$. Donne $f'(2)$.
-answer: 3
-why: $\frac{-(2 + h)^2 + 7(2 + h) - 10}{h} = \frac{3h - h^2}{h} = 3 - h \to 3$.
+title: Lire un graphique
+q: La courbe de $f(x) = x^2 - 4x + 5$ et sa tangente en $x = 1$ sont tracées. Lis $f'(1)$.
+figure:
+  height 340
+  axes -1 5 0 8
+  xlabel x
+  ylabel y
+  curve x^2 - 4x + 5
+  tangent x^2 - 4x + 5 at 1
+answer: -2
+hint: La tangente passe par $(1, 2)$ et $(0, 4)$.
+why: La tangente descend de $2$ quand $x$ augmente de $1$ : $f'(1) = -2$.
 
 == number e6
-title: Nombre dérivé
-q: $f(x) = x^3$. Donne $f'(4)$.
-answer: 48
-hint: $(4 + h)^3 = 64 + 48h + 12h^2 + h^3$.
-why: $\frac{48h + 12h^2 + h^3}{h} = 48 + 12h + h^2 \to 48$.
+q: Même courbe. Son point le plus bas est en $x = 2$. Combien vaut $f'(2)$ ?
+answer: 0
+why: Au point le plus bas, la tangente est horizontale.
 
 == number e7
-title: Nombre dérivé
-q: $f(x) = \frac{1}{x + 1}$. Donne $f'(-2)$.
-answer: -1
-why: $\frac{\frac{1}{h - 1} + 1}{h} = \frac{1}{h - 1} \to -1$.
+q: $f(1) = 4$ et $f'(1) = 3$. La tangente en $1$ est $y = 3(x - 1) + 4$. Quelle est son ordonnée à l'origine ?
+answer: 1
+why: $y = 3x - 3 + 4 = 3x + 1$.
 
 == choice e8
-title: Dérivable ?
-q: $f(x) = \sqrt{x - 1}$. Le taux d'accroissement en $1$ vaut $\frac{1}{\sqrt{h}}$ (pour $h > 0$). Que peut-on dire ?
-- [ ] $f'(1) = 0$
-- [ ] $f'(1) = 1$
-- [x] $f$ n'est pas dérivable en $1$
-why: $\frac{1}{\sqrt{h}}$ devient aussi grand que l'on veut : il ne tend vers aucun réel.
+q: $f'(a) = 0$ signifie qu'en $a$...
+- [ ] la courbe coupe l'axe des abscisses
+- [x] la tangente est horizontale
+- [ ] $f(a) = 0$
+- [ ] la courbe s'arrête
+why: $f'(a)$ est la pente de la tangente : une pente nulle veut dire horizontale.
 
-== choice e9
-title: Nombre dérivé ou pas ?
-q: Laquelle de ces grandeurs est un nombre dérivé ?
-- [ ] La vitesse moyenne d'un véhicule sur un trajet
-- [x] La vitesse instantanée d'un véhicule en un lieu donné
-- [ ] La hauteur d'eau d'une rivière en un lieu donné
-why: La vitesse instantanée est la limite de la vitesse moyenne sur un intervalle de temps qui tend vers $0$.
+== number e9
+q: Pour $f(x) = x^2$ on a trouvé $f'(3) = 6$ et $f'(2) = 4$. En général $f'(a) = 2a$. Combien vaut $f'(5)$ ?
+answer: 10
+why: $2 \times 5 = 10$.
 
 == choice e10
-title: Valeur absolue
-q: $f(x) = |x|$. Pourquoi $f$ n'est-elle pas dérivable en $0$ ?
-- [x] Le taux vaut $1$ pour $h > 0$ et $-1$ pour $h < 0$
-- [ ] Car $f(0) = 0$
-- [ ] Car la courbe passe par l'origine
-why: $\frac{|h|}{h}$ ne tend pas vers un seul réel : la courbe a un point anguleux en $0$.
+q: $f'(a) > 0$. Près de $a$, la courbe...
+- [x] monte
+- [ ] descend
+- [ ] est plate
+- [ ] est au-dessus de l'axe des abscisses
+why: Une pente positive veut dire que la courbe monte de gauche à droite.

@@ -1,77 +1,68 @@
-# Adapted from Sésamath, Manuel 1re S (2015), chapter A4, exercises
-# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: variations-ex1
 title: Exercises 1: variations
 see: school-courses/variations
-summary: Sign of the derivative and direction of variation
+summary: Direct application: sign of f′, minimum, maximum
 minutes: 12
 
 == choice e1
-title: Derivative
-q: $f(x) = 2x^3 + 3x^2 - 5$. What is $f'(x)$?
-- [x] $6x(x + 1)$
-- [ ] $6x^2 + 3x$
-- [ ] $2x(3x + 3) - 5$
-why: $f'(x) = 6x^2 + 6x = 6x(x + 1)$.
+q: $f'(x) = 2x - 4$. Then $f$...
+- [ ] increases, then decreases; maximum at $2$
+- [x] decreases, then increases; minimum at $2$
+- [ ] always increases
+- [ ] decreases, then increases; minimum at $-4$
+why: $2x - 4 < 0$ for $x < 2$ and $> 0$ for $x > 2$.
 
-== choice e2
-title: Sign
-q: Same function: on which interval is $f$ decreasing?
-- [ ] $]{-\infty} ; -1]$
-- [x] $[-1 ; 0]$
-- [ ] $[0 ; +\infty[$
-why: $6x(x + 1)$ is negative between its roots $-1$ and $0$.
+== number e2
+q: $f(x) = x^2 - 8x + 3$. At which $x$ is the minimum?
+answer: 4
+why: $f'(x) = 2x - 8$, zero at $x = 4$, negative before and positive after.
 
 == number e3
-title: Local maximum
-q: Same function: what is the value of the local maximum?
-answer: -4
-why: It is reached at $-1$: $f(-1) = -2 + 3 - 5 = -4$.
+q: Same function. What is the minimum value?
+answer: -13
+why: $f(4) = 16 - 32 + 3 = -13$.
 
 == number e4
-title: Local minimum
-q: Same function: what is the value of the local minimum?
-answer: -5
-why: It is reached at $0$: $f(0) = -5$.
+q: $f(x) = -x^2 + 6x$. What is its maximum value?
+answer: 9
+why: $f'(x) = -2x + 6$, zero at $3$, positive before and negative after. $f(3) = -9 + 18 = 9$.
 
 == choice e5
-see: school-courses/second-degree
-title: Cubic function
-q: $g(x) = -x^3 + 2x - 3$. Where is $g'$ zero?
-- [ ] At $0$
-- [x] At $-\sqrt{\frac{2}{3}}$ and $\sqrt{\frac{2}{3}}$
-- [ ] At $-2$ and $2$
-why: $g'(x) = -3x^2 + 2 = 0$ for $x^2 = \frac{2}{3}$.
+q: $f(x) = 5 - 2x$ on all real numbers. $f$ is...
+- [ ] increasing
+- [x] decreasing
+- [ ] decreasing then increasing
+why: $f'(x) = -2 < 0$ everywhere.
 
 == number e6
-title: Reciprocal
-q: $f(x) = x + \frac{1}{x}$ for $x > 0$. At which value does $f$ have a minimum?
-answer: 1
-why: $f'(x) = 1 - \frac{1}{x^2}$ is zero at $1$, negative before, positive after.
+q: $f(x) = 2x^2 + 4x + 1$. At which $x$ is the minimum?
+answer: -1
+why: $f'(x) = 4x + 4$, zero at $x = -1$.
 
-== number e7
-title: Reciprocal
-q: Same function: what is this minimum?
-answer: 2
-why: $f(1) = 1 + 1 = 2$.
+== choice e7
+q: $f'(x) = (x - 1)(x - 3)$. Then $f$ has...
+- [ ] a minimum at $1$ and a maximum at $3$
+- [x] a maximum at $1$ and a minimum at $3$
+- [ ] two minima
+- [ ] no extremum
+why: $f' > 0$ before $1$, $< 0$ between $1$ and $3$, $> 0$ after $3$.
 
 == number e8
-title: Maximum
-q: $f(x) = \frac{1}{x^2 + 1}$. What is its maximum?
-answer: 1
-why: $f'(x) = -\frac{2x}{(x^2 + 1)^2}$ is positive for $x < 0$ and negative for $x > 0$: the maximum is $f(0) = 1$.
+q: Which $a$ minimises $S(a) = (2 - a)^2 + (6 - a)^2 + (7 - a)^2$?
+answer: 5
+why: The mean of $2, 6, 7$, as in the lesson.
 
-== choice e9
-title: Converse
-q: $f'(a) = 0$. Can you conclude that $f$ has an extremum at $a$?
-- [ ] Yes, always
-- [x] No, $f'$ must change sign at $a$
-why: Counter-example: $x^3$ at $0$.
+== number e9
+q: What is the minimum value $S(5)$?
+answer: 14
+why: $9 + 1 + 4 = 14$.
 
 == choice e10
-title: Sign table
-q: $f'$ is positive on $]{-\infty} ; 1]$, negative on $[1 ; 4]$, positive after $4$. What are the extrema?
-- [x] Local maximum at $1$, local minimum at $4$
-- [ ] Local minimum at $1$, local maximum at $4$
-- [ ] Two maxima
-why: At $1$, $f'$ goes from $+$ to $-$ (maximum); at $4$, from $-$ to $+$ (minimum).
+q: A function $f$ with $f(x) = (x - 2)^2 + 3$...
+- [x] has minimum value $3$, at $x = 2$
+- [ ] has minimum value $2$, at $x = 3$
+- [ ] has maximum value $3$, at $x = 2$
+- [ ] has no minimum
+why: A square is never negative, so $f(x) \ge 3$, and $f(2) = 3$. With derivatives: $f'(x) = 2(x - 2)$.

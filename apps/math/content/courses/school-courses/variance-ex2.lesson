@@ -1,67 +1,77 @@
-# Adapted from Sésamath, Manuel 1re S (2015), chapters SP1 and SP2, exercises
-# https://manuel.sesamath.net (free licence). Selected exercises turned into cards, translated.
+# Written for this app. This chapter used to follow the 1re S (2015) textbook;
+# it was replaced until the exact licence of that textbook is confirmed.
 id: variance-ex2
-title: Exercises 2: comparing spreads
+title: Exercises 2: variance
 see: school-courses/variance
-summary: Interpret mean and standard deviation
-minutes: 12
+summary: Practice: distributions, units, averages
+minutes: 15
 
-== read
-title: Two players
-Two darts players scored, over five throws:
-- Alice: $7 ; 8 ; 8 ; 9 ; 8$
-- Bruno: $10 ; 4 ; 10 ; 6 ; 10$
+== write e1
+q: $X$ takes the values $0$ and $2$ with probability $0.5$ each. Compute $E(X)$, $V(X)$ and $\sigma(X)$.
+solution:
+- $E(X) = 0 + 1 = 1$.
+- $V(X) = 0.5 \times (0 - 1)^2 + 0.5 \times (2 - 1)^2 = 1$.
+- $\sigma(X) = 1$.
 
-== number e1
-title: Two players
-q: What is Alice's mean?
-answer: 8
-why: $\frac{40}{5} = 8$.
-
-== number e2
-title: Two players
-q: What is Bruno's mean?
-answer: 8
-why: $\frac{40}{5} = 8$ as well.
+== write e2
+title: The shop
+q: Sales over five days: $3, 5, 6, 8, 8$. Compute the mean, the variance and the standard deviation.
+solution:
+- Mean: $\frac{30}{5} = 6$.
+- Squared deviations: $9, 1, 0, 4, 4$; sum $18$.
+- $V = \frac{18}{5} = 3.6$.
+- $\sigma = \sqrt{3.6} \approx 1.90$.
 
 == number e3
-title: Two players
-q: Compute the variance of Alice's scores.
-answer: 0.4
-why: Deviations $-1, 0, 0, 1, 0$; squares: $2$; $\frac{2}{5} = 0.4$.
+q: Compute the variance of $1, 2, 3, 4, 5$ with $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
+answer: 2
+why: $\frac{55}{5} - 3^2 = 11 - 9 = 2$.
 
 == number e4
-title: Two players
-q: Compute the variance of Bruno's scores.
-answer: 6.4
-why: Deviations $2, -4, 2, -2, 2$; squares: $4 + 16 + 4 + 4 + 4 = 32$; $\frac{32}{5} = 6.4$.
+title: A die
+q: $X$ is a fair die: $E(X) = 3.5$ and $E(X^2) = \frac{91}{6}$. Compute $V(X)$ (two decimals).
+answer: 35/12
+tolerance: 0.01
+why: $\frac{91}{6} - 3.5^2 = 15.17 - 12.25 \approx 2.92$ (exactly $\frac{35}{12}$).
 
-== choice e5
-title: Two players
-q: Which player is more consistent?
-- [x] Alice
-- [ ] Bruno
-- [ ] Neither: they have the same mean
-why: Same mean, but Alice's standard deviation ($\approx 0.63$) is much smaller than Bruno's ($\approx 2.53$).
+== number e5
+title: Change of unit
+q: Temperatures in °C have variance $4$. In °F, $F = 1.8C + 32$. What is the variance in °F?
+answer: 12.96
+why: $1.8^2 \times 4 = 3.24 \times 4 = 12.96$.
 
-== choice e6
-title: An outlier
-q: In the series $2 ; 3 ; 4 ; 8 ; 9 ; 12 ; 13 ; 41$, replace $41$ with $14$. What happens to the standard deviation?
-- [x] It drops a lot
-- [ ] It goes up
-- [ ] It does not change
-why: $41$ was far from the mean, and its squared deviation weighed a lot.
+== number e6
+title: Averaging
+q: Each of $25$ independent measures has variance $100$. The variance of their average is $\frac{100}{25}$. Compute it.
+answer: 4
+why: Averaging $n$ independent measures divides the variance by $n$.
 
 == number e7
-title: Changing units
-q: Temperatures have a standard deviation of $5$ °C. They are converted to °F with $F = 1.8C + 32$. What is the new standard deviation?
-answer: 9
-why: $\sigma(1.8C + 32) = 1.8 \times 5 = 9$ °F. The $+32$ changes nothing.
+q: Same situation. What is the standard deviation of the average?
+answer: 2
+why: $\sqrt{4} = 2$, while one measure has $\sigma = 10$: $25$ measures make the average $5$ times more precise.
 
-== write e8
-title: Proving the formula
-q: Show that $V(X) = \sum p_i x_i^2 - E(X)^2$, writing $m = E(X)$.
+== choice e8
+q: $V(X) = 0$ means that...
+- [ ] $X$ has expectation $0$
+- [x] $X$ always takes the same value
+- [ ] $X$ is never $0$
+- [ ] $X$ can take any value
+why: A sum of squares is zero only when every deviation is zero.
+
+== write e9
+title: Proof
+q: Show that $V(X + b) = V(X)$ for any number $b$.
 solution:
-- $V(X) = \sum p_i (x_i - m)^2 = \sum p_i x_i^2 - 2m \sum p_i x_i + m^2 \sum p_i$.
-- But $\sum p_i x_i = m$ and $\sum p_i = 1$.
-- So $V(X) = \sum p_i x_i^2 - 2m^2 + m^2 = \sum p_i x_i^2 - m^2$.
+- $E(X + b) = E(X) + b$.
+- So $(X + b) - E(X + b) = X - E(X)$: the deviations do not change.
+- So the variance, the mean of their squares, does not change either.
+
+== write e10
+title: Proof
+q: Starting from $V = \frac{1}{n}\sum (x_i - \bar{x})^2$, show that $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
+hint: Expand $(x_i - \bar{x})^2$, then use $\sum x_i = n\bar{x}$.
+solution:
+- $(x_i - \bar{x})^2 = x_i^2 - 2\bar{x}x_i + \bar{x}^2$.
+- $\sum (x_i - \bar{x})^2 = \sum x_i^2 - 2\bar{x}\sum x_i + n\bar{x}^2 = \sum x_i^2 - 2n\bar{x}^2 + n\bar{x}^2$.
+- $= \sum x_i^2 - n\bar{x}^2$. Divide by $n$: $V = \frac{1}{n}\sum x_i^2 - \bar{x}^2$.
