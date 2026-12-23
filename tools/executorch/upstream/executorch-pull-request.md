@@ -8,7 +8,7 @@ Failed to initialize, XNNPACK status: 0x5
 
 I got this while running ExecuTorch on a Kobo e-reader (32-bit ARM, musl). To know what it meant, I had to look up the enum in `xnnpack.h`. The next message, "Backend XnnpackBackend is not available", does not give the reason either.
 
-The rest of the XNNPACK runtime already logs the status name with `xnn_status_to_string()`. This uses it in the two places that still log a number: backend initialization and workspace creation.
+`XNNCompiler` and `XNNExecutor` already log the status name with `xnn_status_to_string()`. This does the same for backend initialization and workspace creation. I left out three profiler messages that also log a number, because the profiler is a separate build target.
 
 This change was prepared with Claude Code.
 

@@ -1,6 +1,6 @@
 # Fixes to send upstream
 
-Two of the workarounds in this folder's parent exist because of bugs in the projects ExecuTorch is built from. These are the fixes for the projects themselves, with the text of each pull request. Neither pull request is open yet; the branches are on the forks: [cpuinfo `arm-musl-getauxval`](https://github.com/F1-Mattew/cpuinfo/tree/arm-musl-getauxval) and [pytorch `musl-assert-fail`](https://github.com/F1-Mattew/pytorch/tree/musl-assert-fail).
+Two of the workarounds in this folder's parent exist because of bugs in the projects ExecuTorch is built from. These are the fixes for the projects themselves, with the text of each pull request. Neither pull request is open yet; the branches are on the forks: [cpuinfo `arm-musl-getauxval`](https://github.com/mathieuduverne/cpuinfo/tree/arm-musl-getauxval) and [pytorch `musl-assert-fail`](https://github.com/mathieuduverne/pytorch/tree/musl-assert-fail).
 
 | Patch | Goes to | Replaces here, once released |
 |---|---|---|
@@ -55,6 +55,6 @@ PyTorch's [AI policy](https://github.com/pytorch/pytorch/blob/main/AI_POLICY.md)
 
 **Title:** Log the XNNPACK status name when initialization fails
 
-**Description:** the content of [executorch-pull-request.md](executorch-pull-request.md). The patch is `executorch-xnnpack-status-name.patch`. It needs a fork of pytorch/executorch, and is not sent yet.
+**Description:** the content of [executorch-pull-request.md](executorch-pull-request.md). The patch is `executorch-xnnpack-status-name.patch`. The branch is [`xnnpack-status-name`](https://github.com/mathieuduverne/executorch/tree/xnnpack-status-name) on the fork; the pull request is not open yet.
 
-No issue or pull request about it was found on 23 Dec 2026, open or closed.
+No issue or pull request about it was found on 23 Dec 2026, open or closed. None of the 133 open pull requests found by searching for XNNPACK and status or log messages changes these two lines.
