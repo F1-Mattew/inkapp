@@ -1,0 +1,8 @@
+# Test course for the "check" side: tests/sim/check.txt.
+id: check-demo
+kind: check
+title: Check demo
+subtitle: Two cards that ask what was seen
+
+unit: Only part
+lesson: seen.lesson

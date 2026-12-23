@@ -41,7 +41,7 @@ static void new_problem(App *a, int level)
 	for (const char *p = k; *p; p++) h = (h ^ (uint8_t) *p) * 16777619u;
 	free(k);
 	h ^= (uint32_t) a->today * 2654435761u ^ (uint32_t) mastery_lab(a->mastery, it->lab->id)->tries * 40503u;
-	lab_new(&r->lab, it->lab, level, h, it->kind == ITEM_PLAY);
+	lab_new(&r->lab, it->lab, level, h, it->kind != ITEM_LAB);
 	r->lab_start = time_ms();
 	r->lab_moves = 0;
 }
@@ -125,22 +125,50 @@ static void repaint(App *a)
 
 /* data/attempts.log, one line per answer: what is too easy, too hard or too
  * slow. It never leaves the Kobo. */
-static void log_attempt(App *a, double error)
+static FILE *attempts_line(App *a)
 {
-	Run            *r    = &a->run;
-	const SeqEntry *e    = &r->seq[r->pos];
-	char           *path = path_join(a->data_dir, "attempts.log");
-	FILE           *f    = fopen(path, "a");
+	char *path = path_join(a->data_dir, "attempts.log");
+	FILE *f    = fopen(path, "a");
 	free(path);
-	if (!f) return;
+	if (!f) return NULL;
 	char      when[32];
 	time_t    now = time(NULL);
 	struct tm tm;
 	strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%S", localtime_r(&now, &tm));
-	fprintf(f, "%s lab=%s level=%d seed=%u try=%d right=%d err=%.2f ms=%u moves=%d hints=%d card=%s/%s/%s\n", when, r->lab.def->id, r->lab.level,
+	fputs(when, f);
+	return f;
+}
+
+/* In English whatever the language on screen, so that logs compare. */
+void labcard_answered(App *a)
+{
+	Run            *r  = &a->run;
+	const SeqEntry *e  = &r->seq[r->pos];
+	const Item     *it = &e->lesson->items[e->item];
+	FILE           *f  = attempts_line(a);
+	LOG_INFO("%s/%s: %s", e->lesson->id, it->id, it->choices[r->chosen].text);
+	if (!f) return;
+	fprintf(f, " ask=%s/%s/%s answer=%c \"%s\"\n", e->course->id, e->lesson->id, it->id, 'A' + r->chosen, it->choices[r->chosen].text);
+	fclose(f);
+}
+
+static void log_attempt(App *a, double error)
+{
+	Run            *r = &a->run;
+	const SeqEntry *e = &r->seq[r->pos];
+	FILE           *f = attempts_line(a);
+	if (!f) return;
+	fprintf(f, " lab=%s level=%d seed=%u try=%d right=%d err=%.2f ms=%u moves=%d hints=%d card=%s/%s/%s\n", r->lab.def->id, r->lab.level,
 	        r->lab.seed, r->attempts + 1, error <= 1, error, time_ms() - r->lab_start, r->lab_moves, r->hints, e->course->id, e->lesson->id,
 	        e->lesson->items[e->item].id);
 	fclose(f);
+}
+
+/* In a check of the tablet the answers may be wrong on purpose. */
+static void learned(App *a, LabMastery *ma, bool first)
+{
+	Run *r = &a->run;
+	if (r->seq[r->pos].course->kind != COURSE_CHECK) mastery_record(ma, r->lab.level, r->lab.def->levels, first);
 }
 
 static void check(App *a)
@@ -158,11 +186,11 @@ static void check(App *a)
 	r->keypad    = false;
 	if (err <= 1) {
 		bool first = r->attempts == 0 && r->hints == 0;
-		mastery_record(ma, r->lab.level, it->lab->levels, first);
+		learned(a, ma, first);
 		lesson_feedback(a, S.correct);
 		lesson_outcome(a, first);
 	} else if (++r->attempts >= MAX_TRIES) {
-		mastery_record(ma, r->lab.level, it->lab->levels, false);
+		learned(a, ma, false);
 		lesson_feedback(a, S.not_quite);
 		lesson_outcome(a, false);
 	} else {

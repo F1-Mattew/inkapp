@@ -1,0 +1,33 @@
+id: coming-back
+title: 5. Partir et revenir
+summary: La veille, la fermeture, et le chemin du cours complet
+minutes: 5
+
+== ask sleep
+q: Appuie sur le bouton marche, attends dix secondes, puis appuie encore. Qu'est-ce qui revient ?
+- [ ] Cette carte
+- [ ] L'accueil Kobo
+- [ ] Autre chose
+
+== ask closed
+q: Touche la flèche en haut à gauche, puis encore une fois, puis la croix : Math Lab se ferme. Ouvre-le de nouveau, touche **Tester la tablette** en haut, puis cette partie.
+- [ ] Je retrouve cette carte
+- [ ] J'arrive sur une autre
+- [ ] Mes réponses ont disparu
+
+== lab miss
+q: Exprès, vérifie une réponse fausse **trois fois**, en bougeant quelque chose à chaque fois. Touche ensuite **Trop dur ? Cours complet**, puis reviens par le bouton noir **Retour à : …**
+lab: match-curve
+see: to-neural-networks/transformations
+
+== ask way
+q: L'aller-retour vers le cours complet a-t-il marché ?
+- [ ] Oui, même carte
+- [ ] Une autre carte
+- [ ] Je ne l'ai pas trouvé
+
+== ask alone
+q: Si tu as le temps : laisse la Kobo sur cette carte six minutes sans y toucher, puis réveille-la.
+- [ ] La carte revient
+- [ ] L'accueil Kobo
+- [ ] Pas essayé

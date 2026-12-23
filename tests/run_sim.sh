@@ -46,6 +46,11 @@ grep -q "full course full-demo/signed-numbers opened from card 3" "$DATA/redirec
 # the last lesson of a course leads to the next course
 "$BIN" --root "$ROOT" --data "$DATA/next" --sim tests/sim/next.txt --shots "$SHOTS" 2> "$DATA/next.log" || { cat "$DATA/next.log"; exit 1; }
 grep -q "^lesson full-basics/counting 3" "$DATA/next/progress.txt" && grep -q "^resume full-demo/signed-numbers" "$DATA/next/progress.txt" || { cat "$DATA/next/progress.txt"; echo "the next course did not open"; exit 1; }
+# the check of the tablet: answers are logged and can be changed; misses made on purpose count for nothing
+"$BIN" --root "$ROOT" --data "$DATA/check" --sim tests/sim/check.txt --shots "$SHOTS" 2> "$DATA/check.log" || { cat "$DATA/check.log"; exit 1; }
+[ "$(cut -d' ' -f2,3 "$DATA/check/attempts.log" | tr '\n' ';')" = "ask=check-demo/seen/drag answer=B;ask=check-demo/seen/drag answer=A;lab=slope-curve level=1;lab=slope-curve level=1;lab=slope-curve level=1;" ] || { cat "$DATA/check/attempts.log"; echo "wrong check answers"; exit 1; }
+grep -q "^lesson check-demo/seen" "$DATA/check/progress.txt" && ! grep -q "^item\|^resume" "$DATA/check/progress.txt" || { cat "$DATA/check/progress.txt"; echo "a check changed the progress"; exit 1; }
+grep -q "^lab slope-curve 1 0 0 3" "$DATA/check/mastery.txt" || { cat "$DATA/check/mastery.txt"; echo "a check changed the level"; exit 1; }
 # interactive cards: every answer is logged, "another one" counts for the level only, and a drag replays
 "$BIN" --root "$ROOT" --data "$DATA/labs" --today 20000 --sim tests/sim/labs.txt --shots "$SHOTS" --record "$DATA/labs-rec" 2> "$DATA/labs.log" || { cat "$DATA/labs.log"; exit 1; }
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/labs/attempts.log" | tr '\n' ';')" = "lab=match-curve level=1 try=1 right=0;lab=match-curve level=1 try=2 right=0;lab=match-curve level=1 try=3 right=1;lab=steepest level=1 try=1 right=1;" ] || { cat "$DATA/labs/attempts.log"; echo "wrong answers logged"; exit 1; }

@@ -1,0 +1,14 @@
+# Not maths: tries Math Lab on this tablet, step by step ("kind: check").
+# The answers go to data/attempts.log. What each card is for: docs/device-test-backlog.md.
+id: check
+kind: check
+title: Check the tablet
+subtitle: Things to try, and a tap to say what you saw
+
+unit: Twenty-five minutes, in any order
+lesson: moving.lesson
+lesson: seeing.lesson
+lesson: speed.lesson
+lesson: writing.lesson
+lesson: coming-back.lesson
+lesson: outside.lesson

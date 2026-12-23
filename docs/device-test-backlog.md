@@ -8,6 +8,39 @@ once a session has confirmed it; add the date to `research/DEVICE-FACTS.md`.
 Before a session: install the packages, eject, then follow the list. After
 it: close inkapp, wait a few seconds, plug the cable in.
 
+## The guided part
+
+Math Lab's home screen has a **Check the tablet** button (*Tester la tablette*):
+six short parts, one thing to try per card, then a tap to say what was seen.
+The answers go to `data/attempts.log` and are shown at the end of each part.
+Start there; what is left is done by hand from the list below.
+
+| Part, card | Items below |
+|---|---|
+| 1. Moving things: `pen`, `finger`, `buttons` | 13, 23 |
+| `close` | 14 |
+| `exact` | 21 |
+| `clean` | 22 |
+| 2. Greys and thin lines: `network` | 31 |
+| `paths` | 30 |
+| `pick`, `small` | 25 |
+| `curved` | 27 |
+| `map` | 29 |
+| `window` | 19 |
+| 3. Speed: `draws` | 20 |
+| `training` | 28 |
+| 4. Writing: `formula`, `text` | 4 |
+| `cells`, `keys` | 18 |
+| 5. Leaving and coming back: `sleep` | 5 |
+| `miss`, `way` | 15 |
+| `alone` | 6 |
+| 6. Outside Math Lab: `list` | 2 |
+| `chess` | 10 |
+| `archive` | 11 |
+| `kobo` | 3 |
+
+By hand: 1, 7, 8, 9, 12, 16, 17, 24, 26.
+
 ## Waiting for a session
 
 | # | Area | What to do | What should happen |

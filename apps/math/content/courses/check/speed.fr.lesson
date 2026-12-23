@@ -1,0 +1,30 @@
+id: speed
+title: 3. La vitesse
+summary: Les dessins lourds et les changements de page
+minutes: 3
+
+== ask draws
+q: Touche **+** à côté de $n$ jusqu'à $5000$. Combien de temps prend la dernière étape ?
+lab: frequencies
+- [ ] Aucune attente
+- [ ] Environ une seconde
+- [ ] Plus
+
+== ask training
+q: Avec **+**, mets $n = 8$ et $k = 3000$ : un réseau est entraîné à chaque appui. Touche ensuite **+** à côté de $\eta$. Combien de temps attends-tu ?
+lab: train
+- [ ] Presque pas
+- [ ] Environ une seconde
+- [ ] Plus
+
+== ask language
+q: Touche **EN** en haut à droite : seule cette carte change de langue. Touche encore au même endroit pour revenir.
+- [ ] Ça marche
+- [ ] Ça marche, mais lentement
+- [ ] Rien ne se passe
+
+== ask turn
+q: Avec les deux boutons du bas, recule de deux cartes, puis reviens à celle-ci. Que vois-tu entre deux cartes ?
+- [ ] Un passage net
+- [ ] Trop de clignotements
+- [ ] Des traces de l'autre carte

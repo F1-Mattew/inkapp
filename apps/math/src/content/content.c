@@ -64,7 +64,7 @@ static void field_append(char **field, const char *text, bool new_para)
 
 const char *item_kind_name(ItemKind k)
 {
-	static const char *names[] = { "read", "steps", "choice", "number", "write", "play", "lab" };
+	static const char *names[] = { "read", "steps", "choice", "number", "write", "play", "lab", "ask" };
 	return names[k];
 }
 
@@ -250,7 +250,7 @@ void lesson_free(Lesson *l)
 
 static bool parse_kind(const char *s, ItemKind *k)
 {
-	for (int i = ITEM_READ; i <= ITEM_LAB; i++)
+	for (int i = ITEM_READ; i <= ITEM_ASK; i++)
 		if (!strcmp(s, item_kind_name((ItemKind) i))) {
 			*k = (ItemKind) i;
 			return true;
@@ -307,6 +307,14 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 		if (!it->text) content_errors_add(errs, file, ln, "write needs a question (q:)");
 		if (it->nsteps == 0) content_errors_add(errs, file, ln, "write needs a 'solution:' with '- steps'");
 		break;
+	case ITEM_ASK: {
+		int correct = 0;
+		for (int i = 0; i < it->nchoices; i++) correct += it->choices[i].correct;
+		if (!it->text) content_errors_add(errs, file, ln, "ask needs something to try (q:)");
+		if (it->nchoices < 2 || it->nchoices > 3) content_errors_add(errs, file, ln, "ask needs 2 or 3 '- [ ]' answers");
+		if (correct) content_errors_add(errs, file, ln, "ask has no correct answer '- [x]'");
+		break;
+	}
 	case ITEM_PLAY:
 	case ITEM_LAB:
 		if (!it->text) content_errors_add(errs, file, ln, "%s needs a sentence saying what to do (q:)", item_kind_name(it->kind));
@@ -315,7 +323,7 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 			content_errors_add(errs, file, ln, "level must be 1 to %d for lab '%s'", it->lab->levels, it->lab->id);
 		break;
 	}
-	if (it->lab && it->kind != ITEM_PLAY && it->kind != ITEM_LAB) content_errors_add(errs, file, ln, "only play and lab cards have a 'lab:'");
+	if (it->lab && it->kind != ITEM_PLAY && it->kind != ITEM_LAB && it->kind != ITEM_ASK) content_errors_add(errs, file, ln, "only play, lab and ask cards have a 'lab:'");
 	check_text(it->title, "title", file, ln, errs);
 	check_text(it->text, "text", file, ln, errs);
 	check_text(it->why, "why", file, ln, errs);
@@ -472,7 +480,7 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 		/* list entries */
 		if (t[0] == '-' && t[1] == ' ' && !indented) {
 			char *v = str_trim(t + 2);
-			if (it->kind == ITEM_CHOICE && (str_starts_with(v, "[x]") || str_starts_with(v, "[X]") || str_starts_with(v, "[ ]"))) {
+			if ((it->kind == ITEM_CHOICE || it->kind == ITEM_ASK) && (str_starts_with(v, "[x]") || str_starts_with(v, "[X]") || str_starts_with(v, "[ ]"))) {
 				it->choices = xrealloc(it->choices, (size_t) (it->nchoices + 1) * sizeof(Choice));
 				Choice *c   = &it->choices[it->nchoices++];
 				c->correct  = v[1] != ' ';
@@ -704,7 +712,8 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 		else if (!strcmp(key, "subtitle")) C->subtitle = xstrdup(value);
 		else if (!strcmp(key, "kind")) {
 			if (!strcmp(value, "short")) C->kind = COURSE_SHORT;
-			else if (strcmp(value, "full")) content_errors_add(errs, path, ln, "unknown kind '%s' (full, short)", value);
+			else if (!strcmp(value, "check")) C->kind = COURSE_CHECK;
+			else if (strcmp(value, "full")) content_errors_add(errs, path, ln, "unknown kind '%s' (full, short, check)", value);
 		} else if (!strcmp(key, "unit")) {
 			C->units = xrealloc(C->units, (size_t) (C->nunits + 1) * sizeof(Unit));
 			Unit u   = { .title = xstrdup(value), .first = C->nlessons };

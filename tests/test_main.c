@@ -167,6 +167,26 @@ static void test_lab_cards(void)
 	content_errors_free(&errs);
 }
 
+/* A card without a right answer: "ask". */
+static void test_ask(void)
+{
+	static const struct { const char *answers; int errors; } CASES[] = {
+		{ "- [ ] Yes\n- [ ] No\n", 0 }, { "- [ ] A\n- [ ] B\n- [ ] C\n", 0 }, { "- [ ] Yes\n", 1 },
+		{ "- [ ] A\n- [ ] B\n- [ ] C\n- [ ] D\n", 1 }, { "- [x] Yes\n- [ ] No\n", 1 },
+	};
+	for (size_t i = 0; i < sizeof CASES / sizeof *CASES; i++) {
+		Lesson        L;
+		ContentErrors errs = { 0 };
+		char         *text = xasprintf("id: a\ntitle: T\n\n== ask see\nq: Do you see it?\nlab: dot\n%s", CASES[i].answers);
+		lesson_parse(&L, text, "ask.lesson", &errs);
+		CHECK(errs.n == CASES[i].errors);
+		CHECK(L.nitems == 1 && L.items[0].kind == ITEM_ASK && L.items[0].lab && !item_is_exercise(&L.items[0]));
+		lesson_free(&L);
+		content_errors_free(&errs);
+		free(text);
+	}
+}
+
 static void test_lesson_parse(void)
 {
 	Lesson        L;
@@ -692,7 +712,7 @@ static void test_real_content(void)
 	library_free(&lib);
 
 	library_load(&lib, "tests/fixtures/courses", &errs);
-	CHECK(errs.n == 0 && lib.ncourses == 3);
+	CHECK(errs.n == 0 && lib.ncourses == 4);
 	check_links(&lib);
 	CHECK(library_find(&lib, "short-demo/signs", &ci, &li) && lib.courses[ci].kind == COURSE_SHORT);
 	library_free(&lib);
@@ -1061,6 +1081,7 @@ int main(void)
 	test_jobs();
 	test_math_parse();
 	test_lesson_parse();
+	test_ask();
 	test_see();
 	test_lab_cards();
 	test_net();

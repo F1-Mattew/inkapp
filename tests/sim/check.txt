@@ -1,0 +1,20 @@
+# The check of the tablet, from its button on the home screen (tests/run_sim.sh).
+tap 1000 60
+tap 600 330
+# answer B, then change to A
+tap 632 1010
+shot 47-ask
+tap 200 1010
+tap 1080 1610
+# three wrong tries: nothing is kept for the reviews
+tap 485 672
+tap 1080 1610
+tap 772 672
+tap 1080 1610
+tap 1060 672
+tap 1080 1610
+shot 48-check-lab
+tap 1080 1610
+# no answer to the last card
+tap 1080 1610
+shot 49-check-done
