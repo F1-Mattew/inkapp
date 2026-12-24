@@ -25,14 +25,17 @@ The comparison used two sets:
 | Mixed | 12 French, 10 English, 9 formulas, 5 text with a formula | 3 pictures are real Kobo ink. The rest: scans of paper (CREMMA Wikipedia) for French, other tablets' pen strokes drawn like Kobo ink for the others (BRUSH, IAM-OnDB, MathWriting) |
 | English | 48 lines, one per writer | BRUSH, IAM-OnDB and IAMonDo, drawn like Kobo ink |
 
-**Three real Kobo pictures are not enough to decide.** The ranking below is
-clear, the exact figures are not: ten pictures per kind can move by 10 points
-or more. French is only measured on scans of paper.
+**Three real Kobo pictures are not enough to decide.** Ten pictures per kind can
+move by 10 points or more: GLM-OCR and PaddleOCR-VL are close, and only real
+notes can separate them. The gap with our own text model is far larger than
+that. French is only measured on scans of paper and two Kobo pictures.
 
 ## Results
 
 Pictures without any mistake, then characters right. Accents, capitals and
-punctuation count. No training, no correction with a word list.
+punctuation count. No training, no correction with a word list. Models trained
+for reading got their own prompts, the others the strict one of `trial.py`
+(SmolVLM2 an earlier wording of it, without the kind of picture).
 
 | Model (parameters, licence) | French | English | Formulas | Text + formula |
 |---|---|---|---|---|
@@ -51,6 +54,7 @@ On the 48 English lines:
 |---|---|---|
 | GLM-OCR | 33 (69%) | 93% |
 | GLM-OCR, weights rounded to 4 and 8 bits | 32 (67%) | 93% |
+| PaddleOCR-VL 1.6 | 27 (56%) | 94% |
 | Qwen3.5 0.8B | 22 (46%) | 92% |
 | LFM2.5-VL 450M | 16 (33%) | 86% |
 | Ours, from the strokes | 3 (6%) | 74% |
