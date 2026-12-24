@@ -114,35 +114,6 @@ cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c core/src/recog/*.c core/src
 
 ## Retraining the line models
 
-PyTorch (from PyPI) on a CPU is enough: about 3 hours for formulas and 1.5 hours for text on 4 cores. Data is not in the repository.
-
-```sh
-T=tools/seqrec; MW=/path/to/mathwriting-2024; D=/path/to/crohme
-# formulas: MathWriting (storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz)
-for s in train synthetic valid test; do python3 $T/convert_mathwriting.py $MW $s /tmp/$s.npz; done
-python3 $T/train_ctc.py --data /tmp/train.npz,/tmp/synthetic.npz --valid /tmp/valid.npz --out /tmp/math1 --epochs 3
-python3 $T/convert_crohme.py /tmp/crohme.npz $D/TrainINKML_2013 $D/MatricesTrain2014
-python3 $T/train_ctc.py --init /tmp/math1/model.pt --data /tmp/crohme.npz,/tmp/crohme.npz,/tmp/crohme.npz,/tmp/train.npz \
-    --valid /tmp/valid.npz --out /tmp/math2 --epochs 0.25 --lr 3e-4
-python3 $T/export_seq.py /tmp/math2 core/models/math.seq        # also writes core/models/math.seq.golden
-# text: glyphs, then synthetic lines (LEX holds fr.txt and en.txt, one word per line)
-python3 $T/glyphs.py /tmp/glyphs.pkl $D $MW
-python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_train.npz 300000 1 train
-python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_valid.npz 2000 8 train
-python3 $T/train_ctc.py --chars --data /tmp/text_train.npz --valid /tmp/text_valid.npz --out /tmp/text1 --epochs 3
-python3 $T/export_seq.py /tmp/text1 core/models/text.seq
-# or go on from the model in the repository, with new lines (how joined letters were added)
-python3 $T/import_seq.py core/models/text.seq /tmp/text0
-python3 $T/train_ctc.py --chars --init /tmp/text0/model.pt --data /tmp/text_train.npz --valid /tmp/text_valid.npz \
-    --out /tmp/text1 --epochs 1 --lr 1e-3
-# word lists, after a change in the courses
-python3 $T/lexicon.py apps/math/content/courses core/models
-# measure with the C code of the device
-cc -O2 -D_GNU_SOURCE -o /tmp/eval_seq $T/eval_seq.c core/src/recog/seq.c core/src/util/*.c -lm
-python3 $T/mw_eval.py $MW /tmp/mw_test.bin 1000
-/tmp/eval_seq math core/models/math.seq /tmp/mw_test.bin | python3 tools/recog/score.py 20
-python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_eval.npz 2000 9 eval /tmp/text_eval.bin 0   # 0.7: joined letters
-/tmp/eval_seq text core/models/text.seq /tmp/text_eval.bin core/models/lexicon-fr.txt core/models/lexicon-en.txt
-```
+Everything is in one notebook, [tools/seqrec/train.ipynb](../tools/seqrec/train.ipynb): the data and how it is cleaned, how lines are made, the training, the tests read by the C code of the device, and the log of every try. The cleaned letters are in the repository, so the text model can be trained again from a fresh clone, on an ordinary computer; the formula model needs the original sets (2.9 GB).
 
 If you change the preprocessing, change `tools/seqrec/ink.py` and `seq_features` together: `make test` compares them through the `.golden` files.

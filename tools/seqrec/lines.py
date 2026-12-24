@@ -1,19 +1,24 @@
-"""Handwritten text lines in French and English, stitched from real
-handwritten characters (glyphs.py) with synthetic accents. In half of the
-lines some letters are joined, as in quick notes: the pen goes on to the next
-letter without leaving the paper.
+"""Lines of French and English text, made of real handwritten characters (data.py) with drawn accents.
+In half of the lines some letters are joined, as in quick notes: the pen goes on to the next letter without
+leaving the paper. No free set of French handwriting with pen strokes exists; hence this script.
 
-usage: python3 synth_text.py GLYPHS.pkl LEXDIR OUT.npz COUNT SEED [train|eval] [OUT.bin] [JOINED]
-LEXDIR holds fr.txt and en.txt (one word per line, most frequent first).
-With OUT.bin the raw strokes are also written in the format of
-tools/recog/eval_text.c, to score the old engine on the same lines.
-JOINED (0 to 1) sets how often letters are joined in all lines, to measure."""
-import os, pickle, random, struct, sys
-import numpy as np
+RECIPE holds what is worth trying to change; everything else is in the code."""
+import random
 from multiprocessing import Pool
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ink
+import numpy as np
+import data, ink
 
+RECIPE = {
+    'french': 0.6,         # share of the lines in French, the others are in English
+    'joined': 0.5,         # share of the lines with joined letters
+    'tied': (0.2, 1.0),    # in such a line, how often a letter goes on into the next one: from, to
+    'hurried': 0.6,        # share of these lines written fast: corners are cut, small loops close up
+    'hurry': (0.03, 0.35), # how much, in heights of an x: from, to
+    # In joined lines, letter: ((drawn like, how often), ...). An e without its loop looks like a c or an i
+    # without its dot, an n like a u, a u like a v. The word list tells which one is meant, if the model has
+    # learnt to hesitate.
+    'alike': {'e': (('c', 0.12), ('i', 0.08)), 'n': (('u', 0.06),), 'u': (('v', 0.08), ('n', 0.03)), 'a': (('u', 0.03),)},
+}
 XH = set('acemnorsuvwxz')
 ASC = set('bdfhkl')
 DESC = set('gpqy')
@@ -23,20 +28,21 @@ ACC = {'é': ('e', 'acute'), 'è': ('e', 'grave'), 'ê': ('e', 'circ'), 'ë': ('
        'ç': ('c', 'cedil'), 'É': ('E', 'acute'), 'È': ('E', 'grave'), 'Ê': ('E', 'circ'),
        'À': ('A', 'grave'), 'Ç': ('C', 'cedil')}
 SAME = {'c': 'C', 'o': 'O', 's': 'S', 'u': 'U', 'v': 'V', 'w': 'W', 'x': 'X', 'z': 'Z'}
-# Quick notes: an e without its loop looks like a c or an i without its dot, an n
-# like a u, a u like a v. The word list tells which one is meant, if the model has
-# learnt to hesitate. letter: ((drawn like, how often), ...)
-ALIKE = {'e': (('c', 0.12), ('i', 0.08)), 'n': (('u', 0.06),), 'u': (('v', 0.08), ('n', 0.03)), 'a': (('u', 0.03),)}
+# The fixed tests (tests.npz), from easy to hard. They stay as they are when RECIPE changes.
+TESTS = {
+    'separate': {'joined': 0},
+    'joined': {'joined': 1, 'tied': (0.7, 0.7), 'hurried': 0},
+    'hurried': {'joined': 1, 'tied': (0.7, 0.7), 'hurried': 1, 'hurry': (0.03, 0.35), 'alike': RECIPE['alike']},
+}
 PUNCT = '.,!?:;-\'()/'
 ALPHABET = sorted(set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
                   | set(ACC) | set(PUNCT) | {' '})
 
-G = None
-LEX = None
-JOINED = None
+G = LEX = R = None  # the letters, the word lists and the recipe, in each process
 
 
-def bank_for(bank):
+def pools(bank):
+    """Letters that look the same in both cases are shared."""
     b = {k: list(v) for k, v in bank.items()}
     for lo, up in SAME.items():
         pool = b.get(lo, []) + b.get(up, [])
@@ -127,7 +133,7 @@ def draw_char(ch, x, rnd, bank, h, quick=False):
     dotless = False
     if quick:
         u = rnd.random()
-        for like, often in ALIKE.get(base, ()):
+        for like, often in R['alike'].get(base, ()):
             if u < often:
                 base, dotless = like, like == 'i'
                 break
@@ -170,7 +176,7 @@ def draw_char(ch, x, rnd, bank, h, quick=False):
 
 def make_text(rnd):
     k = rnd.random()
-    lang = LEX['fr'] if rnd.random() < 0.6 else LEX['en']
+    lang = LEX['fr'] if rnd.random() < R['french'] else LEX['en']
     if k < 0.08:
         n = rnd.randint(1, 6)
         return ''.join(rnd.choice(ALPHABET[1:]) for _ in range(n))
@@ -245,10 +251,9 @@ def split_mark(ch, st):
     return [s for i, s in enumerate(st) if i != k], [st[k]]
 
 
-def make_line(text, rnd, bank, joined=None):
-    """Strokes of the text; joined: how often a letter is tied to the next one (None: drawn here)."""
-    if joined is None:
-        joined = rnd.uniform(0.2, 1.0) if rnd.random() < 0.5 else 0.0
+def make_line(text, rnd, bank):
+    """Strokes of the text, or None if a character has no sample."""
+    joined = rnd.uniform(*R['tied']) if rnd.random() < R['joined'] else 0.0
     h = 1.0
     x = 0.0
     slant = rnd.uniform(-0.25, 0.3)
@@ -302,59 +307,37 @@ def make_line(text, rnd, bank, joined=None):
                 pending += extra
         x += w + gap * rnd.uniform(0.6, 1.4)
     strokes += pending
-    if joined and rnd.random() < 0.6:
-        amount = 0.03 + 0.32 * rnd.random() ** 1.5
+    if joined and rnd.random() < R['hurried']:
+        lo, hi = R['hurry']
+        amount = lo + (hi - lo) * rnd.random() ** 1.5
         strokes = [hurry(s, amount) for s in strokes]
     m = np.array([[1, -slant], [0, 1]])
     scale = rnd.uniform(20, 60)
     return [(s @ m.T) * scale for s in strokes]
 
 
-def init(gpath, lexdir, which, joined=None):
-    global G, LEX, JOINED
-    JOINED = joined
-    G = bank_for(pickle.load(open(gpath, 'rb'))[which])
-    LEX = {}
-    for l in ('fr', 'en'):
-        LEX[l] = [w.strip() for w in open(os.path.join(lexdir, l + '.txt'), encoding='utf-8') if w.strip()]
+def init(part, lexicons, recipe):
+    global G, LEX, R
+    G, R = pools(data.load_letters()[part]), {**RECIPE, **recipe}
+    LEX = {l: [w.split()[0] for w in open(p, encoding='utf-8')] for l, p in lexicons.items()}
 
 
-def job(seed):
+def one(seed):
     rnd = random.Random(seed)
     while True:
         t = make_text(rnd)
-        st = make_line(t, rnd, G, JOINED)
+        st = make_line(t, rnd, G)
         if st is not None and t.strip():
             return t, st
 
 
-def main():
-    gpath, lexdir, out, count, seed = sys.argv[1:6]
-    which = sys.argv[6] if len(sys.argv) > 6 else 'train'
-    binout = sys.argv[7] if len(sys.argv) > 7 else None
-    joined = float(sys.argv[8]) if len(sys.argv) > 8 else None
-    count, seed = int(count), int(seed)
-    with Pool(4, initializer=init, initargs=(gpath, lexdir, which, joined)) as p:
-        res = p.map(job, range(seed * 10 ** 7, seed * 10 ** 7 + count), chunksize=500)
-    feats = [ink.features(st).astype(np.float16) for _, st in res] if count < 20000 else None
-    if feats is None:
-        with Pool(4) as p:
-            feats = p.map(_feat, [st for _, st in res], chunksize=500)
-    lens = np.array([len(f) for f in feats], np.int32)
-    np.savez(out, feats=np.concatenate(feats), lens=lens, labels=np.array([t for t, _ in res], dtype=object))
-    if binout:
-        with open(binout, 'wb') as f:
-            for t, st in res:
-                b = t.encode('utf-8')
-                f.write(struct.pack('<i', len(b)) + b + struct.pack('<i', len(st)))
-                for s in st:
-                    f.write(struct.pack('<i', len(s)) + np.asarray(s, '<f4').tobytes())
-    print(out, len(res), 'lines, points mean', lens.mean())
+def one_features(seed):
+    t, st = one(seed)
+    return ink.features(st).astype(np.float16), t
 
 
-def _feat(st):
-    return ink.features(st).astype(np.float16)
-
-
-if __name__ == '__main__':
-    main()
+def make(count, seed, lexicons, recipe={}, part='train', features=False):
+    """count lines: [(text, strokes)], or [(features, text)] to train. lexicons: {'fr': file, 'en': file},
+    one word per line, most frequent first. The same arguments always give the same lines."""
+    with Pool(initializer=init, initargs=(part, lexicons, recipe)) as p:
+        return p.map(one_features if features else one, range(seed * 10 ** 7, seed * 10 ** 7 + count), chunksize=200)
