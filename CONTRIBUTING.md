@@ -2,6 +2,39 @@
 
 Thanks for helping! Everything in this repository is in English: code, comments, docs and course content.
 
+## Your first change, without a Kobo
+
+You need git, `make` and gcc or clang, on Linux.
+
+```bash
+git clone --recursive https://github.com/mathieuduverne/inkapp.git
+```
+
+```bash
+cd inkapp && make -j4 test
+```
+
+The tests run Chess and the launcher in the simulator and leave their screens in `build/shots-apps/`. Then:
+
+1. Pick something you would like to fix or add. [Open an issue](https://github.com/mathieuduverne/inkapp/issues/new/choose) to say what you are on, or take one that is already there.
+2. Change the code. To see a screen, add a `shot NAME` line to a script in `tests/sim/`; the commands are listed in [docs/building.md](docs/building.md).
+3. Run `make -j4 test` again and open a pull request, with a screenshot if the screen changed.
+
+No Kobo? Say so in the pull request, and someone who has one will try it. For a larger change, such as a new app, open an issue first.
+
+## Where things are
+
+| Area | Folder | Kobo needed? |
+|---|---|---|
+| Chess | `apps/chess/` | No |
+| The app list | `apps/launcher/` | No |
+| A new app | `apps/<name>/`, starting from the [minimal app](README.md#a-minimal-app) | No |
+| Simulator, tests, CI | `core/src/platform/sim/`, `tests/`, `.github/` | No |
+| Installing and packaging | `apps/*/packaging/`, `docs/installing.md` | To check it |
+| Other Kobo models | `core/src/platform/kobo/` | Yes |
+
+The maintainer is working on the maths courses and on-device inference (`core/src/ml/`, `core/src/recog/`). Please open an issue before starting there.
+
 ## Adding or improving a course (no C needed)
 
 1. Read [docs/content-format.md](docs/content-format.md) and [docs/pedagogy.md](docs/pedagogy.md).

@@ -1,0 +1,32 @@
+# Pushing a tag such as v0.1.0 builds the Kobo packages and prepares a draft
+# release. Nothing is public until someone publishes the draft on GitHub.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: FBInk sources
+        run: |
+          git submodule update --init third_party/FBInk
+          git -C third_party/FBInk submodule update --init stb
+      - run: make -j4 test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ziglang==0.17.1
+      - run: make package package-apps ZIG="python -m ziglang"
+      - name: Zip, laid out like the Kobo drive
+        run: |
+          mkdir -p dist/.adds
+          cp -R build/kobo/mathlab build/kobo/inkapp dist/.adds/
+          cd dist && zip -qr "../inkapp-$GITHUB_REF_NAME.zip" .adds
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "inkapp-$GITHUB_REF_NAME.zip" --draft --verify-tag --generate-notes --title "inkapp $GITHUB_REF_NAME"

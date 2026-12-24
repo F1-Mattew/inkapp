@@ -2,7 +2,7 @@
 
 > The app runs on top of the stock Kobo interface. It needs a way to launch a program: NickelMenu, or a launcher of your own.
 
-1. Build the package (`make package`) or download a release. You get a `mathlab/` folder.
+1. Build the package (`make package`), or take the zip from the [releases](https://github.com/mathieuduverne/inkapp/releases) when there is one: its `.adds` folder holds `mathlab/` and `inkapp/`.
 2. Connect the Kobo over USB and copy the folder to `.adds/mathlab/` on the Kobo drive (`.adds` is a hidden folder at the root).
 3. Add a launcher entry.
 

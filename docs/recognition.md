@@ -4,6 +4,8 @@ Double-tap handwriting on the scratch paper with a finger, or circle it with the
 
 <img src="screenshots/convert.png" width="40%" alt="The quadratic formula, handwritten then converted">
 
+This picture was made with the symbol engine. The line model, used today when the models are installed, misreads this same sample: it drops the ± and stops the root after b². See [Accuracy](#accuracy).
+
 ## Why our own engine
 
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
