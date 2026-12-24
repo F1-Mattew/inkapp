@@ -36,8 +36,10 @@ Measured on writing the models never saw, against the symbol engine on the same 
 | the same, characters right | 81% | 99% |
 | Lines with most letters joined (1,000), exactly right | 7% | 85% |
 | the same, written fast: corners cut, small loops closed | 6% | 83% |
+| **Real lines of English** by 48 people, on other tablets, exactly right | - | **6%** |
+| the same, characters right | - | 74% |
 
-The lines of text are made from letters written by 51 people who are in no training of the line model, and from words of the word lists, so real notes (names, symbols, words that are not in the lists) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
+The first four lines of text are assembled by a script, from letters written by 51 people who are in no training of the line model and from words of the word lists. **Real writing scores far lower**, as the last two rows show: count on the text model for a short word, not for a sentence. [ocr-models.md](ocr-models.md) compares it with ready-made vision models. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
 The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
 
