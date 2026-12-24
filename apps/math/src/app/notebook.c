@@ -526,14 +526,17 @@ static bool convert_at(App *a, int x, int y)
 	for (int i = 0; i < na; i++)
 		if (rect_contains(rect_inset(pg->strokes[all[i]].bbox, -near), x, y)) in[i] = true, nin++;
 	int gx = (int) (ref * 1.2f) + dp(&a->ui, 8), gy = (int) (ref * 0.5f) + dp(&a->ui, 4);
+	int space = (int) (ref * 2.2f); /* between two words, side by side */
 	for (bool grew = nin > 0; grew;) {
 		grew = false;
 		for (int i = 0; i < na; i++) {
 			if (in[i]) continue;
-			Rect bi = pg->strokes[all[i]].bbox;
-			bi      = rect_make(bi.x - gx, bi.y - gy, bi.w + 2 * gx, bi.h + 2 * gy);
+			Rect b      = pg->strokes[all[i]].bbox;
+			Rect around = rect_make(b.x - gx, b.y - gy, b.w + 2 * gx, b.h + 2 * gy);
+			Rect beside = rect_make(b.x - space, b.y, b.w + 2 * space, b.h);
 			for (int j = 0; j < na; j++)
-				if (in[j] && !rect_empty(rect_intersect(bi, pg->strokes[all[j]].bbox))) {
+				if (in[j] && (!rect_empty(rect_intersect(around, pg->strokes[all[j]].bbox)) ||
+				              !rect_empty(rect_intersect(beside, pg->strokes[all[j]].bbox)))) {
 					in[i] = true;
 					nin++;
 					grew = true;

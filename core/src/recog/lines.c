@@ -104,6 +104,56 @@ static Box stroke_box(const RStroke *s)
 	return b;
 }
 
+static float path_length(const RPoint *p, int n)
+{
+	float l = 0;
+	for (int k = 1; k < n; k++) l += hypotf(p[k].x - p[k - 1].x, p[k].y - p[k - 1].y);
+	return l;
+}
+
+/* Two straight lines, up from the foot then down to the left: a 1 or a 7
+ * written from the bottom. least: the smallest height, to leave marks alone. */
+static bool from_the_foot(const RStroke *s, float least)
+{
+	int n = s->n, top = 0;
+	if (n < 3) return false;
+	for (int k = 1; k < n; k++)
+		if (s->pts[k].y < s->pts[top].y) top = k;
+	const RPoint *p = s->pts, *a = &p[0], *t = &p[top], *b = &p[n - 1];
+	float h = a->y - t->y, flag = t->x - b->x, drop = b->y - t->y;
+	return h > least && top < n - 1 && flag > 0.2f * h && drop < 0.7f * h &&
+	       path_length(p, top + 1) < 1.1f * hypotf(t->x - a->x, h) &&
+	       path_length(t, n - top) < 1.1f * hypotf(flag, drop);
+}
+
+/* A stroke by itself, not a part of a 4 or an A: the next digit may start
+ * under its flag, but no more. */
+static bool alone(const RStroke *s, int ns, int i)
+{
+	Box a = stroke_box(&s[i]);
+	for (int k = 0; k < ns; k++) {
+		Box   b = stroke_box(&s[k]);
+		float over = fminf(a.x1, b.x1) - fmaxf(a.x0, b.x0), narrow = fminf(a.x1 - a.x0, b.x1 - b.x0);
+		if (k != i && over >= 0 && over >= 0.3f * narrow && b.y0 <= a.y1 && a.y0 <= b.y1) return false;
+	}
+	return true;
+}
+
+/* The model learnt from people who write a 1 from its flag: turn round the
+ * strokes written the other way. The points are malloc'ed. */
+static RStroke *usual_direction(const RStroke *s, int ns)
+{
+	RStroke *o     = xcalloc((size_t) ns, sizeof(RStroke));
+	float    least = 0.6f * recog_ref_height(s, ns);
+	for (int i = 0; i < ns; i++) {
+		RPoint *p = xcalloc((size_t) s[i].n + 1, sizeof(RPoint));
+		bool    turn = from_the_foot(&s[i], least) && alone(s, ns, i);
+		for (int k = 0; k < s[i].n; k++) p[k] = s[i].pts[turn ? s[i].n - 1 - k : k];
+		o[i] = (RStroke) { .pts = p, .n = s[i].n };
+	}
+	return o;
+}
+
 /* The model reads strokes in writing order, which for formulas is mostly
  * left to right. Strokes added afterwards entirely to the left of what was
  * already written ("x =" put in front of an expression) are moved first. */
@@ -136,8 +186,10 @@ char *recog_expression(const RStroke *s, int ns)
 {
 	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
 	int      t;
-	RStroke *ord = reading_order(s, ns);
+	RStroke *way = usual_direction(s, ns), *ord = reading_order(way, ns);
 	float   *lp  = run(g_math, ord, ns, &t);
+	for (int i = 0; i < ns; i++) free((void *) way[i].pts);
+	free(way);
 	free(ord);
 	char  *tex = lp ? seq_decode_latex(g_math, lp, t) : xstrdup("");
 	free(lp);
