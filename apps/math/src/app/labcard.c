@@ -3,8 +3,8 @@
  * steppers under it, dragging, checking, and "another one".
  *
  * E-ink rules: while something is dragged, only the view is refreshed, at
- * most every DRAG_MS and with the fast black-and-white waveform; the clean
- * picture comes when the pen lifts. Whatever can be dragged to an exact
+ * most every DRAG_MS and with the fast waveform, so in black and white
+ * (canvas_show_fast); the picture with its grays comes when the pen lifts. Whatever can be dragged to an exact
  * value can also be stepped with the buttons.
  *
  * Cells are filled with the same keypad as the number questions: tap one,
@@ -20,7 +20,7 @@
 #include <time.h>
 
 #define MAX_TRIES 3
-#define DRAG_MS   110
+#define DRAG_MS   260 /* what a fast refresh takes: a pixel asked to change again sooner is late, and the old picture trails */
 
 static const Item *lab_item(App *a)
 {
@@ -118,7 +118,7 @@ static void repaint(App *a)
 	labcard_draw(a, area.x, area.y, area.w);
 	canvas_reset_clip(a->canvas);
 	a->ui.nhits = hits; /* the buttons were already there */
-	app_present_changes(a, area, REFRESH_FAST);
+	app_present_rect(a, area, REFRESH_FAST);
 }
 
 /* ---- answers ------------------------------------------------------------------- */
@@ -282,7 +282,7 @@ bool labcard_event(App *a, const Event *ev)
 	Run *r = &a->run;
 	if (!r->seq || !lab_item(a)) return false;
 	if (!ev) { /* the pen rests: show where it is */
-		if (r->lab_pending) {
+		if (r->lab_pending && time_ms() - r->last_flush >= DRAG_MS) {
 			drag_to(a, r->lab_x, r->lab_y);
 			repaint(a);
 		}

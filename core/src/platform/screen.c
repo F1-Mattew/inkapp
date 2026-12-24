@@ -30,13 +30,10 @@ void screen_invalidate(Screen *s)
 void screen_present(Screen *s, Rect r, RefreshMode mode)
 {
 	r = rect_intersect(r, rect_make(0, 0, s->canvas->w, s->canvas->h));
-	if (rect_empty(r)) return;
-	session_present(s->canvas, r, mode);
-	canvas_copy_rect(s->shown, s->canvas, r);
-	if (mode == REFRESH_FAST) s->fast_debt = rect_union(s->fast_debt, r);
-	else if (rect_contains(r, s->fast_debt.x, s->fast_debt.y) &&
-	         rect_contains(r, s->fast_debt.x + s->fast_debt.w - 1, s->fast_debt.y + s->fast_debt.h - 1))
-		s->fast_debt = rect_make(0, 0, 0, 0);
+	/* `shown` stays true: the grays a fast refresh leaves out are changes for the next normal one */
+	if (mode == REFRESH_FAST) r = canvas_show_fast(s->shown, s->canvas, r);
+	else canvas_copy_rect(s->shown, s->canvas, r);
+	if (!rect_empty(r)) session_present(s->shown, r, mode);
 }
 
 static bool row_changed(const Screen *s, int y)
@@ -70,7 +67,6 @@ void screen_update(Screen *s, RefreshMode mode)
 	}
 	if (mode == REFRESH_FULL) {
 		screen_present(s, rect_make(0, 0, s->canvas->w, s->canvas->h), REFRESH_FULL);
-		s->fast_debt = rect_make(0, 0, 0, 0);
 		return;
 	}
 	int h = s->canvas->h, gap_limit = 60 * s->info.dpi / 300;
@@ -83,10 +79,5 @@ void screen_update(Screen *s, RefreshMode mode)
 			screen_present(s, changed_cols(s, band_start, last_changed + 1), mode);
 			band_start = -1;
 		}
-	}
-	if (mode != REFRESH_FAST && !rect_empty(s->fast_debt)) {
-		Rect debt    = s->fast_debt;
-		s->fast_debt = rect_make(0, 0, 0, 0);
-		screen_present(s, debt, mode);
 	}
 }

@@ -13,17 +13,10 @@
 void app_present_rect(App *a, Rect r, RefreshMode mode)
 {
 	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
-	if (rect_empty(r)) return;
-	session_present(a->canvas, r, mode);
-	canvas_copy_rect(a->shown, a->canvas, r);
-	/* The fast waveform (DU) only knows black and white: gray dots, soft
-	 * edges, highlighter and colours under it come out wrong, while
-	 * `shown` says they are right. Remember the area and send it again with
-	 * a proper waveform at the next normal refresh. */
-	if (mode == REFRESH_FAST) a->fast_debt = rect_union(a->fast_debt, r);
-	else if (rect_contains(r, a->fast_debt.x, a->fast_debt.y) &&
-	         rect_contains(r, a->fast_debt.x + a->fast_debt.w - 1, a->fast_debt.y + a->fast_debt.h - 1))
-		a->fast_debt = rect_make(0, 0, 0, 0);
+	/* `shown` stays true: the grays a fast refresh leaves out are changes for the next normal one */
+	if (mode == REFRESH_FAST) r = canvas_show_fast(a->shown, a->canvas, r);
+	else canvas_copy_rect(a->shown, a->canvas, r);
+	if (!rect_empty(r)) session_present(a->shown, r, mode);
 }
 
 void app_present_ink(App *a, Rect r)
@@ -66,17 +59,6 @@ static Rect changed_cols(App *a, int y0, int y1)
 	return x1 < 0 ? rect_make(0, 0, 0, 0) : rect_make(x0, y0, x1 - x0 + 1, y1 - y0);
 }
 
-void app_present_changes(App *a, Rect area, RefreshMode mode)
-{
-	area   = rect_intersect(area, rect_make(0, 0, a->canvas->w, a->canvas->h));
-	Rect d = { 0 };
-	for (int y = area.y; y < area.y + area.h; y++) {
-		Rect row = changed_cols(a, y, y + 1);
-		if (!rect_empty(row)) d = rect_union(d, row);
-	}
-	app_present_rect(a, d, mode);
-}
-
 /*
  * Redraw the current screen and send only what changed. Changed rows are
  * grouped in bands so that, e.g., a new button at the bottom and a new
@@ -91,7 +73,7 @@ void app_refresh(App *a, RefreshMode mode)
 	}
 	if (mode == REFRESH_FULL) {
 		app_present_rect(a, rect_make(0, 0, a->canvas->w, a->canvas->h), REFRESH_FULL);
-		a->fast_debt = a->ink_debt = rect_make(0, 0, 0, 0);
+		a->ink_debt = rect_make(0, 0, 0, 0);
 		return;
 	}
 	int w = a->canvas->w, h = a->canvas->h;
@@ -108,11 +90,6 @@ void app_refresh(App *a, RefreshMode mode)
 			app_present_rect(a, r, mode);
 			band_start = -1;
 		}
-	}
-	if (mode != REFRESH_FAST && !rect_empty(a->fast_debt)) {
-		Rect debt    = a->fast_debt;
-		a->fast_debt = rect_make(0, 0, 0, 0);
-		app_present_rect(a, debt, mode);
 	}
 }
 

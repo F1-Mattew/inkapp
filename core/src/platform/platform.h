@@ -44,7 +44,7 @@ typedef struct {
 
 typedef enum {
 	REFRESH_UI,   /* clean grayscale update without flashing (text, buttons) */
-	REFRESH_FAST, /* fastest black/white update (ink strokes) */
+	REFRESH_FAST, /* fastest update (ink strokes, things being dragged): draws black and white, leaves a pixel alone when asked for gray */
 	REFRESH_FULL, /* flashing full refresh that removes ghosting */
 } RefreshMode;
 

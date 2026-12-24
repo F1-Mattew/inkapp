@@ -41,7 +41,9 @@ The app keeps two full-screen canvases: `canvas` (what we want to show) and `sho
 
 Handwriting bypasses the full redraw. Each new segment is drawn into the scratch layer and into `canvas`, and the dirty rectangle is flushed about every 25 ms with `REFRESH_FAST`.
 
-DU only shows black and white. Gray dots, soft edges, highlighter and colours under a DU update come out wrong on the panel, while `shown` says they are right, so the row comparison would never send them again. The app keeps two debts for this. `fast_debt` collects every other DU rectangle (the lasso loop, the drag preview, pressed buttons) and goes out again with the next normal refresh. `ink_debt` collects fresh pen ink and goes out with GL16 once the pen has rested for 0.6 s, so writing stays fast.
+DU draws black and white only, and leaves a pixel as it was when asked for gray. Sent as it is, a picture with grays falls apart when it moves: gray lines never appear, letters lose their soft edges, and the old picture shows through. So a fast refresh sends what DU can show (`canvas_show_fast`): each pixel that changes becomes black or white, gray areas and lines become dots, and pixels that do not change keep their gray. The result goes into `shown`, which stays true to the panel, so the next normal refresh finds the missing grays like any other change. The simulator's screen follows the same rule, and a unit test drags every lab on it.
+
+Fresh pen ink is the exception: it is sent as drawn, and `ink_debt` collects it to go out with GL16 once the pen has rested for 0.6 s, so writing stays fast.
 
 The scratch layer (`Run.layer`) holds the dot grid and the ink of the current page. Screens copy it instead of re-rendering every stroke.
 
@@ -55,7 +57,7 @@ A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed on
 
 What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). Some labs have cells to fill in instead (`cells`): each one is a number typed on the keypad, empty until then, and only the wrong ones are crossed out. `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
 
-While something is dragged, only the view is redrawn and sent, at most every 110 ms, with the fast black-and-white waveform; the clean picture comes when the pen lifts. The −/+ buttons do everything a drag can do to an exact value.
+While something is dragged, only the view is redrawn and sent, at most every 260 ms (what a DU refresh takes: sooner, the old positions trail behind), in black and white; the grays come when the pen lifts. The −/+ buttons do everything a drag can do to an exact value.
 
 To add a lab: write a `LabDef` in the file of its part, declare it in `labs.h` and list it in `LABS[]`. The unit tests then try it at every level over 1000 seeds: the problem never starts solved, its solution is accepted, other problems' solutions rarely are, and its handles can be reached.
 

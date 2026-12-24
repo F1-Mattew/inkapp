@@ -167,7 +167,6 @@ typedef struct App {
 	int          nav_count;   /* screen changes since the last full refresh */
 	bool         want_full;
 	Rect         ink_debt;    /* fresh ink sent fast: soft edges and dots around it are settled once the pen rests */
-	Rect         fast_debt;   /* sent with the fast black-and-white waveform: grays and colours there need a proper refresh */
 	bool         quit;
 	bool         stylus_seen;
 	NbSettings   nb;
@@ -180,7 +179,6 @@ void app_refresh(App *a, RefreshMode mode);
 void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 void app_present_rect(App *a, Rect r, RefreshMode mode);
-void app_present_changes(App *a, Rect area, RefreshMode mode); /* only what changed inside area */
 void app_present_ink(App *a, Rect r); /* fresh pen ink: fast waveform, no settling needed */
 void app_save(App *a);
 

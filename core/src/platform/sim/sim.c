@@ -11,6 +11,8 @@
  *   shape X1 Y1 ...      a pen stroke that rests 0.7 s before lifting (shape recognition)
  *   wait MS              let MS milliseconds pass with no input
  *   swipe X1 Y1 X2 Y2    a finger sliding from one point to another
+ *   hold X1 Y1 X2 Y2 ..  a stylus stroke that stays down, to see something being dragged
+ *   lift X Y             the stylus leaves
  *   next | prev | power  physical buttons
  *   shot NAME            save the current screen as DIR/NAME.png
  *   # ...                comment
@@ -210,7 +212,13 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 
 void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 {
-	canvas_copy_rect(g_screen, c, r);
+	/* like the real panel: the fast waveform draws black and white, and leaves a pixel alone when asked for gray */
+	for (int y = r.y; mode == REFRESH_FAST && y < r.y + r.h; y++)
+		for (int x = r.x; x < r.x + r.w; x++) {
+			size_t i = (size_t) y * (size_t) c->w + (size_t) x;
+			if (!c->tint[i] && (c->px[i] >> 4 == 0 || c->px[i] >> 4 == 15)) g_screen->px[i] = c->px[i], g_screen->tint[i] = 0;
+		}
+	if (mode != REFRESH_FAST) canvas_copy_rect(g_screen, c, r);
 	if (g_replay) replay_present(c, r, mode);
 	g_presents++;
 	if (mode == REFRESH_FULL) g_full++;
@@ -267,6 +275,11 @@ static bool refill(void)
 			enqueue(u);
 		} else if (str_starts_with(t, "pen ")) {
 			parse_points(t + 4, EV_PEN_DOWN, PEN_TIP);
+		} else if (str_starts_with(t, "hold ")) {
+			parse_points(t + 5, EV_PEN_DOWN, PEN_TIP);
+			g_qtail--; /* without the end */
+		} else if (sscanf(t, "lift %d %d", &x, &y) == 2) {
+			enqueue((Event) { .type = EV_PEN_UP, .x = x, .y = y });
 		} else if (str_starts_with(t, "highlight ")) {
 			parse_points(t + 10, EV_PEN_DOWN, PEN_HIGHLIGHTER);
 		} else if (str_starts_with(t, "shape ")) {
