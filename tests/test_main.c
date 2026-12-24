@@ -926,6 +926,16 @@ static void test_line_models(void)
 	/* the app's switch: models found -> line models, else the symbol engine */
 	CHECK(recog_load_models("core/models"));
 	recog_set_language("fr");
+	/* 2=11, each 1 written from its foot, the flag last */
+	static const RPoint two[]  = { { 0, 30 }, { 8, 12 }, { 30, 2 }, { 50, 10 }, { 52, 35 }, { 30, 70 }, { 0, 100 }, { 30, 98 }, { 60, 97 } };
+	static const RPoint eq1[]  = { { 100, 42 }, { 125, 42 }, { 150, 41 } }, eq2[] = { { 100, 64 }, { 125, 64 }, { 150, 63 } };
+	static const RPoint one1[] = { { 218, 100 }, { 222, 66 }, { 228, 30 }, { 232, 0 }, { 214, 14 }, { 196, 26 } };
+	static const RPoint one2[] = { { 268, 101 }, { 272, 66 }, { 278, 30 }, { 282, 1 }, { 264, 14 }, { 246, 27 } };
+	RStroke eleven[] = { { two, 9 }, { eq1, 3 }, { eq2, 3 }, { one1, 6 }, { one2, 6 } };
+	char   *tex = recog_expression(eleven, 5);
+	if (strcmp(tex, "2=11")) fprintf(stderr, "  2=11 read %s\n", tex);
+	CHECK(!strcmp(tex, "2=11"));
+	free(tex);
 	recog_unload_models();
 	CHECK(!recog_load_models("/nonexistent"));
 	recog_unload_models();
