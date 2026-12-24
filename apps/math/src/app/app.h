@@ -105,6 +105,7 @@ typedef struct {
 	Rect     lab_area;         /* view and steppers on screen */
 	int      lab_held;         /* spot under the pen + 1, 0 = none */
 	bool     lab_drags;        /* ... and it follows the pen */
+	bool     lab_choosing;     /* ... unless the pen pulls the other way: another handle touches it */
 	bool     lab_pending;      /* the pen moved since the last drawing */
 	bool     lab_again;        /* extra practice: the card has its result already */
 	int      lab_x, lab_y, lab_dx, lab_dy;

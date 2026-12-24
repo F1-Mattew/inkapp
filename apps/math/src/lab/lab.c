@@ -157,6 +157,9 @@ void lab_draw(const Lab *l, LabView *v, UI *ui, Rect r, bool reveal, bool locked
 	ui->c->clip = old;
 }
 
+#define GRIP  24 /* radius of a round handle, with its white edge */
+#define APART 60 /* 5 mm: closer, two handles touch or nearly, and the pen cannot tell them apart */
+
 int lab_spot_at(const LabView *v, int x, int y)
 {
 	int  best = -1;
@@ -166,6 +169,35 @@ int lab_spot_at(const LabView *v, int x, int y)
 		if (!rect_contains(r, x, y)) continue;
 		long dx = x - (r.x + r.w / 2), dy = y - (r.y + r.h / 2), d = dx * dx + dy * dy;
 		if (best < 0 || d < bd) best = i, bd = d;
+	}
+	return best;
+}
+
+static int centre_x(const LabSpot *s) { return s->r.x + s->r.w / 2; }
+static int centre_y(const LabSpot *s) { return s->r.y + s->r.h / 2; }
+
+static bool touching(const LabView *v, int i, int j)
+{
+	const LabSpot *a = &v->spots[i], *b = &v->spots[j];
+	return i != j && a->drag && b->drag && hypot(centre_x(a) - centre_x(b), centre_y(a) - centre_y(b)) < dp(v->ui, APART);
+}
+
+bool lab_spots_touch(const LabView *v, int spot)
+{
+	for (int i = 0; i < v->nspots; i++)
+		if (touching(v, spot, i)) return true;
+	return false;
+}
+
+int lab_spot_pulled(const LabView *v, int x, int y, int dx, int dy)
+{
+	int  near = lab_spot_at(v, x, y), best = near;
+	long far  = 0;
+	for (int i = 0; near >= 0 && i < v->nspots; i++) {
+		if (!touching(v, near, i)) continue;
+		const LabSpot *a = &v->spots[near], *b = &v->spots[i];
+		long along = (long) (centre_x(b) - centre_x(a)) * dx + (long) (centre_y(b) - centre_y(a)) * dy;
+		if (along > far) best = i, far = along;
 	}
 	return best;
 }
@@ -205,7 +237,7 @@ void lab_handle(LabView *v, int id, double x, double y)
 {
 	Canvas *c = v->ui->c;
 	float   X = plot_x(&v->plot, x), Y = plot_y(&v->plot, y);
-	canvas_disc(c, X, Y, (float) dp(v->ui, 24), GRAY_WHITE);
+	canvas_disc(c, X, Y, (float) dp(v->ui, GRIP), GRAY_WHITE);
 	canvas_disc(c, X, Y, (float) dp(v->ui, 20), GRAY_BLACK);
 	if (!v->locked) canvas_disc(c, X, Y, (float) dp(v->ui, 9), GRAY_WHITE);
 	spot(v, id, x, y, true);

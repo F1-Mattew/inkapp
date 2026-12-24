@@ -6,3 +6,4 @@ subtitle: Two cards that ask what was seen
 
 unit: Only part
 lesson: seen.lesson
+lesson: edges.lesson

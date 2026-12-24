@@ -620,7 +620,7 @@ static void ar_draw(const Lab *l, LabView *v)
 		shade(v, t, lo, hi);
 		plot_axes(ui, &v->plot, "x", NULL);
 		canvas_fill_rect(ui->c, rect_make((int) plot_x(&v->plot, 0) - dp(ui, 70), v->plot.box.y, dp(ui, 66), (int) (plot_y(&v->plot, 0) - (float) v->plot.box.y) - dp(ui, 4)), GRAY_WHITE);
-		canvas_fill_rect(ui->c, rect_make((int) plot_x(&v->plot, 0) - dp(ui, 70), (int) plot_y(&v->plot, 0) + dp(ui, 12), dp(ui, 66), dp(ui, 60)), GRAY_WHITE);
+		canvas_fill_rect(ui->c, rect_make((int) plot_x(&v->plot, 0) - dp(ui, 94), (int) plot_y(&v->plot, 0) + dp(ui, 12), dp(ui, 90), dp(ui, 80)), GRAY_WHITE);
 		shade(v, t, lo, MB_MIN(hi, 0.02));
 		plot_curve(ui, &v->plot, bell, t, dp(ui, 6), 0, GRAY_BLACK);
 		for (int e = 0; e < 2; e++) canvas_vline(ui->c, (int) plot_x(&v->plot, p[e]), (int) plot_y(&v->plot, bell(t, p[e])), (int) plot_y(&v->plot, 0), dp(ui, 5), GRAY_BLACK);
