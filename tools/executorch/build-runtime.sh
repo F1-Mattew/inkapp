@@ -2,20 +2,23 @@
 # Build the ExecuTorch runtime (XNNPACK backend, weight cache on) as static
 # libraries for the Kobo, with the same toolchain as the app: Zig, musl, armv7.
 #
-#   tools/executorch/build-runtime.sh EXECUTORCH_SRC OUT_DIR MODEL.pte
+#   tools/executorch/build-runtime.sh EXECUTORCH_SRC OUT_DIR MODEL.pte...
 #
 # EXECUTORCH_SRC  a checkout of pytorch/executorch (tested: 98f16d5), with its
 #                 submodules; executorch-musl-assert.patch is applied if needed
 # OUT_DIR         build folder; pass it to the app build: make kobo ML=executorch ET_BUILD=OUT_DIR
-# MODEL.pte       a program made by convert_seq.py: only the operators it uses
-#                 are compiled in (selective build)
+# MODEL.pte...    the programs made by convert_seq.py (one is enough) and by
+#                 convert_line.py (line.pte and one line-*.pte): only the
+#                 operators they use are compiled in (selective build)
 # Needs: cmake, ninja, Python 3 with PyYAML (ExecuTorch's code generators) and the
 # ziglang package (pip install ziglang==0.17.1; set ZIG_PYTHON if it is another Python). About 15 minutes on 4 cores.
 set -e
 SRC=$(cd "$1" && pwd)
 OUT=$(mkdir -p "$2" && cd "$2" && pwd)
-MODEL=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
 HERE=$(cd "$(dirname "$0")" && pwd)
+shift 2
+MODEL=
+for m in "$@"; do MODEL="$MODEL${MODEL:+;}$(cd "$(dirname "$m")" && pwd)/$(basename "$m")"; done
 PY=${PYTHON:-python3}      # runs ExecuTorch's code generators (needs PyYAML)
 ZPY=${ZIG_PYTHON:-$PY}     # has the ziglang package
 

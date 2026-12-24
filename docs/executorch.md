@@ -93,10 +93,10 @@ Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on th
 
 ## Limits, bluntly
 
-- **It covers one model, not every model.** `seq_et.cpp` knows the recogniser's inputs and outputs. A new model needs its own bridge of about 150 lines, or a generic one: load any `.pte`, name a method, pass float tensors in and out. The core does not have that generic API yet. It is the next step if apps are going to bring their own models.
-- **One runtime build per set of operators.** `build-runtime.sh` compiles in the operators of one `.pte`. Two models with different operators need a build that selects the union of both. The script takes one program today.
+- **Two bridges, not every model.** `seq_et.cpp` runs the line models on strokes, `line_et.cpp` the readers of pictures. Another kind of model needs its own bridge of about 150 lines, or a generic one: load any `.pte`, name a method, pass float tensors in and out. The core does not have that generic API yet. It is the next step if apps are going to bring their own models.
+- **One runtime build per set of operators.** `build-runtime.sh` compiles in the operators of the `.pte` files it is given, and no others. A new model may need the runtime built again.
 - **fp32 only.** The `.pte` files are about 7 times larger than the int8 `.seq` files. XNNPACK's int8 quantisation would shrink them. It has not been tried on the real weights, so its effect on accuracy and speed is unknown.
-- **Fixed shapes.** Every new model needs buckets chosen up front, and padding the model must handle exactly (or be trained with).
+- **Shapes.** `convert_seq.py` exports one method per length, and pads. `convert_line.py` exports a width that varies (`torch.export.Dim`), which XNNPACK accepts, and runs the LSTM 16 steps at a time with its state handed on: no padding, same result as the original.
 - **Cost.** ExecuTorch adds a C++ dependency and a 15-minute runtime build. CI builds the C network only.
 - **One core, often.** The Kobo takes its second core offline when idle. Most measurements ran single-threaded. The second core comes online while the pen is moving, so recognition right after writing may be faster than the table shows.
 
@@ -122,19 +122,45 @@ You need:
    python tools/executorch/convert_seq.py core/models/text.seq build/pte/text.pte
    ```
 
-2. Build the runtime (about 15 minutes on 4 cores):
+2. Convert the readers of text (optional, 55 MB in all). Download the three repositories named at the top of `convert_line.py` first; `pip install transformers pyyaml` for the first one:
 
    ```bash
-   tools/executorch/build-runtime.sh ../executorch build/et build/pte/math.pte
+   python tools/executorch/convert_line.py ppocr PP-OCRv6_small_rec_safetensors build/pte/line.pte
    ```
 
-3. Build the package:
+   ```bash
+   python tools/executorch/convert_line.py pylaia pylaia-rimes build/pte/line-fr.pte
+   ```
+
+   ```bash
+   python tools/executorch/convert_line.py pylaia pylaia-iam build/pte/line-en.pte
+   ```
+
+   Each run ends by comparing the program with the original network.
+
+3. Build the runtime (about 15 minutes on 4 cores), with every kind of program it must run:
+
+   ```bash
+   tools/executorch/build-runtime.sh ../executorch build/et build/pte/math.pte build/pte/line.pte build/pte/line-fr.pte
+   ```
+
+4. Build the package:
 
    ```bash
    make package ML=executorch ET_BUILD=build/et ET_SRC=../executorch PTE_DIR=build/pte
    ```
 
 The package holds `models/math.pte` and `models/text.pte` beside the `.seq` files. To go back to the C network on the device, delete the two `.pte` files, or set `INKAPP_ML=c`.
+
+## The readers of pictures: what they cost
+
+| | Measured | Where |
+|---|---|---|
+| Files | 12 MB + 22 MB per language | |
+| Memory while reading | 94 MB + 12 MB of mapped files | emulator |
+| Time for a line of 6 words | **not measured on the Kobo** | |
+
+An estimate until then: the emulator needs 7 to 9 s for such a line, and it is 3.5 to 4 times slower than the Kobo on `math.pte`, which was timed on both. That makes about 2 s a line. The app shows "Reading…" meanwhile, and writes the time of each reader in the log (`recognition: reader 0, 22 strokes, 528 pixels wide, … ms`).
 
 ## Comparing the two backends on the device
 

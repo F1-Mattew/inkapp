@@ -780,6 +780,65 @@ static void put(const char *dir, const char *name, const char *text)
 	free(p);
 }
 
+/* What a reader of pictures gets: the ink at its place, whatever the page. */
+static void test_line_picture(void)
+{
+	RFrame  f     = { .height = 48, .max_width = 400, .grey = 80, .margin = 0, .stretch = 1 };
+	RPoint  bar[] = { { 100, 200 }, { 100, 300 } }, far[] = { { 300, 250 }, { 340, 250 } }, end[] = { { 9000, 250 } };
+	RStroke st[]  = { { bar, 2 }, { far, 2 }, { end, 1 } };
+	int     w;
+	CHECK(recog_picture(st, 0, &f, &w) == NULL && w == 0);
+	float *p = recog_picture(st, 2, &f, &w);
+	/* 48 pixels for a bar 100 high: 0.46 pixel per unit, 128 columns of paper, then the grey */
+	CHECK(w % 8 == 0 && w >= 128 + 80 && w <= 128 + 80 + 8);
+	const float *mid = p + (size_t) (24 * w);
+	CHECK(mid[8] > 0.8f && mid[40] == 0 && mid[110] > 0.8f && mid[w - 1] == 0.5f && p[110] == 0);
+	free(p);
+	p = recog_picture(st, 3, &f, &w); /* too long: squeezed */
+	CHECK(w <= 400 && p[24 * w + 5] > 0);
+	free(p);
+	RPoint  dot = { 5, 5 };
+	RStroke one = { &dot, 1 };
+	f.height = 128, f.margin = 0.04f, f.grey = 0;
+	p = recog_picture(&one, 1, &f, &w);
+	CHECK(p && w >= 32 && w % 8 == 0);
+	free(p);
+}
+
+/* Two readers over the letters a-e: scores of T steps from the characters
+ * each one hesitates between ('-' is the blank). */
+static void fake_reader(float *lp, const char *sure, const char *maybe, float p)
+{
+	for (int t = 0; sure[t]; t++)
+		for (int k = 0; k < 6; k++) {
+			char c              = k ? (char) ('a' + k - 1) : '-';
+			lp[t * 6 + k] = logf(sure[t] == maybe[t] ? (c == sure[t] ? 0.95f : 0.01f) : c == sure[t] ? p : c == maybe[t] ? 0.96f - p : 0.01f);
+		}
+}
+
+static void test_ctc_agree(void)
+{
+	const char *tok[] = { "", "a", "b", "c", "d", "e" };
+	float       one[7 * 6], two[7 * 6];
+	fake_reader(one, "aa-b", "aa-b", 0);
+	CHECK(fabsf(ctc_score(tok, 6, one, 4, "ab") - 4 * logf(0.95f)) < 1e-4f);
+	CHECK(fabsf(ctc_score(tok, 6, one, 4, "aab") - 2 * logf(0.95f) - 2 * logf(0.01f)) < 1e-4f); /* a, blank, a, b */
+	CHECK(ctc_score(tok, 6, one, 4, "abababab") == -INFINITY && ctc_score(tok, 6, one, 4, "xyz") == -INFINITY);
+	/* the first is a little wrong on the last letter, the second sure of it */
+	fake_reader(one, "b-a-d-", "b-a-c-", 0.5f);
+	fake_reader(two, "bb-a--c", "bb-a--c", 0);
+	CtcScores r[] = { { one, 6 }, { two, 7 } };
+	char     *s   = ctc_agree(tok, 6, r, 1, NULL, ",.");
+	CHECK(!strcmp(s, "bad"));
+	free(s);
+	s = ctc_agree(tok, 6, r, 2, NULL, ",.");
+	CHECK(!strcmp(s, "bac"));
+	free(s);
+	s = ctc_agree(tok, 6, r, 0, NULL, ",.");
+	CHECK(!s[0]);
+	free(s);
+}
+
 static void test_text_lines(void)
 {
 	/* two rows of short vertical bars: two lines of text, one stroke each */
@@ -1276,6 +1335,8 @@ int main(void)
 	test_precise_eraser_and_lasso();
 	test_recognition();
 	test_translations();
+	test_line_picture();
+	test_ctc_agree();
 	test_text_lines();
 	test_line_models();
 	test_real_content();

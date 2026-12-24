@@ -57,6 +57,7 @@ for a fix; 13, 22, 29 and 31 wait for a look at the new moving graphs. Items 2,
 | 26 | A handle close to a small drawing | In **Slopes that multiply**, first card, drag the handle over the black segment, with `h` at its smallest. | The segment stays visible above the hand and does not vanish at the smallest step. |
 | 29 | Two pictures of one model | In **A model is a point on a map**, first card, drag the point on the map, then do the sixth card with the pen on the line. | Line and map follow together; the grey error segments leave no marks. |
 | 31 | Greys in the network's answer | In **Train a real network**, first card, and **What a neuron draws**, first card. | Black points, white points and the small frames stay readable on the grey side. |
+| 32 | The readers of pictures: speed and quality | In a notebook, write five or six ordinary sentences, one per line, in French then in English. Circle each with the lasso, tap **Text**. | "Reading…" shows at once. The log has two lines per line of text, `recognition: reader 0` and `reader 1`, with the time: about 2 s in all is expected. Note what was written and what was read. |
 
 ## Watch for
 

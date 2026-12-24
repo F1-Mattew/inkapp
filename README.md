@@ -65,7 +65,7 @@ Both backends give the same answers: the outputs differ by at most 2.3e-5, and t
 
 ExecuTorch has a fixed cost of about 25 ms per run, so the C network wins below about 17 points. ExecuTorch is optional (`make package ML=executorch`), and the C network takes over for anything ExecuTorch cannot run.
 
-Today it runs one model family, the recogniser. Bringing another model needs a small C++ bridge. The page covers how it works, the build, and the limits stated plainly: [docs/executorch.md](docs/executorch.md).
+It runs the recogniser's own line models, and two ready-made networks that read pictures of handwriting ([docs/recognition.md](docs/recognition.md)). Bringing another model needs a small C++ bridge. The page covers how it works, the build, and the limits stated plainly: [docs/executorch.md](docs/executorch.md).
 
 ## A minimal app
 

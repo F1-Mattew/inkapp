@@ -85,6 +85,19 @@ bool recog_load_models(const char *dir);
 void recog_set_language(const char *code);
 void recog_unload_models(void);
 
+/* ---- pictures of a line, for ml/line_et.h ---- */
+typedef struct {
+	int   height;    /* pixels, margins included */
+	int   max_width; /* the writing is squeezed to fit */
+	int   grey;      /* columns of grey after the paper: PP-OCR learnt with them */
+	float margin;    /* paper above and below, for writing 1 high */
+	float stretch;   /* how much wider than on the page */
+} RFrame;
+
+/* *width x height, malloc'ed: 0 = paper, 1 = ink. *width is a multiple of 8.
+ * NULL without ink. */
+float *recog_picture(const RStroke *s, int ns, const RFrame *f, int *width);
+
 /* ---- text ---- */
 /* One line of handwritten text: its characters and the strokes it used. */
 typedef struct {
