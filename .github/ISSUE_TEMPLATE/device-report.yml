@@ -1,0 +1,49 @@
+name: Device report
+description: You tried inkapp on a Kobo. Tell us what happened, good or bad.
+title: "Device report: "
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Kobo model
+      placeholder: Libra 2
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: On the Kobo, in Settings, Device information.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: inkapp version
+      description: The release name, or the commit you built.
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      options:
+        - label: The app list opens
+        - label: Chess opens and answers taps in the right place
+        - label: Math Lab opens
+        - label: Writing with the stylus
+        - label: Sleep and wake inside an app
+        - label: Closing the app brings the Kobo's own screen back
+  - type: textarea
+    id: notes
+    attributes:
+      label: What went wrong, or looked odd
+      description: A photo of the screen helps.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        `.adds/mathlab/data/mathlab.log`, or the `data/*.log` files beside the app.
+        Read it before posting. Do not post the system trace (`trace.log`) as it is: it names the books you opened.
+      render: text

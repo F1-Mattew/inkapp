@@ -14,11 +14,16 @@ It also carries **ExecuTorch**, PyTorch's on-device runtime. Networks trained in
 Three apps in this repository are built on it: Math Lab, Chess, and the launcher that lists them.
 
 <p align="center">
-  <img src="docs/screenshots/lab.png" width="24%" alt="Math Lab: dragging two arrows moves the whole grid of a matrix">
-  <img src="docs/screenshots/ink.png" width="24%" alt="Math Lab: a question with handwritten working under it">
-  <img src="docs/screenshots/convert.png" width="24%" alt="Handwriting converted to a typeset formula">
-  <img src="docs/screenshots/chess.png" width="24%" alt="Chess against the bot">
+  <img src="docs/screenshots/matrix.gif" width="60%" alt="Math Lab: dragging two arrows moves the whole grid of a matrix"><br>
+  <sub>Math Lab, recorded in the simulator that comes with the project.</sub>
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/ink.png" width="30%" alt="Math Lab: a question with handwritten working under it">
+  <img src="docs/screenshots/chess.png" width="30%" alt="Chess against the bot">
+</p>
+
+**Contributors welcome, with or without a Kobo:** the apps run in a simulator on your computer. See [Help wanted](#help-wanted).
 
 ## What the core gives an app
 
@@ -30,7 +35,7 @@ Three apps in this repository are built on it: Math Lab, Chess, and the launcher
 | Drawing and text | Anti-aliased shapes, TrueType text with a glyph cache, rich text, and a TeX-like formula engine (fractions, roots, sums, integrals, matrices, accents). | `core/src/gfx` |
 | Widgets | Immediate-mode buttons, icons and tap targets sized in physical units. | `core/src/ui` |
 | Ink | The five Kobo notebook pens and colours, stroke and precise erasers, lasso, shape clean-up, undo and redo, pages, and ink files. | `core/src/ink` |
-| Handwriting | Offline recognition of formulas and French or English text, with small networks of about 1.1 MB each. | `core/src/recog`, [docs/recognition.md](docs/recognition.md) |
+| Handwriting | Offline recognition of formulas and French or English text, with small networks of about 1.1 MB each. Short answers work best: on writing by other people, a third to a half of the formulas come out exactly right ([figures](docs/recognition.md#accuracy)). | `core/src/recog`, [docs/recognition.md](docs/recognition.md) |
 | ML | The same networks through ExecuTorch and XNNPACK, with the plain C network as a fallback. | `core/src/ml`, [docs/executorch.md](docs/executorch.md) |
 | Background work | One job in a child process (a chess bot, a recogniser). The screen keeps answering while it runs, and the job can be cancelled. | `platform/job.c` |
 | Testing | A headless simulator driven by scripts, with screenshots. The app can record a session on the Kobo and replay it on a computer, checking each refresh. A system trace puts the apps, Nickel and the kernel on one timeline. | `platform/sim`, `session.c`, `trace.c` |
@@ -131,6 +136,19 @@ This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `p
 
 Development and every device measurement use the **Kobo Libra Colour** (firmware 4.46, 1264×1680 at 300 dpi, Kobo Stylus 2). FBInk provides the screen geometry and touch quirks of other recent Kobos, so they may work. Nothing has been tested on them. On models without a stylus, you write with a finger.
 
+## Help wanted
+
+The maintainer works on the maths courses and on-device inference. Everything else is open:
+
+| You have | You could |
+|---|---|
+| A Kobo other than the Libra Colour | Try the apps and [report what happens](https://github.com/mathieuduverne/inkapp/issues/new?template=device-report.yml), even if nothing works |
+| Some C, no Kobo | Improve Chess or the launcher, or write a new app: the simulator is enough |
+| A Libra Colour | Test pull requests on the device |
+| Packaging experience | Make installing simpler than copying folders and editing a NickelMenu file |
+
+Start with the [good first issues](https://github.com/mathieuduverne/inkapp/labels/good%20first%20issue), or the wider [help wanted](https://github.com/mathieuduverne/inkapp/labels/help%20wanted) list. [CONTRIBUTING.md](CONTRIBUTING.md) goes from a clone to a pull request.
+
 ## Documentation
 
 | | |
@@ -160,4 +178,4 @@ Apps include only core headers. `make core` builds the core alone (`libinkapp-co
 
 ## Contributing and licence
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). The project is GPL-3.0-or-later, because it links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0. The fonts keep their own licences ([core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md)). The first full course, in `apps/math/content/courses/school-courses/`, is partly adapted from Sésamath and is under CC BY-SA 2.0 France ([their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md)).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The project is GPL-3.0-or-later, because it links [FBInk](https://github.com/NiLuJe/FBInk), which is GPL-3.0. The fonts keep their own licences ([core/assets/fonts/LICENSES.md](core/assets/fonts/LICENSES.md)). The handwriting models are trained on data under CC BY-NC-SA 4.0, for non-commercial use ([core/models/LICENSES.md](core/models/LICENSES.md)). The first full course, in `apps/math/content/courses/school-courses/`, is partly adapted from Sésamath and is under CC BY-SA 2.0 France ([their LICENSE.md](apps/math/content/courses/school-courses/LICENSE.md)).
