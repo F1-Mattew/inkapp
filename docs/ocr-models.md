@@ -4,9 +4,11 @@ Can a small image-to-text model that somebody else trained read our notes
 better than the 1.1 MB networks of [recognition.md](recognition.md)? This page
 holds the comparison made on 24 December 2026, before any export to the Kobo.
 
-In short: **yes for text, no for short formulas, and the best one does not fit
-on the Kobo.** GLM-OCR reads 33 of 48 real English lines without a mistake; our
-text model reads 3.
+In short: **yes for text, no for short formulas, and none of these large models
+is usable on the Kobo.** GLM-OCR reads 33 of 48 real English lines without a
+mistake but does not fit; our text model reads 3. Two much smaller networks that
+only read lines, voting with our word lists, read 20. **Reading has to happen on
+the Kobo, so the app takes those two.**
 
 ## Pictures
 
@@ -56,8 +58,14 @@ On the 48 English lines:
 | GLM-OCR, weights rounded to 4 and 8 bits | 32 (67%) | 93% |
 | PaddleOCR-VL 1.6 | 27 (56%) | 94% |
 | Qwen3.5 0.8B | 22 (46%) | 92% |
+| **PP-OCRv6 small + PyLaia IAM, with our word lists** | **20 (42%)** | **93%** |
 | LFM2.5-VL 450M | 16 (33%) | 86% |
+| PP-OCRv6 small alone, with our word lists | 11 (23%) | 90% |
 | Ours, from the strokes | 3 (6%) | 74% |
+
+The last two readers and ours are helped by the word lists of the app; the large
+models are not. PP-OCRv6 small has 5.2 M weights and PyLaia 5.3 M, against 450 to
+1,100 M for the others.
 
 Our formula model learned from MathWriting, the set the formulas come from, so
 this test flatters it. It still costs a thousandth of the others.
@@ -96,18 +104,15 @@ free.
 | GLM-OCR | 485 billion | 70 to 140 s | 810 MB: does not fit |
 | Qwen3.5 0.8B | 194 billion | 30 to 55 s | 520 MB: tight |
 | LFM2.5-VL 450M | 130 billion | 20 to 40 s | 320 MB |
+| PP-OCRv6 small + PyLaia | 3 to 4 billion | about 2 s | 34 MB, not rounded |
 | Ours | under 1 billion | 0.2 s (measured) | 1 MB |
 
-So the choice is not between export formats but between machines:
+Half a minute per line is too slow to use, whatever the model reads. A computer
+beside the Kobo could run GLM-OCR, but the notes must be readable without one. So
+the pair of small readers is the choice: as good as Qwen3.5 0.8B on these lines,
+about fifteen times faster by these estimates.
 
-- **on the Kobo**, Qwen3.5 0.8B is the best reader that could fit, with little
-  memory left for the rest, and LFM2.5-VL 450M the lightest one. Both take around
-  half a minute per line or more, and both are poor at text with a formula;
-- **on a computer next to it**, GLM-OCR fits easily. Ready-made files exist for
-  llama.cpp and MLX, so ExecuTorch brings nothing there: this ExecuTorch has no
-  GLM-OCR example, and its vision part would have to be exported by hand.
-
-Formulas should stay with our own model in both cases.
+Formulas stay with our own model.
 
 ## Running it again
 
