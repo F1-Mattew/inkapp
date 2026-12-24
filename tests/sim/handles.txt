@@ -1,11 +1,12 @@
 # Two handles that touch, at 892 and 940 (tests/run_sim.sh, with a fixed date).
 tap 1000 60
 tap 600 520
-# down between them, nearer to the left one, going right: the right one comes
-pen 912 746 922 746 1054 746
-shot 50-edge-pulled
-# back beside the other, then down between them, going left: the left one comes
-pen 1082 746 1060 746 940 746
-pen 920 746 910 746 751 746
 # down on the right one, left then right: it follows all the way
 pen 941 746 930 746 900 746 980 746 1034 746
+shot 50-edge-followed
+# back beside the other, then down between them, going right: it comes again
+pen 1034 746 1020 746 940 746
+pen 912 746 922 746 1054 746
+# back again, then down between them, going left: the left one comes
+pen 1082 746 1060 746 940 746
+pen 920 746 910 746 751 746

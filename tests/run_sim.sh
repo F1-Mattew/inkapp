@@ -53,7 +53,7 @@ grep -q "^lesson check-demo/seen" "$DATA/check/progress.txt" && ! grep -q "^item
 grep -q "^lab slope-curve 1 0 0 3" "$DATA/check/mastery.txt" || { cat "$DATA/check/mastery.txt"; echo "a check changed the level"; exit 1; }
 # two handles that touch: the pen pulls the one on its side
 "$BIN" --root "$ROOT" --data "$DATA/handles" --today 20000 --sim tests/sim/handles.txt --shots "$SHOTS" 2> "$DATA/handles.log" || { cat "$DATA/handles.log"; exit 1; }
-grep -q "bell-area 1 [0-9]* 1 1 4.25 " "$DATA"/handles/runs/check-demo/edges.txt || { cat "$DATA"/handles/runs/check-demo/*.txt; echo "the wrong handle came"; exit 1; }
+grep -q "bell-area 1 [0-9]* 1 1 3.25 " "$DATA"/handles/runs/check-demo/edges.txt || { cat "$DATA"/handles/runs/check-demo/*.txt; echo "the wrong handle came"; exit 1; }
 # interactive cards: every answer is logged, "another one" counts for the level only, and a drag replays
 "$BIN" --root "$ROOT" --data "$DATA/labs" --today 20000 --sim tests/sim/labs.txt --shots "$SHOTS" --record "$DATA/labs-rec" 2> "$DATA/labs.log" || { cat "$DATA/labs.log"; exit 1; }
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/labs/attempts.log" | tr '\n' ';')" = "lab=match-curve level=1 try=1 right=0;lab=match-curve level=1 try=2 right=0;lab=match-curve level=1 try=3 right=1;lab=steepest level=1 try=1 right=1;" ] || { cat "$DATA/labs/attempts.log"; echo "wrong answers logged"; exit 1; }
