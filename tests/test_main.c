@@ -835,7 +835,7 @@ static void test_translations(void)
 	rmdir(dir);
 }
 
-/* The C network must give what PyTorch gave (tools/seqrec/export_seq.py
+/* The C network must give what PyTorch gave (tools/seqrec/model.py
  * writes the expected features and log-probabilities beside each model). */
 static void check_golden(const char *model)
 {

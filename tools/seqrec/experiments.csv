@@ -1,0 +1,6 @@
+date,name,start,lines,recipe,separate,joined,hurried
+2026-12-22,separate letters only (knew the test writers),scratch,3 x 300000,,92.2,11.9,11.5
+2026-12-24,joined letters (knew the test writers),text.seq,1 x 60000,,94.9,59.3,48.3
+2026-12-24,more joined and hurried lines (knew the test writers),text.seq,1 x 240000,,95.0,71.1,68.9
+2026-12-24,letters that look alike (knew the test writers),text.seq,1 x 200000,,94.9,84.8,80.0
+2026-12-24,"one recipe, from scratch, test writers left out",scratch,4 x 200000,,92.9,84.9,82.6

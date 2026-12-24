@@ -8,7 +8,7 @@
  *
  * Trained offline with tools/seqrec/ (formulas: Google's MathWriting; text:
  * French and English lines made from real handwritten letters), stored as an
- * int8 .seq file (layout in tools/seqrec/export_seq.py) that is loaded at run
+ * int8 .seq file (layout in tools/seqrec/model.py) that is loaded at run
  * time from the models/ folder. The preprocessing must match
  * tools/seqrec/ink.py exactly.
  */

@@ -2,3 +2,4 @@ build/
 *.o
 /data/
 __pycache__/
+/tools/seqrec/mine/
