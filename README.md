@@ -147,7 +147,7 @@ The maintainer works on the maths courses and on-device inference. Everything el
 | A Libra Colour | Test pull requests on the device |
 | Packaging experience | Make installing simpler than copying folders and editing a NickelMenu file |
 
-Start with the [good first issues](https://github.com/mathieuduverne/inkapp/labels/good%20first%20issue), or the wider [help wanted](https://github.com/mathieuduverne/inkapp/labels/help%20wanted) list. [CONTRIBUTING.md](CONTRIBUTING.md) goes from a clone to a pull request.
+A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduverne/inkapp/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) goes from a clone to a pull request.
 
 ## Documentation
 

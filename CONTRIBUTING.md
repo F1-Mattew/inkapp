@@ -16,7 +16,7 @@ cd inkapp && make -j4 test
 
 The tests run Chess and the launcher in the simulator and leave their screens in `build/shots-apps/`. Then:
 
-1. Pick a [good first issue](https://github.com/mathieuduverne/inkapp/labels/good%20first%20issue) and say in a comment that you are on it.
+1. Pick something you would like to fix or add. [Open an issue](https://github.com/mathieuduverne/inkapp/issues/new/choose) to say what you are on, or take one that is already there.
 2. Change the code. To see a screen, add a `shot NAME` line to a script in `tests/sim/`; the commands are listed in [docs/building.md](docs/building.md).
 3. Run `make -j4 test` again and open a pull request, with a screenshot if the screen changed.
 
