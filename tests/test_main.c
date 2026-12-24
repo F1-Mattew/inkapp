@@ -1177,7 +1177,8 @@ static void test_moving_pictures(void)
 	canvas_free(c);
 }
 
-/* Two handles that touch: the pen cannot tell them apart, the way it goes does. */
+/* The pen came down between two handles: the way it goes tells which one is
+ * meant. On one of them, that one comes whichever way it goes. */
 static void test_close_handles(void)
 {
 	Canvas  *c  = canvas_new(1164, 700);
@@ -1185,23 +1186,22 @@ static void test_close_handles(void)
 	Lab      l;
 	LabView  v;
 	lab_new(&l, lab_find("bell-area"), 1, 7, true);
-	for (int gap = 0; gap <= 2; gap++) {
-		l.p[0] = 1, l.p[1] = 1 + 0.25 * gap; /* 0, 24 and 47 pixels apart */
+	for (int gap = 0; gap <= 4; gap++) {
+		l.p[0] = 1, l.p[1] = 1 + 0.25 * gap; /* 0, 24, 47, 71 and 95 pixels apart */
 		lab_draw(&l, &v, &ui, rect_make(0, 0, 1164, 600), false, false);
 		int a = (int) plot_x(&v.plot, l.p[0]), b = (int) plot_x(&v.plot, l.p[1]), y = (int) plot_y(&v.plot, 0);
-		CHECK(v.nspots == 2 && lab_spots_touch(&v, 0) && lab_spots_touch(&v, 1));
-		for (int x = a - 15; x <= b + 15; x += 5) {
-			int right = lab_spot_pulled(&v, x, y, 20, 3), left = lab_spot_pulled(&v, x, y, -20, 3);
-			CHECK(right >= 0 && left >= 0);
-			CHECK(gap == 0 || (v.spots[right].id == 1 && v.spots[left].id == 0));
+		CHECK(v.nspots == 2);
+		for (int x = a - 12; x <= b + 12; x += 2) { /* 1 mm around them */
+			int  near = lab_spot_at(&v, x, y), right = lab_spot_pulled(&v, x, y, 20, 3), left = lab_spot_pulled(&v, x, y, -20, 3);
+			bool unsure = lab_spot_unsure(&v, near, x, y);
+			CHECK(unsure || (right == near && left == near));
+			CHECK(!unsure || gap == 0 || (v.spots[right].id == 1 && v.spots[left].id == 0));
+			CHECK(gap < 2 || abs(x - (a + b) / 2) > 10 || unsure); /* between them */
+			CHECK(gap < 2 || (abs(x - a) > 6 && abs(x - b) > 6) || !unsure); /* on one of them */
+			CHECK(gap > 1 || unsure); /* one hides the other */
 		}
 	}
-	/* apart, the nearest one comes, wherever the pen goes */
-	l.p[1] = 2;
-	lab_draw(&l, &v, &ui, rect_make(0, 0, 1164, 600), false, false);
 	int a = (int) plot_x(&v.plot, 1), y = (int) plot_y(&v.plot, 0);
-	CHECK(!lab_spots_touch(&v, 0));
-	CHECK(v.spots[lab_spot_pulled(&v, a + 10, y, 30, 0)].id == 0);
 	CHECK(lab_spot_pulled(&v, a - 200, y, 30, 0) == -1);
 	canvas_free(c);
 }
