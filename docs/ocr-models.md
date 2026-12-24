@@ -94,13 +94,15 @@ free.
 | Model | Work per picture | On the Kobo | Memory for the weights, 4-bit text and 8-bit vision |
 |---|---|---|---|
 | GLM-OCR | 485 billion | 70 to 140 s | 810 MB: does not fit |
+| Qwen3.5 0.8B | 194 billion | 30 to 55 s | 520 MB: tight |
 | LFM2.5-VL 450M | 130 billion | 20 to 40 s | 320 MB |
 | Ours | under 1 billion | 0.2 s (measured) | 1 MB |
 
 So the choice is not between export formats but between machines:
 
-- **on the Kobo**, only LFM2.5-VL 450M fits. It reads worse than GLM-OCR in every
-  column and takes half a minute per line;
+- **on the Kobo**, Qwen3.5 0.8B is the best reader that could fit, with little
+  memory left for the rest, and LFM2.5-VL 450M the lightest one. Both take around
+  half a minute per line or more, and both are poor at text with a formula;
 - **on a computer next to it**, GLM-OCR fits easily. Ready-made files exist for
   llama.cpp and MLX, so ExecuTorch brings nothing there: this ExecuTorch has no
   GLM-OCR example, and its vision part would have to be exported by hand.
