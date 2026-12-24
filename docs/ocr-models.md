@@ -63,8 +63,9 @@ On the 48 English lines:
 | PP-OCRv6 small alone, with our word lists | 11 (23%) | 90% |
 | Ours, from the strokes | 3 (6%) | 74% |
 
-The last two readers and ours are helped by the word lists of the app; the large
-models are not. PP-OCRv6 small has 5.2 M weights and PyLaia 5.3 M, against 450 to
+The two rows with PP-OCRv6 and ours are helped by the word lists of the app; the
+large models are not. Six of the 48 lines were also in the set that tuned the pair.
+On 240 other lines it reads 41% without a mistake, so this changes little. PP-OCRv6 small has 5.2 M weights and PyLaia 5.3 M, against 450 to
 1,100 M for the others.
 
 Our formula model learned from MathWriting, the set the formulas come from, so
