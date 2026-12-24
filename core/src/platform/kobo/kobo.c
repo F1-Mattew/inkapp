@@ -1294,5 +1294,8 @@ void platform_shutdown(void)
 	g_away_snap = NULL;
 	g_shadow = g_shadow_tint = NULL;
 	g_guard  = false;
-	if (!g_keep_screen) trace_line("app", "screen given back to Nickel");
+	if (!g_keep_screen) {
+		trace_line("app", "screen given back to Nickel");
+		if (!disk_forget_cache()) LOG_WARN("the kernel's disk cache could not be dropped: %s", strerror(errno));
+	}
 }

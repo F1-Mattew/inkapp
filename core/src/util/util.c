@@ -165,6 +165,16 @@ bool dir_ensure(const char *path)
 	return ok;
 }
 
+bool disk_forget_cache(void)
+{
+	sync();
+	int fd = open("/proc/sys/vm/drop_caches", O_WRONLY | O_CLOEXEC);
+	if (fd < 0) return false;
+	bool ok = write(fd, "1", 1) == 1;
+	close(fd);
+	return ok;
+}
+
 char *path_join(const char *a, const char *b)
 {
 	if (!a || !*a) return xstrdup(b);

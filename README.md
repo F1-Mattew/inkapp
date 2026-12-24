@@ -112,7 +112,7 @@ The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`)
 ## Building
 
 ```bash
-git clone --recursive https://github.com/F1-Mattew/inkapp.git
+git clone --recursive https://github.com/mathieuduverne/inkapp.git
 ```
 
 ```bash
