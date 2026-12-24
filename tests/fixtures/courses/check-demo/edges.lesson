@@ -1,0 +1,10 @@
+id: edges
+title: Two edges together
+summary: Handles that touch
+minutes: 1
+
+== ask together
+q: Pull one of the two edges away.
+lab: bell-area
+- [ ] It comes
+- [ ] The other one comes

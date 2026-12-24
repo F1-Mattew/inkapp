@@ -20,6 +20,7 @@
 #include <time.h>
 
 #define MAX_TRIES 3
+#define PULL_DP   14  /* 1.2 mm: far enough to tell which way the pen goes */
 #define DRAG_MS   260 /* what a fast refresh takes: a pixel asked to change again sooner is late, and the old picture trails */
 
 static const Item *lab_item(App *a)
@@ -267,6 +268,15 @@ bool labcard_tap(App *a, int id)
 
 /* ---- pen and finger --------------------------------------------------------------- */
 
+static void hold(Run *r, int i, int x, int y)
+{
+	const LabSpot *s = &r->view.spots[i];
+	r->lab_held      = s->id + 1;
+	r->lab_drags     = s->drag;
+	r->lab_dx        = s->r.x + s->r.w / 2 - x; /* it does not jump under the pen */
+	r->lab_dy        = s->r.y + s->r.h / 2 - y;
+}
+
 static void drag_to(App *a, int x, int y)
 {
 	Run        *r = &a->run;
@@ -294,17 +304,22 @@ bool labcard_event(App *a, const Event *ev)
 		if (r->collapsed || r->menu != MENU_NONE || r->lab_held) return false;
 		int i = lab_spot_at(&r->view, ev->x, ev->y);
 		if (i < 0) return false;
-		const LabSpot *s = &r->view.spots[i];
-		r->lab_held      = s->id + 1;
-		r->lab_drags     = s->drag;
-		r->lab_dx        = s->r.x + s->r.w / 2 - ev->x; /* it does not jump under the pen */
-		r->lab_dy        = s->r.y + s->r.h / 2 - ev->y;
+		hold(r, i, ev->x, ev->y);
+		r->lab_choosing = lab_spots_touch(&r->view, i);
+		r->lab_x        = ev->x;
+		r->lab_y        = ev->y;
 		return true;
 	}
 	case EV_PEN_MOVE:
 	case EV_TOUCH_MOVE:
 		if (!r->lab_held) return false;
 		if (!r->lab_drags) return true;
+		if (r->lab_choosing) { /* lab_x, lab_y: where the pen came down */
+			int dx = ev->x - r->lab_x, dy = ev->y - r->lab_y;
+			if (hypot(dx, dy) < dp(&a->ui, PULL_DP)) return true;
+			hold(r, lab_spot_pulled(&r->view, r->lab_x, r->lab_y, dx, dy), r->lab_x, r->lab_y);
+			r->lab_choosing = false;
+		}
 		r->lab_x       = ev->x;
 		r->lab_y       = ev->y;
 		r->lab_pending = true;
