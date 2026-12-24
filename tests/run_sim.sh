@@ -47,7 +47,7 @@ grep -q "full course full-demo/signed-numbers opened from card 3" "$DATA/redirec
 "$BIN" --root "$ROOT" --data "$DATA/next" --sim tests/sim/next.txt --shots "$SHOTS" 2> "$DATA/next.log" || { cat "$DATA/next.log"; exit 1; }
 grep -q "^lesson full-basics/counting 3" "$DATA/next/progress.txt" && grep -q "^resume full-demo/signed-numbers" "$DATA/next/progress.txt" || { cat "$DATA/next/progress.txt"; echo "the next course did not open"; exit 1; }
 # the check of the tablet: answers are logged and can be changed; misses made on purpose count for nothing
-"$BIN" --root "$ROOT" --data "$DATA/check" --sim tests/sim/check.txt --shots "$SHOTS" 2> "$DATA/check.log" || { cat "$DATA/check.log"; exit 1; }
+"$BIN" --root "$ROOT" --data "$DATA/check" --today 20000 --sim tests/sim/check.txt --shots "$SHOTS" 2> "$DATA/check.log" || { cat "$DATA/check.log"; exit 1; }
 [ "$(cut -d' ' -f2,3 "$DATA/check/attempts.log" | tr '\n' ';')" = "ask=check-demo/seen/drag answer=B;ask=check-demo/seen/drag answer=A;lab=slope-curve level=1;lab=slope-curve level=1;lab=slope-curve level=1;" ] || { cat "$DATA/check/attempts.log"; echo "wrong check answers"; exit 1; }
 grep -q "^lesson check-demo/seen" "$DATA/check/progress.txt" && ! grep -q "^item\|^resume" "$DATA/check/progress.txt" || { cat "$DATA/check/progress.txt"; echo "a check changed the progress"; exit 1; }
 grep -q "^lab slope-curve 1 0 0 3" "$DATA/check/mastery.txt" || { cat "$DATA/check/mastery.txt"; echo "a check changed the level"; exit 1; }

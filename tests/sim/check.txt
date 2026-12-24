@@ -6,12 +6,12 @@ tap 632 1010
 shot 47-ask
 tap 200 1010
 tap 1080 1610
-# three wrong tries: nothing is kept for the reviews
-tap 485 672
+# three wrong tries (the date is fixed): nothing is kept for the reviews
+tap 626 500
 tap 1080 1610
-tap 772 672
+tap 1010 500
 tap 1080 1610
-tap 1060 672
+tap 626 860
 tap 1080 1610
 shot 48-check-lab
 tap 1080 1610

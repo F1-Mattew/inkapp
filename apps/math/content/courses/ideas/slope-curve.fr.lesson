@@ -18,7 +18,7 @@ $f'(x)$ est aussi une fonction. Sa hauteur est la pente de $f$ :
 - $f$ est raide : $f'$ est loin de l'axe.
 
 == lab pick
-q: En haut, $f$. En bas, quatre courbes. Touche celle qui montre ses pentes.
+q: À gauche, $f$. À côté, quatre courbes. Touche celle qui montre ses pentes.
 lab: slope-curve
 hint: Trouve les endroits plats de $f$ : là, $f'$ est sur l'axe.
 hint: Puis regarde le bord gauche : $f$ monte-t-elle ou descend-elle ?

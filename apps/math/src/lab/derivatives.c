@@ -319,6 +319,22 @@ static void bare_axes(LabView *v, bool x_axis)
 	if (x_axis) canvas_hline(c, p->box.x, p->box.x + p->box.w, (int) plot_y(p, 0), dp(v->ui, 3), GRAY_DARK);
 }
 
+/* A picture and, under it, its whole numbers */
+static void picture(LabView *v, Rect r) { v->plot.box = rect_make(r.x, r.y, r.w, r.h - dp(v->ui, 34)); }
+
+static void numbers_under(LabView *v)
+{
+	UI         *ui = v->ui;
+	const Plot *p  = &v->plot;
+	for (int k = (int) ceil(p->xmin); k <= p->xmax; k++) {
+		char num[32];
+		plot_number(num, sizeof num, k);
+		int w = text_width(FONT_SANS, dp(ui, 26), num), x = (int) plot_x(p, k) - w / 2;
+		x = MB_MAX(p->box.x + dp(ui, 4), MB_MIN(x, p->box.x + p->box.w - w - dp(ui, 4)));
+		draw_text(ui->c, FONT_SANS, dp(ui, 26), (float) x, p->box.y + p->box.h + dp(ui, 27), num, GRAY_DARK);
+	}
+}
+
 static void sc_draw(const Lab *l, LabView *v)
 {
 	UI           *ui = v->ui;
@@ -354,25 +370,28 @@ static void sc_draw(const Lab *l, LabView *v)
 		canvas_set_clip(ui->c, clip);
 		return;
 	}
+	/* f on the left, the four pictures beside it, all of one width so that the places can be compared */
 	bool over = v->locked || v->reveal;
-	int  gap = dp(ui, 18), w = (whole.w - 3 * gap) / 4, top = dp(ui, 250);
-	/* f, as wide as one of the pictures so that the places can be compared */
-	v->plot.box = rect_make(whole.x + (whole.w - w) / 2, whole.y, w, top);
+	int  level_dots = dp(ui, 48); /* in the corner */
+	whole.y += level_dots, whole.h -= level_dots;
+	int  gap = dp(ui, 20), w = (whole.w - 2 * gap) / 3, h = (whole.h - gap) / 2;
+	picture(v, rect_make(whole.x, whole.y + (whole.h - h) / 2, w, h));
 	range_of(t, t[SC_LO], t[SC_HI], &lo, &hi);
 	lab_plot(v, t[SC_LO], t[SC_HI], lo - 0.12 * (hi - lo), hi + 0.12 * (hi - lo));
 	canvas_set_clip(ui->c, rect_intersect(v->plot.box, clip));
 	bare_axes(v, false);
 	for (int i = 0; over && i < (int) t[SC_NZ]; i++) dashes(v, t[SC_Z + i], v->plot.ymin, t[SC_Z + i], v->plot.ymax);
-	plot_curve(ui, &v->plot, poly, t, dp(ui, 7), 0, GRAY_BLACK);
+	plot_curve(ui, &v->plot, poly, t, dp(ui, 8), 0, GRAY_BLACK);
 	canvas_set_clip(ui->c, clip);
-	v->plot.box.x -= dp(ui, 90);
+	numbers_under(v);
+	v->plot.box.y -= dp(ui, 84);
 	lab_math(v, "$f$");
 	for (int i = 0; i < 4; i++) {
 		int  which = (int) t[SC_ORDER + i];
-		Rect box   = rect_make(whole.x + i * (w + gap), whole.y + top + dp(ui, 26), w, whole.h - top - dp(ui, 30));
+		Rect box   = rect_make(whole.x + (1 + i % 2) * (w + gap), whole.y + i / 2 * (h + gap), w, h);
 		bool mine = l->p[0] == i, good = over && which == SC_RIGHT;
 		canvas_round_rect(ui->c, rect_inset(box, -dp(ui, 5)), dp(ui, 10), GRAY_WHITE, dp(ui, good || (mine && !v->reveal) ? 8 : 2), good || (mine && !v->reveal) ? GRAY_BLACK : GRAY_MID);
-		v->plot.box = rect_inset(box, dp(ui, 4));
+		picture(v, rect_inset(box, dp(ui, 4)));
 		candidate(l, which, d);
 		if (which == SC_ITSELF) range_of(d, t[SC_LO], t[SC_HI], &lo, &hi);
 		else { /* one scale for f' and its imitations */
@@ -385,9 +404,10 @@ static void sc_draw(const Lab *l, LabView *v)
 		canvas_set_clip(ui->c, rect_intersect(v->plot.box, clip));
 		bare_axes(v, true);
 		for (int k = 0; good && k < (int) t[SC_NZ]; k++) dashes(v, t[SC_Z + k], -hi, t[SC_Z + k], hi);
-		plot_curve(ui, &v->plot, poly, d, dp(ui, 6), 0, over && !good ? GRAY_MID : GRAY_BLACK);
+		plot_curve(ui, &v->plot, poly, d, dp(ui, 8), 0, over && !good ? GRAY_MID : GRAY_BLACK);
 		if (mine && v->reveal) canvas_line(ui->c, (float) box.x, (float) (box.y + box.h), (float) (box.x + box.w), (float) box.y, (float) dp(ui, 4), GRAY_BLACK);
 		canvas_set_clip(ui->c, clip);
+		numbers_under(v);
 		lab_spot(v, i, box, false);
 	}
 }
@@ -396,7 +416,7 @@ static void sc_tap(Lab *l, int spot) { l->p[0] = spot; }
 static void sc_drag(Lab *l, int spot, double x, double y) { l->p[0] = lab_snap(x, &l->def->params[0]); }
 
 const LabDef LAB_SLOPE_CURVE = {
-	.id = "slope-curve", .levels = 2, .height = 620, .params = { { "x", -6, 6, 0.5 } }, .nparams = sc_nparams,
+	.id = "slope-curve", .levels = 2, .height = 768, .params = { { "x", -6, 6, 0.5 } }, .nparams = sc_nparams,
 	.make = sc_make, .solve = sc_solve, .error = sc_error, .draw = sc_draw, .drag = sc_drag, .tap = sc_tap,
 };
 
