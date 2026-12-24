@@ -15,7 +15,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 RUN=/tmp/inkapp-ml-compare
 if [ "$DIR" != "$RUN" ]; then
 	rm -rf "$RUN"
-	mkdir -p "$RUN" "$DIR/data" && cp "$DIR/ml-compare" "$DIR/ml-compare.sh" "$RUN/" && cp -r "$DIR/models" "$RUN/" || exit 1
+	mkdir -p "$RUN/models" "$DIR/data" && cp "$DIR/ml-compare" "$DIR/ml-compare.sh" "$RUN/" || exit 1
+	# only what it compares: /tmp is memory
+	cp "$DIR"/models/math.* "$DIR"/models/text.* "$RUN/models/" || exit 1
 	cd /
 	INKAPP_ML_DEST="$DIR" exec /bin/sh "$RUN/ml-compare.sh"
 fi
