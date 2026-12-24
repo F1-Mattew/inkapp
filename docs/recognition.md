@@ -32,13 +32,12 @@ Measured on writing the models never saw, against the symbol engine on the same 
 | CROHME expressions held out from training (1,742), exactly right | 34% | 49% |
 | of which short ones (8 symbols or fewer) | 52% | 67% |
 | MathWriting test set (1,000 expressions), exactly right | 5% | 36% |
-| French and English phrases with accents (2,000), separate letters, exactly right | 17% | 88% |
-| the same, characters right | 75% | 99% |
-| the same phrases, letters mostly joined, exactly right | | 77% (10% before the model learnt joined letters) |
-| the same, characters right | | 97% |
-| the older 300-phrase text test, exactly right | 37% | 92% |
+| Lines of French and English text (1,000), separate letters, exactly right | 24% | 93% |
+| the same, characters right | 81% | 99% |
+| Lines with most letters joined (1,000), exactly right | 7% | 85% |
+| the same, written fast: corners cut, small loops closed | 6% | 83% |
 
-The phrases are built from held-out handwritten letters and words of the word lists, so real notes (names, symbols, hurried writing) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
+The lines of text are made from letters written by 51 people who are in no training of the line model, and from words of the word lists, so real notes (names, symbols, words that are not in the lists) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
 The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
 
