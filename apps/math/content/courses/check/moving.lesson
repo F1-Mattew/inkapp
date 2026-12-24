@@ -1,52 +1,38 @@
 id: moving
-title: 1. Moving things
-summary: Handles under the stylus and under the finger
-minutes: 4
+title: Graphs that move
+summary: Five things to drag, and what you see
+minutes: 3
 
-== read start
-title: How it goes
-Each card has one thing to try, then answers to tap. There is no right answer: say what you see. You can change your answer, or go on without one.
+== ask whole
+q: Drag the top of the curve over the grey bars, **without lifting** the stylus. While it moves, how is the picture?
+lab: bell
+- [ ] Whole
+- [ ] Bits are missing
+- [ ] Old curves stay behind
 
-You can stop at any time: your place is kept. At the end of each part, your answers are shown together, each with the number of its card.
-
-== ask pen
-q: With the **stylus**, drag the tip of $v$, slowly and then fast.
+== ask pace
+q: Drag the tip of $v$, slowly and then fast.
 lab: dot
 - [ ] It follows
-- [ ] It lags behind
-- [ ] I can't grab it
+- [ ] A little late, but fine
+- [ ] Too late
 
-== ask finger
-q: Now with a **finger**: drag the tips of $i$ and $j$.
-lab: determinant
-- [ ] They follow
-- [ ] They lag behind
-- [ ] Hard to grab
+== ask dots
+q: Drag the tip of the arrow: while it moves, the greys turn into dots. Can you still read the picture?
+lab: neuron
+- [ ] Yes
+- [ ] With an effort
+- [ ] No
 
-== ask close
-q: Bring the two edges of the grey area as close as you can, then pull **one** of them away. Which one comes?
-lab: bell-area
-- [ ] The one I wanted
-- [ ] The other one
-- [ ] Neither
-
-== ask exact
-q: With the stylus alone, without the buttons, put the support at $m = 2.3$.
-lab: balance
-- [ ] Easy
-- [ ] After a few tries
-- [ ] Not possible
-
-== ask buttons
-q: Tap **+** beside $\mu$ ten times, as fast as you can.
-lab: bell
-- [ ] Every tap counts
-- [ ] They count, but late
-- [ ] Some are lost
-
-== ask clean
+== ask lifted
 q: Drag the round point fast, lift the stylus, then look at the slanted grid.
 lab: inverse
 - [ ] Clean
 - [ ] Faint marks stay
 - [ ] Hard to read
+
+== ask worst
+q: Go back to the graph that fell apart the most last time and move it again. Then come back here: your place is kept. How is it now?
+- [ ] Good
+- [ ] Better, not there yet
+- [ ] No better

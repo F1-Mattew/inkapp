@@ -11,35 +11,25 @@ it: close inkapp, wait a few seconds, plug the cable in.
 ## The guided part
 
 Math Lab's home screen has a **Check the tablet** button (*Tester la tablette*):
-six short parts, one thing to try per card, then a tap to say what was seen.
-The answers go to `data/attempts.log` and are shown at the end of each part.
-Start there; what is left is done by hand from the list below.
+one short lesson, five cards, about three minutes. A card gives one thing to
+try, then a tap says what was seen. The answers go to `data/attempts.log` and
+are shown at the end.
 
-| Part, card | Items below |
+Keep it that short: it only holds what changed since the last session. Replace
+its cards after each one; the rest waits in the list below, for normal use.
+
+| Card | What it checks |
 |---|---|
-| 1. Moving things: `pen`, `finger`, `buttons` | 13, 23 |
-| `close` | 14 |
-| `exact` | 21 |
-| `clean` | 22 |
-| 2. Greys and thin lines: `network` | 31 |
-| `paths` | 30 |
-| `pick`, `small` | 25 |
-| `curved` | 27 |
-| `map` | 29 |
-| `window` | 19 |
-| 3. Speed: `draws` | 20 |
-| `training` | 28 |
-| 4. Writing: `formula`, `text` | 4 |
-| `cells`, `keys` | 18 |
-| 5. Leaving and coming back: `sleep` | 5 |
-| `miss`, `way` | 15 |
-| `alone` | 6 |
-| 6. Outside Math Lab: `list` | 2 |
-| `chess` | 10 |
-| `archive` | 11 |
-| `kobo` | 3 |
+| `whole` | Dragging over greys: no missing piece, no old curve left (item 13) |
+| `pace` | One frame every 260 ms instead of 110: does it still follow (13) |
+| `dots` | The busiest view while it moves: readable in black and white (31) |
+| `lifted` | The greys come back clean once the pen lifts (22) |
+| `worst` | The graph the learner found worst |
 
-By hand: 1, 7, 8, 9, 12, 16, 17, 24, 26.
+The longer check of 23 December (29 cards, "good but too long") covered items
+2–6, 10, 11, 13–15, 18–23, 25 and 27–31. The learner's only complaint was
+about complex graphs that move: 13, 22, 27, 29 and 31 are open again. The others
+stay in the list until the answers themselves have been read.
 
 ## Waiting for a session
 
@@ -57,7 +47,7 @@ By hand: 1, 7, 8, 9, 12, 16, 17, 24, 26.
 | 10 | Repository clean-up | Use Chess and the list after the clean-up PR is installed. | Same behaviour; texts now in English (the clean-up translates the user interface). |
 | 11 | Math Lab beside Math Workbook | Install `mathlab/` and `inkapp/`, leave `.adds/mathbook/` alone, open Math Lab, then **Math Workbook (archive)**. | Math Lab opens with the stars of the full courses already there (`launch.log`: `progress imported from Math Workbook`); the archive opens as before, its own progress unchanged. |
 | 12 | NickelMenu entry for recordings | Point **Math Lab (record)** and **ML compare** at `.adds/mathlab/`. | Both start from the new folder. |
-| 13 | Dragging in Math Lab | **From curves to neural networks**, first card of the first three lessons: drag the handles slowly, then fast, with the stylus and with a finger. In the fourth, tap − and + quickly. | The view follows about 8 times a second and is clean once the pen lifts; nothing outside the view flickers. Trace: `present … fast` lines at least 110 ms apart; note the time between `ev pen-move` and `present`. If it lags, the −/+ buttons must feel instant. |
+| 13 | Dragging in Math Lab | **From curves to neural networks**, first card of the first three lessons: drag the handles slowly, then fast, with the stylus and with a finger. In the fourth, tap − and + quickly. | The view follows about 4 times a second, whole, in black and white, and is clean once the pen lifts; nothing outside the view flickers. Trace: `present … fast` lines at least 260 ms apart; note the time between `ev pen-move` and `present`. If it lags, the −/+ buttons must feel instant. |
 | 14 | Handles under the pen | Grab the two handles of **Two handles** when they are close together, and the tip of a gradient arrow. | The nearest one follows and does not jump under the pen. If it is hard to grab, note which. |
 | 15 | Redirect after three misses | In **Move a curve**, miss an exercise three times, tap **Too hard? Full course**, then **Back to: …**. | The chapter is outlined in the full course; the way back finds the same card with its answer shown. |
 | 16 | Levels too easy or too hard | Do the short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
