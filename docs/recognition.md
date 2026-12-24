@@ -16,10 +16,10 @@ The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language
 1. **Preprocessing** (`seq_features`, same code as `tools/seqrec/ink.py`). The writing is scaled by the median stroke size, each stroke is resampled every 0.15 units, and each point becomes 4 numbers: the pen movement (dx, dy), "pen just touched down", and the height against the middle of the line.
 2. **Network**: two 1-D convolutions (the second halves the length), two bidirectional LSTM layers of 160 units, and one score per token and per step. About 1.1 M weights, stored as int8 (about 1 MB per model).
 3. **Decoding** (CTC):
-   - formulas: a beam search that only keeps well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces), then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`. Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first;
-   - text: a beam search over characters that favours words of the word lists (`core/models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
+   - formulas: a beam search that only keeps well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces), then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`. Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first, and a 1 or a 7 written from its foot, flag last, is turned round before it is read;
+   - text: a beam search over characters that favours words of the word lists (`core/models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). The lists come from film subtitles; `tools/seqrec/lexicon.py` adds the words of the courses, makes them count as common words, and leaves out vulgar words, so that a badly written word never turns into one. Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
 
-The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists.
+The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists. In half of the lines some letters are joined: the pen goes on to the next letter in one stroke, corners are cut and small loops close up as in fast writing, dots and bars may come at the end of the word, and some letters look like others (an e like a c), so that the word list decides.
 
 ### Accuracy
 
@@ -30,13 +30,15 @@ Measured on writing the models never saw, against the symbol engine on the same 
 | CROHME expressions held out from training (1,742), exactly right | 34% | 49% |
 | of which short ones (8 symbols or fewer) | 52% | 67% |
 | MathWriting test set (1,000 expressions), exactly right | 5% | 36% |
-| French and English phrases with accents (2,000), exactly right | 17% | 88% |
+| French and English phrases with accents (2,000), separate letters, exactly right | 17% | 88% |
 | the same, characters right | 75% | 99% |
-| the older 300-phrase text test, exactly right | 37% | 89% |
+| the same phrases, letters mostly joined, exactly right | | 77% (10% before the model learnt joined letters) |
+| the same, characters right | | 97% |
+| the older 300-phrase text test, exactly right | 37% | 92% |
 
-The phrases are built from held-out handwritten letters and words of the word lists, so real notes (names, symbols, joined-up writing) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
+The phrases are built from held-out handwritten letters and words of the word lists, so real notes (names, symbols, hurried writing) will score lower. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
-Joined-up (cursive) writing is not learnt yet: the text model has only seen separate letters.
+The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
 
 ## Symbol engine
 
@@ -128,11 +130,17 @@ python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_train.npz 300000 1 train
 python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_valid.npz 2000 8 train
 python3 $T/train_ctc.py --chars --data /tmp/text_train.npz --valid /tmp/text_valid.npz --out /tmp/text1 --epochs 3
 python3 $T/export_seq.py /tmp/text1 core/models/text.seq
+# or go on from the model in the repository, with new lines (how joined letters were added)
+python3 $T/import_seq.py core/models/text.seq /tmp/text0
+python3 $T/train_ctc.py --chars --init /tmp/text0/model.pt --data /tmp/text_train.npz --valid /tmp/text_valid.npz \
+    --out /tmp/text1 --epochs 1 --lr 1e-3
+# word lists, after a change in the courses
+python3 $T/lexicon.py apps/math/content/courses core/models
 # measure with the C code of the device
 cc -O2 -D_GNU_SOURCE -o /tmp/eval_seq $T/eval_seq.c core/src/recog/seq.c core/src/util/*.c -lm
 python3 $T/mw_eval.py $MW /tmp/mw_test.bin 1000
 /tmp/eval_seq math core/models/math.seq /tmp/mw_test.bin | python3 tools/recog/score.py 20
-python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_eval.npz 2000 9 eval /tmp/text_eval.bin
+python3 $T/synth_text.py /tmp/glyphs.pkl $LEX /tmp/text_eval.npz 2000 9 eval /tmp/text_eval.bin 0   # 0.7: joined letters
 /tmp/eval_seq text core/models/text.seq /tmp/text_eval.bin core/models/lexicon-fr.txt core/models/lexicon-en.txt
 ```
 
