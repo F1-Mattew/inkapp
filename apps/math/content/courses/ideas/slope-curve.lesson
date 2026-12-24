@@ -18,7 +18,7 @@ $f'(x)$ is a function too. Its height is the slope of $f$:
 - $f$ is steep: $f'$ is far from the axis.
 
 == lab pick
-q: At the top, $f$. Below, four curves. Tap the one that shows its slopes.
+q: On the left, $f$. Beside it, four curves. Tap the one that shows its slopes.
 lab: slope-curve
 hint: Find the flat places of $f$: there, $f'$ is on the axis.
 hint: Then look at the left end: does $f$ climb or go down?
