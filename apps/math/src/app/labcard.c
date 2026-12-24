@@ -305,7 +305,7 @@ bool labcard_event(App *a, const Event *ev)
 		int i = lab_spot_at(&r->view, ev->x, ev->y);
 		if (i < 0) return false;
 		hold(r, i, ev->x, ev->y);
-		r->lab_choosing = lab_spots_touch(&r->view, i);
+		r->lab_choosing = lab_spot_unsure(&r->view, i, ev->x, ev->y);
 		r->lab_x        = ev->x;
 		r->lab_y        = ev->y;
 		return true;

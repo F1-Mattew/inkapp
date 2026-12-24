@@ -157,8 +157,8 @@ void lab_draw(const Lab *l, LabView *v, UI *ui, Rect r, bool reveal, bool locked
 	ui->c->clip = old;
 }
 
-#define GRIP  24 /* radius of a round handle, with its white edge */
-#define APART 60 /* 5 mm: closer, two handles touch or nearly, and the pen cannot tell them apart */
+#define GRIP   24 /* radius of a round handle, with its white edge */
+#define UNSURE 30 /* 2.5 mm: a handle nearer to the pen than the others by this much is the one meant */
 
 int lab_spot_at(const LabView *v, int x, int y)
 {
@@ -173,19 +173,20 @@ int lab_spot_at(const LabView *v, int x, int y)
 	return best;
 }
 
-static int centre_x(const LabSpot *s) { return s->r.x + s->r.w / 2; }
-static int centre_y(const LabSpot *s) { return s->r.y + s->r.h / 2; }
+static double from_centre(const LabSpot *s, int x, int y) { return hypot(s->r.x + s->r.w / 2 - x, s->r.y + s->r.h / 2 - y); }
 
-static bool touching(const LabView *v, int i, int j)
+/* Another handle is about as near to the pen as this one: nobody aims that well. */
+static bool as_near(const LabView *v, int spot, int other, int x, int y)
 {
-	const LabSpot *a = &v->spots[i], *b = &v->spots[j];
-	return i != j && a->drag && b->drag && hypot(centre_x(a) - centre_x(b), centre_y(a) - centre_y(b)) < dp(v->ui, APART);
+	const LabSpot *a = &v->spots[spot], *b = &v->spots[other];
+	return spot != other && a->drag && b->drag && rect_contains(b->r, x, y) &&
+	       from_centre(b, x, y) - from_centre(a, x, y) < dp(v->ui, UNSURE);
 }
 
-bool lab_spots_touch(const LabView *v, int spot)
+bool lab_spot_unsure(const LabView *v, int spot, int x, int y)
 {
 	for (int i = 0; i < v->nspots; i++)
-		if (touching(v, spot, i)) return true;
+		if (as_near(v, spot, i, x, y)) return true;
 	return false;
 }
 
@@ -194,9 +195,9 @@ int lab_spot_pulled(const LabView *v, int x, int y, int dx, int dy)
 	int  near = lab_spot_at(v, x, y), best = near;
 	long far  = 0;
 	for (int i = 0; near >= 0 && i < v->nspots; i++) {
-		if (!touching(v, near, i)) continue;
-		const LabSpot *a = &v->spots[near], *b = &v->spots[i];
-		long along = (long) (centre_x(b) - centre_x(a)) * dx + (long) (centre_y(b) - centre_y(a)) * dy;
+		if (!as_near(v, near, i, x, y)) continue;
+		const Rect *a = &v->spots[near].r, *b = &v->spots[i].r;
+		long along = (long) (b->x - a->x) * dx + (long) (b->y - a->y) * dy;
 		if (along > far) best = i, far = along;
 	}
 	return best;

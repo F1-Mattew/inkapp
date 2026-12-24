@@ -57,7 +57,7 @@ A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed on
 
 What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). Some labs have cells to fill in instead (`cells`): each one is a number typed on the keypad, empty until then, and only the wrong ones are crossed out. `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
 
-While something is dragged, only the view is redrawn and sent, at most every 260 ms (what a DU refresh takes: sooner, the old positions trail behind), in black and white; the grays come when the pen lifts. The −/+ buttons do everything a drag can do to an exact value. The pen takes the nearest handle; when two touch, it takes the one on the side it pulls.
+While something is dragged, only the view is redrawn and sent, at most every 260 ms (what a DU refresh takes: sooner, the old positions trail behind), in black and white; the grays come when the pen lifts. The −/+ buttons do everything a drag can do to an exact value. The pen takes the nearest handle; when it comes down between two, it takes the one on the side it goes.
 
 To add a lab: write a `LabDef` in the file of its part, declare it in `labs.h` and list it in `LABS[]`. The unit tests then try it at every level over 1000 seeds: the problem never starts solved, its solution is accepted, other problems' solutions rarely are, and its handles can be reached.
 

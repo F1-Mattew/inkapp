@@ -100,10 +100,10 @@ bool lab_load(Lab *l, const char *text);
 /* Draw the view in r. Fills v, whose spots then answer lab_spot_at(). */
 void lab_draw(const Lab *l, LabView *v, UI *ui, Rect r, bool reveal, bool locked);
 int  lab_spot_at(const LabView *v, int x, int y); /* index of the nearest spot, -1 if none */
-/* The nearest one, or the handle meant among those that touch it: put down at
- * x, y, the pen went dx, dy, and pulls the one on that side. */
+/* The nearest one or, when the pen came down between two handles at x, y, the
+ * one on the side it goes: dx, dy. */
 int  lab_spot_pulled(const LabView *v, int x, int y, int dx, int dy);
-bool lab_spots_touch(const LabView *v, int spot); /* another handle touches this one */
+bool lab_spot_unsure(const LabView *v, int spot, int x, int y); /* another handle is about as near */
 
 /* ---- for the labs ------------------------------------------------------- */
 
