@@ -295,15 +295,31 @@ The system trace (docs/tracing.md) is the answer to "we cannot tell what happene
 
 **Moving graphs fell apart.** The learner's only complaint: graphs crumble while they move, as soon as they get complex. The whole view went out with DU, which draws black and white only and leaves a pixel alone when asked for gray (`fbink.h`, `WFM_DU`). Fixed by sending what DU can show and leaving 260 ms between two frames; to check on the device.
 
-**The files read back old again, as in parts 9 and 13: the cause, reproduced.** This time the installed files and everything older read back intact, and the files the test wrote read back as contents that had crossed USB earlier. The Kobo had not been restarted since 22 Dec 22:28.
+**The files read back old again, as in parts 9 and 13: the cause, reproduced, then confirmed on the Kobo.** This time the installed files and everything older read back intact, and the files the test wrote read back as contents that had crossed USB earlier. The Kobo had not been restarted since 22 Dec 22:28.
 
 - The Kobo's kernel (4.9.77 sources) shares the storage by reading the block device through its page cache (`f_mass_storage.c`: `vfs_read`). A file written on the Kobo goes to the disk without passing through that cache. FAT does not empty it when unmounted (ext4 does, `invalidate_bdev`); it is emptied when the last user of the device goes (`__blkdev_put`).
 - So if one program keeps a file open while Nickel shares the storage, the device never loses its last user, and the next time a computer reads, over USB, what it had read or written there **before**.
 - Tried on a computer, with a small ext4 disk unmounted with `umount -l` while a file was open: the new file was complete on the disk (25600 blocks of 25600) and none of it was read through the device. After `echo 1 > /proc/sys/vm/drop_caches`: all of it.
 
 **What follows.**
-- The files are most likely intact on the Kobo. A restart empties the cache: **restart it before connecting it**, and nothing written there should be deleted or replaced because of what a computer reads before that. The "damaged" files of parts 9 and 13 were probably intact too.
+- The files are intact on the Kobo. A restart empties the cache: **restart it before connecting it**, and nothing written there should be deleted or replaced because of what a computer reads before that. The "damaged" files of parts 9 and 13 were most likely intact too.
 - inkapp's programs now write everything out and empty that cache when they give the screen back to Nickel (`disk_forget_cache`).
 - Which program keeps the storage open is not known. `inkapp-traced` now names those that use it, at its start and when the cable comes (`storage` lines); "from before it was last shared" points to the culprit.
 
-Not confirmed on the device yet: the restart will tell.
+**Confirmed on 24 Dec.** Read in the morning without a restart: the same old contents, byte for byte, as the evening before (3778 pages of the trace compared). The Kobo was then switched off and on, nothing else was changed, and every file read back right: the answers, the progress, the ink pages, the whole trace.
+
+**What the check found** (13 minutes, 23:25–23:38, no crash; answers in `attempts.log`):
+
+| Card | Answer | What it means |
+|---|---|---|
+| Two edges of an area brought together, then one pulled away | the other one came | A bug: with two handles on top of each other, the wrong one is taken. |
+| Four small curves to tell apart | hard to see | The small drawings need to be larger or simpler. Five tries out of five were wrong, on a card where any answer would do. |
+| Point on the map, line beside it | marks stay | The cause above (DU and grays). |
+| `3x + 2 = 11` read as print | one mistake (`17`) | 10 strokes in 247 ms. |
+| A sentence read as print | wrong | 15 strokes became a few letters and one right word. |
+| Everything else | as expected | Pen and finger follow, exact values, −/+ taps, grid clean after lifting, network and paths readable, window, 5000 draws, training, language, page turns, ink, scribble, cells, sleep, way to the course and back. |
+| The last part (list, Chess, archive, back to Nickel) | "works" | Not counted: answered in 14 seconds, and the trace shows that neither Chess nor the archive was opened. |
+
+While dragging, a frame went out every 91 ms on average, about a third of what a DU refresh takes.
+
+`PM: Device 14000000.hwtcon failed to suspend: error -1` came 80 times between 23:25 and 00:02, a few seconds to a minute apart, while Math Lab was open and Nickel was trying to sleep. Not explained yet; it may cost battery.
