@@ -59,11 +59,11 @@ tools/ink2svg.py build/notes path/to/private-repository/mathlab/ink
 
 Kobo's own system is never touched. If Sync itself does not start after an update, copy the previous package over USB.
 
-A release is built without ExecuTorch (`.github/workflows/release.yml`), so handwriting is recognised by the slower C network after an update.
+A release is built with ExecuTorch and the readers of text ([executorch.md](executorch.md)), so the package is about 70 MB.
 
 ## Publishing a version
 
-Push a tag such as `v0.1.0`. The workflow tests, builds and prepares a draft release; the Kobos see it once it is published on GitHub.
+Push a tag such as `v0.1.0`. The workflow (`.github/workflows/release.yml`) tests, builds and prepares a draft release; the Kobos see it once it is published on GitHub.
 
 ## Code
 

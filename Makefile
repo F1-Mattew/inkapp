@@ -263,7 +263,7 @@ package: $(KOBO_BIN) build/kobo/inkapp-traced check $(if $(filter executorch,$(M
 	mkdir -p build/kobo/mathlab/models
 	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathlab/models/
 ifeq ($(ML),executorch)
-	cp $(PTE_DIR)/*.pte build/kobo/mathlab/models/
+	cp $(PTE_DIR)/*.pte $(wildcard $(PTE_DIR)/LICENSES-*.txt) build/kobo/mathlab/models/
 	cp build/kobo/ml-compare tools/executorch/ml-compare.sh build/kobo/mathlab/
 endif
 	cp LICENSE build/kobo/mathlab/

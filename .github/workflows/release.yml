@@ -24,7 +24,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install ziglang==0.17.1
-      - run: make package package-apps ZIG="python -m ziglang" VERSION="$GITHUB_REF_NAME"
+      - uses: ./.github/actions/executorch
+      - run: >-
+          make package package-apps read-lines ZIG="python -m ziglang" VERSION="$GITHUB_REF_NAME"
+          ML=executorch ET_BUILD=build/ml/et ET_SRC=build/ml/executorch PTE_DIR=build/ml/pte
+      - run: sudo apt-get update -q && sudo apt-get install -qy qemu-user
+      - run: tests/check_package.sh executorch
       - name: Zip, laid out like the Kobo drive
         run: |
           mkdir -p dist/.adds

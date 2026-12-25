@@ -32,8 +32,7 @@ jobs:
       - name: Zig
         run: python -m pip install ziglang==0.17.1
       - run: make package package-apps ZIG="python -m ziglang"
-      - name: Check the binaries
-        run: for b in build/kobo/mathlab-bin build/kobo/chess-bin build/kobo/launcher-bin build/kobo/sync-bin build/kobo/inkapp-sync build/kobo/inkapp-traced; do file $b | grep -q "ARM, EABI5.*statically linked" || exit 1; done
+      - run: tests/check_package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: kobo-package
@@ -43,4 +42,33 @@ jobs:
         with:
           name: kobo-inkapp
           path: build/kobo/inkapp
+          retention-days: 14
+
+  kobo-executorch:
+    # The package a release holds: ExecuTorch and the readers of text included.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: FBInk sources
+        run: |
+          git submodule update --init third_party/FBInk
+          git -C third_party/FBInk submodule update --init stb
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/sync/helper/go.mod
+          cache-dependency-path: apps/sync/helper/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ziglang==0.17.1
+      - uses: ./.github/actions/executorch
+      - run: >-
+          make package package-apps read-lines ZIG="python -m ziglang"
+          ML=executorch ET_BUILD=build/ml/et ET_SRC=build/ml/executorch PTE_DIR=build/ml/pte
+      - run: sudo apt-get update -q && sudo apt-get install -qy qemu-user
+      - run: tests/check_package.sh executorch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kobo-mathlab-executorch
+          path: build/kobo/mathlab
           retention-days: 14

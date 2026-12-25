@@ -1,0 +1,7 @@
+torch==2.15.0
+executorch==1.6.0
+transformers==5.27.1
+safetensors==0.8.0
+pyyaml
+numpy
+ziglang==0.17.1

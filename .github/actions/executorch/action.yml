@@ -1,0 +1,33 @@
+# The ExecuTorch runtime and the .pte programs in build/ml, built once and then
+# cached until a model or tools/executorch/ changes (docs/executorch.md).
+# Needs Python 3.12 on the PATH.
+name: executorch
+description: ExecuTorch runtime and models for the Kobo, in build/ml
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v4
+      id: cache
+      with:
+        path: build/ml
+        key: ml-${{ hashFiles('tools/executorch/**', 'core/models/*.seq', 'core/models/*.golden', '.github/actions/executorch/action.yml') }}
+    - name: Build the models and the runtime
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update -q && sudo apt-get install -qy ninja-build
+        python -m venv "$RUNNER_TEMP/ml" && . "$RUNNER_TEMP/ml/bin/activate"
+        # the CPU build of torch: the one on PyPI brings gigabytes of CUDA
+        pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+        pip install -q -r tools/executorch/requirements.txt
+        PYTHON=python tools/executorch/build-all.sh build/ml
+        # what the app's build reads: headers and libraries
+        rm -rf build/ml/hf build/ml/executorch/.git
+        find build/ml/executorch build/ml/et ! -type d ! -name '*.h' ! -name '*.hpp' ! -name '*.inc' ! -name '*.a' -delete
+        find build/ml -type d -empty -delete
+        du -sh build/ml build/ml/pte/*
+    - uses: actions/cache/save@v4
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        path: build/ml
+        key: ${{ steps.cache.outputs.cache-primary-key }}
