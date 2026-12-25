@@ -1,0 +1,77 @@
+id: prediction
+title: Prédire, et ses limites
+summary: Se servir de la droite, et savoir quand s'en méfier
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
+
+== read 1
+title: Prédire
+Pour prédire $y$ pour un nouveau $x$, on le met dans la droite :
+$$\hat{y} = \hat{b}_0 + \hat{b}_1 x$$
+
+== number 2
+q: Avec $\hat{y} = 2.1 + 1.3x$, prédis les ventes pour $x = 6$.
+answer: 9.9
+why: $2.1 + 1.3 \times 6 = 2.1 + 7.8 = 9.9$.
+
+== read 3
+title: Danger : l'extrapolation
+Nos données n'avaient que des $x$ entre $1$ et $5$. Prédire pour $x = 6$, c'est faire confiance à la droite **en dehors** des données. Personne ne sait si la droite continue là-bas : peut-être que les ventes arrêtent de monter au bout d'un moment.
+
+Prédire à l'intérieur de la plage des données, c'est *interpoler* (plutôt sûr). En dehors, c'est *extrapoler* (risqué).
+
+== choice 4
+q: Avec des données pour $x$ de $1$ à $5$, quelle prédiction est la plus fiable ?
+- [x] $x = 3.5$
+- [ ] $x = 6$
+- [ ] $x = 50$
+why: $3.5$ est dans la plage observée. $50$ est dix fois au-delà de tout ce qu'on a vu : rien ne dit que la droite tient encore là.
+
+== read 5
+title: La pente est-elle réelle, ou due à la chance ?
+Imagine que la publicité n'ait **aucun effet**. Les ventes ne bougent alors que par hasard, et cinq points tirés au hasard ne s'alignent jamais parfaitement à plat : tu trouverais quand même une petite pente, vers le haut ou vers le bas.
+
+La question est donc : est-ce que $1.3$ est plus grand que ce que le hasard donne d'habitude ? Il nous faut la taille d'une « pente due au hasard ». On la trouve en deux temps :
+- à quel point les points sont-ils bruités autour de la droite ?
+- de combien ce bruit fait-il trembler la pente ?
+
+== read noise
+title: La taille du bruit
+Le bruit se mesure avec les résidus :
+$$\hat{\sigma}^2 = \frac{SSE}{n - 2}$$
+Pourquoi $n - 2$ et pas $n$ ? Avec **deux** points, la droite passe par les deux : les résidus valent $0$, quel que soit le bruit. Ces deux points n'apprennent rien sur lui. Seuls les points au-delà des deux premiers le font, donc avec $n$ points il y a $n - 2$ vraies informations, qu'on appelle *degrés de liberté*.
+
+== number 6
+q: Données de la boutique : $SSE = 1.1$ et $n = 5$. Calcule $\hat{\sigma}^2 = \frac{SSE}{n - 2}$ (deux décimales).
+answer: 1.1/3
+tolerance: 0.01
+why: $1.1 / 3 \approx 0.37$.
+
+== steps 7
+title: Du bruit à la statistique t
+- La variance de la pente est $\frac{\hat{\sigma}^2}{S_{xx}}$ (leçon sur la variance). Ici $S_{xx} = 10$ : $0.367 / 10 = 0.0367$.
+- Sa racine carrée est dans l'unité de la pente. C'est l'*erreur type* : $SE(\hat{b}_1) = \sqrt{0.0367} \approx 0.19$.
+- Cela se lit ainsi : avec d'autres boutiques, la pente bougerait typiquement de $0.19$.
+- On compare : $T = \frac{\hat{b}_1}{SE(\hat{b}_1)} = \frac{1.3}{0.19} \approx 6.8$. Notre pente est presque $7$ fois plus grande que son tremblement habituel.
+
+== read threshold
+title: À partir de quand est-ce assez grand ?
+S'il n'y avait aucun effet, $T$ resterait le plus souvent proche de $0$. La *table de Student* donne le seuil que $|T|$ ne dépasse que $5$ fois sur $100$ par hasard. Il dépend des degrés de liberté : pour $n - 2 = 3$, il vaut $3.182$.
+- $|T|$ au-dessus du seuil : le hasard seul ferait rarement cela. On dit que la pente est *significative*.
+- $|T|$ en dessous : on ne peut pas conclure. Cela ne prouve **pas** qu'il n'y a aucun effet.
+
+== choice 8
+q: $T \approx 6.8$ et le seuil est $3.182$. Que conclut-on ?
+- [x] Il est très peu probable que la pente soit due au hasard : le lien entre publicité et ventes est significatif
+- [ ] La pente est due au hasard
+- [ ] On ne peut rien dire avec 5 points
+why: $6.8 > 3.182$, donc on rejette l'hypothèse « la pente est nulle ». C'est un test de significativité. Il dit que le lien n'est pas dû à la chance, pas que la publicité en est la cause.
+
+== read 9
+title: Et ensuite
+Tu sais maintenant calculer une droite de régression à la main, la juger avec le $R^2$ et tester sa pente.
+
+Il reste une leçon dans ce cours. Elle montre que ta droite est déjà le plus petit réseau de neurones possible, et ouvre le cours suivant : *Des courbes aux réseaux de neurones*.
+
+Reviens aux révisions chaque jour : quelques minutes suffisent pour tout garder.

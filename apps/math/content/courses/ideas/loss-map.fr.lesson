@@ -17,6 +17,8 @@ Les carrés empêchent les erreurs vers le haut et vers le bas de se compenser, 
 
 Les données ne bougent pas. Seuls $w$ et $b$ bougent : $L$ est une hauteur au-dessus de la carte de tous les modèles.
 
+Tu la connais depuis *De zéro à la régression linéaire* : $w$ s'appelait $b_1$, $b$ s'appelait $b_0$, et $L$ est $S$ divisé par $n$. Là-bas, une formule donnait le fond. Ici, on apprend à le trouver sans elle.
+
 == lab match
 q: Voici une droite. Mets le point là où ce modèle se trouve sur la carte.
 lab: fit-line

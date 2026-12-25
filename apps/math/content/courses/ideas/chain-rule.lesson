@@ -15,6 +15,8 @@ If $u$ moves $2$ times as fast as $x$, and $y$ moves $3$ times as fast as $u$, t
 $$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
 One thing to watch: the slope of the second function is taken **at $u$**, not at $x$.
 
+You have used it already, for the square of a block: with $y = u^2$, it says $2 \times u \times u'$. Now it works for any two functions.
+
 == steps example
 title: Example: $y = (3x - 1)^2$ at $x = 2$
 - Inside: $u = 3x - 1 = 5$. Its slope is $3$.

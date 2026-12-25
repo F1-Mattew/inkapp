@@ -9,12 +9,14 @@ minutes: 15
 == number e1
 q: $\sum_{i=1}^{5} x_i = 20$. Compute $\sum_{i=1}^{5} (2x_i + 3)$.
 answer: 55
+hint: Split: $\sum 2x_i + \sum_{i=1}^{5} 3$. The $3$ is added in each of the $5$ columns.
 why: $2 \times 20 + 5 \times 3 = 40 + 15 = 55$.
 
 == number e2
 q: Four values have $\sum x_i = 12$ and $\sum x_i^2 = 46$. Compute $\sum (x_i - 1)^2$ without knowing the values.
 hint: Expand $(x_i - 1)^2 = x_i^2 - 2x_i + 1$, then split the sum.
 answer: 26
+hint: $\sum 1$: we add $1$ once per value, so four times.
 why: $\sum x_i^2 - 2\sum x_i + 4 = 46 - 24 + 4 = 26$.
 
 == write e3

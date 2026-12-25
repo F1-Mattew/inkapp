@@ -15,16 +15,17 @@ ADDS="$(dirname "$DIR")" APP=mathlab
 mkdir -p "$DIR/data"
 # First start: take over the progress and settings of Math Workbook, the app
 # Math Lab replaces, if it is still in .adds/mathbook. It is only read: it
-# stays there, complete, as an archive. Its "road-to-regression" course is
-# not part of Math Lab, so those lines are left out.
+# stays there, complete, as an archive.
 OLD="$DIR/../mathbook/data"
 if [ ! -e "$DIR/data/progress.txt" ] && [ -e "$OLD/progress.txt" ]; then
-	grep -v ' road-to-regression/' "$OLD/progress.txt" > "$DIR/data/progress.txt"
+	cp "$OLD/progress.txt" "$DIR/data/progress.txt"
 	for F in settings.txt notebook.txt; do
 		[ -e "$OLD/$F" ] && cp "$OLD/$F" "$DIR/data/"
 	done
 	for D in ink runs; do
-		[ -d "$OLD/$D/school-courses" ] && mkdir -p "$DIR/data/$D" && cp -R "$OLD/$D/school-courses" "$DIR/data/$D/"
+		for C in road-to-regression school-courses; do
+			[ -d "$OLD/$D/$C" ] && mkdir -p "$DIR/data/$D" && cp -R "$OLD/$D/$C" "$DIR/data/$D/"
+		done
 	done
 	echo "$(date '+%Y-%m-%d %H:%M:%S') progress imported from Math Workbook" >> "$DIR/data/launch.log"
 fi

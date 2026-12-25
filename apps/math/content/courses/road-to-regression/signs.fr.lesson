@@ -1,0 +1,93 @@
+id: signs
+title: Plus, moins et ordre des opérations
+summary: Les règles des signes, utilisées partout ensuite
+minutes: 6
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/signed-numbers
+
+== read 1
+title: Pourquoi commencer ici ?
+En régression, on calcule sans cesse des choses comme $(y_i - \hat{y}_i)$ et on multiplie des écarts entre eux. Une seule erreur de signe change tout le résultat.
+
+Cette première leçon rend les règles des signes automatiques. Elle est rapide, et tout le reste devient plus facile.
+
+== read 2
+title: Les règles des signes pour multiplier
+Quand on multiplie (ou divise) deux nombres, on regarde leurs signes :
+- Même signe, résultat positif : $(+3) \times (+2) = 6$ et $(-3) \times (-2) = 6$.
+- Signes différents, résultat négatif : $(-3) \times 2 = -6$.
+
+Une bonne image : multiplier par $-1$ fait passer un nombre de l'autre côté de zéro. Deux fois, et on revient au départ.
+
+== read why-plus
+title: Pourquoi deux signes moins donnent plus
+$3 \times (-2)$, c'est $(-2) + (-2) + (-2) = -6$. Descends d'une ligne à la fois :
+$$2 \times (-2) = -4 \qquad 1 \times (-2) = -2 \qquad 0 \times (-2) = 0$$
+Chaque fois que le premier nombre perd $1$, le résultat **gagne 2**. Le suivant est donc $(-1) \times (-2) = +2$, puis $(-2) \times (-2) = +4$.
+
+Cette règle est pour la multiplication. Pour l'addition, elle ne marche pas : $(-3) + (-2) = -5$.
+
+== choice 3
+q: Combien fait $(-4) \times (-5)$ ?
+- [ ] $-20$
+- [x] $20$
+- [ ] $-9$
+- [ ] $9$
+hint: Les deux nombres sont négatifs : même signe.
+why: Même signe donne un résultat positif, et $4 \times 5 = 20$.
+
+== number 4
+q: Calcule $(-6) \times 3$.
+answer: -18
+hint: Les signes sont différents, donc le résultat est négatif.
+why: Signes différents, résultat négatif : $(-6) \times 3 = -18$.
+
+== read 5
+title: L'ordre des opérations
+Quand un calcul mélange plusieurs opérations, on les fait dans cet ordre :
+- D'abord ce qui est entre **parenthèses**.
+- Puis les **puissances** (les carrés comme $x^2$).
+- Puis les **multiplications et divisions**.
+- Enfin les **additions et soustractions**, de gauche à droite.
+
+Donc $2 + 3 \times 4 = 2 + 12 = 14$, et pas $20$.
+
+== steps 6
+title: Exemple : $10 - 2 \times (1 - 4)^2$
+- D'abord les parenthèses : $1 - 4 = -3$.
+- Puis la puissance : $(-3)^2 = 9$.
+- Puis la multiplication : $2 \times 9 = 18$.
+- Enfin la soustraction : $10 - 18 = -8$.
+
+== number 7
+q: Calcule $3 + 2 \times (5 - 7)$.
+answer: -1
+hint: Commence par les parenthèses : $5 - 7 = -2$.
+hint: Puis $2 \times (-2) = -4$, et enfin $3 + (-4)$.
+solution:
+- $5 - 7 = -2$
+- $2 \times (-2) = -4$
+- $3 - 4 = -1$
+
+== read 8
+title: Un moins devant des parenthèses
+Un signe moins devant des parenthèses change **tous** les signes à l'intérieur :
+$$-(a - b + c) = -a + b - c$$
+C'est le piège derrière beaucoup de mauvaises réponses : prends ton temps.
+
+== choice 9
+q: Quelle expression est égale à $5 - (x - 2)$ ?
+- [ ] $3 - x$
+- [x] $7 - x$
+- [ ] $5 - x - 2$
+- [ ] $x + 3$
+hint: Le moins change les deux signes : $-(x - 2) = -x + 2$.
+why: $5 - (x - 2) = 5 - x + 2 = 7 - x$.
+
+== write 10
+q: Simplifie $4 - 2(3 - x)$. Écris chaque étape sur la feuille.
+hint: Distribue d'abord le $-2$ sur les deux termes de la parenthèse.
+solution:
+- On distribue $-2$ : $-2 \times 3 = -6$ et $-2 \times (-x) = +2x$.
+- Donc $4 - 2(3 - x) = 4 - 6 + 2x$.
+- On regroupe les nombres : $-2 + 2x$, qu'on écrit aussi $2x - 2$.

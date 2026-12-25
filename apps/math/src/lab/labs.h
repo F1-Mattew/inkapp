@@ -4,6 +4,8 @@
 
 #include "lab.h"
 
+/* algebra.c */
+extern const LabDef LAB_AREA, LAB_SUM;
 /* functions.c */
 extern const LabDef LAB_MATCH_CURVE, LAB_MATCH_LINE, LAB_RATE, LAB_GROWTH;
 /* machines.c */

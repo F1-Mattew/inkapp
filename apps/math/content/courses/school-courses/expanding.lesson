@@ -1,70 +1,187 @@
 # Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A7 "Calcul littéral"
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Changes: selected extracts, shortened and turned into cards; translated from French.
+# Changes: selected extracts, shortened and turned into cards; explanations, figures
+# and interactive cards added; translated from French.
 id: expanding
 title: Lesson: expanding and factorising
 summary: Distributivity, double distributivity, special products
-minutes: 12
+minutes: 25
 
-== read
+== read words
+title: The words, before we start
+$3x + 21$ is an **expression**: a calculation where the letter $x$ stands for a number nobody has chosen.
+- Its **terms** are the pieces being added: $3x$ and $21$.
+- The **coefficient** of $x$ is the number that multiplies it: $3$.
+- The **constant term** is the one without a letter: $21$.
+
+**Expanding** or **factorising** means writing the same expression another way. It keeps the same value for every $x$. So we are not looking for $x$, and we do not add "$= 0$": finding $x$ is solving an *equation*, and that is the next chapter.
+
+== choice task
+q: You are asked: "Expand $5(x + 2)$". Which one is a good answer?
+- [ ] $x = -2$
+- [x] $5x + 10$
+- [ ] $5x + 2$
+- [ ] $10x$
+hint: The answer is still an expression with $x$ in it.
+why: $5(x + 2) = 5 \times x + 5 \times 2 = 5x + 10$, whatever $x$ is. Writing $x = -2$ answers another question: "when is it equal to $0$?".
+
+== read 1
 title: Distributivity
-For all numbers $k$, $a$ and $b$:
-$$k \times (a + b) = k \times a + k \times b \qquad k \times (a - b) = k \times a - k \times b$$
-These equalities work both ways:
-- left to right is **expanding** (a product becomes a sum);
-- right to left is **factorising** (a sum becomes a product).
+A rectangle of height $k$ and width $a + b$. Cut it in two, as in the drawing: its area has not changed.
+figure:
+  boxes 5 3 | 2.4
+  top $a$ | $b$
+  left $k$
+  cells $ka$ | *$kb$
+  height 315
+$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
+The number $k$ multiplies **every** term in the bracket. It is how you compute in your head: $3 \times 12 = 3 \times 10 + 3 \times 2 = 36$.
+- Left to right is **expanding**: a product becomes a sum.
+- Right to left is **factorising**: a sum becomes a product.
 
-== steps
+== steps 2
 title: Method: expand $C = -3.5(x - 2)$
-- Distribute $-3.5$ to each term: $C = (-3.5) \times x + (-3.5) \times (-2)$.
-- Apply the rule of signs: $C = -3.5x + 7$.
+- The bracket has two terms: $x$ and $-2$. The sign is part of the term.
+- $-3.5$ multiplies each: $C = (-3.5) \times x + (-3.5) \times (-2)$.
+- First product: $-3.5x$. Second one: two minus signs, so $+7$.
+- $C = -3.5x + 7$. Stop there: $-3.5x$ and $7$ cannot be put together, one has an $x$ and the other does not.
+- Check with $x = 4$: $-3.5 \times 2 = -7$ and $-14 + 7 = -7$. Correct.
 
 == number dev
 q: Expand $A = 3(x + 7)$. What is the constant term?
 answer: 21
-why: $A = 3 \times x + 3 \times 7 = 3x + 21$.
+hint: The constant term is the one without $x$.
+hint: $3$ multiplies $x$, and it multiplies $7$ too.
+why: $A = 3 \times x + 3 \times 7 = 3x + 21$. The term without $x$ is $21$. Stop here: nothing says that $A$ is $0$, so there is no $x$ to find.
 
-== read
-title: Factorising
-Factorising turns a sum into a product by bringing out a **common factor**. It can be a number, a letter or a whole expression.
+== read 4
+title: Factorising: going back the other way
+Start from a sum and look for what all its terms share: the **common factor**.
 
-- $14a - 7b = 7 \times 2a - 7 \times b = 7(2a - b)$
-- $-x^2 + 3x = (-x) \times x + 3 \times x = x(-x + 3)$
+Take $14a - 7b$:
+- write each term as a product: $14a = 7 \times 2a$ and $7b = 7 \times b$;
+- the common factor is $7$: write it once, in front;
+- in the bracket, put what is left of each term: $7(2a - b)$.
 
-== steps
-title: Method: factorise $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
-- The common factor is $(9x - 4)$: $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
-- The minus sign before the bracket changes the signs: $D = (9x - 4)[5x + 6 - 3x - 11]$.
-- Simplify: $D = (9x - 4)(2x - 5)$.
+To check, expand: $7 \times 2a - 7 \times b = 14a - 7b$.
+
+The common factor can also be a letter: $-x^2 + 3x = x \times (-x) + x \times 3 = x(-x + 3)$.
 
 == choice fact
-q: What is the factorised form of $E = 14a - 7b$?
-- [ ] $7(14a - b)$
-- [x] $7(2a - b)$
-- [ ] $14(a - 7b)$
-why: $14a = 7 \times 2a$ and $7b = 7 \times b$: the common factor is $7$.
+q: What is the factorised form of $E = 10a - 5b$?
+- [ ] $5(10a - b)$
+- [x] $5(2a - b)$
+- [ ] $10(a - 5b)$
+hint: Expand each answer: only one gives $10a - 5b$ back.
+why: $10a = 5 \times 2a$ and $5b = 5 \times b$: the common factor is $5$, and $2a$ and $b$ are left.
 
-== read
+== read block
+title: When the common factor is a bracket
+In $A \times 5 - A \times 2$, the common factor is $A$: we get $A(5 - 2)$. Nothing changes if $A$ is a whole bracket, such as $(9x - 4)$. See it as **a single block**.
+
+One more thing to watch: a $-$ sign before a bracket. It is a multiplication by $-1$, so it changes **every** sign inside:
+$$-(3x + 11) = (-1) \times 3x + (-1) \times 11 = -3x - 11$$
+
+== steps 5
+title: Method: factorise $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
+- The block $(9x - 4)$ is in both products: it is the common factor.
+- Write it in front, and what is left in square brackets: $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
+- The $-$ sign changes both signs of $(3x + 11)$: $D = (9x - 4)[5x + 6 - 3x - 11]$.
+- Group inside: $5x - 3x = 2x$ and $6 - 11 = -5$.
+- $D = (9x - 4)(2x - 5)$.
+
+== read 7
 title: Double distributivity
-For all numbers $a$, $b$, $c$ and $d$:
+Two brackets are a rectangle cut both ways. It has four pieces, drawn below.
+figure:
+  boxes 4 2.5 | 2.6 1.6
+  top $c$ | $d$
+  left $a$ | $b$
+  cells $ac$ | *$ad$ | *$bc$ | $bd$
+  height 460
 $$(a + b)(c + d) = ac + ad + bc + bd$$
-Each term of the first bracket multiplies each term of the second.
+Each term of the first bracket multiplies each term of the second: $2 \times 2 = 4$ products. If you have three, one is missing.
 
-== steps
+== lab four
+q: Fill the pieces of the rectangle, then add the two gray ones.
+lab: area
+hint: Each piece is the product of its width (above) and its height (on the left).
+hint: The two gray pieces are both in $x$: they can be added.
+why: Four pieces. The two gray ones have the same letter $x$, so they make a single term.
+
+== steps 8
 title: Method: expand $E = (3x - 1)(y - 4)$
-- Four products: $E = 3x \times y + 3x \times (-4) - 1 \times y - 1 \times (-4)$.
-- Simplify: $E = 3xy - 12x - y + 4$.
+- The terms, with their signs: $3x$ and $-1$, then $y$ and $-4$.
+- $3x$ multiplies both: $3x \times y = 3xy$ and $3x \times (-4) = -12x$.
+- $-1$ multiplies both: $-1 \times y = -y$ and $-1 \times (-4) = +4$.
+- Write the four in a row: $E = 3xy - 12x - y + 4$.
 
-== read
-title: Special products
-For all numbers $a$ and $b$:
-- square of a sum: $(a + b)^2 = a^2 + 2ab + b^2$;
-- square of a difference: $(a - b)^2 = a^2 - 2ab + b^2$;
-- difference of two squares: $(a + b)(a - b) = a^2 - b^2$.
+== lab signs
+q: The same with minus signs. A table takes the place of the rectangle.
+lab: area
+level: 2
+hint: Find the sign of each cell first, then multiply the numbers.
+hint: Same sign: $+$. Opposite signs: $-$. Then add the two gray cells with their signs.
+why: A length cannot be negative, but the table still works: the rule of the four products is true for all numbers.
 
-== steps
+== play square
+title: The square of a sum
+q: The big square has side $a + b$. Drag the point, then change $b$. Are the squares $a^2$ and $b^2$ enough to fill the big one? What has to be added?
+lab: area
+
+== read 9
+title: Square of a sum
+$(a + b)^2$ means $(a + b)(a + b)$. The four products:
+$$a \times a + a \times b + b \times a + b \times b = a^2 + 2ab + b^2$$
+$ab$ and $ba$ are the same number: we have it twice, hence $2ab$. They are the two gray rectangles of the drawing.
+figure:
+  boxes 3 2 | 3 2
+  top $a$ | $b$
+  left $a$ | $b$
+  cells $a^2$ | *$ab$ | *$ab$ | $b^2$
+  height 480
+The classic mistake is to write $(a + b)^2 = a^2 + b^2$. With numbers: $(5 + 3)^2 = 64$, but $25 + 9 = 34$. The two rectangles are missing: $2 \times 15 = 30$.
+
+== read minus
+title: Square of a difference
+This time the **big** square has side $a$. We want the white square, of side $a - b$.
+figure:
+  boxes 3.4 1.6 | 3.4 1.6
+  top $a - b$ | $b$
+  left $a - b$ | $b$
+  cells $(a - b)^2$ | *strip | *strip | *$b^2$
+  height 480
+Start from $a^2$. Remove the strip on the right, corner included: its area is $a \times b$. Remove the one at the bottom, corner included: $a \times b$ again. The corner $b^2$ was removed **twice**, so give it back once:
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+This is why the last sign is a $+$. With numbers: $(5 - 2)^2 = 9$, and $25 - 20 + 4 = 9$.
+
+== read difference
+title: Difference of two squares
+The table below expands $(a + b)(a - b)$.
+figure:
+  boxes 3 2 | 1.4 1.4
+  top $a$ | $-b$
+  left $a$ | $b$
+  cells $a^2$ | *$-ab$ | *$+ab$ | $-b^2$
+  height 360
+The two gray cells cancel out: $-ab + ab = 0$. All that is left is
+$$(a + b)(a - b) = a^2 - b^2$$
+A quick calculation with it: $103 \times 97 = (100 + 3)(100 - 3) = 100^2 - 3^2 = 9\,991$.
+
+== read which
+title: Which one to pick when factorising?
+Count the terms, then look at the signs:
+- **three** terms, the double product with $+$: $a^2 + 2ab + b^2 = (a + b)^2$;
+- **three** terms, the double product with $-$: $a^2 - 2ab + b^2 = (a - b)^2$;
+- **two** terms, a square minus a square: $a^2 - b^2 = (a + b)(a - b)$.
+
+Then find $a$ and $b$: they are the numbers whose squares give the terms. In $25x^2 - 4$, $a = 5x$ since $(5x)^2 = 25x^2$, and $b = 2$. Two terms, a minus sign: $(5x + 2)(5x - 2)$.
+
+== steps 10
 title: Method: factorise $A = x^2 + 6x + 9$
-- Recognise $a^2 + 2ab + b^2$: $A = x^2 + 2 \times x \times 3 + 3^2$.
+- Three terms, all with $+$: think of $a^2 + 2ab + b^2$.
+- $a^2 = x^2$ gives $a = x$, and $b^2 = 9$ gives $b = 3$.
+- Check the middle term: $2ab = 2 \times x \times 3 = 6x$. It is the right one.
 - So $A = (x + 3)^2$.
 
 == choice ident
@@ -72,8 +189,10 @@ q: What is the factorised form of $64x^2 - 49$?
 - [ ] $(8x - 7)^2$
 - [x] $(8x + 7)(8x - 7)$
 - [ ] $(64x + 49)(x - 1)$
-why: $64x^2 = (8x)^2$ and $49 = 7^2$: it is a difference of two squares.
+hint: How many terms are there?
+hint: $(8x - 7)^2$ would have three terms, with $-112x$ in the middle.
+why: Two terms and a minus sign: a difference of two squares. $64x^2 = (8x)^2$ and $49 = 7^2$, so $a = 8x$ and $b = 7$.
 
-== read
+== read 12
 title: Source
-This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A7, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A7, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net. The figures and some of the explanations were added for this app.

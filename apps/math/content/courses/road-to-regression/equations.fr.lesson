@@ -1,0 +1,65 @@
+id: equations
+title: Résoudre des équations simples
+summary: Trouver l'inconnue qui rend l'égalité vraie
+minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/equations
+
+== read 1
+title: La règle de la balance
+Une équation est une balance : les deux côtés pèsent pareil. Tu peux lui faire ce que tu veux, **à condition de faire la même chose des deux côtés**.
+
+Le but est d'isoler l'inconnue d'un côté.
+
+== steps 2
+title: Exemple : $3x + 5 = 17$
+- On retire $5$ des deux côtés : $3x = 12$.
+- On divise les deux côtés par $3$ : $x = 4$.
+- Vérification : $3 \cdot 4 + 5 = 17$. Juste.
+
+== number 3
+q: Résous $2x - 6 = 10$.
+answer: 8
+hint: Ajoute d'abord $6$ des deux côtés.
+why: $2x = 16$, donc $x = 8$.
+
+== number 4
+q: Résous $5 - x = 2$.
+answer: 3
+hint: Ajoute $x$ des deux côtés, puis retire $2$.
+why: $5 = 2 + x$, donc $x = 3$.
+
+== read 5
+title: Quand un produit est nul
+Si un produit vaut zéro, l'un de ses facteurs est nul :
+$$k \times u = 0 \text{ avec } k \ne 0 \implies u = 0$$
+Cela évite beaucoup de calculs. Par exemple $-4(7 - 2a) = 0$ veut dire $7 - 2a = 0$.
+
+== number 6
+q: Résous $-4(7 - 2a) = 0$.
+answer: 3.5
+hint: Le facteur $-4$ n'est pas nul, donc la parenthèse l'est : $7 - 2a = 0$.
+why: $7 - 2a = 0$ donne $2a = 7$, donc $a = 3.5$. Tu peux taper les décimaux avec un point, ou une fraction comme 7/2.
+
+== read 7
+title: Des lettres qui remplacent des nombres
+En statistique, les « nombres » sont souvent des lettres, comme $n$ ou $\bar{y}$. Les règles ne changent pas : traite-les comme des nombres fixés.
+
+Par exemple, pour résoudre $\sum y_i = n \cdot a$ en $a$, on divise les deux côtés par $n$ :
+$$a = \frac{\sum y_i}{n}$$
+
+== choice 8
+q: Résous $b_0 + b_1 \bar{x} = \bar{y}$ en $b_0$.
+- [x] $b_0 = \bar{y} - b_1 \bar{x}$
+- [ ] $b_0 = \bar{y} + b_1 \bar{x}$
+- [ ] $b_0 = \frac{\bar{y}}{b_1 \bar{x}}$
+hint: Retire $b_1 \bar{x}$ des deux côtés.
+why: C'est la formule de l'ordonnée à l'origine de la droite de régression. Tu viens de la démontrer !
+
+== write 9
+q: Résous $-2(10 - 3b) = 4$ et vérifie ta réponse.
+solution:
+- On divise les deux côtés par $-2$ : $10 - 3b = -2$.
+- On retire $10$ : $-3b = -12$.
+- On divise par $-3$ : $b = 4$.
+- Vérification : $-2(10 - 12) = -2 \cdot (-2) = 4$. Juste.

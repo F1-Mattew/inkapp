@@ -15,6 +15,8 @@ Si $u$ bouge $2$ fois plus vite que $x$, et $y$ bouge $3$ fois plus vite que $u$
 $$\frac{dy}{dx} = \frac{dy}{du} \times \frac{du}{dx}$$
 Un point d'attention : la pente de la seconde fonction se prend **en $u$**, pas en $x$.
 
+Tu t'en es déjà servi, pour le carré d'un bloc : avec $y = u^2$, elle dit $2 \times u \times u'$. Elle marche maintenant pour deux fonctions quelconques.
+
 == steps example
 title: Exemple : $y = (3x - 1)^2$ en $x = 2$
 - À l'intérieur : $u = 3x - 1 = 5$. Sa pente est $3$.
