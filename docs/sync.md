@@ -63,7 +63,7 @@ A release is built with ExecuTorch and the readers of text ([executorch.md](exec
 
 ## Publishing a version
 
-Push a tag such as `v0.1.0`. The workflow (`.github/workflows/release.yml`) tests, builds and prepares a draft release; the Kobos see it once it is published on GitHub.
+On GitHub, open **Actions > release > Run workflow** and type a version such as `v0.1.0`. The workflow (`.github/workflows/release.yml`) tests, builds and publishes what is on `main`; the Kobos see it at their next sync.
 
 ## Code
 
