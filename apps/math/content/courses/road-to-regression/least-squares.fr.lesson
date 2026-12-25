@@ -1,0 +1,92 @@
+id: least-squares
+title: La droite des moindres carrés
+summary: Démontrer les formules de b₀ et b₁
+minutes: 10
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
+
+== read 1
+title: Le plan
+On cherche les $b_0$ et $b_1$ qui rendent $S(b_0, b_1) = \sum (y_i - b_0 - b_1 x_i)^2$ le plus petit possible. Comme la bille dans le bol : on annule les deux dérivées partielles.
+
+Tu as déjà fait la première moitié dans la leçon sur les minimums.
+
+== steps 2
+title: Étape 1 : par rapport à b₀
+- Bloc $u = y_i - b_0 - b_1 x_i$, et $u' = -1$.
+- $\frac{\partial S}{\partial b_0} = -2 \sum (y_i - b_0 - b_1 x_i) = 0$.
+- Donc $\sum y_i = n b_0 + b_1 \sum x_i$.
+- On divise par $n$ : $b_0 = \bar{y} - b_1 \bar{x}$.
+
+== choice 3
+q: Que nous dit $b_0 = \bar{y} - b_1 \bar{x}$ sur la meilleure droite ?
+- [x] Elle passe toujours par le point moyen $(\bar{x}, \bar{y})$
+- [ ] Elle passe toujours par l'origine
+- [ ] Sa pente vaut $\bar{y}$
+hint: Remplace $x$ par $\bar{x}$ dans $\hat{y} = b_0 + b_1 x$.
+why: $\hat{y}(\bar{x}) = \bar{y} - b_1 \bar{x} + b_1 \bar{x} = \bar{y}$. La droite passe par le « centre de gravité » du nuage.
+
+== steps 4
+title: Étape 2 : par rapport à b₁
+- Même bloc, mais cette fois c'est $b_1$ qui bouge. Il est multiplié par $x_i$, donc $u' = -x_i$.
+- $\frac{\partial S}{\partial b_1} = -2 \sum x_i (y_i - b_0 - b_1 x_i) = 0$. Le $-2$ n'est pas nul, donc la somme l'est.
+- On remplace $b_0$ par $\bar{y} - b_1 \bar{x}$ dans la parenthèse : $y_i - \bar{y} + b_1 \bar{x} - b_1 x_i$.
+- On regroupe : $(y_i - \bar{y}) - b_1 (x_i - \bar{x})$. Il ne reste que des écarts aux moyennes.
+- L'équation devient $\sum x_i \left[ (y_i - \bar{y}) - b_1 (x_i - \bar{x}) \right] = 0$.
+
+== read swap
+title: Pourquoi $x_i$ peut devenir $x_i - \bar{x}$
+La somme des écarts est toujours nulle : $\sum (y_i - \bar{y}) = 0$. On multiplie par le nombre fixe $\bar{x}$ : $\sum \bar{x}(y_i - \bar{y}) = \bar{x} \times 0 = 0$.
+
+Enlever zéro ne change rien, donc
+$$\sum x_i (y_i - \bar{y}) = \sum (x_i - \bar{x})(y_i - \bar{y})$$
+Vérifions avec $x = 1, 2, 3$ et $y = 2, 4, 9$. Les moyennes sont $2$ et $5$, les écarts de $y$ sont $-3, -1, 4$.
+- À gauche : $1 \times (-3) + 2 \times (-1) + 3 \times 4 = 7$.
+- À droite : $(-1)(-3) + 0 \times (-1) + 1 \times 4 = 7$.
+
+De la même façon, $\sum x_i (x_i - \bar{x}) = \sum (x_i - \bar{x})^2$.
+
+== steps finish
+title: Étape 3 : isoler b₁
+- On sépare l'équation de l'étape 2 : $\sum x_i (y_i - \bar{y}) - b_1 \sum x_i (x_i - \bar{x}) = 0$. Le $b_1$ est sorti : il n'a pas d'indice.
+- On remplace chaque somme par celle qu'on vient de voir : $\sum (x_i - \bar{x})(y_i - \bar{y}) - b_1 \sum (x_i - \bar{x})^2 = 0$.
+- On passe la seconde de l'autre côté : $\sum (x_i - \bar{x})(y_i - \bar{y}) = b_1 \sum (x_i - \bar{x})^2$.
+- On divise : $\hat{b}_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$.
+
+== read 5
+title: Des noms courts
+Ces deux sommes reviennent partout, alors on leur donne un nom :
+$$S_{xx} = \sum (x_i - \bar{x})^2 \qquad S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$$
+Et les formules deviennent faciles à retenir :
+$$\hat{b}_1 = \frac{S_{xy}}{S_{xx}} \qquad \hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$$
+
+== number 6
+q: Un jeu de données a $S_{xy} = 13$ et $S_{xx} = 10$. Quelle est la pente $\hat{b}_1$ ?
+answer: 1.3
+why: $\hat{b}_1 = 13 / 10 = 1.3$.
+
+== number 7
+q: Mêmes données, avec $\bar{x} = 3$ et $\bar{y} = 6$. Quelle est l'ordonnée à l'origine $\hat{b}_0$ ?
+answer: 2.1
+hint: $\hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$.
+why: $6 - 1.3 \times 3 = 6 - 3.9 = 2.1$. La droite est $\hat{y} = 2.1 + 1.3x$.
+
+== read 8
+title: Comment lire la formule de la pente
+$$\hat{b}_1 = \frac{S_{xy}}{S_{xx}} = \frac{\text{combien } x \text{ et } y \text{ bougent ensemble}}{\text{combien } x \text{ bouge seul}}$$
+Si $x$ et $y$ ont tendance à monter ensemble, $S_{xy} > 0$ et la pente est positive. Tu verras au chapitre 5 que c'est $\frac{\Cov(x, y)}{\Var(x)}$.
+
+== choice 9
+q: Si les grands $x$ vont plutôt avec de petits $y$, la pente $\hat{b}_1$ est...
+- [ ] positive
+- [x] négative
+- [ ] nulle
+why: Alors $(x_i - \bar{x})$ et $(y_i - \bar{y})$ ont plutôt des signes opposés, donc $S_{xy} < 0$.
+
+== write 10
+q: (Défi) Refais les étapes 2 et 3 toi-même, sans les regarder. Pars de $\sum x_i (y_i - \bar{y} - b_1 (x_i - \bar{x})) = 0$.
+hint: Utilise $\sum x_i (x_i - \bar{x}) = \sum (x_i - \bar{x})^2$, vrai car $\sum \bar{x}(x_i - \bar{x}) = 0$.
+solution:
+- On sépare : $\sum x_i (y_i - \bar{y}) = b_1 \sum x_i (x_i - \bar{x})$.
+- Comme la somme des écarts est nulle, on peut remplacer $x_i$ par $(x_i - \bar{x})$ devant chaque parenthèse.
+- Donc $S_{xy} = b_1 S_{xx}$, ce qui donne $\hat{b}_1 = S_{xy} / S_{xx}$.

@@ -1,0 +1,86 @@
+id: line-to-neuron
+title: De la droite au neurone
+summary: Le même modèle avec d'autres lettres, et l'étape qu'aucune formule ne sait faire
+minutes: 12
+see: to-neural-networks/descent
+
+== read letters
+title: Tu connais déjà ce modèle
+Le machine learning utilise la même droite, avec d'autres lettres. La première ligne est celle de ce cours, la seconde celle du cours suivant.
+- La pente $b_1$ devient $w$, le **poids** (*weight*).
+- L'ordonnée à l'origine $b_0$ devient $b$, le **biais**.
+- La somme des carrés $S$ est divisée par $n$. Elle devient $L$, la **perte** (*loss*) : l'erreur au carré moyenne.
+
+Diviser par $n$ change la hauteur du bol, pas la place de son point le plus bas : la meilleure droite est la même.
+figure:
+  boxes 3 4 2 | 1.2 1.2
+  cells $b_0,\; b_1$ | $\hat{y} = b_0 + b_1 x$ | $S$ | *$b,\; w$ | *$\hat{y} = wx + b$ | *$L = \frac{S}{n}$
+  height 240
+
+== number loss
+q: La droite de la boutique a $w = 1.3$ et $b = 2.1$. Sur les $5$ boutiques, sa somme des erreurs au carré est $S = 1.1$. Quelle est sa perte $L$ ?
+answer: 0.22
+hint: $L$ est la moyenne : divise par le nombre de boutiques.
+why: $L = \frac{1.1}{5} = 0.22$. Aucune autre droite n'en a une plus petite.
+
+== play map
+title: Toutes les droites à la fois
+q: À droite, chaque point $(w, b)$ est une droite. À gauche, cette droite et les données. Déplace le point jusqu'à ce que $L$ ne baisse plus. Tu fais la régression à la main : à quoi vois-tu que tu es arrivé ?
+lab: fit-line
+
+== read no-formula
+title: Quand il n'y a plus de formule
+Tu as trouvé le fond du bol par le calcul : deux pentes annulées, deux équations, deux inconnues.
+
+Cela marchait parce que le modèle est une simple droite. Un réseau de neurones a des milliers de poids, et des plis qui cassent la droite. Annuler toutes les pentes donne des équations que personne ne sait résoudre.
+
+Mais les pentes elles-mêmes se calculent toujours. Alors, au lieu de sauter au fond, on **descend en marchant**, un petit pas à la fois :
+$$w_{\text{nouveau}} = w - \eta \times \text{pente selon } w$$
+Le signe moins va contre la pente, donc vers le bas. $\eta$ (*êta*) règle la longueur du pas.
+
+== steps one-step
+title: Un pas, avec un seul point
+- Un seul point : $x = 2$, $y = 9$. La perte est $L = (9 - b - 2w)^2$. On part de $w = 0$, $b = 0$ : la prédiction est $0$, l'erreur est $9$.
+- Les pentes, avec le carré d'un bloc : selon $b$, $2 \times 9 \times (-1) = -18$. Selon $w$, $2 \times 9 \times (-2) = -36$.
+- Avec $\eta = 0.05$ : $b = 0 - 0.05 \times (-18) = 0.9$, et $w = 0 - 0.05 \times (-36) = 1.8$.
+- Nouvelle prédiction : $1.8 \times 2 + 0.9 = 4.5$. L'erreur est passée de $9$ à $4.5$.
+- On recommence à partir de là. Entraîner un réseau, c'est répéter ceci.
+
+== number second-step
+q: Deuxième pas. Maintenant $w = 1.8$ et $b = 0.9$, et l'erreur est $9 - 4.5 = 4.5$. La pente selon $b$ est $2 \times 4.5 \times (-1)$. Avec $\eta = 0.05$, que vaut le nouveau $b$ ?
+answer: 1.35
+hint: La pente vaut $-9$.
+hint: $0.9 - 0.05 \times (-9)$.
+why: $b = 0.9 + 0.45 = 1.35$. La pente est deux fois plus faible qu'avant, donc le pas est deux fois plus court : les pas raccourcissent tout seuls près du fond.
+
+== read fold
+title: D'une droite à un réseau
+Un **neurone**, c'est ta droite avec un pli en plus : tout ce qui est négatif devient $0$.
+$$y = \max(0,\; wx + b)$$
+figure:
+  axes -1 5 -1 5
+  curve (1.5*x - 2 + sqrt((1.5*x - 2)^2))/2
+  xlabel x
+  ylabel y
+  height 380
+Un neurone fait un pli. Additionnes-en plusieurs, et la ligne brisée peut suivre presque n'importe quelle courbe. Tout le reste du cours suivant sert à choisir les $w$ et les $b$.
+
+== choice why-walk
+q: Pourquoi un réseau de neurones descend-il pas à pas, alors que la droite de régression avait une formule ?
+- [ ] Parce que sa perte n'est pas faite de carrés
+- [x] Parce qu'on ne sait pas résoudre ses équations « pente = 0 »
+- [ ] Parce qu'on ne peut pas calculer ses pentes
+hint: L'une des deux choses reste possible : calculer les pentes, ou résoudre les équations.
+why: Les pentes se calculent comme avant, avec les mêmes règles. C'est résoudre « toutes les pentes $= 0$ » qui devient impossible, avec des milliers de poids et des plis.
+
+== read toolbox
+title: Ce que tu as déjà, et où ça sert
+Dans *Des courbes aux réseaux de neurones*, tu vas retrouver :
+- la pente et la tangente ;
+- le carré d'un bloc $2 \cdot u \cdot u'$ : il devient la *dérivation en chaîne*, pour toutes les fonctions à la suite ;
+- figer une lettre : les *dérivées partielles*, puis le *gradient* ;
+- $\sum x_i y_i$ : le *produit scalaire* ;
+- la moyenne et la variance, avec la *courbe en cloche* ;
+- $S(b_0, b_1)$ : la *carte* des modèles.
+
+Ce qui sera nouveau : déplacer et combiner des courbes, les exponentielles, les vecteurs et les matrices. Chaque leçon a un bouton **Cours**, qui ouvre le chapitre complet sur son sujet.

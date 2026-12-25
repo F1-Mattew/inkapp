@@ -1,57 +1,79 @@
 # Adapted from Sésamath, Manuel Cycle 4 (2016), chapter A2 "Nombres relatifs"
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Changes: selected extracts, shortened and turned into cards; translated from French.
+# Changes: selected extracts, shortened and turned into cards; explanations and
+# figures added; translated from French.
 id: signed-numbers
 title: Lesson: signed numbers
 summary: Compare, add, subtract, multiply, divide
-minutes: 12
+minutes: 20
 
-== read
+== read 1
 title: Definitions
-A **signed number** is a positive or negative number. It can carry a $+$ or $-$ sign.
+A **signed number** is a positive or negative number. On a number line, the negative ones are left of zero, the positive ones right of it.
+figure:
+  numberline -7 7
+  hop 0 -5 $-5$
+  height 230
+The number without its sign is its **distance to zero**. The distance to zero of $-5$ is $5$.
 
-The number without its sign is its **distance to zero**. The distance to zero of $-2.7$ is $2.7$.
+Two numbers at the same distance from zero, on either side, are **opposites**: the opposite of $-5$ is $+5$, the opposite of $+2.7$ is $-2.7$.
 
-Two numbers with the same distance to zero but opposite signs are **opposites**: the opposite of $-2.7$ is $+2.7$.
-
-== read
+== read 2
 title: Comparing
-- A negative number is less than a positive number.
-- Two positive numbers are in the order of their distances to zero.
-- Two negative numbers are in the **reverse order** of their distances to zero.
-
-So $-2 > -6$, $+2 < +6$ and $-2 < +6$.
+On the number line, the larger number is always the one **further right**.
+- A negative number is less than a positive number: $-2 < +6$.
+- Between two positive numbers, the larger is further from zero: $+2 < +6$.
+- Between two negative numbers, it is the reverse: the larger is **closer** to zero. $-2 > -6$, as $-2$ degrees is warmer than $-6$ degrees.
 
 == choice compare
 q: Which number is the largest?
 - [ ] $-5.6$
 - [x] $-5.06$
 - [ ] $-5.61$
+hint: Which one is closest to zero?
 why: They are all negative: the largest is the one with the smallest distance to zero, $5.06$.
 
-== read
-title: Adding
-- **Same sign:** keep the common sign and add the distances to zero. $(-2) + (-3) = -(2 + 3) = -5$.
-- **Opposite signs:** take the sign of the one further from zero, and subtract the smaller distance from the larger. $(+6) + (-9) = -(9 - 6) = -3$.
+== read 4
+title: Adding is moving
+Adding a positive number moves right, adding a negative one moves left. The drawing shows $(+6) + (-9)$: we land on $-3$.
+figure:
+  numberline -7 7
+  hop 0 6 $+6$
+  hop 6 -3 $-9$
+  height 300
 
-The sum of two opposite numbers is $0$.
+Without a drawing, this gives two rules:
+- **Same sign:** both moves go the same way. Add the distances and keep the sign: $(-2) + (-3) = -5$.
+- **Opposite signs:** one move goes, the other comes back. Subtract the distances, and take the sign of the longer move: $9 - 6 = 3$, so $-3$.
 
 == number add
 q: Compute $(-5) + (+7)$.
 answer: 2
+hint: Start from $-5$ and move $7$ to the right.
 why: Opposite signs: $7 - 5 = 2$, with the sign of $+7$.
 
-== read
-title: Subtracting
-**Rule.** Subtracting a signed number means **adding its opposite**.
-$$(-2) - (-3) = (-2) + (+3) = +1$$
-For a chain of additions and subtractions, turn the subtractions into additions, then compute from left to right or group the numbers with the same sign.
+== read 6
+title: Subtracting is adding the opposite
+$4 - (-6)$ asks: "how far is it from $-6$ to $4$?" Look at the drawing.
+figure:
+  numberline -7 7
+  hop -6 0 $6$
+  hop 0 4 $4$
+  height 300
+It takes $6$ to reach zero, then $4$ more: the gap is $10$. So $4 - (-6) = 4 + 6$.
 
-== steps
+Another picture: if a debt of $6$ euros is **taken away** from you, you have $6$ euros more.
+
+**Rule.** Subtracting a number means adding its opposite:
+$$(-2) - (-3) = (-2) + (+3) = +1$$
+
+== steps 7
 title: Method: $E = (-15) - (+14) + (-15) - (-20)$
-- The subtractions become additions: $E = (-15) + (-14) + (-15) + (+20)$.
+- Rewrite each subtraction. The sign of the operation **and** that of the number change: $-(+14)$ becomes $+(-14)$, and $-(-20)$ becomes $+(+20)$.
+- $E = (-15) + (-14) + (-15) + (+20)$.
 - Group the negatives: $(-15) + (-14) + (-15) = -44$.
-- Finish: $E = (-44) + (+20) = -24$.
+- Finish: $E = (-44) + (+20)$. Opposite signs: $44 - 20 = 24$, with the sign of $-44$.
+- $E = -24$.
 
 == number sub
 q: Compute $D = (+4) + (-5) - (-8)$.
@@ -59,43 +81,99 @@ answer: 7
 hint: $-(-8)$ becomes $+(+8)$.
 why: $D = (+4) + (-5) + (+8) = (-1) + (+8) = +7$.
 
-== read
+== read 9
 title: Short notation
-In a chain of additions, drop the brackets and the $+$ signs of addition: write only the numbers with their signs.
-$$(+4) + (-11) - (+3) = 4 - 11 - 3 = -10$$
-Careful: a $-$ that looks like a subtraction is really the addition of a negative number.
+Writing all the brackets takes long. In a chain of additions, write only the numbers with their signs:
+$$(+4) + (-11) + (-3) = 4 - 11 - 3 = -10$$
+When two signs follow each other, a single one replaces them:
+- $+(-3)$ becomes $- 3$, and $-(+3)$ becomes $- 3$ too;
+- $-(-3)$ becomes $+ 3$.
 
-== read
+== read why-plus
+title: Why "minus times minus" gives plus
+$3 \times (-2)$ is $(-2) + (-2) + (-2) = -6$. Carry the list on downwards, and watch the results:
+$$3 \times (-2) = -6$$
+$$2 \times (-2) = -4$$
+$$1 \times (-2) = -2$$
+$$0 \times (-2) = 0$$
+On each line, the first number goes down by $1$ and the result **goes up by 2**. For this to carry on, the next line has to be:
+$$(-1) \times (-2) = +2$$
+Multiplying by $-1$ moves to the other side of zero. Doing it twice brings you back.
+
+== read 10
 title: Multiplying and dividing
 Multiply (or divide) the distances to zero, then apply the **rule of signs**:
-- the product of two numbers with the **same sign** is positive;
-- the product of two numbers with **opposite signs** is negative.
+- **same sign**: the result is positive;
+- **opposite signs**: the result is negative.
 
-A product of several factors is positive if it has an **even** number of negative factors, negative if that number is **odd**.
+With several factors, count the negative ones. They cancel out in pairs: the product is positive if there is an **even** number of them, negative if that number is **odd**.
+
+Careful: this rule is for $\times$ and $\div$. It does not work for an addition: $(-2) + (-3) = -5$, a negative number.
 
 == choice sign
 q: What is the sign of $H = -6 \times 7 \times (-8) \times (-9)$?
 - [ ] Positive
 - [x] Negative
-why: Three negative factors: $3$ is odd, so $H$ is negative.
+hint: Count the negative factors.
+why: Three negative factors: two cancel out, one is left. $H$ is negative.
 
 == number div
 q: Compute $K = 65 \div (-5)$.
 answer: -13
+hint: The sign first, then $65 \div 5$.
 why: $65 \div 5 = 13$, and the signs are opposite: $K = -13$.
 
-== read
-title: The four operations
-Follow the order of operations: brackets first, then multiplications and divisions, then additions and subtractions. Find the sign of each product before computing.
-$$G = 5 - (-2) \times 5 = 5 + 10 = 15$$
+== read 13
+title: Several operations: in which order?
+- first the **brackets**, starting with the innermost;
+- then **multiplications and divisions**, from left to right;
+- finally **additions and subtractions**, from left to right.
+
+So in $5 - (-2) \times 5$, the product comes first: $(-2) \times 5 = -10$. What is left is $5 - (-10) = 5 + 10 = 15$.
+
+== steps one-line
+title: Method: one operation per line, and copy all the rest
+- We want $A = -14 + (9 - 2) \times (-4)$. On each line, do **a single** calculation and copy the rest, signs included.
+- The bracket: $A = -14 + 7 \times (-4)$. The $-14$ keeps its minus sign.
+- The product, opposite signs: $A = -14 + (-28)$.
+- The addition, same sign: $14 + 28 = 42$, so $A = -42$.
+- Check the sign: we start left of zero and move further left. A positive result would be impossible.
 
 == number mixed
 q: Compute $F = -2 \times (-3) + 5$.
 answer: 11
+hint: The product first. Same sign.
 why: $-2 \times (-3) = 6$, then $6 + 5 = 11$.
 
-== read
+== number whole-line
+q: Compute $G = -9 + (12 - 5) \times (-3)$, one operation per line.
+answer: -30
+hint: The bracket: $12 - 5 = 7$. Copy the rest: $-9 + 7 \times (-3)$.
+hint: The product: $7 \times (-3) = -21$. What is left is $-9 + (-21)$.
+solution:
+- $G = -9 + 7 \times (-3)$
+- $G = -9 + (-21)$
+- $G = -30$
+
+== read by-parts
+title: A product too big for your head?
+Cut one of the numbers into tens and units. The rectangle shows $17 \times 4$:
+figure:
+  boxes 10 7 | 4
+  top 10 | 7
+  left 4
+  cells $40$ | *$28$
+  height 265
+$17 \times 4 = 10 \times 4 + 7 \times 4 = 40 + 28 = 68$. For $-17 \times 4$, put the sign at the end: $-68$.
+
+== number by-parts-try
+q: Compute $-15 \times 7$.
+answer: -105
+hint: $15 \times 7 = 10 \times 7 + 5 \times 7$.
+why: $70 + 35 = 105$, and the signs are opposite: $-105$.
+
+== read 15
 title: Source
-This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A2, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.
+This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A2, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net. The figures and some of the explanations were added for this app.
 
 Two sets of exercises follow, taken from the same textbook: set 1 applies each rule, set 2 mixes them.

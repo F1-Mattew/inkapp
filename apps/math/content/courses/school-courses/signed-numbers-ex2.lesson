@@ -29,14 +29,21 @@ why: Positives: $17 + 4 + 5 = 26$; negatives: $-5 - 3 = -8$; $26 - 8 = 18$.
 title: With brackets
 q: Compute $R = (-3 + 9) - (4 - 11) - (-5 - 6)$.
 answer: 24
-why: $(-3 + 9) = 6$, $(4 - 11) = -7$, $(-5 - 6) = -11$. So $R = 6 + 7 + 11 = 24$.
+hint: Compute the three brackets, then copy the line: $R = 6 - (\dots) - (\dots)$.
+solution:
+- The brackets: $R = 6 - (-7) - (-11)$.
+- Subtracting a negative number is adding: $R = 6 + 7 + 11$.
+- $R = 24$.
 
 == number e5
 title: Square brackets
 q: Compute $T = -3 - [4 - (3 - 9)]$.
 answer: -13
 hint: Start with the innermost brackets: $3 - 9 = -6$.
-why: $4 - (-6) = 10$, then $-3 - 10 = -13$.
+solution:
+- The inner bracket: $T = -3 - [4 - (-6)]$.
+- The square bracket: $4 - (-6) = 4 + 6 = 10$, so $T = -3 - 10$.
+- $T = -13$.
 
 == number e6
 title: Four operations
@@ -60,19 +67,33 @@ why: Brackets first: $-9 + 15 = 6$, then $-30 \div 6 = -5$.
 title: Four operations
 q: Compute $E = -3 \times 6 \times (-2 + 8)$.
 answer: -108
-why: $-2 + 8 = 6$, then $-3 \times 6 \times 6 = -108$.
+hint: The bracket, then the products from left to right.
+hint: $18 \times 6 = 10 \times 6 + 8 \times 6$.
+solution:
+- The bracket: $E = -3 \times 6 \times 6$.
+- From left to right: $E = -18 \times 6$.
+- $18 \times 6 = 60 + 48 = 108$, opposite signs: $E = -108$.
 
 == number e10
 title: Four operations
 q: Compute $A = -22 + (13 - 5) \times (-5)$.
 answer: -62
-why: $(13 - 5) = 8$, $8 \times (-5) = -40$, then $-22 - 40 = -62$.
+hint: One operation per line. Copy the $-22$ with its sign on every line.
+solution:
+- The bracket: $A = -22 + 8 \times (-5)$.
+- The product: $A = -22 + (-40)$.
+- Same sign: $22 + 40 = 62$, so $A = -62$.
 
 == number e11
 title: Four operations
 q: Compute $B = (-2) \times (-8) + 2 \times (-20) \div 4$.
 answer: 6
-why: $(-2) \times (-8) = 16$; $2 \times (-20) = -40$, then $-40 \div 4 = -10$; $16 - 10 = 6$.
+hint: The $+$ sign separates two blocks. Compute each block on its own.
+hint: In the second one, from left to right: $2 \times (-20)$, then the result divided by $4$.
+solution:
+- First block: $(-2) \times (-8) = 16$.
+- Second block: $2 \times (-20) = -40$, then $-40 \div 4 = -10$.
+- $B = 16 + (-10) = 6$.
 
 == choice e12
 title: The right operation

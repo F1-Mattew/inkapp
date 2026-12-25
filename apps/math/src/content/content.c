@@ -75,6 +75,8 @@ bool item_is_exercise(const Item *it)
 
 /* ---- figures ------------------------------------------------------------------ */
 
+static void check_text(const char *text, const char *what, const char *file, int line, ContentErrors *errs);
+
 static bool parse_doubles(const char *s, double *out, int max, int *n)
 {
 	*n = 0;
@@ -116,6 +118,53 @@ static void figure_line(Figure *f, char *line, const char *file, int lineno, Con
 		f->xmax = v[1];
 		f->ymin = v[2];
 		f->ymax = v[3];
+	} else if (!strcmp(cmd, "boxes")) {
+		char *bar = strchr(args, '|');
+		if (bar) *bar = 0;
+		if (!bar || !parse_doubles(args, v, FIG_BOXES, &f->nsize[0]) || !parse_doubles(bar + 1, v + FIG_BOXES, FIG_BOXES, &f->nsize[1]) || !f->nsize[0] || !f->nsize[1]) {
+			content_errors_add(errs, file, lineno, "figure: 'boxes WIDTHS | HEIGHTS' expected, %d of each at most", FIG_BOXES);
+			f->nsize[0] = f->nsize[1] = 0;
+			return;
+		}
+		f->type = FIGURE_BOXES;
+		for (int k = 0; k < 2; k++)
+			for (int i = 0; i < f->nsize[k]; i++) {
+				f->size[k][i] = v[k * FIG_BOXES + i];
+				if (!(f->size[k][i] > 0)) content_errors_add(errs, file, lineno, "figure: the sizes of the boxes must be positive");
+			}
+	} else if (!strcmp(cmd, "top") || !strcmp(cmd, "left") || !strcmp(cmd, "cells")) {
+		int     k     = cmd[0] == 'l';
+		char ***list  = cmd[0] == 'c' ? &f->cells : &f->side[k];
+		int    *count = cmd[0] == 'c' ? &f->ncells : &f->nside[k];
+		for (char *part = args, *bar; part; part = bar) {
+			bar = strchr(part, '|');
+			if (bar) *bar++ = 0;
+			part = str_trim(part);
+			check_text(part[0] == '*' ? part + 1 : part, "figure label", file, lineno, errs);
+			str_list_add(list, count, part);
+		}
+	} else if (!strcmp(cmd, "numberline")) {
+		if (!parse_doubles(args, v, 2, &n) || n != 2 || v[1] - v[0] < 1 || v[1] - v[0] > 40) {
+			content_errors_add(errs, file, lineno, "figure: 'numberline FROM TO' expected, 40 units at most");
+			return;
+		}
+		f->type = FIGURE_NUMBERS;
+		f->xmin = v[0];
+		f->xmax = v[1];
+	} else if (!strcmp(cmd, "hop")) {
+		/* hop FROM TO [label...] */
+		char *end1, *end2;
+		c.a = strtod(args, &end1);
+		c.b = strtod(end1, &end2);
+		if (end1 == args || end2 == end1 || c.a == c.b) {
+			content_errors_add(errs, file, lineno, "figure: 'hop FROM TO [label]' expected");
+			return;
+		}
+		c.kind  = FIG_HOP;
+		char *l = str_trim(end2);
+		check_text(l, "figure label", file, lineno, errs);
+		if (*l) c.label = xstrdup(l);
+		figure_add(f, c);
 	} else if (!strcmp(cmd, "xlabel")) {
 		free(f->xlabel);
 		f->xlabel = xstrdup(args);
@@ -205,6 +254,11 @@ static void figure_free(Figure *f)
 		expr_free(f->cmds[i].expr);
 		free(f->cmds[i].xy);
 		free(f->cmds[i].label);
+	}
+	for (int k = 0; k < 3; k++) {
+		char **list = k < 2 ? f->side[k] : f->cells;
+		for (int i = 0; i < (k < 2 ? f->nside[k] : f->ncells); i++) free(list[i]);
+		free(list);
 	}
 	free(f->cmds);
 	free(f->xlabel);
@@ -330,8 +384,14 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 	for (int i = 0; i < it->nsteps; i++) check_text(it->steps[i], "step", file, ln, errs);
 	for (int i = 0; i < it->nchoices; i++) check_text(it->choices[i].text, "choice", file, ln, errs);
 	for (int i = 0; i < it->nhints; i++) check_text(it->hints[i], "hint", file, ln, errs);
-	if (it->figure && it->figure->xmin >= it->figure->xmax)
-		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax'");
+	const Figure *f = it->figure;
+	if (f && f->type != FIGURE_BOXES && f->xmin >= f->xmax)
+		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax', 'boxes' or 'numberline'");
+	if (f && f->type == FIGURE_BOXES && (f->ncells != f->nsize[0] * f->nsize[1] || (f->nside[0] && f->nside[0] != f->nsize[0]) || (f->nside[1] && f->nside[1] != f->nsize[1])))
+		content_errors_add(errs, file, ln, "figure: 'cells' needs one text per box, 'top' one per column and 'left' one per row");
+	for (int i = 0; f && i < f->ncmds; i++)
+		if ((f->cmds[i].kind == FIG_HOP) != (f->type == FIGURE_NUMBERS) || f->type == FIGURE_BOXES)
+			content_errors_add(errs, file, ln, "figure: 'hop' goes with 'numberline', and curves, points and lines with 'axes'");
 }
 
 bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *errs)
@@ -710,6 +770,7 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 		if (!strcmp(key, "id")) C->id = xstrdup(value);
 		else if (!strcmp(key, "title")) C->title = xstrdup(value);
 		else if (!strcmp(key, "subtitle")) C->subtitle = xstrdup(value);
+		else if (!strcmp(key, "order")) C->order = atoi(value);
 		else if (!strcmp(key, "kind")) {
 			if (!strcmp(value, "short")) C->kind = COURSE_SHORT;
 			else if (!strcmp(value, "check")) C->kind = COURSE_CHECK;
@@ -754,6 +815,12 @@ bool course_load(Course *C, const char *dir, ContentErrors *errs)
 	return !errs || errs->n == before;
 }
 
+static int cmp_course(const void *a, const void *b)
+{
+	const Course *x = a, *y = b;
+	return x->order != y->order ? (x->order > y->order) - (x->order < y->order) : strcmp(x->dir, y->dir);
+}
+
 static int cmp_str(const void *a, const void *b) { return strcmp(*(char *const *) a, *(char *const *) b); }
 
 bool library_load(Library *lib, const char *root, ContentErrors *errs)
@@ -784,6 +851,7 @@ bool library_load(Library *lib, const char *root, ContentErrors *errs)
 		free(names[i]);
 	}
 	free(names);
+	if (lib->ncourses) qsort(lib->courses, (size_t) lib->ncourses, sizeof(Course), cmp_course);
 	/* every "see:" must name a lesson that exists */
 	for (int ci = 0; ci < lib->ncourses; ci++)
 		for (int li = 0; li < lib->courses[ci].nlessons; li++) {

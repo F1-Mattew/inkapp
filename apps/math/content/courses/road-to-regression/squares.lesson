@@ -1,0 +1,132 @@
+id: squares
+title: Squares and square roots
+summary: Why a square is never negative
+minutes: 6
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/powers
+
+== read 1
+title: What a square is
+The square of a number is the number times itself: $3^2 = 3 \times 3 = 9$.
+
+The little 2 is called an *exponent*. It says how many copies of the number you multiply.
+
+== number 2
+q: Compute $7^2$.
+answer: 49
+why: $7^2 = 7 \times 7 = 49$.
+
+== read 3
+title: Squares are never negative
+Because of the sign rules, a negative number times itself is positive:
+$$(-3)^2 = (-3) \times (-3) = 9$$
+So a square is always positive or zero. This single fact is the reason regression squares its errors: positive and negative errors can no longer cancel each other out.
+
+== choice 4
+q: What is $(-5)^2$?
+- [ ] $-25$
+- [x] $25$
+- [ ] $-10$
+- [ ] $10$
+hint: $(-5)^2$ means $(-5) \times (-5)$.
+why: Same signs give a positive result: $(-5) \times (-5) = 25$.
+
+== read 5
+title: Careful with the parentheses
+$-3^2$ and $(-3)^2$ are not the same thing!
+- $(-3)^2 = 9$: you square $-3$.
+- $-3^2 = -(3^2) = -9$: powers come before the minus sign.
+
+When you square a negative number, always write the parentheses.
+
+== choice 6
+q: Which one is equal to $-9$?
+- [x] $-3^2$
+- [ ] $(-3)^2$
+- [ ] $3^2$
+hint: Powers are computed before the minus sign in front.
+why: $-3^2 = -(3 \times 3) = -9$, while $(-3)^2 = 9$.
+
+== read 7
+title: Square roots undo squares
+The square root $\sqrt{x}$ is the positive number whose square is $x$: $\sqrt{9} = 3$ because $3^2 = 9$.
+
+You will meet square roots when we turn a *variance* back into a *standard deviation*: $\sigma = \sqrt{\text{variance}}$.
+
+== number 8
+q: Compute $\sqrt{16} + \sqrt{25}$.
+answer: 9
+hint: $\sqrt{16} = 4$ because $4^2 = 16$.
+why: $\sqrt{16} = 4$ and $\sqrt{25} = 5$, so the sum is $9$.
+
+== read 9
+title: Big errors cost much more
+Look at how fast squares grow:
+- an error of $1$ costs $1^2 = 1$,
+- an error of $2$ costs $4$,
+- an error of $10$ costs $100$.
+
+Squaring *punishes big errors heavily*. Keep this in mind: it explains why a single strange point can pull a regression line towards it.
+
+== number 10
+q: An error of $3$ and an error of $-4$: what is the sum of their squares?
+answer: 25
+hint: Square each one first: $3^2$ and $(-4)^2$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+
+== read error-picture
+title: Errors on a picture
+A line tries to pass close to four points. The dashed gaps are its **errors**: how far each point is above ($+$) or below ($-$) the line.
+Here the errors are $+2$, $-1$, $-1$ and $0$. Add them up: $2 - 1 - 1 + 0 = 0$. By this count the line would be perfect, yet it clearly misses the points!
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  residuals 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== read error-squares
+title: Draw a square on each error
+Now draw a square on each gap. Its side is the error, so its **area** is the error squared.
+An area is never negative, so nothing cancels: $4 + 1 + 1 + 0 = 6$. This total area is the **sum of squares**. Regression looks for the line whose squares have the smallest total area: that is why it is called *least squares*.
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  squares 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== choice compare-lines
+q: Line A has errors $2, -1, -1, 0$ (total area $6$). Line B has errors $1, -1, 1, -1$. Which line fits the points better?
+- [ ] Line A
+- [x] Line B
+- [ ] They are equally good: both sums of errors are $0$
+hint: Square each error of line B and add the areas.
+why: Line B: $1 + 1 + 1 + 1 = 4$, smaller than $6$. Its squares are smaller in total, so B passes closer to the points. The plain sum of errors ($0$ for both) cannot tell them apart.
+
+== read why-root
+title: Then why a square root?
+The areas are in *squared* units: if $y$ is in euros, the squares are in euros². That is hard to read.
+
+To get back to a typical error in the units of $y$, take the mean area, then its square root: the side of the "average square".
+$$\text{typical error} = \sqrt{\frac{\text{sum of squares}}{n}}$$
+For line A: $\sqrt{6 / 4} \approx 1.22$: the line misses by about $1.2$ on a typical point. In machine learning this is the **RMSE** (*root mean squared error*). The square root undoes the square, exactly as $\sqrt{9} = 3$ undoes $3^2$.
+
+== number rmse
+q: A line has errors $3, -3, 3, -3$. Compute its typical error $\sqrt{\frac{\text{sum of squares}}{n}}$.
+answer: 3
+hint: Each square has area $9$, so the sum of squares is $36$ and $n = 4$.
+why: $\sqrt{36 / 4} = \sqrt{9} = 3$. Every point is $3$ away, and the RMSE gives back exactly that distance, in the same units as $y$.
+
+== write 11
+q: Another line has errors $1, -2, 3, -2$ on four points. Compute their sum, then the sum of their squares, then the typical error. Which number says that the line is not perfect?
+hint: Draw the four squares if it helps: their areas are $1$, $4$, $9$ and $4$.
+solution:
+- Sum: $1 - 2 + 3 - 2 = 0$. The errors cancel out!
+- Sum of squares: $1 + 4 + 9 + 4 = 18$, the total area of the squares.
+- Typical error: $\sqrt{18 / 4} = \sqrt{4.5} \approx 2.12$.
+- Only the squares (and their root) show that the line makes mistakes. That is why we square.

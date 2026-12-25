@@ -1,0 +1,76 @@
+id: variance
+title: Variance et écart-type
+summary: Mesurer la dispersion
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/variance
+
+== read 1
+title: Définition
+La variance est la moyenne des distances au carré à la moyenne :
+$$\Var(X) = E\left[(X - E[X])^2\right]$$
+Encore des carrés : pour que les écarts au-dessus et en dessous ne s'annulent pas.
+
+Son unité est « au carré ». L'**écart-type** $\sigma = \sqrt{\Var(X)}$ la ramène à l'unité de départ.
+
+== read 2
+title: Sur des données
+Pour une liste de valeurs $x_1, \dots, x_n$ :
+$$\Var(x) = \frac{1}{n} \sum (x_i - \bar{x})^2 = \frac{S_{xx}}{n}$$
+Un raccourci, plus rapide à la calculatrice :
+$$\Var(x) = \frac{1}{n} \sum x_i^2 - \bar{x}^2$$
+
+== steps shortcut
+title: D'où vient le raccourci
+- On développe un carré : $(x_i - \bar{x})^2 = x_i^2 - 2\bar{x}\,x_i + \bar{x}^2$.
+- On fait la moyenne de chaque partie. La première donne $\frac{1}{n} \sum x_i^2$.
+- Dans la deuxième, $2\bar{x}$ n'a pas d'indice, il sort : $2\bar{x} \times \frac{1}{n} \sum x_i = 2\bar{x} \times \bar{x} = 2\bar{x}^2$.
+- La troisième est une constante : sa moyenne est elle-même, $\bar{x}^2$.
+- Total : $\frac{1}{n} \sum x_i^2 - 2\bar{x}^2 + \bar{x}^2 = \frac{1}{n} \sum x_i^2 - \bar{x}^2$.
+
+== number 3
+q: Calcule la variance de $1, 2, 3, 4, 5$ (avec $\frac{1}{n}$).
+hint: La moyenne vaut $3$ et les écarts sont $-2, -1, 0, 1, 2$.
+answer: 2
+why: $\frac{4 + 1 + 0 + 1 + 4}{5} = \frac{10}{5} = 2$.
+
+== number 4
+q: Quel est l'écart-type de ces mêmes valeurs ? (2 décimales suffisent)
+answer: sqrt(2)
+tolerance: 0.01
+why: $\sigma = \sqrt{2} \approx 1.41$.
+
+== read 5
+title: Règle : décaler et multiplier
+$$\Var(aX + c) = a^2 \Var(X)$$
+- Ajouter une constante déplace tout ensemble : la dispersion ne change pas.
+- Multiplier par $a$ multiplie la dispersion par $a^2$ (encore des carrés).
+
+== number 6
+q: $\Var(X) = 4$. Combien vaut $\Var(3X + 10)$ ?
+answer: 36
+hint: Le $+10$ ne change rien. Ensuite $3^2 \times 4$.
+why: $\Var(3X + 10) = 9 \times 4 = 36$.
+
+== choice 7
+q: $\Var(X) = 4$. Combien vaut $\Var(-X)$ ?
+- [ ] $-4$
+- [x] $4$
+- [ ] $16$
+- [ ] $0$
+hint: Ici $a = -1$, et $a^2 = 1$.
+why: Retourner les valeurs ne change pas leur dispersion : $(-1)^2 \times 4 = 4$. Une variance n'est jamais négative.
+
+== read 8
+title: Plus de données, plus de précision
+On fait la moyenne de $n$ mesures indépendantes qui ont chacune une variance $\sigma^2$.
+- *Indépendantes* veut dire que l'une ne dit rien sur les autres. Leurs variances s'ajoutent alors simplement : la somme a pour variance $n\sigma^2$.
+- La moyenne est cette somme multipliée par $\frac{1}{n}$. D'après la règle $\Var(aX) = a^2 \Var(X)$, la variance est multipliée par $\frac{1}{n^2}$.
+
+$$\Var(\bar{X}) = \frac{1}{n^2} \times n\sigma^2 = \frac{\sigma^2}{n}$$
+Les grands échantillons donnent donc des réponses précises. Pour la pente, le même genre de calcul donne $\Var(\hat{b}_1) = \frac{\sigma^2}{S_{xx}}$ : moins de bruit et des $x$ plus étalés donnent une pente plus précise.
+
+== number 9
+q: Chaque mesure a une variance $\sigma^2 = 9$. Quelle est la variance de la moyenne de $n = 36$ mesures ?
+answer: 0.25
+why: $9 / 36 = 0.25$.

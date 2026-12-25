@@ -1,0 +1,77 @@
+id: prediction
+title: Predicting, and its limits
+summary: Using the line, and when not to trust it
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
+
+== read 1
+title: Predicting
+To predict $y$ for a new $x$, put it in the line:
+$$\hat{y} = \hat{b}_0 + \hat{b}_1 x$$
+
+== number 2
+q: With $\hat{y} = 2.1 + 1.3x$, predict the sales for $x = 6$.
+answer: 9.9
+why: $2.1 + 1.3 \times 6 = 2.1 + 7.8 = 9.9$.
+
+== read 3
+title: Danger: extrapolation
+Our data only had $x$ between $1$ and $5$. Predicting for $x = 6$ means trusting the line **outside** the data. Nobody knows if the straight line keeps going there: maybe sales stop growing after a while.
+
+Predicting inside the range of the data is *interpolation* (fairly safe). Outside is *extrapolation* (risky).
+
+== choice 4
+q: With data for $x$ from $1$ to $5$, which prediction is the most trustworthy?
+- [x] $x = 3.5$
+- [ ] $x = 6$
+- [ ] $x = 50$
+why: $3.5$ is inside the observed range. $50$ is ten times beyond anything observed: the line has no reason to hold there.
+
+== read 5
+title: Is the slope real, or just luck?
+Imagine that advertising has **no effect**. The sales then only move by chance, and five points drawn at random never line up perfectly flat: you would still find a small slope, up or down.
+
+So the question is: is $1.3$ bigger than what chance alone usually gives? We need the size of a "slope by chance". It is found in two steps:
+- how noisy are the points around the line?
+- how much does that noise shake the slope?
+
+== read noise
+title: The size of the noise
+The noise is measured with the residuals:
+$$\hat{\sigma}^2 = \frac{SSE}{n - 2}$$
+Why $n - 2$ and not $n$? With **two** points, the line passes through both: the residuals are $0$, whatever the noise. These two points teach nothing about it. Only the points beyond the first two do, so with $n$ points there are $n - 2$ real pieces of information, called *degrees of freedom*.
+
+== number 6
+q: Shop data: $SSE = 1.1$ and $n = 5$. Compute $\hat{\sigma}^2 = \frac{SSE}{n - 2}$ (two decimals).
+answer: 1.1/3
+tolerance: 0.01
+why: $1.1 / 3 \approx 0.37$.
+
+== steps 7
+title: From the noise to the t statistic
+- The variance of the slope is $\frac{\hat{\sigma}^2}{S_{xx}}$ (lesson on the variance). Here $S_{xx} = 10$: $0.367 / 10 = 0.0367$.
+- Its square root is in the unit of the slope. It is the *standard error*: $SE(\hat{b}_1) = \sqrt{0.0367} \approx 0.19$.
+- Read it this way: with other shops, the slope would typically move by $0.19$.
+- Now compare: $T = \frac{\hat{b}_1}{SE(\hat{b}_1)} = \frac{1.3}{0.19} \approx 6.8$. Our slope is almost $7$ times larger than its usual wobble.
+
+== read threshold
+title: How large is large enough?
+If there were no effect, $T$ would most often stay close to $0$. *Student's table* gives the threshold that $|T|$ passes only $5$ times out of $100$ by chance. It depends on the degrees of freedom: for $n - 2 = 3$, it is $3.182$.
+- $|T|$ above the threshold: chance alone would rarely do that. The slope is called *significant*.
+- $|T|$ below: we cannot tell. This does **not** prove that there is no effect.
+
+== choice 8
+q: $T \approx 6.8$ and the threshold is $3.182$. What do we conclude?
+- [x] The slope is very unlikely to be due to chance: the link between advertising and sales is significant
+- [ ] The slope is due to chance
+- [ ] We cannot say anything with 5 points
+why: $6.8 > 3.182$, so we reject the hypothesis "the slope is zero". That is a significance test. It says the link is not luck, not that advertising is the cause.
+
+== read 9
+title: What's next
+You can now compute a regression line by hand, judge it with $R^2$, and test its slope.
+
+One lesson is left in this course. It shows that your line is already the smallest possible neural network, and opens the next course: *From curves to neural networks*.
+
+Come back to the reviews every day: a few minutes is enough to keep it all.

@@ -1,7 +1,9 @@
-# The short side of Math Lab: one idea per lesson, to move, see and use.
+# The second short course, after road-to-regression: one idea per lesson, to
+# move, see and use.
 # Every lesson names the full chapter to fall back on with "see:".
 id: ideas
 kind: short
+order: 2
 title: From curves to neural networks
 subtitle: One idea per lesson: move it, understand it, use it
 

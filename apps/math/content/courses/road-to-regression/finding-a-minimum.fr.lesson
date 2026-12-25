@@ -1,0 +1,73 @@
+id: finding-a-minimum
+title: La moyenne est la meilleure constante
+summary: Ta première vraie minimisation
+minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/variations
+
+== read 1
+title: La question
+Avant d'ajuster une droite, une question plus simple : si tu devais résumer tous les $y_i$ par **un seul nombre** $a$, quel $a$ rend les erreurs au carré les plus petites ?
+$$S(a) = \sum_{i=1}^{n} (y_i - a)^2$$
+Tu as maintenant tous les outils pour y répondre.
+
+== steps 2
+title: Solution détaillée
+- Pour un seul terme, le bloc est $u = y_i - a$. Ici $y_i$ est un nombre connu et c'est $a$ qui bouge, donc $u' = -1$.
+- La pente de ce terme est $2 \cdot (y_i - a) \cdot (-1) = -2(y_i - a)$.
+- La pente d'une somme est la somme des pentes : $S'(a) = \sum -2(y_i - a) = -2 \sum (y_i - a)$. Le $-2$ est sorti, il ne dépend pas de $i$.
+- On sépare la somme : $\sum (y_i - a) = \sum y_i - \sum a$. Et $a$ n'a pas d'indice : ajouté $n$ fois, il donne $n a$.
+- On annule la pente : $-2\left( \sum y_i - n a \right) = 0$. Comme $-2$ n'est pas nul, la parenthèse l'est : $\sum y_i = n a$.
+- On divise par $n$ : $a = \frac{\sum y_i}{n} = \bar{y}$.
+
+== choice 3
+q: Alors, quel nombre unique minimise la somme des erreurs au carré ?
+- [ ] la plus grande valeur
+- [ ] la valeur du milieu
+- [x] la moyenne $\bar{y}$
+- [ ] zéro
+why: La moyenne n'est pas seulement « la somme divisée par $n$ » : c'est la valeur qui rend les écarts au carré les plus petits possible. La régression, c'est la même idée, avec une droite au lieu d'une constante.
+
+== number 4
+q: Pour $y = 3, 5, 6, 8, 8$, quel $a$ minimise $\sum (y_i - a)^2$ ?
+answer: 6
+why: C'est la moyenne : $30 / 5 = 6$.
+
+== number 5
+q: Calcule $S(6) = \sum (y_i - 6)^2$ pour $y = 3, 5, 6, 8, 8$.
+answer: 18
+hint: Écarts : $-3, -1, 0, 2, 2$.
+why: $9 + 1 + 0 + 4 + 4 = 18$. Aucune autre constante ne fait mieux.
+
+== number 6
+q: Vérifie : calcule $S(5) = \sum (y_i - 5)^2$ pour les mêmes données.
+answer: 23
+hint: Écarts à 5 : $-2, 0, 1, 3, 3$.
+why: $4 + 0 + 1 + 9 + 9 = 23$, plus grand que $18$. La moyenne gagne.
+
+== read 7
+title: Deux inconnues : les dérivées partielles
+Une droite a **deux** inconnues, $b_0$ et $b_1$. L'astuce : on dérive par rapport à l'une en faisant comme si l'autre était un nombre fixé. C'est une *dérivée partielle*, notée avec un $\partial$ arrondi :
+$$\frac{\partial S}{\partial b_0} \qquad \frac{\partial S}{\partial b_1}$$
+Au minimum, **les deux** sont nulles. Rien de nouveau à apprendre : les mêmes quatre règles.
+
+== steps freeze
+see: to-neural-networks/several-variables
+title: Figer une lettre, avec des nombres
+- Un seul point, $x = 2$ et $y = 9$ : $S(b_0, b_1) = (9 - b_0 - 2b_1)^2$.
+- Pente selon $b_0$ : on fige $b_1$. Dans le bloc, $9$ et $2b_1$ sont alors des nombres fixes, seul $-b_0$ bouge, donc $u' = -1$.
+- $\frac{\partial S}{\partial b_0} = 2(9 - b_0 - 2b_1) \cdot (-1)$.
+- Pente selon $b_1$ : on fige $b_0$. Cette fois $-2b_1$ bouge, donc $u' = -2$, c'est-à-dire $-x$.
+- $\frac{\partial S}{\partial b_1} = 2(9 - b_0 - 2b_1) \cdot (-2)$.
+- Imagine une vallée : une pente en marchant vers l'est, une autre vers le nord. Au fond, c'est plat dans les deux sens.
+
+== write 8
+see: school-courses/derivative-functions
+q: Soit $S(b_0) = \sum (y_i - b_0 - b_1 x_i)^2$, avec $b_1$ considéré comme fixé. Calcule $\frac{\partial S}{\partial b_0}$, annule-la et résous en $b_0$.
+hint: Le bloc est $u = y_i - b_0 - b_1 x_i$, et par rapport à $b_0$, $u' = -1$.
+hint: Tu auras besoin de $\sum y_i = n \bar{y}$ et $\sum x_i = n \bar{x}$.
+solution:
+- $\frac{\partial S}{\partial b_0} = -2 \sum (y_i - b_0 - b_1 x_i)$.
+- On l'annule : $\sum y_i - n b_0 - b_1 \sum x_i = 0$.
+- On divise par $n$ : $\bar{y} - b_0 - b_1 \bar{x} = 0$.
+- Donc $b_0 = \bar{y} - b_1 \bar{x}$ : la meilleure droite passe toujours par le point moyen $(\bar{x}, \bar{y})$.

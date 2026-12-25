@@ -26,6 +26,13 @@ The app reuses mechanics from popular maths and language apps that are backed by
 
 Every short lesson names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is what keeps the short side short without leaving anyone stuck. In the full courses, a missed exercise leads back to the lesson of its chapter in the same way.
 
+The short side has two courses, read one after the other:
+
+- *From Zero to Linear Regression* (`road-to-regression`): the algebra, the derivatives and the statistics behind one line. Its last lesson, *From the line to the neuron*, shows that the line is already a small model to train.
+- *From curves to neural networks* (`ideas`): the same ideas made general, up to training a network. Its lessons say where they pick up something from the first course.
+
+When a rule is stated, say where it comes from: a drawing, three terms written out, or a check with numbers. A lesson that only states its rules sends the learner away with nothing to rebuild them from.
+
 There are two full courses, and the second one carries on where the first one stops:
 
 - *Full course 1: from numbers to statistics* (`school-courses`): signed numbers, fractions and percentages, powers, expanding, equations, functions and intervals, lines, systems, second degree, the mean, the sum sign, sequences and limits, the derivative at a point, derivative functions, variations, probability, expectation, variance, covariance, least squares.
