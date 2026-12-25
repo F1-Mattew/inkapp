@@ -58,6 +58,7 @@ for a fix; 13, 22, 29 and 31 wait for a look at the new moving graphs. Items 2,
 | 29 | Two pictures of one model | In **A model is a point on a map**, first card, drag the point on the map, then do the sixth card with the pen on the line. | Line and map follow together; the grey error segments leave no marks. |
 | 31 | Greys in the network's answer | In **Train a real network**, first card, and **What a neuron draws**, first card. | Black points, white points and the small frames stay readable on the grey side. |
 | 32 | The readers of pictures: speed and quality | In a notebook, write five or six ordinary sentences, one per line, in French then in English. Circle each with the lasso, tap **Text**. | "Reading…" shows at once. The log has two lines per line of text, `recognition: reader 0` and `reader 1`, with the time: about 2 s in all is expected. Note what was written and what was read. |
+| 33 | Sync, step by step | Open Sync from the Kobo menu. Look at a version, download it, leave for a book or Math Lab, come back, pause, continue, then install. Plug a USB cable in during another download. | Nothing starts without a tap. The percentage goes on after leaving, and starts again from where it stopped after a pause, a cable or a sleep. After installing, Sync opens again on the new version. |
 
 ## Watch for
 

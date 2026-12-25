@@ -112,7 +112,7 @@ The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`)
 
 - **Math Lab** (`apps/math/`): maths from curves to neural networks, on two sides. Short lessons take one idea and let you move it: drag a curve, the arrows of a matrix or a learning rate, then solve problems that are different every time. When one is too hard, a button opens the full course on that topic. Every question has scratch paper under it, and handwriting turns into formulas or text. English and French. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
 - **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
-- **Sync** (`apps/sync/`): one button that sends your notes and answers to a private GitHub repository of yours over Wi-Fi, and installs new versions of the apps. Off until you set it up ([docs/sync.md](docs/sync.md)). Its network half is written in Go, for HTTPS.
+- **Sync** (`apps/sync/`): sends your notes and answers to a private GitHub repository of yours over Wi-Fi, and lets you choose, download and install a version of the apps. Off until you set it up ([docs/sync.md](docs/sync.md)). Its network half is written in Go, for HTTPS.
 - **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 
 ## Building

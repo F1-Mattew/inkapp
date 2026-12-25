@@ -35,7 +35,7 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 - `apps.txt`: the list it shows;
 - `fonts/`: shared by the apps;
 - `chess/`: Chess;
-- `sync/`: Sync, which needs its own menu entry and a key ([sync.md](sync.md));
+- `sync/`: Sync, under the list; its own menu entry can also turn Wi-Fi on, and sending notes needs a key ([sync.md](sync.md));
 - `version.txt`: the installed version, which Sync compares with the latest release.
 
 1. Copy the folder to `.adds/inkapp/` on the Kobo drive.

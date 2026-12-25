@@ -1,11 +1,13 @@
 # Sync
 
-One button, over Wi-Fi:
+Over Wi-Fi, and only when you tap:
 
-- **Kobo → GitHub**: your notes, answers, progress and the apps' logs go to a **private** repository of yours.
-- **GitHub → Kobo**: the latest published release of the apps is installed.
+- **My notes**: your notes, answers, progress and the apps' logs go to a **private** GitHub repository of yours.
+- **Apps**: see the published versions and what they change, download one, and install it when you want. You can also go back to an older one.
 
-Without a key, nothing is sent and the updates still work.
+Opening Sync only looks up which versions exist. Without a key, nothing can be sent and the updates still work.
+
+Sync has its own place at the bottom of the inkapp list, which shows when a newer version has been seen. It speaks English or French, like the list: the button at the top of the list changes the language there and in Math Lab.
 
 ## Set it up
 
@@ -27,7 +29,7 @@ Without a key, nothing is sent and the updates still work.
 
 Anyone who plugs in the Kobo can read the token. That is why it must open one repository only. If the Kobo is lost, delete the token on GitHub.
 
-Sync is also in the inkapp list. From there it cannot turn Wi-Fi on: only Nickel does that, and we leave the Wi-Fi chip to it.
+From the inkapp list, Sync cannot turn Wi-Fi on: only Nickel does that, and we leave the Wi-Fi chip to it.
 
 ## What is sent
 
@@ -49,22 +51,27 @@ tools/ink2svg.py build/notes path/to/private-repository/mathlab/ink
 
 `ideas/slope/2-p1.svg` is page 1 of what was written under card `2` of the lesson `slope`. The ink files keep the pen's points and pressure, so they can also serve as training data later.
 
-## How an update is installed
+## How an update works
 
-1. Sync asks GitHub for the latest release and compares it with `.adds/inkapp/version.txt`. Drafts and pre-releases are not seen. A version built by hand (not `vX.Y.Z`) is never replaced.
-2. The package is downloaded in memory and compared with the SHA-256 that GitHub gives. This detects a damaged download. It does not protect against someone who controls the GitHub account: the packages are not signed.
-3. It is unpacked in `.adds/.inkapp-update/new/`. Only `mathlab/` and `inkapp/` are accepted, and nothing under a `data/` folder.
-4. Each file replaces the old one by a rename, `version.txt` last. If the Kobo stops halfway, the next sync finishes. `apps.txt` is left as it is.
-5. The replaced files stay in `.adds/.inkapp-update/old/`. **Go back to the previous version** puts them back, and that version is not offered again.
+Like the updates of a phone, in separate steps. Everything is in `.adds/.inkapp-update/` until you install.
 
-Kobo's own system is never touched. If Sync itself does not start after an update, copy the previous package over USB.
+1. **Look.** Sync lists the last six releases on GitHub. Drafts and pre-releases are not shown. For each: its date, its size, and what is new (`releases/vX.Y.Z.md`, in your language).
+2. **Download.** It goes on in the background when you leave Sync, and stops for a USB cable or when you pause it. A lost connection is tried again for ten minutes without progress. It always starts again where it stopped. While Sync is open, the Kobo does not go to sleep during a download.
+3. **Check.** The package must have the SHA-256 that GitHub gives. It is unpacked next to the apps: only `mathlab/` and `inkapp/` are accepted, and nothing under a `data/` folder. Checksums detect damage; they do not protect against someone who controls the GitHub account, as the packages are not signed.
+4. **Install.** The unpacked files are checked again, then each one replaces the old one by a rename, `version.txt` last. If the Kobo stops halfway, the next start of any of the apps finishes the job. `apps.txt` is left as it is.
+5. **Trial.** Each app must show its screen once after an update. If it has not after two starts, the third puts the previous version back (`apps/sync/packaging/trial.sh`), and Sync says so. An app that starts but misbehaves is for you to judge: use **Go back**.
 
-A release is built with ExecuTorch and the readers of text ([executorch.md](executorch.md)), so the package is about 70 MB.
+The replaced files stay in `old/` for **Go back**. Any published version can also be downloaded again. v0.1.0 is special: its Sync updates by itself as soon as it opens, except to the version you came from.
+
+Kobo's own system is never touched. If nothing starts any more, copy a package over USB.
+
+A release is built with ExecuTorch and the readers of text ([executorch.md](executorch.md)), so the package is about 80 MB. An update needs about five times that in free space.
 
 ## Publishing a version
 
-On GitHub, open **Actions > release > Run workflow** and type a version such as `v0.1.0`. The workflow (`.github/workflows/release.yml`) tests, builds and publishes what is on `main`; the Kobos see it at their next sync.
+1. Write what is new for the reader in `releases/vX.Y.Z.md`, under `## English` and `## Français`: short lines, one per change. Without that file, the titles of the pull requests are shown.
+2. On GitHub, open **Actions > release > Run workflow** and type the version, such as `v0.2.0`. The workflow (`.github/workflows/release.yml`) tests, builds and publishes what is on `main`.
 
 ## Code
 
-`apps/sync/src/sync.c` draws the screen and runs `apps/sync/helper/` (Go) as its background job. The helper writes its state to a small file, which the screen reads once a second. Closing the screen or plugging in a cable stops it. `make test-sync` tests both against a fake GitHub.
+`apps/sync/src/sync.c` draws the screen. `apps/sync/helper/` (Go) does the work, one run per action, detached from the screen: it writes what it is doing to a small file in `/tmp/inkapp-sync`, which the screen reads once a second, and a lock tells whether it is still running. It runs from `/tmp` and never keeps a file of the storage open, so that Nickel can share it over USB. `make test-sync` tests the helper against a fake GitHub, the screen with a stand-in for the helper, and the trial of a new version with the real one.

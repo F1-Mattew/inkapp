@@ -9,6 +9,9 @@
 # Nickel keeps running: pausing it would let its freeze watchdog reboot the
 # Kobo. Instead the app repaints whatever Nickel draws over it.
 DIR="$(cd "$(dirname "$0")" && pwd)"
+# first starts after an update (apps/sync/packaging/trial.sh)
+ADDS="$(dirname "$DIR")" APP=mathlab
+[ -f "$ADDS/inkapp/sync/trial.sh" ] && . "$ADDS/inkapp/sync/trial.sh"
 mkdir -p "$DIR/data"
 # First start: take over the progress and settings of Math Workbook, the app
 # Math Lab replaces, if it is still in .adds/mathbook. It is only read: it
