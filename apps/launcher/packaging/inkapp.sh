@@ -10,6 +10,9 @@
 # turn it off). It holds touch positions and the names of the books Nickel
 # opens; it never leaves the Kobo.
 DIR="$(cd "$(dirname "$0")" && pwd)"
+# first starts after an update (apps/sync/packaging/trial.sh)
+ADDS="$(dirname "$DIR")" APP=inkapp
+[ -f "$DIR/sync/trial.sh" ] && . "$DIR/sync/trial.sh"
 mkdir -p "$DIR/data"
 cd "$DIR" || exit 1
 export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"

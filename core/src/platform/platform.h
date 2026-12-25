@@ -69,6 +69,10 @@ void platform_shutdown(void);
  * false. Without INKAPP_CHAIN the screen is always given back. */
 void platform_keep_screen(bool keep);
 
+/* Something is under way that sleep would interrupt, although nobody touches
+ * the screen: counts as activity. Cheap, call it as often as needed. */
+void platform_stay_awake(void);
+
 /* Background job (job.c, shared by every platform): run fn(arg) in a child
  * process, so the screen keeps answering while it works (a chess bot, a
  * recogniser). Its int result arrives as an EV_JOB event. One job at a time:

@@ -48,4 +48,8 @@ jobs:
           cp -R build/kobo/mathlab build/kobo/inkapp dist/.adds/
           cd dist && zip -qr "../inkapp-$VERSION.zip" .adds
       - name: Publish
-        run: gh release create "$VERSION" "inkapp-$VERSION.zip" --target "$GITHUB_SHA" --generate-notes --title "inkapp $VERSION"
+        run: |
+          # what Sync shows before a download, in English and French
+          NOTES=--generate-notes
+          [ -f "releases/$VERSION.md" ] && NOTES="--notes-file=releases/$VERSION.md"
+          gh release create "$VERSION" "inkapp-$VERSION.zip" --target "$GITHUB_SHA" "$NOTES" --title "inkapp $VERSION"

@@ -1,14 +1,22 @@
 // inkapp-sync: the network half of Sync (docs/sync.md).
 //
-//	inkapp-sync sync --adds DIR --config FILE --status FILE
-//	inkapp-sync undo --adds DIR --config FILE --status FILE
+//	inkapp-sync VERB --adds DIR --config FILE --run DIR [--log FILE] [--version TAG]
 //
-// Up: what the learner wrote and the apps' logs go to a private GitHub
-// repository. Down: the latest published release of the apps is installed.
+//	send      what the learner wrote and the apps' logs go to a private GitHub repository
+//	check     lists the published versions of the apps
+//	get       downloads --version and unpacks it next to the apps; goes on where it stopped
+//	install   puts the downloaded version in place; finishes an installation cut short
+//	undo      goes back to the version before
+//	erase     forgets a download
+//
 // It is written in Go, unlike the apps, because it needs HTTPS: Go's TLS and
 // the root certificates are inside the static binary, and the Kobo's own
-// OpenSSL is far too old. The screen is drawn by ../src/sync.c, which runs
-// this program and reads the status file.
+// OpenSSL is far too old. The screen is drawn by ../src/sync.c, which starts
+// this program detached and reads what it is doing in RUN/VERB: "CODE ARG".
+//
+// It outlives the screen, so it must never hold the shared storage: it runs
+// from /tmp, opens files there only for a moment, and quits when a USB cable
+// is plugged in.
 //
 //go:debug x509usefallbackroots=1
 package main
@@ -23,6 +31,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	_ "golang.org/x/crypto/x509roots/fallback" // with the go:debug line above: never the Kobo's own, old store
@@ -53,6 +62,13 @@ func codeOf(err error) string {
 	if errors.As(err, &bad) && bad.Reason == x509.Expired {
 		return "clock" // the Kobo's date is wrong
 	}
+	if errors.Is(err, syscall.ENOSPC) {
+		return "space"
+	}
+	var api *apiError
+	if errors.As(err, &api) && (api.status == 403 || api.status == 429) {
+		return "limit" // too many questions in an hour, from this network
+	}
 	var pe *os.PathError
 	if errors.As(err, &pe) {
 		return "disk"
@@ -60,28 +76,7 @@ func codeOf(err error) string {
 	return "net"
 }
 
-// status is the file the screen polls: one line per direction, "up CODE ARG".
-type status struct {
-	path     string
-	up, down string
-}
-
-func (s *status) set(which *string, code, arg string) {
-	*which = strings.TrimSpace(code + " " + arg)
-	tmp := s.path + ".tmp"
-	text := "up " + s.up + "\ndown " + s.down + "\n"
-	if os.WriteFile(tmp, []byte(text), 0o644) == nil {
-		os.Rename(tmp, s.path)
-	}
-}
-
-func (s *status) setUp(code, arg string)   { s.set(&s.up, code, arg) }
-func (s *status) setDown(code, arg string) { s.set(&s.down, code, arg) }
-
-type config struct {
-	repo, token, app string
-	skip             string // a version the learner went back from
-}
+type config struct{ repo, token, app string }
 
 func readConfig(path string) config {
 	c := config{app: defaultAppRepo}
@@ -101,12 +96,8 @@ func readConfig(path string) config {
 			c.app = value
 		}
 	}
-	skip, _ := os.ReadFile(skipPath(path))
-	c.skip = strings.TrimSpace(string(skip))
 	return c
 }
-
-func skipPath(config string) string { return filepath.Join(filepath.Dir(config), "skip.txt") }
 
 // waitNetwork gives Nickel time to join the Wi-Fi network it was asked to join.
 func waitNetwork(host string, limit time.Duration) error {
@@ -124,61 +115,110 @@ func waitNetwork(host string, limit time.Duration) error {
 	}
 }
 
-func main() {
-	if len(os.Args) < 2 || (os.Args[1] != "sync" && os.Args[1] != "undo") {
-		fmt.Fprintln(os.Stderr, "usage: inkapp-sync sync|undo --adds DIR --config FILE --status FILE")
-		os.Exit(2)
+// quitOnCable ends the program as soon as a cable is plugged in, whatever it
+// was doing: Nickel can only share the storage if nothing holds it (see "USB
+// cable" in core/src/platform/kobo/kobo.c). Every step can be taken up again.
+func quitOnCable(quit func()) {
+	paths, _ := filepath.Glob("/sys/class/power_supply/*/online")
+	read := func(p string) string {
+		text, _ := os.ReadFile(p)
+		return strings.TrimSpace(string(text))
 	}
-	fs := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
-	adds := fs.String("adds", "/mnt/onboard/.adds", "folder holding mathlab/ and inkapp/")
-	conf := fs.String("config", "", "repo=, token= (docs/sync.md)")
-	stat := fs.String("status", "", "file the screen reads")
-	fs.Parse(os.Args[2:])
-
-	st := &status{path: *stat, up: "wait", down: "wait"}
-	u := &updater{adds: *adds}
-	cfg := readConfig(*conf)
-	if os.Args[1] == "undo" {
-		st.up = "idle"
-		from := u.installed()
-		err := u.undo()
-		if err == nil {
-			err = os.WriteFile(skipPath(*conf), []byte(from+"\n"), 0o644)
+	last := map[string]string{}
+	for _, p := range paths {
+		last[p] = read(p)
+	}
+	go func() {
+		for range time.Tick(300 * time.Millisecond) {
+			for _, p := range paths {
+				now := read(p)
+				if now != last[p] && now != "0" && now != "" {
+					quit()
+				}
+				last[p] = now
+			}
 		}
-		finish(err, func() { st.setDown("undone", u.installed()) }, st.setDown)
-		return
-	}
-
-	gh := &github{api: "https://api.github.com", client: &http.Client{Timeout: 20 * time.Minute}, token: cfg.token}
-	st.setUp("wait", "")
-	if err := waitNetwork("api.github.com:443", 45*time.Second); err != nil {
-		log(err)
-		st.setDown("fail", codeOf(err))
-		st.setUp("fail", codeOf(err))
-		os.Exit(1)
-	}
-	n, err := upload(gh, cfg.repo, *adds, func(done, total int) { st.setUp("run", fmt.Sprintf("%d/%d", done, total)) })
-	ok := finish(err, func() { st.setUp("ok", fmt.Sprint(n)) }, st.setUp)
-
-	// No token here: the app repository is public.
-	public := &github{api: gh.api, client: gh.client}
-	code, version, err := u.update(public, cfg.app, cfg.skip, st.setDown)
-	ok = finish(err, func() { st.setDown(code, version) }, st.setDown) && ok
-	if !ok {
-		os.Exit(1)
-	}
+	}()
 }
 
-func finish(err error, good func(), set func(code, arg string)) bool {
+var logPath string
+
+// log opens the file for one line only.
+func log(err error) {
+	line := fmt.Sprintf("%s inkapp-sync: %v\n", time.Now().Format("2006-01-02 15:04:05"), err)
+	if f, ferr := os.OpenFile(logPath, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644); ferr == nil {
+		f.WriteString(line)
+		f.Close()
+		return
+	}
+	fmt.Fprint(os.Stderr, line)
+}
+
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Fprintln(os.Stderr, "usage: inkapp-sync send|check|get|install|undo|erase --adds DIR --config FILE --run DIR")
+		os.Exit(2)
+	}
+	verb := os.Args[1]
+	fs := flag.NewFlagSet(verb, flag.ExitOnError)
+	adds := fs.String("adds", "/mnt/onboard/.adds", "folder holding mathlab/ and inkapp/")
+	conf := fs.String("config", "", "repo=, token= (docs/sync.md)")
+	run := fs.String("run", "/tmp/inkapp-sync", "folder of the files the screen reads")
+	version := fs.String("version", "", "version to download, such as v0.2.0")
+	fs.StringVar(&logPath, "log", "", "log file")
+	fs.Parse(os.Args[2:])
+
+	set := func(code, arg string) {
+		path := filepath.Join(*run, verb)
+		if os.WriteFile(path+".tmp", []byte(strings.TrimSpace(code+" "+arg)+"\n"), 0o644) == nil {
+			os.Rename(path+".tmp", path)
+		}
+	}
+	// the screen stops a download with this
+	os.WriteFile(filepath.Join(*run, verb+".pid"), []byte(fmt.Sprint(os.Getpid())), 0o644)
+	quitOnCable(func() {
+		set("fail", "cable")
+		os.Exit(1)
+	})
+
+	cfg := readConfig(*conf)
+	public := &github{api: "https://api.github.com", client: http.DefaultClient, limit: time.Minute} // no token: the app repository is public
+	u := &updater{adds: *adds, skip: filepath.Join(filepath.Dir(*conf), "skip.txt")}
+	arg, err := "", error(nil)
+	set("wait", "")
+	switch verb {
+	case "send", "check":
+		if err = waitNetwork("api.github.com:443", 45*time.Second); err != nil {
+			break
+		}
+		if verb == "check" {
+			err = check(public, cfg.app, filepath.Join(filepath.Dir(*conf), "releases.txt"))
+			break
+		}
+		gh := &github{api: public.api, client: http.DefaultClient, token: cfg.token, limit: 5 * time.Minute}
+		var n int
+		n, err = upload(gh, cfg.repo, *adds, func(done, total int) { set("run", fmt.Sprintf("%d/%d", done, total)) })
+		arg = fmt.Sprint(n)
+		if err == nil {
+			err = os.WriteFile(filepath.Join(filepath.Dir(*conf), "sent.txt"), []byte(arg+"\n"), 0o644) // its date is what counts
+		}
+	case "get":
+		arg = *version
+		err = u.get(public, cfg.app, *version, set)
+	case "install":
+		arg, err = u.install()
+	case "undo":
+		err = u.undo()
+		arg = u.installed()
+	case "erase":
+		err = u.erase()
+	default:
+		err = fail("release", "unknown verb %q", verb)
+	}
 	if err != nil {
 		log(err)
 		set("fail", codeOf(err))
-		return false
+		os.Exit(1)
 	}
-	good()
-	return true
-}
-
-func log(err error) {
-	fmt.Fprintf(os.Stderr, "%s inkapp-sync: %v\n", time.Now().Format("2006-01-02 15:04:05"), err)
+	set("ok", arg)
 }

@@ -38,5 +38,13 @@ grep -q "line ignored" "$TMP/launcher.log" || { echo "launcher: bad line not rep
 # the close button prints nothing and exits 1
 set +e; OUT=$(printf 'tap 1185 75\n' > "$TMP/close.txt"; build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/close.txt" 2>/dev/null); RC=$?; set -e
 [ "$RC" = 1 ] && [ -z "$OUT" ] || { echo "launcher: close gave $RC '$OUT'"; exit 1; }
+# Sync has its own place under the list; the language button is Math Lab's setting
+mkdir -p "$TMP/apps/sync/data" "$TMP/mathlab/data" && touch "$TMP/apps/sync/sync.sh"
+echo v0.1.0 > "$TMP/apps/version.txt"; echo "= v0.2.0 2026-12-26 1" > "$TMP/apps/sync/data/releases.txt"; echo "other 1" > "$TMP/mathlab/data/settings.txt"
+printf 'Math Lab|∑|Ideas to play with, and full courses|/nonexistent/mathlab.sh\nChess|♚|Two players, or against a bot with six levels|chess/chess.sh\nSync|⇅|Old line|sync/sync.sh\n' > "$TMP/apps/apps.txt"
+printf 'shot launcher-02-sync\ntap 980 75\nshot launcher-03-french\ntap 632 1570\n' > "$TMP/sync.txt"
+OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/sync.txt" --shots "$SHOTS" 2> /dev/null)
+[ "$OUT" = "sync/sync.sh" ] || { echo "launcher: Sync gave '$OUT'"; exit 1; }
+[ "$(cat "$TMP/mathlab/data/settings.txt")" = "$(printf 'lang fr\nother 1')" ] || { echo "launcher: language not saved"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
 echo "apps OK: chess ($JOBS bot moves recorded and replayed), launcher; $COUNT screenshots in $SHOTS"

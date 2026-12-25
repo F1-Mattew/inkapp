@@ -7,12 +7,14 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"math/rand"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func put(t *testing.T, root, name, text string) {
@@ -32,13 +34,15 @@ func want(t *testing.T, root, name, text string) {
 
 // fakeGitHub holds one repository in memory.
 type fakeGitHub struct {
-	private bool
-	files   map[string]string // path -> blob sha
-	blobs   map[string]string
-	pending []treeEntry
-	commits int
-	release string // JSON of releases/latest, "" = none
-	zip     []byte
+	private  bool
+	files    map[string]string // path -> blob sha
+	blobs    map[string]string
+	pending  []treeEntry
+	commits  int
+	releases []string // JSON, newest last
+	zip      []byte   // of the last one
+	cut      int      // bytes sent before the connection breaks, 0 = all of them
+	ranges   []string // Range headers received
 }
 
 func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -47,13 +51,22 @@ func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p := strings.TrimPrefix(r.URL.Path, "/repos/me/data")
 	switch {
 	case r.URL.Path == "/zip":
-		w.Write(f.zip)
-	case r.URL.Path == "/repos/me/app/releases/latest":
-		if f.release == "" {
-			http.Error(w, "", 404)
-			return
+		f.ranges = append(f.ranges, r.Header.Get("Range"))
+		if f.cut > 0 {
+			w = &cutWriter{w, f.cut}
 		}
-		fmt.Fprint(w, f.release)
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(f.zip))
+	case r.URL.Path == "/repos/me/app/releases":
+		fmt.Fprintf(w, "[%s]", strings.Join(f.releases, ","))
+	case strings.HasPrefix(r.URL.Path, "/repos/me/app/releases/tags/"):
+		tag := fmt.Sprintf("%q", strings.TrimPrefix(r.URL.Path, "/repos/me/app/releases/tags/"))
+		for i := len(f.releases) - 1; i >= 0; i-- {
+			if strings.Contains(f.releases[i], tag) {
+				fmt.Fprint(w, f.releases[i])
+				return
+			}
+		}
+		http.Error(w, "", 404)
 	case r.Header.Get("Authorization") != "Bearer good":
 		http.Error(w, "", 401)
 	case p == "":
@@ -92,11 +105,27 @@ func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// cutWriter breaks the connection after some bytes, as Wi-Fi does.
+type cutWriter struct {
+	http.ResponseWriter
+	left int
+}
+
+func (c *cutWriter) Write(p []byte) (int, error) {
+	if len(p) > c.left {
+		c.ResponseWriter.Write(p[:c.left])
+		c.ResponseWriter.(http.Flusher).Flush()
+		panic(http.ErrAbortHandler)
+	}
+	c.left -= len(p)
+	return c.ResponseWriter.Write(p)
+}
+
 func start(t *testing.T) (*fakeGitHub, *github, string) {
 	f := &fakeGitHub{private: true, files: map[string]string{}, blobs: map[string]string{}}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
-	return f, &github{api: srv.URL, client: srv.Client(), token: "good"}, t.TempDir()
+	return f, &github{api: srv.URL, client: srv.Client(), token: "good", limit: time.Minute}, t.TempDir()
 }
 
 func TestUpload(t *testing.T) {
@@ -159,77 +188,199 @@ func (f *fakeGitHub) publish(api, tag string, files map[string]string) {
 	}
 	zw.Close()
 	f.zip = buf.Bytes()
-	f.release = fmt.Sprintf(`{"tag_name":%q,"assets":[{"name":"inkapp-%s.zip","browser_download_url":"%s/zip","digest":"sha256:%x"}]}`,
-		tag, tag, api, sha256.Sum256(f.zip))
+	f.releases = append(f.releases, fmt.Sprintf(`{"tag_name":%q,"published_at":"2026-12-26T10:00:00Z","body":"## What's Changed\n* Faster **pen** by @me in https://github.com/me/app/pull/9\n\n**Full Changelog**: x","assets":[{"name":"inkapp-%s.zip","size":%d,"browser_download_url":"%s/zip","digest":"sha256:%x"}]}`,
+		tag, tag, len(f.zip), api, sha256.Sum256(f.zip)))
+}
+
+func quiet(string, string) {}
+
+func TestCheck(t *testing.T) {
+	f, g, dir := start(t)
+	file := filepath.Join(dir, "releases.txt")
+	if err := check(g, "me/app", file); err != nil {
+		t.Fatal(err)
+	}
+	want(t, dir, "releases.txt", "")
+	for _, tag := range []string{"v0.10.0", "v0.9.0", "baseline"} {
+		f.publish(g.api, tag, nil)
+	}
+	if err := check(g, "me/app", file); err != nil {
+		t.Fatal(err)
+	}
+	want(t, dir, "releases.txt", "= v0.10.0 2026-12-26 22\n* Faster pen\n= v0.9.0 2026-12-26 22\n* Faster pen\n")
+	got := strings.Join(notes("## English\n- One\n## Français\n- Un\n"), "|")
+	if got != "en One|fr Un" {
+		t.Fatal(got)
+	}
+}
+
+func newUpdater(adds string) *updater {
+	return &updater{adds: adds, skip: filepath.Join(adds, "skip.txt")}
 }
 
 func TestUpdate(t *testing.T) {
 	f, g, adds := start(t)
-	u := &updater{adds}
-	set := func(string, string) {}
-	check := func(skip, code, version string) {
+	u := newUpdater(adds)
+	get := func(version, code string) {
 		t.Helper()
-		c, v, err := u.update(g, "me/app", skip, set)
-		if err != nil || c != code || v != version {
-			t.Fatalf("got %s %s (%v), want %s %s", c, v, err, code, version)
+		err := u.get(g, "me/app", version, quiet)
+		if (err == nil) != (code == "") || err != nil && codeOf(err) != code {
+			t.Fatalf("get %s: %v, want %q", version, err, code)
 		}
 	}
-	put(t, adds, "inkapp/version.txt", "v0.9.0\n")
+	install := func(version string) {
+		t.Helper()
+		if got, err := u.install(); err != nil || got != version {
+			t.Fatalf("installed %q (%v), want %s", got, err, version)
+		}
+	}
+	put(t, adds, "inkapp/version.txt", "f7309e1\n") // even over a version built by hand: it was asked for
 	put(t, adds, "inkapp/apps.txt", "mine")
 	put(t, adds, "mathlab/mathlab-bin", "old")
 	put(t, adds, "mathlab/data/progress.txt", "mine")
-	check("", "none", "")
-	files := map[string]string{
+	if _, err := u.install(); codeOf(err) != "release" {
+		t.Fatal(err)
+	}
+	get("v0.10.0", "release")
+	f.publish(g.api, "v0.10.0", map[string]string{
 		".adds/inkapp/version.txt": "v0.10.0\n", ".adds/inkapp/apps.txt": "theirs",
 		".adds/mathlab/mathlab-bin": "new", ".adds/mathlab/content/a.lesson": "added",
+	})
+	get("v0.10.0", "")
+	want(t, adds, "mathlab/mathlab-bin", "old") // downloading changes nothing
+	get("v0.10.0", "")
+	if len(f.ranges) != 1 {
+		t.Fatal("downloaded twice")
 	}
-	f.publish(g.api, "v0.10.0", files)
-	check("v0.10.0", "skipped", "v0.10.0")
-	check("", "ok", "v0.10.0")
+	install("v0.10.0")
 	want(t, adds, "mathlab/mathlab-bin", "new")
 	want(t, adds, "mathlab/content/a.lesson", "added")
 	want(t, adds, "inkapp/apps.txt", "mine")
 	want(t, adds, "mathlab/data/progress.txt", "mine")
-	check("", "same", "v0.10.0")
+	want(t, adds, ".inkapp-update/trial-mathlab", "")
 	if err := u.undo(); err != nil {
 		t.Fatal(err)
 	}
 	want(t, adds, "mathlab/mathlab-bin", "old")
-	want(t, adds, "inkapp/version.txt", "v0.9.0\n")
+	want(t, adds, "inkapp/version.txt", "f7309e1\n")
+	if _, err := os.Stat(u.stage("trial-mathlab")); err == nil {
+		t.Fatal("still on trial after going back")
+	}
 	if err := u.undo(); err == nil {
 		t.Fatal("went back twice")
 	}
-	// stopped halfway: the next sync finishes, and going back still works
-	if err := u.unpack(f.zip, "v0.10.0"); err != nil {
-		t.Fatal(err)
-	}
+
+	// stopped halfway: finished later, and going back still works
+	get("v0.10.0", "")
+	put(t, adds, ".inkapp-update/ready", "v0.10.0\n")
 	put(t, adds, ".inkapp-update/old/mathlab/mathlab-bin", "old")
 	os.Rename(u.stage("new/mathlab/mathlab-bin"), u.path("mathlab/mathlab-bin"))
-	check("", "ok", "v0.10.0")
+	get("v0.10.0", "release")
+	if err := u.erase(); err == nil {
+		t.Fatal("erased an installation under way")
+	}
+	install("v0.10.0")
 	want(t, adds, "inkapp/version.txt", "v0.10.0\n")
+
+	// an older version, on purpose; the first Sync would have updated again
+	f.publish(g.api, "v0.9.0", map[string]string{".adds/inkapp/version.txt": "v0.9.0\n", ".adds/mathlab/mathlab-bin": "older"})
+	get("v0.9.0", "")
+	install("v0.9.0")
+	want(t, adds, "mathlab/mathlab-bin", "older")
+	want(t, adds, "skip.txt", "v0.10.0\n")
 	if err := u.undo(); err != nil {
 		t.Fatal(err)
 	}
-	want(t, adds, "mathlab/mathlab-bin", "old")
-	put(t, adds, "inkapp/version.txt", "f7309e1\n")
-	check("", "dev", "f7309e1")
+	want(t, adds, "mathlab/mathlab-bin", "new")
+
+	// a file damaged while it waited
+	get("v0.9.0", "")
+	put(t, adds, ".inkapp-update/new/mathlab/mathlab-bin", "oldes")
+	if _, err := u.install(); codeOf(err) != "damaged" {
+		t.Fatal(err)
+	}
+	want(t, adds, "mathlab/mathlab-bin", "new")
+	if _, err := u.install(); codeOf(err) != "release" {
+		t.Fatal("kept a damaged download")
+	}
+}
+
+func TestResume(t *testing.T) {
+	pause = time.Millisecond
+	f, g, adds := start(t)
+	u := newUpdater(adds)
+	big := make([]byte, 3*chunk+chunk/2)
+	rand.New(rand.NewSource(1)).Read(big)
+	f.publish(g.api, "v0.2.0", map[string]string{".adds/inkapp/version.txt": "v0.2.0", ".adds/mathlab/big": string(big)})
+	f.cut = chunk + chunk/4
+	var seen []string
+	if err := u.get(g, "me/app", "v0.2.0", func(code, arg string) { seen = append(seen, code) }); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.ranges) != 3 || f.ranges[0] != "" || f.ranges[1] != fmt.Sprintf("bytes=%d-", f.cut) || !strings.Contains(strings.Join(seen, " "), "again") {
+		t.Fatalf("ranges %q, states %q", f.ranges, seen)
+	}
+	want(t, adds, ".inkapp-update/new/mathlab/big", string(big))
+
+	// stopped by the learner or a cable, the end written badly: noticed, and downloaded again
+	if err := u.erase(); err != nil {
+		t.Fatal(err)
+	}
+	r := release{}
+	json.Unmarshal([]byte(f.releases[0]), &r)
+	p, _ := r.pack()
+	if err := u.prepare(p); err != nil {
+		t.Fatal(err)
+	}
+	put(t, adds, ".inkapp-update/part/zip", string(make([]byte, chunk)))
+	f.cut, f.ranges = 0, nil
+	if err := u.get(g, "me/app", "v0.2.0", quiet); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.ranges) != 2 || f.ranges[0] == "" || f.ranges[1] != "" {
+		t.Fatalf("ranges %q", f.ranges)
+	}
+
+	// no network at all: gives up, and keeps what is there
+	patience = 5 * time.Millisecond
+	u.erase()
+	u.prepare(p)
+	put(t, adds, ".inkapp-update/part/zip", string(f.zip[:chunk]))
+	dead := &github{api: "http://127.0.0.1:1", client: http.DefaultClient, limit: time.Second}
+	if err := u.get(dead, "me/app", "v0.2.0", quiet); codeOf(err) != "net" {
+		t.Fatal(err)
+	}
+	if u.partSize() != chunk {
+		t.Fatal("lost the part already downloaded")
+	}
+}
+
+func TestTooManyQuestions(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "", 403) }))
+	defer srv.Close()
+	g := &github{api: srv.URL, client: srv.Client(), limit: time.Second}
+	if err := newUpdater(t.TempDir()).get(g, "me/app", "v0.2.0", quiet); codeOf(err) != "limit" {
+		t.Fatal(err) // and at once, without asking again and again
+	}
 }
 
 func TestBadReleases(t *testing.T) {
 	f, g, adds := start(t)
-	u := &updater{adds}
+	u := newUpdater(adds)
 	put(t, adds, "inkapp/version.txt", "v0.1.0\n")
-	set := func(string, string) {}
 	for _, name := range []string{".adds/../x", ".adds/mathlab/data/progress.txt", ".adds/nm/config", "x", ".adds/mathlab/../../x"} {
 		f.publish(g.api, "v0.2.0", map[string]string{".adds/inkapp/version.txt": "v0.2.0", name: "x"})
-		if _, _, err := u.update(g, "me/app", "", set); codeOf(err) != "release" {
+		if err := u.get(g, "me/app", "v0.2.0", quiet); codeOf(err) != "release" {
 			t.Fatalf("%s: %v", name, err)
 		}
 	}
 	f.publish(g.api, "v0.2.0", map[string]string{".adds/inkapp/version.txt": "v0.2.0"})
-	f.zip = append(f.zip, 0)
-	if _, _, err := u.update(g, "me/app", "", set); codeOf(err) != "release" {
+	f.zip[len(f.zip)-1] ^= 1
+	if err := u.get(g, "me/app", "v0.2.0", quiet); codeOf(err) != "release" {
 		t.Fatal("accepted a wrong check sum")
+	}
+	if _, err := u.install(); err == nil {
+		t.Fatal("installed a bad download")
 	}
 	want(t, adds, "inkapp/version.txt", "v0.1.0\n")
 }

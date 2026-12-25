@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 static FILE *g_rec;
 static int   g_lines;
@@ -157,6 +158,12 @@ void session_record_stop(void)
 void session_present(const Canvas *c, Rect r, RefreshMode mode)
 {
 	platform_present(c, r, mode);
+	static bool shown;
+	if (!shown) { /* a new version that gets here works: it stays (apps/sync/packaging/trial.sh) */
+		const char *trial = getenv("INKAPP_TRIAL");
+		if (trial && *trial) unlink(trial);
+		shown = true;
+	}
 	if (trace_on()) trace_line("present", "%d,%d %dx%d %s", r.x, r.y, r.w, r.h, session_mode_name(mode));
 	if (g_rec)
 		rec_line("P %u %d %d %d %d %s %08x", time_ms(), r.x, r.y, r.w, r.h, session_mode_name(mode),

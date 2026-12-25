@@ -12,6 +12,13 @@
  * command starts with a path that does not exist is shown as not installed,
  * or not shown at all if its line starts with '?'.
  *
+ * Sync (apps/sync) is part of inkapp: when ROOT/sync/sync.sh is there, it has
+ * its own place at the bottom, with the version in use and the newer one that
+ * Sync has seen, and a line of FILE that starts it is left out.
+ *
+ * English or French: the language chosen in Math Lab, which the button at the
+ * top changes for both (.adds/mathlab/data/settings.txt).
+ *
  * On a tap the launcher prints the command on stdout and exits 0; the close
  * button exits 1. inkapp.sh runs the command and shows the launcher again
  * when the app quits, so each program has the screen and the input devices
@@ -37,10 +44,75 @@ typedef struct {
 	bool  installed;
 } AppEntry;
 
-enum { ID_CLOSE = 1, ID_APP = 100 };
+#define SYNC_CMD "sync/sync.sh"
+
+enum { ID_CLOSE = 1, ID_LANG, ID_SYNC, ID_APP = 100 };
 
 static AppEntry g_apps[MAX_APPS];
 static int      g_napps;
+static bool     g_fr, g_sync;
+static char     g_version[64], g_newest[64]; /* installed; published, as far as Sync knows */
+static char    *g_settings;
+
+/* The apps that come with inkapp, in French (their names stay). */
+static const struct {
+	const char *en, *fr;
+} FRENCH[] = {
+	{ "Ideas to play with, and full courses", "Des idées à manipuler et des cours complets" },
+	{ "Two players, or against a bot with six levels", "À deux, ou contre un robot à six niveaux" },
+	{ "The old maths app, as it was", "L'ancienne app de maths, telle quelle" },
+	{ "Not installed", "Pas installée" },
+	{ "No apps in apps.txt", "Aucune app dans apps.txt" },
+};
+
+static const char *tr(const char *en)
+{
+	for (size_t i = 0; g_fr && i < MB_ARRAY_LEN(FRENCH); i++)
+		if (!strcmp(FRENCH[i].en, en)) return FRENCH[i].fr;
+	return en;
+}
+
+static void read_language(void)
+{
+	char *txt = file_read_all(g_settings, NULL), *save = NULL;
+	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save))
+		if (str_starts_with(l, "lang ")) g_fr = str_starts_with(l, "lang fr");
+	free(txt);
+}
+
+/* Changes the "lang" line; the others are Math Lab's own. */
+static void change_language(void)
+{
+	g_fr          = !g_fr;
+	StrBuf out    = { 0 };
+	char  *txt    = file_read_all(g_settings, NULL), *save = NULL;
+	sb_appendf(&out, "lang %s\n", g_fr ? "fr" : "en");
+	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save))
+		if (!str_starts_with(l, "lang ")) sb_appendf(&out, "%s\n", l);
+	char *dir = xstrdup(g_settings);
+	dir_ensure(dirname(dir));
+	if (!file_write_atomic(g_settings, out.data, out.len)) LOG_WARN("cannot write %s", g_settings);
+	free(dir);
+	free(txt);
+	sb_free(&out);
+}
+
+static void read_first(const char *root, const char *name, const char *format, char out[64])
+{
+	char *p = path_join(root, name), *txt = file_read_all(p, NULL);
+	if (txt) sscanf(txt, format, out);
+	free(p);
+	free(txt);
+}
+
+static bool newer(const char *a, const char *b)
+{
+	int x[3], y[3];
+	if (sscanf(a, "v%d.%d.%d", &x[0], &x[1], &x[2]) != 3 || sscanf(b, "v%d.%d.%d", &y[0], &y[1], &y[2]) != 3) return false;
+	for (int i = 0; i < 3; i++)
+		if (x[i] != y[i]) return x[i] > y[i];
+	return false;
+}
 
 /* First word of the command, if it looks like a path: it must exist. */
 static bool command_present(const char *root, const char *cmd)
@@ -78,6 +150,7 @@ static void load_apps(const char *path, const char *root)
 			LOG_WARN("%s: line ignored (expected name|icon|description|command): %s", path, line);
 			continue;
 		}
+		if (g_sync && str_starts_with(str_trim(f[3]), SYNC_CMD)) continue; /* it has its own place */
 		if (optional && !command_present(root, str_trim(f[3]))) continue;
 		AppEntry *a  = &g_apps[g_napps++];
 		a->name      = xstrdup(str_trim(f[0]));
@@ -90,6 +163,27 @@ static void load_apps(const char *path, const char *root)
 	LOG_INFO("%d app(s) in %s", g_napps, path);
 }
 
+static Rect sync_rect(const Canvas *c, const UI *ui)
+{
+	int m = dp(ui, 40), h = dp(ui, 150);
+	return rect_make(m, c->h - h - m, c->w - 2 * m, h);
+}
+
+static void render_sync(Canvas *c, UI *ui)
+{
+	Rect    r    = sync_rect(c, ui);
+	bool    pr   = ui->pressed == ID_SYNC, news = newer(g_newest, g_version);
+	uint8_t fg   = pr ? GRAY_WHITE : GRAY_BLACK;
+	char   *line = news ? xasprintf(g_fr ? "%s est disponible" : "%s is available", g_newest) : xasprintf("Version %s", g_version);
+	int     px   = dp(ui, FS_LABEL);
+	canvas_round_rect(c, r, dp(ui, 24), pr ? GRAY_BLACK : GRAY_WHITE, dp(ui, news ? 4 : 3), news ? GRAY_BLACK : GRAY_LIGHT);
+	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_BODY), r.x + dp(ui, 45), r.y + dp(ui, 90), g_fr ? "Synchroniser" : "Sync", fg);
+	draw_text(c, news ? FONT_SANS_BOLD : FONT_SANS, px, r.x + r.w - dp(ui, 45) - text_width(news ? FONT_SANS_BOLD : FONT_SANS, px, line),
+	          r.y + dp(ui, 88), line, pr ? GRAY_WHITE : news ? GRAY_BLACK : GRAY_DARK);
+	ui_hit(ui, ID_SYNC, r);
+	free(line);
+}
+
 static void render(Screen *s, UI *ui)
 {
 	Canvas *c = s->canvas;
@@ -98,13 +192,16 @@ static void render(Screen *s, UI *ui)
 	canvas_clear(c, GRAY_WHITE);
 	ui_icon_button(ui, ID_CLOSE, rect_make(c->w - dp(ui, 130), dp(ui, 20), dp(ui, 110), dp(ui, 110)), ICON_CLOSE, false, true);
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), "inkapp", GRAY_BLACK);
+	ui_button(ui, ID_LANG, rect_make(c->w - dp(ui, 400), dp(ui, 30), dp(ui, 240), dp(ui, 90)), g_fr ? "English" : "Français", BTN_QUIET);
+	if (g_sync) render_sync(c, ui);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
-		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), "No apps in apps.txt", GRAY_DARK);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), tr("No apps in apps.txt"), GRAY_DARK);
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
-	for (int i = 0; i < g_napps && y + h < c->h; i++, y += h + gap) {
+	int bottom = g_sync ? sync_rect(c, ui).y : c->h;
+	for (int i = 0; i < g_napps && y + h < bottom; i++, y += h + gap) {
 		AppEntry *a  = &g_apps[i];
 		Rect      r  = rect_make(m, y, c->w - 2 * m, h);
 		/* pressed (the tap that opens it): inverted, the classic e-ink feedback */
@@ -123,7 +220,7 @@ static void render(Screen *s, UI *ui)
 		char *name = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_HEADING), a->name, tw);
 		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), tx, r.y + dp(ui, 90), name, fg);
 		free(name);
-		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), a->installed ? a->desc : "Not installed", tw);
+		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), tr(a->installed ? a->desc : "Not installed"), tw);
 		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, pr ? GRAY_WHITE : a->installed ? GRAY_DARK : GRAY_MID);
 		free(desc);
 		if (a->installed) ui_hit(ui, ID_APP + i, r);
@@ -165,6 +262,11 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	free(fonts);
+	g_settings = path_join(rootdir, "../mathlab/data/settings.txt");
+	read_language();
+	g_sync = command_present(rootdir, SYNC_CMD);
+	read_first(rootdir, "version.txt", "%63s", g_version);
+	read_first(rootdir, "sync/data/releases.txt", "= %63s", g_newest);
 	char *list = apps ? xstrdup(apps) : path_join(rootdir, "apps.txt");
 	load_apps(list, rootdir);
 	free(list);
@@ -180,7 +282,8 @@ int main(int argc, char **argv)
 	render(&s, &ui);
 	screen_update(&s, REFRESH_UI);
 
-	int chosen = -1;
+	int         chosen = -1;
+	const char *cmd    = NULL;
 	for (bool quit = false; !quit;) {
 		Event ev;
 		if (!session_wait_event(&ev, -1)) continue;
@@ -188,13 +291,20 @@ int main(int argc, char **argv)
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: {
 			int id = ui_hit_test(&ui, ev.x, ev.y);
-			if (id == ID_CLOSE || (id >= ID_APP && id < ID_APP + g_napps)) {
+			if (id == ID_LANG) {
+				change_language();
+				render(&s, &ui);
+				screen_update(&s, REFRESH_UI);
+				break;
+			}
+			if (id == ID_CLOSE || id == ID_SYNC || (id >= ID_APP && id < ID_APP + g_napps)) {
 				/* show the tap at once: the next screen takes a moment */
 				ui.pressed = id;
 				render(&s, &ui);
 				screen_update(&s, REFRESH_FAST);
 				quit = true;
-				if (id != ID_CLOSE) chosen = id - ID_APP;
+				if (id >= ID_APP) chosen = id - ID_APP;
+				cmd = id == ID_SYNC ? SYNC_CMD : chosen >= 0 ? g_apps[chosen].cmd : NULL;
 			}
 			break;
 		}
@@ -210,16 +320,17 @@ int main(int argc, char **argv)
 	session_record_stop();
 	/* inside inkapp: starting an app leaves the list on screen for it to draw
 	 * over; closing the list puts Nickel's screen back */
-	platform_keep_screen(chosen >= 0);
+	platform_keep_screen(cmd != NULL);
 	platform_shutdown();
 	screen_free(&s);
 	fonts_shutdown();
-	if (chosen >= 0) {
-		LOG_INFO("starting %s", g_apps[chosen].name);
-		printf("%s\n", g_apps[chosen].cmd);
+	if (cmd) {
+		LOG_INFO("starting %s", cmd);
+		printf("%s\n", cmd);
 		fflush(stdout);
 	}
 	free(datadir);
 	free(rootdir);
-	return chosen >= 0 ? 0 : 1;
+	free(g_settings);
+	return cmd ? 0 : 1;
 }

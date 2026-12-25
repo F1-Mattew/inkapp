@@ -243,7 +243,7 @@ package-apps: kobo-apps
 	cp build/kobo/launcher-bin build/kobo/inkapp-traced $(LAUNCHER)/packaging/inkapp.sh $(LAUNCHER)/packaging/apps.txt build/kobo/inkapp/
 	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/inkapp/fonts/
 	cp build/kobo/chess-bin $(CHESS)/packaging/chess.sh build/kobo/inkapp/chess/
-	cp build/kobo/sync-bin build/kobo/inkapp-sync $(SYNC)/packaging/sync.sh build/kobo/inkapp/sync/
+	cp build/kobo/sync-bin build/kobo/inkapp-sync $(SYNC)/packaging/sync.sh $(SYNC)/packaging/trial.sh build/kobo/inkapp/sync/
 	echo "$(VERSION)" > build/kobo/inkapp/version.txt
 	cp LICENSE build/kobo/inkapp/
 	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"

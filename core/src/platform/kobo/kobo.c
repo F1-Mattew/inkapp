@@ -435,6 +435,8 @@ static void keep_nickel_awake(void)
 	}
 }
 
+void platform_stay_awake(void) { keep_nickel_awake(); }
+
 /* [PowerOptions] AutoSleepMinutes in Nickel's settings (5 when absent, 0 = never). */
 static long long read_auto_sleep_ms(void)
 {

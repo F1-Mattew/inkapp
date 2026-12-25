@@ -2,10 +2,12 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 )
 
 // github is the little of GitHub's REST API that Sync needs.
@@ -13,6 +15,7 @@ type github struct {
 	api    string
 	client *http.Client
 	token  string
+	limit  time.Duration // of one call
 }
 
 type apiError struct {
@@ -32,7 +35,9 @@ func (g *github) call(method, path string, in, out any) error {
 		}
 		body = bytes.NewReader(text)
 	}
-	req, err := http.NewRequest(method, g.api+path, body)
+	ctx, cancel := context.WithTimeout(context.Background(), g.limit)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, method, g.api+path, body)
 	if err != nil {
 		return err
 	}
