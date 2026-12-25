@@ -125,7 +125,7 @@ static void repaint(App *a)
 /* ---- answers ------------------------------------------------------------------- */
 
 /* data/attempts.log, one line per answer: what is too easy, too hard or too
- * slow. It never leaves the Kobo. */
+ * slow. It leaves the Kobo only if its owner sets up Sync (docs/sync.md). */
 static FILE *attempts_line(App *a)
 {
 	char *path = path_join(a->data_dir, "attempts.log");
@@ -150,6 +150,20 @@ void labcard_answered(App *a)
 	LOG_INFO("%s/%s: %s", e->lesson->id, it->id, it->choices[r->chosen].text);
 	if (!f) return;
 	fprintf(f, " ask=%s/%s/%s answer=%c \"%s\"\n", e->course->id, e->lesson->id, it->id, 'A' + r->chosen, it->choices[r->chosen].text);
+	fclose(f);
+}
+
+/* An exercise other than a lab has its final result. */
+void exercise_answered(App *a, bool success)
+{
+	const Run      *r  = &a->run;
+	const SeqEntry *e  = &r->seq[r->pos];
+	const Item     *it = &e->lesson->items[e->item];
+	if (it->kind == ITEM_LAB) return; /* log_attempt has a line per try */
+	FILE *f = attempts_line(a);
+	if (!f) return;
+	fprintf(f, " item=%s/%s/%s kind=%s right=%d misses=%d hints=%d\n", e->course->id, e->lesson->id, it->id, item_kind_name(it->kind), success,
+	        r->attempts, r->hints);
 	fclose(f);
 }
 

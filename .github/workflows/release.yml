@@ -15,12 +15,16 @@ jobs:
         run: |
           git submodule update --init third_party/FBInk
           git -C third_party/FBInk submodule update --init stb
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/sync/helper/go.mod
+          cache-dependency-path: apps/sync/helper/go.sum
       - run: make -j4 test
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install ziglang==0.17.1
-      - run: make package package-apps ZIG="python -m ziglang"
+      - run: make package package-apps ZIG="python -m ziglang" VERSION="$GITHUB_REF_NAME"
       - name: Zip, laid out like the Kobo drive
         run: |
           mkdir -p dist/.adds

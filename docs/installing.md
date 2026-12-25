@@ -34,7 +34,9 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 - `inkapp-traced`: the system trace's watcher ([tracing.md](tracing.md));
 - `apps.txt`: the list it shows;
 - `fonts/`: shared by the apps;
-- `chess/`: Chess.
+- `chess/`: Chess;
+- `sync/`: Sync, which needs its own menu entry and a key ([sync.md](sync.md));
+- `version.txt`: the installed version, which Sync compares with the latest release.
 
 1. Copy the folder to `.adds/inkapp/` on the Kobo drive.
 2. Add a NickelMenu entry (`.adds/nm/inkapp`). The `experimental` line names the

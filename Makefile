@@ -49,7 +49,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare read-lines chess launcher kobo-apps package-apps traced
+.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare read-lines chess launcher sync test-sync kobo-apps package-apps traced
 
 all: $(HOST_BIN)
 
@@ -88,6 +88,21 @@ $(LAUNCHER_BIN): $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c -lm
 
+# Sync (apps/sync): the screen in C, the network half in Go (it needs HTTPS)
+GO        ?= go
+SYNC      := apps/sync
+SYNC_BIN  := build/host/sync
+SYNC_GO   := $(wildcard $(SYNC)/helper/*.go) $(SYNC)/helper/go.mod
+# written into the package; only a release (vX.Y.Z) updates itself
+VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo unknown)
+sync: $(SYNC_BIN)
+$(SYNC_BIN): $(UI_CORE_SRC) $(SYNC)/src/sync.c $(CORE)/platform/sim/sim.c $(CORE_HDR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(SYNC)/src/sync.c $(CORE)/platform/sim/sim.c -lm
+build/kobo/inkapp-sync: $(SYNC_GO)
+	@mkdir -p $(dir $@)
+	cd $(SYNC)/helper && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 $(GO) build -trimpath -ldflags="-s -w" -o $(CURDIR)/$@ .
+
 check-boundaries:
 	@! grep -rn -E '#include "[^"]*(apps/|content/|learn/|lab/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
 
@@ -95,7 +110,7 @@ check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
 # Independent parts: `make -j test` runs them side by side.
-test: core test-unit test-content test-sim test-engine test-apps test-trace
+test: core test-unit test-content test-sim test-engine test-apps test-trace test-sync
 test-unit: $(TEST_BIN)
 	$(TEST_BIN)
 test-content: $(HOST_BIN)
@@ -109,6 +124,9 @@ test-engine: $(ENGINE_TEST)
 	$(ENGINE_TEST)
 test-apps: chess launcher
 	./tests/run_apps.sh
+test-sync: sync
+	cd $(SYNC)/helper && $(GO) vet . && $(GO) test .
+	./tests/run_sync.sh
 test-trace: chess launcher traced $(HOST_BIN)
 	./tests/run_trace.sh
 
@@ -210,19 +228,23 @@ else
 endif
 
 # Chess and the launcher for the Kobo, packaged together in build/kobo/inkapp
-# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, fonts/, chess/.
+# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, version.txt, fonts/, chess/, sync/.
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
 build/kobo/launcher-bin: $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS) -lm
-kobo-apps: build/kobo/chess-bin build/kobo/launcher-bin build/kobo/inkapp-traced
+build/kobo/sync-bin: $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS)
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS) -lm
+kobo-apps: build/kobo/chess-bin build/kobo/launcher-bin build/kobo/sync-bin build/kobo/inkapp-sync build/kobo/inkapp-traced
 package-apps: kobo-apps
 	rm -rf build/kobo/inkapp
-	mkdir -p build/kobo/inkapp/fonts build/kobo/inkapp/chess
+	mkdir -p build/kobo/inkapp/fonts build/kobo/inkapp/chess build/kobo/inkapp/sync
 	cp build/kobo/launcher-bin build/kobo/inkapp-traced $(LAUNCHER)/packaging/inkapp.sh $(LAUNCHER)/packaging/apps.txt build/kobo/inkapp/
 	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/inkapp/fonts/
 	cp build/kobo/chess-bin $(CHESS)/packaging/chess.sh build/kobo/inkapp/chess/
+	cp build/kobo/sync-bin build/kobo/inkapp-sync $(SYNC)/packaging/sync.sh build/kobo/inkapp/sync/
+	echo "$(VERSION)" > build/kobo/inkapp/version.txt
 	cp LICENSE build/kobo/inkapp/
 	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"
 

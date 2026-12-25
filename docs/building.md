@@ -31,6 +31,8 @@ build/host/mathlab --root build/root --data /tmp/mb --sim my-script.txt --shots 
 
 ## Kobo (cross-compilation)
 
+`make package-apps` also needs [Go](https://go.dev/dl/) 1.26 or newer, for the network helper of [Sync](sync.md).
+
 You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
 
 ```sh

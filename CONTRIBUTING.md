@@ -4,7 +4,7 @@ Thanks for helping! Everything in this repository is in English: code, comments,
 
 ## Your first change, without a Kobo
 
-You need git, `make` and gcc or clang, on Linux.
+You need git, `make`, gcc or clang, and [Go](https://go.dev/dl/) 1.26 or newer (for Sync only), on Linux.
 
 ```bash
 git clone --recursive https://github.com/mathieuduverne/inkapp.git
@@ -46,7 +46,7 @@ Never change the `id:` of a published course, lesson or item: saved progress ref
 
 ## Changing the code
 
-- Use C11 with no new dependencies. The device build must stay static and small.
+- Use C11 with no new dependencies (the network helper of Sync, in Go, is the one exception). The device build must stay static and small.
 - Respect the layers described in [docs/architecture.md](docs/architecture.md). Only `core/src/platform/` may touch hardware.
 - Keep e-ink in mind. Avoid animations and flashing. Use the gray levels defined in `canvas.h` and tap targets of at least 9 mm (`dp(ui, 104)`).
 - Math Lab's interface strings go in `apps/math/src/app/strings.c`.
