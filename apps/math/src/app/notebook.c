@@ -383,7 +383,7 @@ static void draw_selection(App *a)
 	InkPage *pg = ink_page(r->ink);
 	for (int i = 0; i < r->nsel; i++) any |= pg->strokes[r->sel[i]].pen != INK_TEXT && pg->strokes[r->sel[i]].pen != INK_HIGHLIGHTER;
 	ui_button(ui, ID_SEL_CONVERT, rect_make(bx, by, bw, bh), S.to_formula, any ? BTN_SECONDARY : BTN_DISABLED);
-	ui_button(ui, ID_SEL_TEXT, rect_make(bx + bw + gap, by, bw, bh), S.to_text, any ? BTN_SECONDARY : BTN_DISABLED);
+	ui_button(ui, ID_SEL_TEXT, rect_make(bx + bw + gap, by, bw, bh), r->reading ? S.reading : S.to_text, any && !r->reading ? BTN_SECONDARY : BTN_DISABLED);
 	ui_button(ui, ID_SEL_DELETE, rect_make(bx + 2 * (bw + gap), by, bw, bh), S.delete_, BTN_SECONDARY);
 	ui_button(ui, ID_SEL_DONE, rect_make(bx + 3 * (bw + gap), by, bw, bh), S.done, BTN_PRIMARY);
 }
@@ -474,6 +474,9 @@ bool nb_convert_text(App *a, const int *sel, int n)
 	for (int i = 0; i < n; i++)
 		if (convertible(&pg->strokes[sel[i]])) idx[m++] = sel[i];
 	qsort(idx, (size_t) m, sizeof(int), cmp_int);
+	r->reading = true;
+	app_refresh(a, REFRESH_UI);
+	r->reading = false;
 	int       ns;
 	RStroke  *rs = to_rstrokes(pg, idx, m, &ns);
 	RTextLine lines[32];

@@ -49,7 +49,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare chess launcher kobo-apps package-apps traced
+.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare read-lines chess launcher kobo-apps package-apps traced
 
 all: $(HOST_BIN)
 
@@ -157,20 +157,21 @@ $(error ML=executorch needs ET_BUILD=<folder made by tools/executorch/build-runt
 endif
 ET_SRC  ?= ../executorch
 PTE_DIR ?= build/pte
-ET_OBJ  := build/kobo/seq_et.o build/kobo/cpuinfo_musl.o
-ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a $(ET_BUILD)/libexecutorch_selected_kernels.a -Wl,--no-whole-archive \
+ET_OBJ  := build/kobo/seq_et.o build/kobo/line_et.o build/kobo/cpuinfo_musl.o
+ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a $(ET_BUILD)/libexecutorch_selected_kernels.a \
+	$(ET_BUILD)/libexecutorch.a -Wl,--no-whole-archive \
 	$(ET_BUILD)/backends/xnnpack/libxnnpack_profiler.a \
 	$(ET_BUILD)/extension/module/libextension_module_static.a $(ET_BUILD)/extension/data_loader/libextension_data_loader.a \
 	$(ET_BUILD)/extension/flat_tensor/libextension_flat_tensor.a $(ET_BUILD)/extension/named_data_map/libextension_named_data_map.a \
 	$(ET_BUILD)/extension/tensor/libextension_tensor.a $(ET_BUILD)/extension/threadpool/libextension_threadpool.a \
 	$(ET_BUILD)/kernels/portable/libportable_kernels.a $(ET_BUILD)/kernels/portable/cpu/util/libkernels_util_all_deps.a \
-	$(ET_BUILD)/libexecutorch.a $(ET_BUILD)/libexecutorch_core.a \
+	$(ET_BUILD)/libexecutorch_core.a \
 	$(ET_BUILD)/backends/xnnpack/third-party/XNNPACK/libXNNPACK.a $(ET_BUILD)/backends/xnnpack/third-party/XNNPACK/libxnnpack-microkernels-prod.a \
 	$(ET_BUILD)/backends/xnnpack/third-party/pthreadpool/libpthreadpool.a $(ET_BUILD)/backends/xnnpack/third-party/cpuinfo/libcpuinfo.a \
 	$(ET_BUILD)/third-party/flatcc/lib/libflatccrt.a -lpthread
 KOBO_ML_DEFS := -DINKAPP_EXECUTORCH
 KOBO_LINK    := $(ZIG) c++
-build/kobo/seq_et.o: $(CORE)/ml/seq_et.cpp $(CORE)/ml/seq_et.h
+build/kobo/%_et.o: $(CORE)/ml/%_et.cpp $(CORE)/ml/%_et.h
 	@mkdir -p $(dir $@)
 	$(ZIG) c++ $(KOBO_CFLAGS) -Os -std=c++17 -DNDEBUG -DC10_USING_CUSTOM_GENERATED_MACROS \
 		-I$(ET_SRC)/.. -I$(ET_SRC)/runtime/core/portable_type/c10 -I$(ET_BUILD) -c $< -o $@
@@ -182,10 +183,18 @@ build/kobo/cpuinfo_musl.o: $(CORE)/ml/cpuinfo_musl.c
 
 # tests/ml_compare.c on the Kobo (or qemu-arm): both backends must agree
 ml-compare: build/kobo/ml-compare
-build/kobo/ml-compare: tests/ml_compare.c $(CORE)/recog/seq.c $(CORE)/util/util.c $(CORE)/util/utf8.c $(ET_OBJ)
+build/kobo/ml-compare: tests/ml_compare.c $(CORE)/recog/seq.c $(CORE)/recog/ctc.c $(CORE)/util/util.c $(CORE)/util/utf8.c $(ET_OBJ)
 	@mkdir -p build/kobo/ml-objs
 	cd build/kobo/ml-objs && $(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(filter %.c,$^))
 	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/ml-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
+
+# tests/read_lines.c: the whole reading of text, to try under qemu-arm or on the Kobo
+READ_LINES_SRC := tests/read_lines.c $(wildcard $(CORE)/recog/*.c) $(CORE)/util/util.c $(CORE)/util/utf8.c
+read-lines: build/kobo/read-lines
+build/kobo/read-lines: $(READ_LINES_SRC) $(CORE_HDR) $(ET_OBJ)
+	@mkdir -p build/kobo/rl-objs
+	cd build/kobo/rl-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(READ_LINES_SRC))
+	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/rl-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
 else
 KOBO_LINK := $(ZIG) cc
 endif

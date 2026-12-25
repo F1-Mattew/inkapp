@@ -11,6 +11,7 @@ This picture was made with the symbol engine. The line model, used today when th
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
 - **Line models** (`core/src/recog/seq.c`, `lines.c`), used when `core/models/` is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
+- **Readers of pictures** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), text only, in builds with ExecuTorch. Two networks other people trained on scans and photos of real handwriting. They replace the text line model when their files are installed.
 - **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
 ## Line models
@@ -42,6 +43,38 @@ Measured on writing the models never saw, against the symbol engine on the same 
 The first four lines of text are assembled by a script, from letters written by 51 people who are in no training of the line model and from words of the word lists. **Real writing scores far lower**, as the last two rows show: count on the text model for a short word, not for a sentence. [ocr-models.md](ocr-models.md) compares it with ready-made vision models. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
 The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
+
+## Readers of pictures
+
+The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. No set of real French lines with pen strokes exists, but networks that read *pictures* of handwriting do, already trained, small enough for the Kobo, and free to use:
+
+| File | Network | Learnt from | Weights |
+|---|---|---|---|
+| `line.pte` | [PP-OCRv6 small](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle, Apache 2.0), a small convolution + attention network | Print and handwriting in 50 languages | 3.0 M, once its 18,709 characters are cut down to our 131 |
+| `line-fr.pte` | [PyLaia RIMES](https://huggingface.co/Teklia/pylaia-rimes) (Teklia, MIT), convolutions + LSTM | French letters written by 1,300 people | 5.3 M |
+| `line-en.pte` | [PyLaia IAM](https://huggingface.co/Teklia/pylaia-iam) (Teklia, MIT), the same | English text written by 657 people | 5.3 M |
+
+For each line of writing (`lines.c`):
+
+1. **Drawing** (`recog_picture`). The strokes are drawn as each network likes them: 48 pixels high for PP-OCR, 128 for PyLaia, always with a pen 4% as wide as the line is high, whatever pen was used.
+2. **Two opinions.** `line.pte` and the reader of the app's language give their scores for every character at every step.
+3. **Vote** (`ctc_agree`). Each network proposes its ten best readings, eight with the word lists and two without. Both score every proposal, the word lists add their word, and the best total wins. They learnt from different people, so they often make different mistakes.
+
+Formulas stay with `math.seq`. Without the files, or without ExecuTorch, text goes to `text.seq` as before.
+
+### Accuracy
+
+Lines real people wrote, by writers who are in no set used to tune the drawing or the vote. English: 240 lines written with a pen on a screen (BRUSH, IAM-OnDB, IAMonDo), drawn by the app's own code. French: 190 lines cut from scans (CREMMA, volunteers who copied Wikipedia: many names and dates), because there are no strokes to be had.
+
+| | English: lines exact | characters | words | French: lines exact | characters | words |
+|---|---|---|---|---|---|---|
+| `text.seq` | 7% | 72% | 37% | needs strokes | | |
+| `line.pte` alone | 32% | 91% | 71% | 5% | 85% | 50% |
+| **Both, with the vote** | **41%** | **92%** | **75%** | **9%** | **87%** | **60%** |
+
+So: usable for notes one is ready to correct, not a transcription to trust. A word that is in neither list (a name) is the usual mistake.
+
+To score the binary of the Kobo itself, `make read-lines` builds `tests/read_lines.c`, which prints what it reads on a file of lines, on the Kobo or under `qemu-arm-static`.
 
 ## Symbol engine
 
