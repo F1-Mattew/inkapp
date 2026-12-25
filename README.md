@@ -156,6 +156,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [architecture.md](docs/architecture.md) | Layers, rendering and refresh, input, how the apps live beside Nickel, files written on the device |
 | [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
+| [ocr-models.md](docs/ocr-models.md) | Ready-made vision models compared on handwriting, and what they would cost |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
@@ -170,7 +171,7 @@ apps/math/      Math Lab
 apps/chess/     Chess (interface, engine, engine tests)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
 tests/          unit tests, simulator scripts, session replay, trace test
-tools/          recogniser training (one notebook: seqrec/train.ipynb) and the ExecuTorch converter and runtime build
+tools/          recogniser training (one notebook: seqrec/train.ipynb), trials of ready-made vision models (ocr/), and the ExecuTorch converter and runtime build
 third_party/    FBInk, stb
 ```
 
