@@ -1,12 +1,16 @@
 /*
- * lines.c - picks the recogniser: the line models of seq.c when they are
- * installed (models/), else the older symbol engine (segment.c, layout.c,
- * text.c).
+ * lines.c - picks the recogniser. Text: the ready-made readers of pictures
+ * (ml/line_et.h) when they are installed (models/), else the line model of
+ * seq.c. Formulas: the line model. Without any model: the older symbol engine
+ * (segment.c, layout.c, text.c).
  */
 #include "recog.h"
 #include "seq.h"
 
 #include "../util/util.h"
+#ifdef INKAPP_EXECUTORCH
+#include "../ml/line_et.h"
+#endif
 
 #include <math.h>
 #include <stdio.h>
@@ -18,6 +22,77 @@ static SeqModel *g_math, *g_text;
 static Lexicon  *g_lex;
 static char     *g_dir;
 static char      g_lang[8] = "en";
+
+#ifdef INKAPP_EXECUTORCH
+/* line.pte reads any language, line-<lang>.pte this one: two networks that
+ * learnt from different people often make different mistakes. Loaded when the
+ * first text is read. */
+static LineEt *g_reader[2];
+static bool    g_readers_tried;
+
+static void free_readers(void)
+{
+	for (int i = 0; i < 2; i++) line_et_free(g_reader[i]), g_reader[i] = NULL;
+	g_readers_tried = false;
+}
+
+static void load_readers(void)
+{
+	if (g_readers_tried || !g_dir) return;
+	g_readers_tried = true;
+	char *names[2]  = { xstrdup("line.pte"), xasprintf("line-%s.pte", g_lang) };
+	int   n         = 0;
+	for (int i = 0; i < 2; i++) {
+		char   *p = path_join(g_dir, names[i]);
+		LineEt *e = file_exists(p) ? line_et_load(p) : NULL;
+		if (e && n && line_et_vocab(e) != line_et_vocab(g_reader[0])) {
+			LOG_WARN("recognition: %s knows other characters than %s", names[i], names[0]);
+			line_et_free(e);
+		} else if (e) {
+			g_reader[n++] = e;
+			LOG_INFO("recognition: reader %s loaded", names[i]);
+		} else if (file_exists(p)) {
+			LOG_WARN("recognition: %s: %s", names[i], line_et_error());
+		}
+		free(p);
+		free(names[i]);
+	}
+}
+
+/* One line of text, or NULL when no reader could read it. */
+static char *read_picture(const RStroke *s, int ns)
+{
+	load_readers();
+	CtcScores r[2];
+	int       n = 0;
+	for (int i = 0; i < 2 && g_reader[i]; i++) {
+		struct timespec a, b;
+		clock_gettime(CLOCK_MONOTONIC, &a);
+		int    w, t;
+		float *pic = recog_picture(s, ns, line_et_frame(g_reader[i]), &w);
+		float *lp  = pic ? line_et_run(g_reader[i], pic, w, &t) : NULL;
+		clock_gettime(CLOCK_MONOTONIC, &b);
+		free(pic);
+		if (pic && !lp) LOG_WARN("recognition: reader %d: %s", i, line_et_error());
+		if (!lp) continue;
+		LOG_INFO("recognition: reader %d, %d strokes, %d pixels wide, %.0f ms", i, ns, w,
+		         (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
+		r[n++] = (CtcScores) { lp, t };
+	}
+	/* French puts a space before ? ! ; : and English does not */
+	const char *tight = !strcmp(g_lang, "fr") ? ",." : ",.?!;:";
+	char       *text  = n ? ctc_agree(line_et_tokens(g_reader[0]), line_et_vocab(g_reader[0]), r, n, g_lex, tight) : NULL;
+	for (int i = 0; i < n; i++) free((void *) r[i].lp);
+	return text;
+}
+#else
+static void  free_readers(void) {}
+static char *read_picture(const RStroke *s, int ns)
+{
+	(void) s, (void) ns;
+	return NULL;
+}
+#endif
 
 static void load_lexicon(void)
 {
@@ -62,11 +137,13 @@ void recog_set_language(const char *code)
 {
 	if (!code || !strcmp(code, g_lang)) return;
 	snprintf(g_lang, sizeof g_lang, "%s", code);
+	free_readers();
 	if (g_lex) load_lexicon();
 }
 
 void recog_unload_models(void)
 {
+	free_readers();
 	seq_free(g_math);
 	seq_free(g_text);
 	lex_free(g_lex);
@@ -241,10 +318,13 @@ int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
 				y0 = fminf(y0, b.y0), y1 = fmaxf(y1, b.y1);
 			}
 		}
-		int    t;
-		float *lp   = m ? run(g_text, ls, m, &t) : NULL;
-		char  *text = lp ? seq_decode_text(g_text, lp, t, g_lex) : xstrdup("");
-		free(lp);
+		char *text = m ? read_picture(ls, m) : xstrdup("");
+		if (!text) {
+			int    t;
+			float *lp = run(g_text, ls, m, &t);
+			text      = lp ? seq_decode_text(g_text, lp, t, g_lex) : xstrdup("");
+			free(lp);
+		}
 		if (!text[0]) {
 			free(text);
 			free(idx);

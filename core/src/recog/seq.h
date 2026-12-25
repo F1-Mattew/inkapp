@@ -15,12 +15,12 @@
 #ifndef MB_RECOG_SEQ_H
 #define MB_RECOG_SEQ_H
 
+#include "ctc.h"
 #include "recog.h"
 
 #define SEQ_NFEAT 4
 
 typedef struct SeqModel SeqModel;
-typedef struct Lexicon  Lexicon;
 
 /* Features of an ink in writing order: malloc'ed (*n x SEQ_NFEAT). */
 float *seq_features(const RStroke *s, int ns, int *n);
@@ -38,13 +38,6 @@ int seq_et_fallbacks(void);
 
 /* Best path decoding, tokens joined into a LaTeX string (malloc'ed). */
 char *seq_decode_latex(const SeqModel *m, const float *lp, int t);
-
-/* Word list: lines "word count", lower case. Several files can be added to
- * one lexicon; `boost` is added to the log-frequency of that file's words. */
-Lexicon *lex_new(void);
-bool     lex_add_file(Lexicon *lx, const char *path, float boost);
-int      lex_words(const Lexicon *lx);
-void     lex_free(Lexicon *lx);
 
 /* Beam search for text, favouring words of the lexicon (may be NULL). */
 char *seq_decode_text(const SeqModel *m, const float *lp, int t, const Lexicon *lx);

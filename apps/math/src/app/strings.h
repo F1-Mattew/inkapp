@@ -55,7 +55,7 @@ typedef struct {
 	const char *pen_names[5];  /* ballpoint, fountain, calligraphy, brush, highlighter */
 	const char *pen_title, *size_title, *color_title;
 	const char *eraser_title, *erase_stroke, *erase_precise, *clear_page;
-	const char *delete_, *done, *convert, *to_formula, *to_text;
+	const char *delete_, *done, *convert, *to_formula, *to_text, *reading;
 	const char *language;      /* this language's own name: "English", "Français" */
 	const char *translate_to;  /* short label of the button that shows this language: "EN", "FR" */
 	const char *full_course;   /* top-bar button that opens the full course on this topic */

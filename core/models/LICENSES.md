@@ -10,6 +10,16 @@ older symbol engine compiled into the binary.
 | `text.seq` | Text line model, French + English | Handwritten characters from CROHME (2011-2014) and MathWriting `symbols/`, stitched into lines by `tools/seqrec/lines.py`, accents and joins between letters drawn by the script | CC BY-NC-SA 4.0 |
 | `lexicon-fr.txt`, `lexicon-en.txt` | 30,000 most frequent words, with counts | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018), filtered to plain words; changed by `tools/seqrec/lexicon.py`: words of the courses added, vulgar words left out | CC BY-SA 4.0 |
 
+The readers of text that a build with ExecuTorch adds are not in the
+repository: `tools/executorch/convert_line.py` makes them from networks other
+people trained and gave away.
+
+| File | What | Made from | Licence |
+|---|---|---|---|
+| `line.pte` | Reader of any Latin line | [PP-OCRv6 small](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle), its output cut down to our letters | Apache 2.0 |
+| `line-fr.pte` | Reader of French handwriting | [PyLaia RIMES](https://huggingface.co/Teklia/pylaia-rimes) (Teklia) | MIT |
+| `line-en.pte` | Reader of English handwriting | [PyLaia IAM](https://huggingface.co/Teklia/pylaia-iam) (Teklia) | MIT |
+
 `*.seq.golden` files hold a test ink with the features and outputs the
 model must give; `tests/test_main.c` checks the C code against them.
 

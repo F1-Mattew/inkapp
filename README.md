@@ -65,7 +65,7 @@ Both backends give the same answers: the outputs differ by at most 2.3e-5, and t
 
 ExecuTorch has a fixed cost of about 25 ms per run, so the C network wins below about 17 points. ExecuTorch is optional (`make package ML=executorch`), and the C network takes over for anything ExecuTorch cannot run.
 
-Today it runs one model family, the recogniser. Bringing another model needs a small C++ bridge. The page covers how it works, the build, and the limits stated plainly: [docs/executorch.md](docs/executorch.md).
+It runs the recogniser's own line models, and two ready-made networks that read pictures of handwriting ([docs/recognition.md](docs/recognition.md)). Bringing another model needs a small C++ bridge. The page covers how it works, the build, and the limits stated plainly: [docs/executorch.md](docs/executorch.md).
 
 ## A minimal app
 
@@ -157,6 +157,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [architecture.md](docs/architecture.md) | Layers, rendering and refresh, input, how the apps live beside Nickel, files written on the device |
 | [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
+| [ocr-models.md](docs/ocr-models.md) | Ready-made vision models compared on handwriting, and what they would cost |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [sync.md](docs/sync.md) | Sync: setup, what is sent, how updates are installed and undone |
 | [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
@@ -173,7 +174,7 @@ apps/chess/     Chess (interface, engine, engine tests)
 apps/sync/      Sync: the screen (C) and its network helper (Go)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
 tests/          unit tests, simulator scripts, session replay, trace test
-tools/          recogniser training (one notebook: seqrec/train.ipynb) and the ExecuTorch converter and runtime build
+tools/          recogniser training (one notebook: seqrec/train.ipynb), trials of ready-made vision models (ocr/), and the ExecuTorch converter and runtime build
 third_party/    FBInk, stb
 ```
 

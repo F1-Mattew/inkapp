@@ -123,6 +123,7 @@ typedef struct {
 	InkPoint *loop;
 	int       nloop, loop_cap;
 	int      *sel, nsel;       /* selected strokes */
+	bool      reading;         /* turning them into text, which takes seconds */
 	Rect      sel_box;
 	int       drag;            /* 0 none, 1 move, 2 resize */
 	int       drag_x, drag_y;  /* where the drag started */
