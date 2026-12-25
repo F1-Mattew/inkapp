@@ -97,7 +97,7 @@ Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on th
 - **One runtime build per set of operators.** `build-runtime.sh` compiles in the operators of the `.pte` files it is given, and no others. A new model may need the runtime built again.
 - **fp32 only.** The `.pte` files are about 7 times larger than the int8 `.seq` files. XNNPACK's int8 quantisation would shrink them. It has not been tried on the real weights, so its effect on accuracy and speed is unknown.
 - **Shapes.** `convert_seq.py` exports one method per length, and pads. `convert_line.py` exports a width that varies (`torch.export.Dim`), which XNNPACK accepts, and runs the LSTM 16 steps at a time with its state handed on: no padding, same result as the original.
-- **Cost.** ExecuTorch adds a C++ dependency and a 15-minute runtime build. CI builds the C network only.
+- **Cost.** ExecuTorch adds a C++ dependency and a 15-minute runtime build. CI keeps the result until a model or `tools/executorch/` changes.
 - **One core, often.** The Kobo takes its second core offline when idle. Most measurements ran single-threaded. The second core comes online while the pen is moving, so recognition right after writing may be faster than the table shows.
 
 ## Building with ExecuTorch
@@ -107,6 +107,8 @@ You need:
 - Python 3.12 with `executorch` 1.6.0 and torch 2.15 (from PyPI);
 - a checkout of `pytorch/executorch` with its submodules (tested at `98f16d5`);
 - cmake, ninja, PyYAML and the `ziglang` package.
+
+`tools/executorch/build-all.sh OUT_DIR` does steps 1 to 3 in one go, downloads included, with the versions of `tools/executorch/requirements.txt`. The releases are built that way (`.github/actions/executorch`). Step by step:
 
 1. Convert the models:
 

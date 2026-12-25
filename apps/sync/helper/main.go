@@ -149,7 +149,7 @@ func main() {
 		return
 	}
 
-	gh := &github{api: "https://api.github.com", client: &http.Client{Timeout: 5 * time.Minute}, token: cfg.token}
+	gh := &github{api: "https://api.github.com", client: &http.Client{Timeout: 20 * time.Minute}, token: cfg.token}
 	st.setUp("wait", "")
 	if err := waitNetwork("api.github.com:443", 45*time.Second); err != nil {
 		log(err)

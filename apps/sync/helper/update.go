@@ -121,7 +121,7 @@ func (u *updater) update(g *github, repo, skip string, set func(code, arg string
 	return "", "", fail("release", "%s has no Kobo package", rel.Tag)
 }
 
-// download keeps the archive in memory (about 20 MB; the Kobo has 680 MB free).
+// download keeps the archive in memory (about 70 MB; the Kobo has 680 MB free).
 func (u *updater) download(client *http.Client, url, want string, progress func(pct int)) ([]byte, error) {
 	resp, err := client.Get(url)
 	if err != nil {
@@ -135,6 +135,9 @@ func (u *updater) download(client *http.Client, url, want string, progress func(
 		return nil, fail("release", "package too large")
 	}
 	var buf bytes.Buffer
+	if resp.ContentLength > 0 {
+		buf.Grow(int(resp.ContentLength) + bytes.MinRead)
+	}
 	last := -1
 	for {
 		n, err := io.CopyN(&buf, resp.Body, 256<<10)
