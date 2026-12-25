@@ -160,7 +160,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [ocr-models.md](docs/ocr-models.md) | Ready-made vision models compared on handwriting, and what they would cost |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [sync.md](docs/sync.md) | Sync: setup, what is sent, how updates are installed and undone |
-| [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
+| [debug.md](docs/debug.md), [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | The debug version; recording a session on the Kobo and replaying it; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
 | [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |
 | [research/](docs/research/) | Dated device measurements and the original platform research |

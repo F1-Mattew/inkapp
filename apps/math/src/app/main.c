@@ -19,7 +19,6 @@
 #include "app.h"
 #include "recog/recog.h"
 
-#include <libgen.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,15 +50,6 @@ static int check_content(const char *dir)
 	content_errors_free(&errs);
 	library_free(&lib);
 	return rc;
-}
-
-static char *exe_dir(const char *argv0)
-{
-	char buf[4096];
-	ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
-	if (n > 0) buf[n] = 0;
-	else snprintf(buf, sizeof buf, "%s", argv0);
-	return xstrdup(dirname(buf));
 }
 
 int main(int argc, char **argv)
@@ -113,8 +103,9 @@ int main(int argc, char **argv)
 	app.mastery   = mastery_load(mastery);
 	free(mastery);
 
-	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date here */
+	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date and debug_on() here */
 	app.today = today_days();
+	if (!debug_on()) library_remove_kind(&app.lib, COURSE_CHECK);
 	if (record) session_record_start(record, app.data_dir, &app.info, app.today);
 	LOG_INFO("started on %s (%dx%d, %d dpi): %d course(s)", app.info.name, app.info.width, app.info.height, app.info.dpi, app.lib.ncourses);
 	app.canvas = canvas_new(app.info.width, app.info.height);

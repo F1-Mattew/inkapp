@@ -17,8 +17,8 @@
  * The file is appended to by every program (one write per line, so a crash
  * loses nothing) and rotated at 16 MB (trace.log -> trace.1.log). It holds touch and
  * stylus coordinates (handwriting can be rebuilt from it) and the names of the
- * books Nickel opens. It never leaves the device. INKAPP_TRACE=off turns it
- * off; INKAPP_TRACE=FILE writes elsewhere.
+ * books Nickel opens. It never leaves the device. Written only when
+ * INKAPP_TRACE=FILE is set, which the debug version does (docs/debug.md).
  */
 #ifndef MB_PLATFORM_TRACE_H
 #define MB_PLATFORM_TRACE_H
@@ -28,7 +28,6 @@
 
 /* Opens (appends to) path; app names the program in every line. */
 bool trace_open(const char *path, const char *app);
-void trace_close(void);
 bool trace_on(void);
 void trace_line(const char *kind, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 /* One raw input event as " NAME=value" (names for the touch, stylus and

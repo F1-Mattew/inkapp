@@ -166,10 +166,6 @@ An estimate until then: the emulator needs 7 to 9 s for such a line, and it is 3
 
 ## Comparing the two backends on the device
 
-The ExecuTorch package also holds `ml-compare` and `ml-compare.sh`. The script runs both backends on inks of 3 to 600 points and writes `data/ml-compare.txt`: the largest difference, whether the text matches, each backend's time and the peak memory. It runs from a copy in `/tmp`, so plugging in a cable mid-run cannot leave the storage busy. NickelMenu entry:
-
-```
-menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/ml-compare.sh
-```
+The ExecuTorch package also holds `ml-compare` and `ml-compare.sh`. The script runs both backends on inks of 3 to 600 points and writes `data/ml-compare.txt`: the largest difference, whether the text matches, each backend's time and the peak memory. It runs from a copy in `/tmp`, so plugging in a cable mid-run cannot leave the storage busy. Start it from the list of the [debug version](debug.md), **ML compare**: it runs in the background for about three minutes.
 
 On a computer, `qemu-arm-static build/kobo/ml-compare <folder with the .seq and .pte files>` runs the same check on ARM code. The times it reports mean nothing.

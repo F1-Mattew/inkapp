@@ -138,6 +138,7 @@ bool session_record_start(const char *dir, const char *data_dir, const PlatformI
 		rec_line("inkapp-session 1");
 		rec_line("screen %d %d %d %d %s", info->width, info->height, info->dpi, info->has_stylus ? 1 : 0, info->name);
 		rec_line("today %d", today);
+		if (debug_on()) rec_line("debug");
 		fflush(g_rec);
 		LOG_INFO("session: recording into %s", dir);
 	}

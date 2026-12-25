@@ -5,17 +5,14 @@
 # The launcher prints the chosen command and exits, so each program has the
 # screen and the input devices to itself while it runs.
 #
-# System trace: everything that happens on the device while inkapp runs, and
-# for a minute after, goes to one file (default below; INKAPP_TRACE=off to
-# turn it off). It holds touch positions and the names of the books Nickel
-# opens; it never leaves the Kobo.
+# With --debug: the debug version (debug.sh).
 DIR="$(cd "$(dirname "$0")" && pwd)"
 # first starts after an update (apps/sync/packaging/trial.sh)
 ADDS="$(dirname "$DIR")" APP=inkapp
 [ -f "$DIR/sync/trial.sh" ] && . "$DIR/sync/trial.sh"
 mkdir -p "$DIR/data"
 cd "$DIR" || exit 1
-export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
+. "$DIR/debug.sh"
 # Nickel's screen, saved by the first program: the apps and the list draw
 # over each other, and Nickel's screen comes back only when the list closes
 # (no flash of the home screen between two programs).
@@ -25,13 +22,6 @@ rm -f "$INKAPP_CHAIN"
 # here too, so that nothing of inkapp holds the storage Nickel shares.
 export INKAPP_USB_FLAG=/tmp/inkapp-usb
 rm -f "$INKAPP_USB_FLAG"
-trace() {
-	[ "$INKAPP_TRACE" = off ] || echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) inkapp.sh[$$] script $*" >> "$INKAPP_TRACE"
-}
-if [ "$INKAPP_TRACE" != off ]; then
-	mkdir -p "$(dirname "$INKAPP_TRACE")"
-	"$DIR/inkapp-traced" > /dev/null 2>&1 &
-fi
 trace "start (parent $PPID)"
 while CMD=$("$DIR/launcher-bin" --root "$DIR" 2>> "$DIR/data/launch.log"); do
 	[ -n "$CMD" ] || break

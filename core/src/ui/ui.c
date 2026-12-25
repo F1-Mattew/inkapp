@@ -25,13 +25,6 @@ int ui_hit_test(const UI *ui, int x, int y)
 	return 0;
 }
 
-Rect ui_hit_rect(const UI *ui, int id)
-{
-	for (int i = ui->nhits - 1; i >= 0; i--)
-		if (ui->hits[i].id == id) return ui->hits[i].r;
-	return rect_make(0, 0, 0, 0);
-}
-
 void ui_button(UI *ui, int id, Rect r, const char *label, ButtonStyle st)
 {
 	Canvas *c       = ui->c;

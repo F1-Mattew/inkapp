@@ -182,11 +182,9 @@ void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 void app_present_rect(App *a, Rect r, RefreshMode mode);
 void app_present_ink(App *a, Rect r); /* fresh pen ink: fast waveform, no settling needed */
-void app_save(App *a);
 
 /* settings (data/settings.txt) */
 void app_settings_load(App *a);
-void app_settings_save(App *a);
 void app_set_lang(App *a, Lang lang);
 Lang lang_other(Lang lang); /* the language the translate button switches to */
 

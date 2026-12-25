@@ -142,7 +142,7 @@ build/kobo/inkapp-traced: $(TRACED_SRC) $(CORE_HDR)
 
 preview: $(HOST_BIN)
 	@mkdir -p build/root && ln -sfn ../../$(FONTS) build/root/fonts && ln -sfn ../../$(CONTENT) build/root/content && ln -sfn ../../$(MODELS) build/root/models
-	$(HOST_BIN) --root build/root --data build/preview-data --preview build/preview
+	INKAPP_DEBUG=1 $(HOST_BIN) --root build/root --data build/preview-data --preview build/preview
 
 screenshots: $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN) build/shots
@@ -228,7 +228,7 @@ else
 endif
 
 # Chess and the launcher for the Kobo, packaged together in build/kobo/inkapp
-# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, version.txt, fonts/, chess/, sync/.
+# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, debug.sh, debug-apps.txt, inkapp-traced, version.txt, fonts/, chess/, sync/.
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
@@ -240,7 +240,7 @@ kobo-apps: build/kobo/chess-bin build/kobo/launcher-bin build/kobo/sync-bin buil
 package-apps: kobo-apps
 	rm -rf build/kobo/inkapp
 	mkdir -p build/kobo/inkapp/fonts build/kobo/inkapp/chess build/kobo/inkapp/sync
-	cp build/kobo/launcher-bin build/kobo/inkapp-traced $(LAUNCHER)/packaging/inkapp.sh $(LAUNCHER)/packaging/apps.txt build/kobo/inkapp/
+	cp build/kobo/launcher-bin build/kobo/inkapp-traced $(wildcard $(LAUNCHER)/packaging/*) build/kobo/inkapp/
 	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/inkapp/fonts/
 	cp build/kobo/chess-bin $(CHESS)/packaging/chess.sh build/kobo/inkapp/chess/
 	cp build/kobo/sync-bin build/kobo/inkapp-sync $(SYNC)/packaging/sync.sh $(SYNC)/packaging/trial.sh build/kobo/inkapp/sync/
@@ -252,11 +252,10 @@ package-apps: kobo-apps
 build/kobo/.ml-$(ML):
 	@mkdir -p build/kobo && rm -f build/kobo/.ml-* && touch $@
 
-package: $(KOBO_BIN) build/kobo/inkapp-traced check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
+package: $(KOBO_BIN) check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
 	rm -rf build/kobo/mathlab
 	mkdir -p build/kobo/mathlab/fonts
 	cp $(KOBO_BIN) build/kobo/mathlab/mathlab-bin
-	cp build/kobo/inkapp-traced build/kobo/mathlab/
 	cp $(MATH)/packaging/mathlab.sh build/kobo/mathlab/
 	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/mathlab/fonts/
 	cp -r $(CONTENT) build/kobo/mathlab/content
