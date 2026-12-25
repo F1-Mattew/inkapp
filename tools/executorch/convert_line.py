@@ -3,6 +3,7 @@
 #
 #   python convert_line.py ppocr DIR line.pte      PP-OCRv6 small (Apache 2.0)
 #   python convert_line.py pylaia DIR line-fr.pte  PyLaia RIMES or IAM (MIT)
+#   a fourth argument, WEIGHTS.pt: the same network trained on one person's hand (tools/personal)
 #
 # DIR holds the files of the Hugging Face repository:
 #   PaddlePaddle/PP-OCRv6_small_rec_safetensors   config.json model.safetensors inference.yml
@@ -187,15 +188,17 @@ def check(name, a, b, limit):
 
 
 def main():
-    if len(sys.argv) != 4 or sys.argv[1] not in ("ppocr", "pylaia"):
-        sys.exit("usage: convert_line.py ppocr|pylaia DIR OUT.pte")
-    kind, folder, path = sys.argv[1:]
+    if len(sys.argv) not in (4, 5) or sys.argv[1] not in ("ppocr", "pylaia"):
+        sys.exit("usage: convert_line.py ppocr|pylaia DIR OUT.pte [WEIGHTS.pt]")
+    kind, folder, path = sys.argv[1:4]
     from executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner
     from executorch.exir import to_edge_transform_and_lower
     from executorch.runtime import Runtime
     from torch.export import Dim, export
 
     net = (PPOCR if kind == "ppocr" else PyLaia)(folder).eval()
+    if len(sys.argv) == 5:
+        net.load_state_dict(torch.load(sys.argv[4], weights_only=True))
     shape = PPOCR_SHAPE if kind == "ppocr" else PYLAIA_SHAPE
     height = shape[0]
     wide = {3: 8 * Dim("eighths", min=4, max=MAX_WIDTH // 8)}

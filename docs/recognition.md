@@ -76,6 +76,10 @@ So: usable for notes one is ready to correct, not a transcription to trust. A wo
 
 To score the binary of the Kobo itself, `make read-lines` builds `tests/read_lines.c`, which prints what it reads on a file of lines, on the Kobo or under `qemu-arm-static`.
 
+## Your own hand
+
+A model of the same name in `models/mine/` is preferred to the one of the app. [tools/personal](../tools/personal/README.md) makes them from annotated pages of one person: it measures every page with a model that never saw it, and keeps an eye on what the model still reads of other people.
+
 ## Symbol engine
 
 The fallback engine, compiled into the binary.

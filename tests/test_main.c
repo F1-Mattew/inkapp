@@ -995,6 +995,23 @@ static void test_line_models(void)
 	if (strcmp(tex, "2=11")) fprintf(stderr, "  2=11 read %s\n", tex);
 	CHECK(!strcmp(tex, "2=11"));
 	free(tex);
+	/* the owner's own model in mine/ is preferred, a damaged one is ignored */
+	char dir[] = "/tmp/mb-models-XXXXXX";
+	CHECK(mkdtemp(dir) != NULL);
+	char *own = path_join(dir, "mine"), *good = path_join(dir, "math.seq"), *mine = path_join(own, "math.seq");
+	CHECK(dir_ensure(own));
+	size_t size;
+	char  *model = file_read_all("core/models/math.seq", &size);
+	for (int damaged = 0; damaged < 2; damaged++) {
+		CHECK(file_write_atomic(damaged ? good : mine, model, size));
+		CHECK(file_write_atomic(damaged ? mine : good, "nothing", 7));
+		CHECK(recog_load_models(dir));
+		tex = recog_expression(eleven, 5);
+		CHECK(!strcmp(tex, "2=11"));
+		free(tex);
+	}
+	unlink(good), unlink(mine), rmdir(own), rmdir(dir);
+	free(model), free(good), free(mine), free(own);
 	recog_unload_models();
 	CHECK(!recog_load_models("/nonexistent"));
 	recog_unload_models();

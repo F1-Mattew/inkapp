@@ -23,6 +23,31 @@ static Lexicon  *g_lex;
 static char     *g_dir;
 static char      g_lang[8] = "en";
 
+/* Models trained on the owner's own writing (tools/personal/) go in mine/,
+ * beside the ones of the app: an update never touches them, and deleting the
+ * folder goes back to the general models. own: the one in mine/, else the
+ * app's. malloc'ed. */
+static char *model_path(const char *name, bool own)
+{
+	char *file = own ? xasprintf("mine/%s", name) : xstrdup(name);
+	char *p    = path_join(g_dir, file);
+	free(file);
+	return p;
+}
+
+static SeqModel *load_line_model(const char *name)
+{
+	SeqModel *m = NULL;
+	for (int own = 1; own >= 0 && !m; own--) {
+		char *p = model_path(name, own);
+		m       = seq_load(p);
+		if (m && own) LOG_INFO("recognition: %s is your own", name);
+		if (!m && own && file_exists(p)) LOG_WARN("recognition: %s cannot be read, using the general one", p);
+		free(p);
+	}
+	return m;
+}
+
 #ifdef INKAPP_EXECUTORCH
 /* line.pte reads any language, line-<lang>.pte this one: two networks that
  * learnt from different people often make different mistakes. Loaded when the
@@ -43,8 +68,15 @@ static void load_readers(void)
 	char *names[2]  = { xstrdup("line.pte"), xasprintf("line-%s.pte", g_lang) };
 	int   n         = 0;
 	for (int i = 0; i < 2; i++) {
-		char   *p = path_join(g_dir, names[i]);
+		char   *p = model_path(names[i], true);
 		LineEt *e = file_exists(p) ? line_et_load(p) : NULL;
+		if (e) LOG_INFO("recognition: %s is your own", names[i]);
+		if (!e) {
+			if (file_exists(p)) LOG_WARN("recognition: %s: %s, using the general one", p, line_et_error());
+			free(p);
+			p = model_path(names[i], false);
+			e = file_exists(p) ? line_et_load(p) : NULL;
+		}
 		if (e && n && line_et_vocab(e) != line_et_vocab(g_reader[0])) {
 			LOG_WARN("recognition: %s knows other characters than %s", names[i], names[0]);
 			line_et_free(e);
@@ -116,13 +148,9 @@ static void load_lexicon(void)
 bool recog_load_models(const char *dir)
 {
 	recog_unload_models();
-	g_dir   = xstrdup(dir);
-	char *p = path_join(dir, "math.seq");
-	g_math  = seq_load(p);
-	free(p);
-	p      = path_join(dir, "text.seq");
-	g_text = seq_load(p);
-	free(p);
+	g_dir  = xstrdup(dir);
+	g_math = load_line_model("math.seq");
+	g_text = load_line_model("text.seq");
 	if (g_text && !seq_is_text(g_text)) {
 		seq_free(g_text);
 		g_text = NULL;
