@@ -209,6 +209,7 @@ void lesson_feedback(App *a, const char *msg);  /* the line under the exercise, 
 void lesson_outcome(App *a, bool success);      /* the exercise is over: score, review date, save */
 /* interactive exercises (labcard.c) */
 void labcard_enter(App *a, const ItemState *st);  /* a new problem, or the one left in st */
+void exercise_answered(App *a, bool success);     /* the same for an exercise */
 void labcard_answered(App *a);                    /* an "ask" card: log what was seen */
 int  labcard_draw(App *a, int x, int y, int w);   /* returns its height */
 bool labcard_tap(App *a, int id);                 /* true if the id was one of its buttons */

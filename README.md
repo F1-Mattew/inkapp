@@ -11,7 +11,7 @@ The core handles what every e-ink app needs and is hard to get right on this dev
 
 It also carries **ExecuTorch**, PyTorch's on-device runtime. Networks trained in PyTorch run on the Kobo's CPU, measured at 3.7 to 5.2 times faster than plain C.
 
-Three apps in this repository are built on it: Math Lab, Chess, and the launcher that lists them.
+Four apps in this repository are built on it: Math Lab, Chess, Sync, and the launcher that lists them.
 
 <p align="center">
   <img src="docs/screenshots/matrix.gif" width="60%" alt="Math Lab: dragging two arrows moves the whole grid of a matrix"><br>
@@ -112,6 +112,7 @@ The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`)
 
 - **Math Lab** (`apps/math/`): maths from curves to neural networks, on two sides. Short lessons take one idea and let you move it: drag a curve, the arrows of a matrix or a learning rate, then solve problems that are different every time. When one is too hard, a button opens the full course on that topic. Every question has scratch paper under it, and handwriting turns into formulas or text. English and French. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
 - **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
+- **Sync** (`apps/sync/`): one button that sends your notes and answers to a private GitHub repository of yours over Wi-Fi, and installs new versions of the apps. Off until you set it up ([docs/sync.md](docs/sync.md)). Its network half is written in Go, for HTTPS.
 - **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 
 ## Building
@@ -157,6 +158,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
+| [sync.md](docs/sync.md) | Sync: setup, what is sent, how updates are installed and undone |
 | [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | Recording a session on the Kobo and replaying it; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
 | [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |
@@ -168,6 +170,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 core/           the library: util, gfx, ui, ink, recog, ml, platform (kobo, sim); fonts and models
 apps/math/      Math Lab
 apps/chess/     Chess (interface, engine, engine tests)
+apps/sync/      Sync: the screen (C) and its network helper (Go)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
 tests/          unit tests, simulator scripts, session replay, trace test
 tools/          recogniser training (one notebook: seqrec/train.ipynb) and the ExecuTorch converter and runtime build

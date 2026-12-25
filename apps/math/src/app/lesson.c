@@ -402,6 +402,7 @@ void lesson_outcome(App *a, bool success)
 		lesson_save(a);
 		return;
 	}
+	exercise_answered(a, success);
 	r->exercises++;
 	if (success) r->first_try_correct++;
 	char *k = item_key(a);

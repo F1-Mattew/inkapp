@@ -4,4 +4,5 @@
 # starts with "?".
 Math Lab|∑|Ideas to play with, and full courses|/mnt/onboard/.adds/mathlab/mathlab.sh
 Chess|♚|Two players, or against a bot with six levels|chess/chess.sh
+Sync|⇅|Send notes and answers, get updates|sync/sync.sh
 ?Math Workbook (archive)|∑|The old maths app, as it was|/mnt/onboard/.adds/mathbook/mathbook.sh
