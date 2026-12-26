@@ -105,10 +105,12 @@ static bool replay_open(const char *dir, int *w, int *h)
 		LOG_ERR("replay: not a session recording (version 1)");
 		return false;
 	}
+	debug_set(false);
 	while (replay_next()) {
 		int a, b, today;
 		if (sscanf(g_rline, "screen %d %d", &a, &b) == 2) *w = a, *h = b;
 		else if (sscanf(g_rline, "today %d", &today) == 1) today_set(today);
+		else if (!strcmp(g_rline, "debug")) debug_set(true);
 		else {
 			g_rpending = true;
 			break;

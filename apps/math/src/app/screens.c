@@ -73,7 +73,7 @@ void home_render(App *a)
 		ui_button(ui, ID_LANG_BASE + l, rect_make(m + l * (bw + dp(ui, 12)), dp(ui, 22), bw, bh), STRINGS[l].translate_to,
 		          l == (int) a->lang ? BTN_PRIMARY : BTN_QUIET);
 	}
-	for (int i = 0; i < a->lib.ncourses; i++) { /* the check of the tablet, out of the way of the maths */
+	for (int i = 0; i < a->lib.ncourses; i++) { /* debug version: the check of the tablet, out of the way of the maths */
 		Course *co = &a->lib.courses[i];
 		if (co->kind != COURSE_CHECK) continue;
 		int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), course_title_in(co, a->lang)) + dp(ui, 60);

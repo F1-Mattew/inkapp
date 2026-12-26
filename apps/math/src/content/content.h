@@ -109,7 +109,7 @@ typedef struct {
  *   full   theory and many exercises, one chapter per topic;
  *   short  one idea per lesson; its "see:" links point at the full side;
  * and
- *   check  no maths: tries the app on this tablet, step by step. */
+ *   check  no maths: tries the app on this tablet, step by step (debug version only). */
 typedef enum { COURSE_FULL, COURSE_SHORT, COURSE_CHECK } CourseKind;
 
 typedef struct {
@@ -144,6 +144,7 @@ bool lesson_parse(Lesson *out, const char *text, const char *filename, ContentEr
 bool course_load(Course *out, const char *dir, ContentErrors *errs);
 /* Load every course found in sub-folders of root. */
 bool library_load(Library *lib, const char *root, ContentErrors *errs);
+void library_remove_kind(Library *lib, CourseKind kind);
 void library_free(Library *lib);
 /* Find the lesson a "course-id/lesson-id" reference names. */
 bool library_find(const Library *lib, const char *ref, int *course, int *lesson);

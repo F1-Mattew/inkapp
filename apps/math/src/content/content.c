@@ -826,6 +826,16 @@ const char *item_see(const Lesson *l, const Item *it)
 	return l ? l->see : NULL;
 }
 
+void library_remove_kind(Library *lib, CourseKind kind)
+{
+	int n = 0;
+	for (int i = 0; i < lib->ncourses; i++) {
+		if (lib->courses[i].kind == kind) course_free(&lib->courses[i]);
+		else lib->courses[n++] = lib->courses[i];
+	}
+	lib->ncourses = n;
+}
+
 void library_free(Library *lib)
 {
 	for (int i = 0; i < lib->ncourses; i++) course_free(&lib->courses[i]);

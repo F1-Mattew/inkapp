@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <libgen.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -189,6 +190,15 @@ char *str_trim(char *s)
 	while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\r' || s[n - 1] == '\n')) s[--n] = 0;
 	return s;
 }
+char *exe_dir(const char *argv0)
+{
+	char    buf[4096];
+	ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+	if (n > 0) buf[n] = 0;
+	else snprintf(buf, sizeof buf, "%s", argv0);
+	return xstrdup(dirname(buf));
+}
+
 bool str_starts_with(const char *s, const char *prefix) { return strncmp(s, prefix, strlen(prefix)) == 0; }
 bool str_ends_with(const char *s, const char *suffix)
 {
@@ -241,6 +251,14 @@ int today_days(void)
 }
 
 static FILE *g_log_file;
+static int g_debug = -1;
+bool debug_on(void)
+{
+	const char *env = getenv("INKAPP_DEBUG");
+	return g_debug >= 0 ? g_debug : env && *env;
+}
+void debug_set(bool on) { g_debug = on; }
+
 static const char *g_log_name = "inkapp";
 static void (*g_log_hook)(const char *level, const char *msg);
 void        log_set_name(const char *name) { g_log_name = name; }

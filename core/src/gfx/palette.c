@@ -24,7 +24,6 @@ RGB tint_rgb(uint8_t tint, uint8_t gray)
 	return (RGB) { gray, gray, gray };
 }
 
-uint8_t tint_gray(uint8_t tint) { return luma(tint_rgb(tint, 0)); }
 
 /* Black and gray need no tint: their gray value is exact. */
 uint8_t pen_color_tint(int c) { return (c >= 1 && c < PEN_COLOR_COUNT - 1) ? (uint8_t) c : 0; }

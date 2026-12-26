@@ -23,7 +23,6 @@ typedef struct {
 
 /* What a tint byte looks like on screen. Tint 0 means "no colour: use the gray value". */
 RGB     tint_rgb(uint8_t tint, uint8_t gray);
-uint8_t tint_gray(uint8_t tint); /* luminance, for grayscale screens */
 
 /* Tint and gray to draw with, for a pen colour or a highlighter colour. */
 uint8_t pen_color_tint(int color);

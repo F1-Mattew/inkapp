@@ -19,13 +19,7 @@ Recording is **off unless you ask for it**. A recording holds your handwriting a
 
 ## Recording on the Kobo
 
-Add a second NickelMenu entry (next to the normal one, see [installing.md](installing.md)):
-
-```
-menu_item :main :Math Lab (record) :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh --record
-```
-
-Open the app from that entry and use it normally. When you quit, the session is in `.adds/mathlab/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
+Open **inkapp (debug)** ([debug.md](debug.md)), then **Math Lab (record)** in its list, and use the app normally. When you quit, the session is in `.adds/mathlab/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
 
 ## Recording in the simulator
 

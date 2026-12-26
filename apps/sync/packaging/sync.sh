@@ -18,7 +18,6 @@ for F in sync-bin inkapp-sync; do
 done
 SPEAK=en
 grep -q '^lang fr' "$ADDS/mathlab/data/settings.txt" 2> /dev/null && SPEAK=fr
-export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
 cd / || exit 1
 "$RUN/sync-bin" --root "$ROOT" --run "$RUN" --adds "$ADDS" --lang "$SPEAK" "$@" >> "$DIR/data/launch.log" 2>&1
 RC=$?

@@ -1,7 +1,7 @@
 # System trace
 
-One file holds everything that happens on the Kobo while inkapp programs
-run, and for a minute after:
+In the [debug version](debug.md), one file holds everything that happens on the
+Kobo while inkapp programs run, and for a minute after:
 
 ```
 /mnt/onboard/.adds/inkapp-trace/trace.log      (then trace.1.log, 16 MB each)
@@ -37,7 +37,7 @@ stylus), `keyN`/`absN` for codes without a name.
 
 ## Starting the watcher
 
-The launch scripts start `inkapp-traced` in the background. One runs at a
+In the debug version, the launch scripts start `inkapp-traced` in the background (`debug.sh`). One runs at a
 time (`/tmp/inkapp-traced.lock`). It stays while a process whose command
 line contains `/.adds/inkapp/`, `/.adds/mathlab/` or `/.adds/mathbook/`
 (the archived Math Workbook) exists, then 60 s more
@@ -56,8 +56,7 @@ quits when a cable is plugged in, and ML compare runs from a copy in `/tmp`.
 
 The trace holds touch and stylus positions (handwriting can be rebuilt from
 it), the names of the books Nickel opens, the command lines of running
-programs and whatever Nickel writes to the system log. It stays on the Kobo; do not commit it. `INKAPP_TRACE=off` in the
-environment of the scripts turns it off.
+programs and whatever Nickel writes to the system log. It stays on the Kobo; do not commit it. The normal version does not write it.
 
 ## Crashes
 

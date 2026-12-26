@@ -2,9 +2,9 @@
 # Launch Math Lab on a Kobo, on top of the stock interface (Nickel).
 # Call this script from your launcher or from a NickelMenu entry:
 #   menu_item :main :Math Lab :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh
-# To record the session (input, screen refreshes) for replay in the simulator:
-#   menu_item :main :Math Lab (record) :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh --record
-# Recordings go to data/sessions/<date-time>/ and hold your handwriting.
+# --debug starts the debug version (inkapp/debug.sh). --record does too, and
+# records the session (input, screen refreshes) for replay in the simulator:
+# recordings go to data/sessions/<date-time>/ and hold your handwriting.
 #
 # Nickel keeps running: pausing it would let its freeze watchdog reboot the
 # Kobo. Instead the app repaints whatever Nickel draws over it.
@@ -28,14 +28,7 @@ if [ ! -e "$DIR/data/progress.txt" ] && [ -e "$OLD/progress.txt" ]; then
 	done
 	echo "$(date '+%Y-%m-%d %H:%M:%S') progress imported from Math Workbook" >> "$DIR/data/launch.log"
 fi
-# System trace (see inkapp.sh): one file for every inkapp program, written
-# by the app and by inkapp-traced, which also follows Nickel. INKAPP_TRACE=off
-# turns it off.
-export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
-if [ "$INKAPP_TRACE" != off ] && [ -x "$DIR/inkapp-traced" ]; then
-	mkdir -p "$(dirname "$INKAPP_TRACE")"
-	"$DIR/inkapp-traced" > /dev/null 2>&1 &
-fi
+[ -f "$ADDS/inkapp/debug.sh" ] && . "$ADDS/inkapp/debug.sh"
 if [ "$1" = "--record" ]; then
 	exec "$DIR/mathlab-bin" --root "$DIR" --record "$DIR/data/sessions/$(date +%Y%m%d-%H%M%S)" >> "$DIR/data/launch.log" 2>&1
 fi

@@ -109,7 +109,7 @@ void app_go(App *a, ScreenId s)
 	app_navigated(a);
 }
 
-void app_save(App *a)
+static void app_save(App *a)
 {
 	if (a->screen == SCR_LESSON && a->run.ink && a->run.ink->dirty && a->run.ink_path) {
 		if (ink_save(a->run.ink, a->run.ink_path)) a->run.ink->dirty = false;
@@ -133,7 +133,7 @@ void app_settings_load(App *a)
 	strings_set_lang(a->lang);
 }
 
-void app_settings_save(App *a)
+static void app_settings_save(App *a)
 {
 	char *txt  = xasprintf("lang %s\n", LANG_CODES[a->lang]);
 	char *path = path_join(a->data_dir, "settings.txt");

@@ -56,15 +56,6 @@ bool trace_open(const char *path, const char *app)
 	return true;
 }
 
-void trace_close(void)
-{
-	if (!g_f) return;
-	log_set_hook(NULL);
-	fclose(g_f);
-	g_f  = NULL;
-	g_fd = -1;
-}
-
 static void rotate(void)
 {
 	char   old[600];

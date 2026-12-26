@@ -46,5 +46,23 @@ printf 'shot launcher-02-sync\ntap 980 75\nshot launcher-03-french\ntap 632 1570
 OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/sync.txt" --shots "$SHOTS" 2> /dev/null)
 [ "$OUT" = "sync/sync.sh" ] || { echo "launcher: Sync gave '$OUT'"; exit 1; }
 [ "$(cat "$TMP/mathlab/data/settings.txt")" = "$(printf 'lang fr\nother 1')" ] || { echo "launcher: language not saved"; exit 1; }
+# the debug version adds its own tools, and says what it is
+cp apps/launcher/packaging/debug-apps.txt "$TMP/apps/"
+printf '?Tool|●|A tool|chess/chess.sh --tool\n' >> "$TMP/apps/debug-apps.txt"
+printf 'shot launcher-04-debug\ntap 632 770\n' > "$TMP/debug.txt"
+OUT=$(INKAPP_DEBUG=1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/debug.txt" --shots "$SHOTS" 2> /dev/null)
+[ "$OUT" = "chess/chess.sh --tool" ] || { echo "launcher: debug tool gave '$OUT'"; exit 1; }
+
+# inkapp.sh and debug.sh: the trace and the debug version only when asked for, for the apps started too
+K="$TMP/kobo/.adds" && mkdir -p "$K/inkapp"
+cp apps/launcher/packaging/*.sh "$K/inkapp/"
+printf '#!/bin/sh\n[ -e "$0.done" ] && exit 1\ntouch "$0.done"\necho "echo debug=\\$INKAPP_DEBUG trace=\\$INKAPP_TRACE"\n' > "$K/inkapp/launcher-bin"
+printf '#!/bin/sh\ntouch "$0.ran"\n' > "$K/inkapp/inkapp-traced"
+chmod +x "$K/inkapp/launcher-bin" "$K/inkapp/inkapp-traced"
+env -u INKAPP_TRACE sh "$K/inkapp/inkapp.sh"
+grep -q "^debug= trace=$" "$K/inkapp/data/launch.log" && [ ! -e "$K/inkapp-trace" ] && [ ! -e "$K/inkapp/inkapp-traced.ran" ] || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: the normal version debugs"; exit 1; }
+rm "$K/inkapp/launcher-bin.done"
+env -u INKAPP_TRACE sh "$K/inkapp/inkapp.sh" --debug
+grep -q "^debug=1 trace=$K/inkapp-trace/trace.log$" "$K/inkapp/data/launch.log" && grep -q "inkapp.sh\[[0-9]*\] script back to Nickel" "$K/inkapp-trace/trace.log" || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: no debug version"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
 echo "apps OK: chess ($JOBS bot moves recorded and replayed), launcher; $COUNT screenshots in $SHOTS"

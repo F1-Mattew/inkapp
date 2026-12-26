@@ -18,7 +18,6 @@
 #include "ui/ui.h"
 #include "util/util.h"
 
-#include <libgen.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -513,15 +512,6 @@ static void tap(Chess *c, int x, int y)
 		} else if (id >= ID_SQUARE && id < ID_SQUARE + 128) tap_square(c, id - ID_SQUARE);
 		break;
 	}
-}
-
-static char *exe_dir(const char *argv0)
-{
-	char    buf[4096];
-	ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
-	if (n > 0) buf[n] = 0;
-	else snprintf(buf, sizeof buf, "%s", argv0);
-	return xstrdup(dirname(buf));
 }
 
 int main(int argc, char **argv)

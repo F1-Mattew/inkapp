@@ -875,8 +875,7 @@ void platform_keep_screen(bool keep)
 
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
-	const char *tp = getenv("INKAPP_TRACE");
-	if (trace_open(tp ? tp : "/mnt/onboard/.adds/inkapp-trace/trace.log", log_name())) {
+	if (trace_open(getenv("INKAPP_TRACE"), log_name())) { /* set by the debug version */
 		char cmd[400] = "";
 		for (int i = 0; i < argc; i++)
 			snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "%s%s", i ? " " : "", argv[i]);

@@ -53,7 +53,6 @@ enum { /* font sizes at 300 dpi */
 void ui_begin(UI *ui);
 void ui_hit(UI *ui, int id, Rect r);
 int  ui_hit_test(const UI *ui, int x, int y);
-Rect ui_hit_rect(const UI *ui, int id);
 
 void ui_button(UI *ui, int id, Rect r, const char *label, ButtonStyle st);
 void ui_icon_button(UI *ui, int id, Rect r, Icon icon, bool selected, bool enabled);

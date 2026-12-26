@@ -10,6 +10,7 @@
  *   inkapp-session 1
  *   screen W H DPI STYLUS NAME
  *   today DAYS
+ *   debug                                       only if the debug version was recorded
  *   E t TYPE X Y PRESSURE TOOL EVTIME TIMEOUT   an input event reached the app
  *   T t TIMEOUT                                 the app waited TIMEOUT ms, nothing came
  *   P t X Y W H MODE CRC                        the app refreshed a screen region

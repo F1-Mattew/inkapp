@@ -15,7 +15,7 @@ cp apps/sync/packaging/sync.sh apps/sync/packaging/trial.sh "$APP/sync/"
 cp build/host/sync "$APP/sync/sync-bin"
 echo v0.1.0 > "$APP/version.txt"
 echo "lang fr" > "$ADDS/mathlab/data/settings.txt"
-export INKAPP_SYNC_RUN="$TMP/run" INKAPP_TRACE=off FAKE="$TMP" TZ=UTC
+export INKAPP_SYNC_RUN="$TMP/run" FAKE="$TMP" TZ=UTC
 # The stand-in: notes the call, then does what the real one would leave behind.
 cat > "$APP/sync/inkapp-sync" << 'H'
 #!/bin/sh
