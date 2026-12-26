@@ -16,7 +16,10 @@
  * its own place at the bottom, with the version in use and the newer one that
  * Sync has seen, and a line of FILE that starts it is left out.
  *
- * The debug version (docs/debug.md) adds the apps of ROOT/debug-apps.txt.
+ * The switch at the bottom turns the debug version (docs/debug.md) on and off:
+ * it is on while DATA/debug exists. The launcher then prints "restart", and
+ * inkapp.sh starts it again that way. On, the apps of ROOT/debug-apps.txt are
+ * in the list too.
  *
  * English or French: the language chosen in Math Lab, which the button at the
  * top changes for both (.adds/mathlab/data/settings.txt).
@@ -47,8 +50,9 @@ typedef struct {
 } AppEntry;
 
 #define SYNC_CMD "sync/sync.sh"
+#define RESTART_CMD "restart" /* for inkapp.sh */
 
-enum { ID_CLOSE = 1, ID_LANG, ID_SYNC, ID_APP = 100 };
+enum { ID_CLOSE = 1, ID_LANG, ID_SYNC, ID_DEBUG, ID_APP = 100 };
 
 static AppEntry g_apps[MAX_APPS];
 static int      g_napps;
@@ -65,6 +69,8 @@ static const struct {
 	{ "The old maths app, as it was", "L'ancienne app de maths, telle quelle" },
 	{ "Records the session, to replay it on a computer", "Enregistre la séance, à rejouer sur un ordinateur" },
 	{ "Both handwriting engines; runs in the background", "Les deux moteurs d'écriture ; tourne en arrière-plan" },
+	{ "Debug mode", "Mode debug" },
+	{ "Test tools and a technical log", "Outils de test et journal technique" },
 	{ "Not installed", "Pas installée" },
 	{ "No apps in apps.txt", "Aucune app dans apps.txt" },
 };
@@ -188,6 +194,38 @@ static void render_sync(Canvas *c, UI *ui)
 	free(line);
 }
 
+static Rect debug_rect(const Canvas *c, const UI *ui)
+{
+	int m = dp(ui, 40), h = dp(ui, 104);
+	return rect_make(m, (g_sync ? sync_rect(c, ui).y : c->h) - h - dp(ui, 10), c->w - 2 * m, h);
+}
+
+/* A quiet line with a switch: black, knob on the right when on. */
+static void render_debug(Canvas *c, UI *ui)
+{
+	Rect r  = debug_rect(c, ui);
+	bool on = debug_on() != (ui->pressed == ID_DEBUG); /* the tap shows at once */
+	int  px = dp(ui, FS_LABEL), base = r.y + dp(ui, 64), x = r.x + dp(ui, 45);
+	draw_text(c, FONT_SANS_BOLD, px, x, base, tr("Debug mode"), GRAY_DARK);
+	x += (int) text_width(FONT_SANS_BOLD, px, tr("Debug mode")) + dp(ui, 30);
+	draw_text(c, FONT_SANS, dp(ui, FS_SMALL), x, base, tr("Test tools and a technical log"), GRAY_DARK);
+	Rect sw   = rect_make(r.x + r.w - dp(ui, 45 + 104), r.y + dp(ui, 24), dp(ui, 104), dp(ui, 56));
+	int  k    = sw.h - dp(ui, 20);
+	Rect knob = rect_make(on ? sw.x + sw.w - k - dp(ui, 10) : sw.x + dp(ui, 10), sw.y + dp(ui, 10), k, k);
+	canvas_round_rect(c, sw, sw.h / 2, on ? GRAY_BLACK : GRAY_WHITE, dp(ui, 3), on ? GRAY_BLACK : GRAY_DARK);
+	canvas_round_rect(c, knob, k / 2, on ? GRAY_WHITE : GRAY_DARK, 0, 0);
+	ui_hit(ui, ID_DEBUG, r);
+}
+
+/* Written for debug.sh, which every start script reads. */
+static void switch_debug(const char *datadir)
+{
+	char *p  = path_join(datadir, "debug");
+	bool  ok = debug_on() ? unlink(p) == 0 || !file_exists(p) : file_write_atomic(p, "", 0);
+	if (!ok) LOG_WARN("cannot change %s", p);
+	free(p);
+}
+
 static void render(Screen *s, UI *ui)
 {
 	Canvas *c = s->canvas;
@@ -198,13 +236,14 @@ static void render(Screen *s, UI *ui)
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), debug_on() ? "inkapp debug" : "inkapp", GRAY_BLACK);
 	ui_button(ui, ID_LANG, rect_make(c->w - dp(ui, 400), dp(ui, 30), dp(ui, 240), dp(ui, 90)), g_fr ? "English" : "Français", BTN_QUIET);
 	if (g_sync) render_sync(c, ui);
+	render_debug(c, ui);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
 		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), tr("No apps in apps.txt"), GRAY_DARK);
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
-	int bottom = g_sync ? sync_rect(c, ui).y : c->h;
+	int bottom = debug_rect(c, ui).y;
 	for (int i = 0; i < g_napps && y + h < bottom; i++, y += h + gap) {
 		AppEntry *a  = &g_apps[i];
 		Rect      r  = rect_make(m, y, c->w - 2 * m, h);
@@ -297,14 +336,15 @@ int main(int argc, char **argv)
 				screen_update(&s, REFRESH_UI);
 				break;
 			}
-			if (id == ID_CLOSE || id == ID_SYNC || (id >= ID_APP && id < ID_APP + g_napps)) {
+			if (id == ID_CLOSE || id == ID_SYNC || id == ID_DEBUG || (id >= ID_APP && id < ID_APP + g_napps)) {
 				/* show the tap at once: the next screen takes a moment */
 				ui.pressed = id;
 				render(&s, &ui);
 				screen_update(&s, REFRESH_FAST);
 				quit = true;
 				if (id >= ID_APP) chosen = id - ID_APP;
-				cmd = id == ID_SYNC ? SYNC_CMD : chosen >= 0 ? g_apps[chosen].cmd : NULL;
+				cmd = id == ID_SYNC ? SYNC_CMD : id == ID_DEBUG ? RESTART_CMD : chosen >= 0 ? g_apps[chosen].cmd : NULL;
+				if (id == ID_DEBUG) switch_debug(datadir);
 			}
 			break;
 		}

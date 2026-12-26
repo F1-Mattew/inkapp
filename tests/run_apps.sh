@@ -52,6 +52,11 @@ printf '?Tool|●|A tool|chess/chess.sh --tool\n' >> "$TMP/apps/debug-apps.txt"
 printf 'shot launcher-04-debug\ntap 632 770\n' > "$TMP/debug.txt"
 OUT=$(INKAPP_DEBUG=1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/debug.txt" --shots "$SHOTS" 2> /dev/null)
 [ "$OUT" = "chess/chess.sh --tool" ] || { echo "launcher: debug tool gave '$OUT'"; exit 1; }
+# the switch turns it on, then off, and asks for a restart
+printf 'tap 632 1430\n' > "$TMP/switch.txt"
+switch() { INKAPP_DEBUG=$1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/switch.txt" 2> /dev/null; }
+[ "$(switch "")" = restart ] && [ -f "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched on"; exit 1; }
+[ "$(switch 1)" = restart ] && [ ! -e "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched off"; exit 1; }
 
 # inkapp.sh and debug.sh: the trace and the debug version only when asked for, for the apps started too
 K="$TMP/kobo/.adds" && mkdir -p "$K/inkapp"
@@ -64,5 +69,20 @@ grep -q "^debug= trace=$" "$K/inkapp/data/launch.log" && [ ! -e "$K/inkapp-trace
 rm "$K/inkapp/launcher-bin.done"
 env -u INKAPP_TRACE sh "$K/inkapp/inkapp.sh" --debug
 grep -q "^debug=1 trace=$K/inkapp-trace/trace.log$" "$K/inkapp/data/launch.log" && grep -q "inkapp.sh\[[0-9]*\] script back to Nickel" "$K/inkapp-trace/trace.log" || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: no debug version"; exit 1; }
+# the switch, used twice in one go: on, an app, off (the watcher is stopped), an app
+rm -r "$K/inkapp-trace" "$K/inkapp/data" "$K/inkapp/launcher-bin.done"
+mkdir -p "$TMP/bin" && printf '#!/bin/sh\necho "$@" >> "%s/killed"\n' "$TMP" > "$TMP/bin/killall" && chmod +x "$TMP/bin/killall"
+cat > "$K/inkapp/launcher-bin" << 'H'
+#!/bin/sh
+echo x >> "$0.n"
+case $(wc -l < "$0.n") in
+1) touch "$(dirname "$0")/data/debug"; echo restart ;;
+3) rm "$(dirname "$0")/data/debug"; echo restart ;;
+2 | 4) echo 'echo "debug=$INKAPP_DEBUG trace=$INKAPP_TRACE"' ;;
+*) exit 1 ;;
+esac
+H
+env -u INKAPP_TRACE PATH="$TMP/bin:$PATH" sh "$K/inkapp/inkapp.sh"
+[ "$(grep "^debug=" "$K/inkapp/data/launch.log")" = "$(printf 'debug=1 trace=%s\ndebug= trace=' "$K/inkapp-trace/trace.log")" ] && [ "$(cat "$TMP/killed")" = inkapp-traced ] || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: the switch does not work"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
 echo "apps OK: chess ($JOBS bot moves recorded and replayed), launcher; $COUNT screenshots in $SHOTS"
