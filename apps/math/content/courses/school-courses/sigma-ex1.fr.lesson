@@ -14,6 +14,7 @@ why: $1 + 2 + 3 + 4 + 5 = 15$.
 == number e2
 q: Calcule $\sum_{k=1}^{4} 2k$.
 answer: 20
+hint: $2k$ veut dire $2 \times k$ : pour $k = 1$, cela donne $2$.
 why: $2 + 4 + 6 + 8 = 20$, ou $2 \times (1 + 2 + 3 + 4) = 20$.
 
 == number e3
@@ -49,6 +50,7 @@ why: $12^2 = 144$, très différent de $\sum x_i^2 = 46$.
 == number e8
 q: Mêmes données. Calcule $\sum (x_i - 3)$.
 answer: 0
+hint: Dans chaque colonne, enlève $3$ : $1 - 3$, $4 - 3$...
 why: $-2 + 1 - 1 + 2 = 0$. Ici $3$ est la moyenne : les écarts à la moyenne ont toujours une somme nulle.
 
 == number e9

@@ -29,14 +29,21 @@ why: Positifs : $17 + 4 + 5 = 26$ ; négatifs : $-5 - 3 = -8$ ; $26 - 8 = 18$.
 title: Avec des parenthèses
 q: Calcule $R = (-3 + 9) - (4 - 11) - (-5 - 6)$.
 answer: 24
-why: $(-3 + 9) = 6$, $(4 - 11) = -7$, $(-5 - 6) = -11$. Donc $R = 6 + 7 + 11 = 24$.
+hint: Calcule les trois parenthèses, puis recopie la ligne : $R = 6 - (\dots) - (\dots)$.
+solution:
+- Les parenthèses : $R = 6 - (-7) - (-11)$.
+- Soustraire un négatif, c'est ajouter : $R = 6 + 7 + 11$.
+- $R = 24$.
 
 == number e5
 title: Crochets
 q: Calcule $T = -3 - [4 - (3 - 9)]$.
 answer: -13
 hint: Commence par la parenthèse la plus intérieure : $3 - 9 = -6$.
-why: $4 - (-6) = 10$, puis $-3 - 10 = -13$.
+solution:
+- La parenthèse intérieure : $T = -3 - [4 - (-6)]$.
+- Le crochet : $4 - (-6) = 4 + 6 = 10$, donc $T = -3 - 10$.
+- $T = -13$.
 
 == number e6
 title: Quatre opérations
@@ -60,19 +67,33 @@ why: La parenthèse d'abord : $-9 + 15 = 6$, puis $-30 \div 6 = -5$.
 title: Quatre opérations
 q: Calcule $E = -3 \times 6 \times (-2 + 8)$.
 answer: -108
-why: $-2 + 8 = 6$, puis $-3 \times 6 \times 6 = -108$.
+hint: La parenthèse, puis les produits de gauche à droite.
+hint: $18 \times 6 = 10 \times 6 + 8 \times 6$.
+solution:
+- La parenthèse : $E = -3 \times 6 \times 6$.
+- De gauche à droite : $E = -18 \times 6$.
+- $18 \times 6 = 60 + 48 = 108$, signes contraires : $E = -108$.
 
 == number e10
 title: Quatre opérations
 q: Calcule $A = -22 + (13 - 5) \times (-5)$.
 answer: -62
-why: $(13 - 5) = 8$, $8 \times (-5) = -40$, puis $-22 - 40 = -62$.
+hint: Une opération par ligne. Recopie le $-22$ avec son signe à chaque ligne.
+solution:
+- La parenthèse : $A = -22 + 8 \times (-5)$.
+- Le produit : $A = -22 + (-40)$.
+- Même signe : $22 + 40 = 62$, donc $A = -62$.
 
 == number e11
 title: Quatre opérations
 q: Calcule $B = (-2) \times (-8) + 2 \times (-20) \div 4$.
 answer: 6
-why: $(-2) \times (-8) = 16$ ; $2 \times (-20) = -40$, puis $-40 \div 4 = -10$ ; $16 - 10 = 6$.
+hint: Le signe $+$ sépare deux blocs. Calcule chaque bloc à part.
+hint: Dans le second, de gauche à droite : $2 \times (-20)$, puis le résultat divisé par $4$.
+solution:
+- Premier bloc : $(-2) \times (-8) = 16$.
+- Second bloc : $2 \times (-20) = -40$, puis $-40 \div 4 = -10$.
+- $B = 16 + (-10) = 6$.
 
 == choice e12
 title: Le bon signe opératoire

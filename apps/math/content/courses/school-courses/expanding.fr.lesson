@@ -1,70 +1,187 @@
 # D'après Sésamath, Manuel Cycle 4 (2016), chapitre A7 « Calcul littéral »
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
+# Modifications : extraits choisis, raccourcis et mis en cartes ; explications, figures
+# et cartes interactives ajoutées ; version anglaise traduite.
 id: expanding
 title: Cours : développer et factoriser
 summary: Distributivité, double distributivité, identités remarquables
-minutes: 12
+minutes: 25
 
-== read
+== read words
+title: Les mots, avant de commencer
+$3x + 21$ est une **expression** : un calcul où la lettre $x$ remplace un nombre qu'on n'a pas choisi.
+- Ses **termes** sont les morceaux qu'on additionne : $3x$ et $21$.
+- Le **coefficient** de $x$ est le nombre qui le multiplie : $3$.
+- Le **terme constant** est celui qui n'a pas de lettre : $21$.
+
+**Développer** ou **factoriser**, c'est écrire la même expression autrement. Elle garde la même valeur pour tous les $x$. On ne cherche donc pas $x$, et on n'ajoute pas « $= 0$ » : trouver $x$, c'est résoudre une *équation*, et c'est le chapitre suivant.
+
+== choice task
+q: On te demande : « Développe $5(x + 2)$ ». Laquelle est une bonne réponse ?
+- [ ] $x = -2$
+- [x] $5x + 10$
+- [ ] $5x + 2$
+- [ ] $10x$
+hint: La réponse est encore une expression avec $x$ dedans.
+why: $5(x + 2) = 5 \times x + 5 \times 2 = 5x + 10$, quel que soit $x$. Écrire $x = -2$ répond à une autre question : « quand est-ce que cela vaut $0$ ? ».
+
+== read 1
 title: La simple distributivité
-Pour tous nombres $k$, $a$ et $b$ :
-$$k \times (a + b) = k \times a + k \times b \qquad k \times (a - b) = k \times a - k \times b$$
-Ces égalités s'utilisent dans les deux sens :
-- de gauche à droite, c'est **développer** (un produit devient une somme) ;
-- de droite à gauche, c'est **factoriser** (une somme devient un produit).
+Un rectangle de hauteur $k$ et de largeur $a + b$. On le coupe en deux, comme sur le dessin : son aire n'a pas changé.
+figure:
+  boxes 5 3 | 2.4
+  top $a$ | $b$
+  left $k$
+  cells $ka$ | *$kb$
+  height 315
+$$k(a + b) = ka + kb \qquad k(a - b) = ka - kb$$
+Le nombre $k$ multiplie **chaque** terme de la parenthèse. C'est ainsi que tu calcules de tête : $3 \times 12 = 3 \times 10 + 3 \times 2 = 36$.
+- De gauche à droite, on **développe** : un produit devient une somme.
+- De droite à gauche, on **factorise** : une somme devient un produit.
 
-== steps
+== steps 2
 title: Méthode : développer $C = -3.5(x - 2)$
-- On distribue $-3.5$ à chaque terme : $C = (-3.5) \times x + (-3.5) \times (-2)$.
-- On applique la règle des signes : $C = -3.5x + 7$.
+- La parenthèse a deux termes : $x$ et $-2$. Le signe fait partie du terme.
+- $-3.5$ multiplie chacun : $C = (-3.5) \times x + (-3.5) \times (-2)$.
+- Premier produit : $-3.5x$. Deuxième : deux signes moins, donc $+7$.
+- $C = -3.5x + 7$. On s'arrête là : $-3.5x$ et $7$ ne se regroupent pas, l'un a un $x$ et l'autre non.
+- Vérification avec $x = 4$ : $-3.5 \times 2 = -7$ et $-14 + 7 = -7$. Juste.
 
 == number dev
 q: On développe $A = 3(x + 7)$. Quel est le terme constant ?
 answer: 21
-why: $A = 3 \times x + 3 \times 7 = 3x + 21$.
+hint: Le terme constant est celui qui n'a pas de $x$.
+hint: $3$ multiplie $x$, et il multiplie aussi $7$.
+why: $A = 3 \times x + 3 \times 7 = 3x + 21$. Le terme sans $x$ est $21$. On s'arrête ici : rien ne dit que $A$ vaut $0$, donc il n'y a pas de $x$ à trouver.
 
-== read
-title: Factoriser
-Factoriser, c'est transformer une somme en produit, en faisant apparaître un **facteur commun**. Il peut être un nombre, une lettre ou une expression entière.
+== read 4
+title: Factoriser : faire le chemin inverse
+On part d'une somme et on cherche ce que tous ses termes ont en commun : le **facteur commun**.
 
-- $14a - 7b = 7 \times 2a - 7 \times b = 7(2a - b)$
-- $-x^2 + 3x = (-x) \times x + 3 \times x = x(-x + 3)$
+Prenons $14a - 7b$ :
+- on écrit chaque terme comme un produit : $14a = 7 \times 2a$ et $7b = 7 \times b$ ;
+- le facteur commun est $7$ : on l'écrit une fois, devant ;
+- dans la parenthèse, on met ce qui reste de chaque terme : $7(2a - b)$.
 
-== steps
-title: Méthode : factoriser $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
-- Le facteur commun est $(9x - 4)$ : $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
-- Le signe $-$ devant la parenthèse change les signes : $D = (9x - 4)[5x + 6 - 3x - 11]$.
-- On réduit : $D = (9x - 4)(2x - 5)$.
+Pour vérifier, développe : $7 \times 2a - 7 \times b = 14a - 7b$.
+
+Le facteur commun peut aussi être une lettre : $-x^2 + 3x = x \times (-x) + x \times 3 = x(-x + 3)$.
 
 == choice fact
-q: Quelle est la forme factorisée de $E = 14a - 7b$ ?
-- [ ] $7(14a - b)$
-- [x] $7(2a - b)$
-- [ ] $14(a - 7b)$
-why: $14a = 7 \times 2a$ et $7b = 7 \times b$ : le facteur commun est $7$.
+q: Quelle est la forme factorisée de $E = 10a - 5b$ ?
+- [ ] $5(10a - b)$
+- [x] $5(2a - b)$
+- [ ] $10(a - 5b)$
+hint: Développe chaque réponse : une seule redonne $10a - 5b$.
+why: $10a = 5 \times 2a$ et $5b = 5 \times b$ : le facteur commun est $5$, et il reste $2a$ et $b$.
 
-== read
+== read block
+title: Quand le facteur commun est une parenthèse
+Dans $A \times 5 - A \times 2$, le facteur commun est $A$ : on obtient $A(5 - 2)$. Rien ne change si $A$ est une parenthèse entière, comme $(9x - 4)$. Vois-la comme **un seul bloc**.
+
+Autre point à surveiller : un signe $-$ devant une parenthèse. C'est une multiplication par $-1$, donc il change **chaque** signe à l'intérieur :
+$$-(3x + 11) = (-1) \times 3x + (-1) \times 11 = -3x - 11$$
+
+== steps 5
+title: Méthode : factoriser $D = (9x - 4)(5x + 6) - (9x - 4)(3x + 11)$
+- Le bloc $(9x - 4)$ est dans les deux produits : c'est le facteur commun.
+- On l'écrit devant, et ce qui reste dans un crochet : $D = (9x - 4)[(5x + 6) - (3x + 11)]$.
+- Le signe $-$ change les deux signes de $(3x + 11)$ : $D = (9x - 4)[5x + 6 - 3x - 11]$.
+- On regroupe dans le crochet : $5x - 3x = 2x$ et $6 - 11 = -5$.
+- $D = (9x - 4)(2x - 5)$.
+
+== read 7
 title: La double distributivité
-Pour tous nombres $a$, $b$, $c$ et $d$ :
+Deux parenthèses, c'est un rectangle coupé dans les deux sens. Il a quatre morceaux, dessinés en dessous.
+figure:
+  boxes 4 2.5 | 2.6 1.6
+  top $c$ | $d$
+  left $a$ | $b$
+  cells $ac$ | *$ad$ | *$bc$ | $bd$
+  height 460
 $$(a + b)(c + d) = ac + ad + bc + bd$$
-Chaque terme de la première parenthèse multiplie chaque terme de la seconde.
+Chaque terme de la première parenthèse multiplie chaque terme de la seconde : $2 \times 2 = 4$ produits. Si tu en as trois, il en manque un.
 
-== steps
+== lab four
+q: Remplis les morceaux du rectangle, puis ajoute les deux morceaux gris.
+lab: area
+hint: Chaque morceau est le produit de sa largeur (en haut) et de sa hauteur (à gauche).
+hint: Les deux morceaux gris sont des $x$ : on peut les ajouter.
+why: Quatre morceaux. Les deux gris ont la même lettre $x$, ils se regroupent en un seul terme.
+
+== steps 8
 title: Méthode : développer $E = (3x - 1)(y - 4)$
-- Quatre produits : $E = 3x \times y + 3x \times (-4) - 1 \times y - 1 \times (-4)$.
-- On simplifie : $E = 3xy - 12x - y + 4$.
+- Les termes, avec leurs signes : $3x$ et $-1$, puis $y$ et $-4$.
+- $3x$ multiplie les deux : $3x \times y = 3xy$ et $3x \times (-4) = -12x$.
+- $-1$ multiplie les deux : $-1 \times y = -y$ et $-1 \times (-4) = +4$.
+- On écrit les quatre à la suite : $E = 3xy - 12x - y + 4$.
 
-== read
-title: Les identités remarquables
-Pour tous nombres $a$ et $b$ :
-- carré d'une somme : $(a + b)^2 = a^2 + 2ab + b^2$ ;
-- carré d'une différence : $(a - b)^2 = a^2 - 2ab + b^2$ ;
-- différence de deux carrés : $(a + b)(a - b) = a^2 - b^2$.
+== lab signs
+q: La même chose avec des signes moins. Un tableau remplace le rectangle.
+lab: area
+level: 2
+hint: Trouve d'abord le signe de chaque case, puis multiplie les nombres.
+hint: Même signe : $+$. Signes contraires : $-$. Puis ajoute les deux cases grises avec leurs signes.
+why: Une longueur ne peut pas être négative, mais le tableau marche quand même : la règle des quatre produits est vraie pour tous les nombres.
 
-== steps
+== play square
+title: Le carré d'une somme
+q: Le grand carré a pour côté $a + b$. Déplace le point, puis change $b$. Les carrés $a^2$ et $b^2$ suffisent-ils à remplir le grand ? Que faut-il ajouter ?
+lab: area
+
+== read 9
+title: Carré d'une somme
+$(a + b)^2$ veut dire $(a + b)(a + b)$. Les quatre produits :
+$$a \times a + a \times b + b \times a + b \times b = a^2 + 2ab + b^2$$
+$ab$ et $ba$ sont le même nombre : on l'a deux fois, d'où $2ab$. Ce sont les deux rectangles gris du dessin.
+figure:
+  boxes 3 2 | 3 2
+  top $a$ | $b$
+  left $a$ | $b$
+  cells $a^2$ | *$ab$ | *$ab$ | $b^2$
+  height 480
+L'erreur classique est d'écrire $(a + b)^2 = a^2 + b^2$. Avec des nombres : $(5 + 3)^2 = 64$, mais $25 + 9 = 34$. Il manque les deux rectangles : $2 \times 15 = 30$.
+
+== read minus
+title: Carré d'une différence
+Cette fois le **grand** carré a pour côté $a$. On cherche le carré blanc, de côté $a - b$.
+figure:
+  boxes 3.4 1.6 | 3.4 1.6
+  top $a - b$ | $b$
+  left $a - b$ | $b$
+  cells $(a - b)^2$ | *bande | *bande | *$b^2$
+  height 480
+On part de $a^2$. On enlève la bande de droite, coin compris : son aire est $a \times b$. On enlève celle du bas, coin compris : encore $a \times b$. Le coin $b^2$ a été enlevé **deux fois**, donc on le rend une fois :
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+Le dernier signe est donc un $+$. Avec des nombres : $(5 - 2)^2 = 9$, et $25 - 20 + 4 = 9$.
+
+== read difference
+title: Différence de deux carrés
+Le tableau en dessous développe $(a + b)(a - b)$.
+figure:
+  boxes 3 2 | 1.4 1.4
+  top $a$ | $-b$
+  left $a$ | $b$
+  cells $a^2$ | *$-ab$ | *$+ab$ | $-b^2$
+  height 360
+Les deux cases grises s'annulent : $-ab + ab = 0$. Il ne reste que
+$$(a + b)(a - b) = a^2 - b^2$$
+Exemple de calcul rapide : $103 \times 97 = (100 + 3)(100 - 3) = 100^2 - 3^2 = 9\,991$.
+
+== read which
+title: Laquelle choisir pour factoriser ?
+Compte les termes, puis regarde les signes :
+- **trois** termes, le double produit avec $+$ : $a^2 + 2ab + b^2 = (a + b)^2$ ;
+- **trois** termes, le double produit avec $-$ : $a^2 - 2ab + b^2 = (a - b)^2$ ;
+- **deux** termes, un carré moins un carré : $a^2 - b^2 = (a + b)(a - b)$.
+
+Ensuite, trouve $a$ et $b$ : ce sont les nombres qui, mis au carré, donnent les termes. Dans $25x^2 - 4$, on a $a = 5x$ car $(5x)^2 = 25x^2$, et $b = 2$. Deux termes, un signe moins : $(5x + 2)(5x - 2)$.
+
+== steps 10
 title: Méthode : factoriser $A = x^2 + 6x + 9$
-- On reconnaît $a^2 + 2ab + b^2$ : $A = x^2 + 2 \times x \times 3 + 3^2$.
+- Trois termes, tous avec $+$ : on pense à $a^2 + 2ab + b^2$.
+- $a^2 = x^2$ donne $a = x$, et $b^2 = 9$ donne $b = 3$.
+- On vérifie le terme du milieu : $2ab = 2 \times x \times 3 = 6x$. C'est bien lui.
 - Donc $A = (x + 3)^2$.
 
 == choice ident
@@ -72,8 +189,10 @@ q: Quelle est la forme factorisée de $64x^2 - 49$ ?
 - [ ] $(8x - 7)^2$
 - [x] $(8x + 7)(8x - 7)$
 - [ ] $(64x + 49)(x - 1)$
-why: $64x^2 = (8x)^2$ et $49 = 7^2$ : c'est une différence de deux carrés.
+hint: Combien y a-t-il de termes ?
+hint: $(8x - 7)^2$ aurait trois termes, avec $-112x$ au milieu.
+why: Deux termes et un signe moins : une différence de deux carrés. $64x^2 = (8x)^2$ et $49 = 7^2$, donc $a = 8x$ et $b = 7$.
 
-== read
+== read 12
 title: Source
-Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A7, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.
+Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A7, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net. Les figures et une partie des explications ont été ajoutées pour cette application.

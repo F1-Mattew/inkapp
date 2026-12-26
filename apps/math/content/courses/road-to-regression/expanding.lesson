@@ -1,0 +1,94 @@
+id: expanding
+title: Expanding brackets
+summary: (a + b)² and friends
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/expanding
+
+== read 1
+title: Distributing
+To multiply a number by a bracket, multiply it by **each** term inside:
+$$k(a + b) = ka + kb$$
+For example $3(x + 2) = 3x + 6$, and $-2(x - 5) = -2x + 10$.
+
+== choice 2
+q: Expand $4(2x - 3)$.
+- [ ] $8x - 3$
+- [x] $8x - 12$
+- [ ] $6x - 7$
+- [ ] $8x + 12$
+hint: Multiply $4$ by $2x$, then $4$ by $-3$.
+why: $4 \times 2x = 8x$ and $4 \times (-3) = -12$.
+
+== read 3
+title: Two brackets
+To multiply two brackets, multiply each term of the first by each term of the second:
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+
+== lab four
+q: Two brackets make a rectangle cut in four. Fill the pieces, then add the two gray ones.
+lab: area
+hint: Each piece is its width (above) times its height (on the left).
+hint: The two gray pieces are both in $x$: add them.
+why: Four products, always. The two gray ones make a single term in $x$.
+
+== steps 4
+title: Worked example: $(x + 2)(x + 3)$
+- $x \times x = x^2$
+- $x \times 3 = 3x$ and $2 \times x = 2x$
+- $2 \times 3 = 6$
+- Add everything: $x^2 + 5x + 6$.
+
+== play square
+title: What is missing?
+q: The big square has side $a + b$. Drag the point, then change $b$. Do $a^2$ and $b^2$ fill the big square? What is missing?
+lab: area
+
+== read 5
+title: The square of a sum
+A square is a bracket times itself, so:
+$$(a + b)^2 = (a + b)(a + b) = a^2 + 2ab + b^2$$
+The middle term $2ab$ is the one people forget. Remember it: it comes back later as the *covariance* term in $\Var(X + Y)$.
+
+== choice 6
+q: Which is equal to $(x + 3)^2$?
+- [ ] $x^2 + 9$
+- [x] $x^2 + 6x + 9$
+- [ ] $x^2 + 3x + 9$
+- [ ] $2x + 6$
+hint: Use $(a + b)^2 = a^2 + 2ab + b^2$ with $a = x$ and $b = 3$.
+why: $x^2 + 2 \cdot x \cdot 3 + 3^2 = x^2 + 6x + 9$. The trap $x^2 + 9$ forgets the middle term.
+
+== read 7
+title: The square of a difference
+In the drawing, the big square has side $a$, and we want the white one, of side $a - b$. Remove the strip on the right (area $ab$, corner included), then the one at the bottom ($ab$ too). The corner $b^2$ was removed **twice**: give it back once.
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+Only the middle term changes sign. The last one stays positive.
+figure:
+  boxes 3.4 1.6 | 3.4 1.6
+  top $a - b$ | $b$
+  left $a - b$ | $b$
+  cells $(a - b)^2$ | *strip | *strip | *$b^2$
+  height 440
+
+== number 8
+q: Check the formula with numbers: compute $a^2 - 2ab + b^2$ for $a = 5$ and $b = 2$.
+answer: 9
+hint: $25 - 20 + 4$.
+why: $25 - 2 \cdot 5 \cdot 2 + 4 = 9$, which is indeed $(5 - 2)^2 = 3^2$.
+
+== write 9
+q: Expand $(7 - 2a)^2$. You will meet exactly this expression in the derivatives unit.
+hint: Here the first term is $7$ and the second is $2a$.
+solution:
+- Use $(A - B)^2 = A^2 - 2AB + B^2$ with $A = 7$ and $B = 2a$.
+- $A^2 = 49$, $2AB = 2 \cdot 7 \cdot 2a = 28a$, $B^2 = (2a)^2 = 4a^2$.
+- So $(7 - 2a)^2 = 49 - 28a + 4a^2$.
+
+== write 10
+q: Expand $(2x + 3y)^2$.
+solution:
+- $(2x)^2 = 4x^2$
+- $2 \cdot 2x \cdot 3y = 12xy$
+- $(3y)^2 = 9y^2$
+- Total: $4x^2 + 12xy + 9y^2$.

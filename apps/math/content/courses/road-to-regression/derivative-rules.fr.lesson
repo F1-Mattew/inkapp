@@ -1,0 +1,82 @@
+id: derivative-rules
+title: Les règles utiles (et rien de plus)
+summary: Constantes, puissances, sommes et facteurs
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-functions
+
+== read 1
+title: Règle 1 : constantes et puissances
+- La dérivée d'une **constante** vaut $0$ : une droite plate n'a pas de pente. $(7)' = 0$.
+- $(a)' = 1$ : la droite $y = a$ a une pente de $1$.
+- $(a^2)' = 2a$.
+
+Plus généralement $(a^k)' = k \cdot a^{k-1}$, mais $a$ et $a^2$ suffisent ici.
+
+== read why-2a
+title: Pourquoi la pente de $a^2$ est $2a$
+Prends un carré de côté $a$, et allonge le côté d'un tout petit $h$. L'aire grandit de deux bandes et d'un coin, en gris :
+$$(a + h)^2 - a^2 = 2ah + h^2$$
+La pente, c'est ce changement divisé par $h$ : $\frac{2ah + h^2}{h} = 2a + h$. Fais maintenant rétrécir $h$ jusqu'à presque rien : il reste $2a$.
+
+Exemple : en $a = 5$ avec $h = 0.01$, l'aire passe de $25$ à $25.1001$. Le changement divisé par $h$ vaut $10.01$, proche de $2 \times 5$.
+figure:
+  boxes 4 0.8 | 4 0.8
+  top $a$ | $h$
+  left $a$ | $h$
+  cells $a^2$ | *$ah$ | *$ah$ | *
+  height 400
+
+== choice 2
+q: Quelle est la dérivée de $f(a) = 12$ ?
+- [x] $0$
+- [ ] $12$
+- [ ] $1$
+- [ ] $12a$
+why: Une constante ne change jamais, donc sa pente vaut $0$.
+
+== read 3
+title: Règle 2 : les sommes
+La dérivée d'une somme est la somme des dérivées. On dérive **terme à terme** :
+$$(u + v)' = u' + v'$$
+Ça marche aussi avec $\Sigma$ : on dérive chaque terme de la somme.
+
+== read 4
+title: Règle 3 : les facteurs constants sortent
+Un nombre qui multiplie la fonction reste simplement devant :
+$$(k \cdot u)' = k \cdot u'$$
+Par exemple $(5a^2)' = 5 \cdot 2a = 10a$.
+
+== steps 5
+title: Exemple : $f(a) = 4a^2 - 28a + 49$
+- Terme à terme (règle 2).
+- $(4a^2)' = 4 \cdot 2a = 8a$ (règles 1 et 3).
+- $(-28a)' = -28 \cdot 1 = -28$.
+- $(49)' = 0$.
+- Donc $f'(a) = 8a - 28$.
+
+== number 6
+q: Si $f(a) = 3a^2 + 6a + 1$, combien vaut $f'(2)$ ?
+hint: Trouve d'abord $f'(a)$ avec les règles, puis remplace $a$ par $2$.
+hint: $f'(a) = 6a + 6$.
+answer: 18
+why: $f'(a) = 6a + 6$, donc $f'(2) = 12 + 6 = 18$.
+
+== number 7
+q: Où est le minimum de $f(a) = 4a^2 - 28a + 49$ ?
+hint: Résous $f'(a) = 0$ avec $f'(a) = 8a - 28$.
+answer: 3.5
+why: $8a - 28 = 0$ donne $a = 3.5$.
+
+== choice 8
+q: Dans une formule comme $(y_i - a)^2$, quelle lettre est l'inconnue quand on dérive par rapport à $a$ ?
+- [ ] $y_i$
+- [x] $a$
+- [ ] les deux
+why: Les données $y_i$ sont des nombres fixés que tu as mesurés. Seul $a$ peut varier, donc $y_i$ se comporte comme une constante.
+
+== write 9
+q: Dérive $g(b) = 2b^2 - 10b + 3$ et trouve où $g'(b) = 0$.
+solution:
+- $g'(b) = 4b - 10$.
+- $4b - 10 = 0$ donne $b = 2.5$.

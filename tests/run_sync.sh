@@ -26,7 +26,9 @@ case $VERB in
 check)
 	[ -f "$FAKE/offline" ] && echo "fail wifi" > "$RUN/check" && exit 1
 	cp "$FAKE/releases.txt" "$APP/sync/data/releases.txt" ;;
-send) echo "ok 12" > "$RUN/send"; exit ;;
+send)
+	[ -f "$FAKE/models" ] && echo "models 45" > "$RUN/send" && exec sleep 4
+	echo "ok 12 new" > "$RUN/send"; exit ;;
 get)
 	mkdir -p "$UPD/part" && echo "v0.3.0 1000 x" > "$UPD/part/package"
 	if [ ! -f "$FAKE/fast" ]; then
@@ -50,6 +52,10 @@ calls() { [ "$(tr -s '\n ' ';;' < "$TMP/calls")" = "$1" ] || bad "expected the c
 
 # opening it only looks for versions; the notes leave on a tap
 run 'shot sync-1-main\ntap 1000 300\nwait 1\nshot sync-2-sent\n'
+calls "check;send;"
+touch "$TMP/models"
+run 'tap 1000 300\nshot sync-2-models\n'
+rm "$TMP/models"
 calls "check;send;"
 # choose a version, download it, leave: it goes on; come back and pause it
 run 'tap 600 850\nshot sync-3-version\ntap 632 1380\nwait 1000\nshot sync-4-downloading\n'

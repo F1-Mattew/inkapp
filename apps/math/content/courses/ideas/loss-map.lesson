@@ -17,6 +17,8 @@ The squares keep errors above and below from cancelling out, and make large erro
 
 The data stay still. Only $w$ and $b$ move: $L$ is a height above the map of all models.
 
+You know it from *From Zero to Linear Regression*: $w$ was $b_1$, $b$ was $b_0$, and $L$ is $S$ divided by $n$. There, a formula gave the bottom. Here, we learn to find it without one.
+
 == lab match
 q: Here is a line. Put the point where this model is on the map.
 lab: fit-line

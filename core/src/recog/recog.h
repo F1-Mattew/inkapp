@@ -79,7 +79,8 @@ char *recog_expression_symbols(const RStroke *s, int ns);
 /* ---- line models (seq.h) ---- */
 /* Loads models/math.seq, models/text.seq and the word lists
  * models/lexicon-<lang>.txt from dir. Missing files are skipped: the symbol
- * engine is then used. Returns true if a model was loaded. */
+ * engine is then used. A model of the same name in dir/mine/, trained on the
+ * owner's writing, is preferred. Returns true if a model was loaded. */
 bool recog_load_models(const char *dir);
 /* Words of this language ("en", "fr") win over the other ones. */
 void recog_set_language(const char *code);

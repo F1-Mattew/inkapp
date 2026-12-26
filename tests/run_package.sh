@@ -14,8 +14,8 @@ printf '#!/bin/sh\necho started "$@"\n' > "$NEW/mathlab-bin" && chmod +x "$NEW/m
 BEFORE=$(find "$TMP/mathbook" -type f -exec cksum {} + | sort)
 sh "$NEW/mathlab.sh"
 grep -q "^started --root $NEW" "$NEW/data/launch.log" || { cat "$NEW/data/launch.log"; echo "package: the app was not started"; exit 1; }
-printf 'mathbook-progress 1\nstreak 4 20000\nlesson school-courses/mean 3 9 10\nitem school-courses/mean/2 3 20010 4 1\n' | cmp - "$NEW/data/progress.txt" || { echo "package: progress not imported"; exit 1; }
-grep -q "lang fr" "$NEW/data/settings.txt" && [ -e "$NEW/data/ink/school-courses/mean/2.ink" ] || { echo "package: settings or ink not imported"; exit 1; }
+cmp "$OLD/progress.txt" "$NEW/data/progress.txt" || { echo "package: progress not imported"; exit 1; }
+grep -q "lang fr" "$NEW/data/settings.txt" && [ -e "$NEW/data/ink/school-courses/mean/2.ink" ] && [ -d "$NEW/data/ink/road-to-regression/signs" ] || { echo "package: settings or ink not imported"; exit 1; }
 [ "$BEFORE" = "$(find "$TMP/mathbook" -type f -exec cksum {} + | sort)" ] || { echo "package: the archive was changed"; exit 1; }
 # progress made since then is kept
 printf 'mathlab-progress 1\nstreak 9 20009\n' > "$NEW/data/progress.txt"

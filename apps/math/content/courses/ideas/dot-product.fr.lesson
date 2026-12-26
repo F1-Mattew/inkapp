@@ -17,6 +17,8 @@ Ce nombre dit à quel point les deux flèches sont **d'accord** :
 - nul : elles sont à angle droit ;
 - négatif : elles s'opposent.
 
+Avec $n$ nombres dans chaque liste, c'est $\sum x_i y_i$, la somme des formules de la régression.
+
 == lab cells
 q: Calcule le produit scalaire, étape par étape.
 lab: dot

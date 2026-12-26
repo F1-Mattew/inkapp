@@ -1,0 +1,76 @@
+id: r-squared
+title: La droite est-elle bonne ? Le R²
+summary: Décomposer la variation : SST = SSR + SSE
+minutes: 10
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/least-squares
+
+== read 1
+title: Trois sommes de carrés
+Une fois la droite trouvée, on peut découper la variation de $y$ en deux parties :
+- $SST = \sum (y_i - \bar{y})^2$ : variation **totale** de $y$.
+- $SSR = \sum (\hat{y}_i - \bar{y})^2$ : la part que la droite **explique**.
+- $SSE = \sum e_i^2$ : ce qui **reste** inexpliqué (les résidus).
+
+Les manuels français les appellent SCT, SCE et SCR. Attention : les lettres sont inversées entre les deux langues, vérifie toujours de quelle somme on parle.
+
+== read 2
+title: Les trois sommes s'emboîtent toujours
+Pour une droite des moindres carrés :
+$$SST = SSR + SSE$$
+Pour chaque point, l'écart à la moyenne est fait de deux morceaux : de la moyenne à la droite, puis de la droite au point.
+$$y_i - \bar{y} = (\hat{y}_i - \bar{y}) + e_i$$
+On met au carré et on additionne. D'après $(a + b)^2 = a^2 + 2ab + b^2$, il devrait y avoir un terme du milieu : $2 \sum (\hat{y}_i - \bar{y})\,e_i$. Pour la meilleure droite, ce terme est **nul**. Les deux pentes nulles du calcul des moindres carrés disent que $\sum e_i = 0$ et $\sum x_i e_i = 0$, et $\hat{y}_i - \bar{y}$ n'est fait que de $x_i$ et de constantes.
+
+== steps check-sums
+title: Vérifions sur la boutique
+- La droite est $\hat{y} = 2.1 + 1.3x$ et $\bar{y} = 6$. Prédictions : $3.4, 4.7, 6, 7.3, 8.6$.
+- De la moyenne à la droite : $-2.6, -1.3, 0, 1.3, 2.6$. Carrés : $6.76 + 1.69 + 0 + 1.69 + 6.76 = 16.9$. C'est $SSR$.
+- De la droite aux points : $-0.4, 0.3, 0, 0.7, -0.6$. Carrés : $1.1$. C'est $SSE$.
+- Le terme du milieu, point par point : $1.04 - 0.39 + 0 + 0.91 - 1.56 = 0$. Le premier est $(-2.6) \times (-0.4)$.
+- $16.9 + 1.1 = 18$, et c'est bien $SST$.
+
+== number 3
+q: Pour les données de la boutique, $SST = 18$ et $SSE = 1.1$. Combien vaut $SSR$ ?
+answer: 16.9
+why: $SSR = SST - SSE = 18 - 1.1 = 16.9$.
+
+== read 4
+title: R² : la part expliquée
+$$R^2 = \frac{SSR}{SST}$$
+Il est entre $0$ et $1$ : la part de la variation de $y$ que la droite explique.
+- $R^2$ proche de $1$ : les points collent à la droite.
+- $R^2$ proche de $0$ : la droite n'explique presque rien.
+
+== number 5
+q: Calcule $R^2$ pour les données de la boutique ($SSR = 16.9$, $SST = 18$). Deux décimales suffisent.
+answer: 16.9/18
+tolerance: 0.01
+why: $R^2 = 16.9 / 18 \approx 0.94$.
+
+== choice 6
+q: Que veut dire $R^2 = 0.94$ ici ?
+- [x] 94 % des différences de ventes entre boutiques sont expliquées par les différences de publicité
+- [ ] La droite a raison 94 % du temps
+- [ ] La publicité cause 94 % des ventes
+why: $R^2$ est une part de *variation expliquée*. Il ne dit rien des causes : un lien fort ne prouve pas que l'un cause l'autre.
+
+== read 7
+title: Le lien avec la corrélation
+En régression simple (un seul $x$), il y a un raccourci :
+$$R^2 = r^2$$
+Pour la boutique, $r = \frac{13}{\sqrt{10 \times 18}} \approx 0.969$, et $0.969^2 \approx 0.94$.
+
+== number 8
+q: Une régression simple a une corrélation $r = -0.8$. Quel est son $R^2$ ?
+answer: 0.64
+why: $R^2 = (-0.8)^2 = 0.64$. Le signe de $r$ disparaît : $R^2$ mesure seulement la force du lien.
+
+== write 9
+q: Données : $x = 1, 2, 3, 4$, $y = 2, 3, 5, 6$, droite $\hat{y} = 0.5 + 1.4x$. Calcule les résidus, $SSE$, $SST$ et $R^2$.
+hint: Prédictions : $1.9, 3.3, 4.7, 6.1$.
+solution:
+- Résidus : $0.1, -0.3, 0.3, -0.1$.
+- $SSE = 0.01 + 0.09 + 0.09 + 0.01 = 0.2$.
+- $SST = 4 + 1 + 1 + 4 = 10$ (écarts à $\bar{y} = 4$).
+- $R^2 = 1 - SSE / SST = 1 - 0.02 = 0.98$.

@@ -174,7 +174,7 @@ apps/chess/     Chess (interface, engine, engine tests)
 apps/sync/      Sync: the screen (C) and its network helper (Go)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
 tests/          unit tests, simulator scripts, session replay, trace test
-tools/          recogniser training (one notebook: seqrec/train.ipynb), trials of ready-made vision models (ocr/), and the ExecuTorch converter and runtime build
+tools/          recogniser training (one notebook: seqrec/train.ipynb), trials of ready-made vision models (ocr/), training on one person's hand (personal/), and the ExecuTorch converter and runtime build
 third_party/    FBInk, stb
 ```
 

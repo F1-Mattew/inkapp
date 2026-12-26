@@ -77,12 +77,16 @@ static const struct {
 	{ "stopped", "Stopped", "Arrêté" },
 };
 
+static const char *reason(const Sync *y, const char *code)
+{
+	for (size_t i = 0; i < MB_ARRAY_LEN(FAILURE); i++)
+		if (!strcmp(FAILURE[i].code, code)) return tr(y, FAILURE[i].en, FAILURE[i].fr);
+	return code;
+}
+
 static const char *failure(const Sync *y, const char *state)
 {
-	if (!str_starts_with(state, "fail ")) return NULL;
-	for (size_t i = 0; i < MB_ARRAY_LEN(FAILURE); i++)
-		if (!strcmp(FAILURE[i].code, state + 5)) return tr(y, FAILURE[i].en, FAILURE[i].fr);
-	return state;
+	return str_starts_with(state, "fail ") ? reason(y, state + 5) : NULL;
 }
 
 /* ---- the helper ---- */
@@ -296,19 +300,30 @@ static char *send_state(const Sync *y)
 {
 	const char *s = y->state[V_SEND], *f = failure(y, s), *arg = strchr(s, ' ');
 	arg = arg ? arg + 1 : "";
+	if (y->running[V_SEND] && str_starts_with(s, "models"))
+		return xasprintf(tr(y, "Sent. Your handwriting models: %d %%", "Envoyé. Tes modèles d'écriture : %d %%"), atoi(arg) / 5 * 5);
 	if (y->running[V_SEND])
 		return str_starts_with(s, "run") ? xasprintf(tr(y, "Sending %s", "Envoi %s"), arg) : xstrdup(tr(y, "Waiting for Wi-Fi…", "En attente du Wi-Fi…"));
 	if (y->started[V_SEND]) {
 		if (f) return xstrdup(f);
-		if (!strcmp(arg, "0")) return xstrdup(tr(y, "Everything was already sent", "Tout était déjà envoyé"));
-		return xasprintf(tr(y, "Sent: %s file(s)", "Envoyé : %s fichier(s)"), arg);
+		/* "ok FILES", then "new" when models came, or why they did not */
+		int         n = atoi(arg);
+		const char *models = strchr(arg, ' ');
+		char       *sent = n ? xasprintf(tr(y, "Sent: %d file(s)", "Envoyé : %d fichier(s)"), n)
+		                     : xstrdup(tr(y, "Everything was already sent", "Tout était déjà envoyé"));
+		if (!models) return sent;
+		char *both = !strcmp(models, " new")
+		                 ? xasprintf(tr(y, "%s. New handwriting models are in place", "%s. Nouveaux modèles d'écriture en place"), sent)
+		                 : xasprintf(tr(y, "%s. Handwriting models not received: %s", "%s. Modèles d'écriture non reçus : %s"), sent, reason(y, models + 1));
+		free(sent);
+		return both;
 	}
 	char       *p = path_join(y->root, "sync/data/sent.txt");
 	struct stat st;
 	char        when[64];
 	bool        sent = stat(p, &st) == 0;
 	free(p);
-	if (!sent) return xstrdup(tr(y, "Sent only when you ask", "Envoyé seulement quand tu le demandes"));
+	if (!sent) return xstrdup(tr(y, "Sends your notes, fetches your handwriting models", "Envoie tes notes, reçoit tes modèles d'écriture"));
 	strftime(when, sizeof when, y->fr ? "%d/%m/%Y %H:%M" : "%Y-%m-%d %H:%M", localtime(&st.st_mtime));
 	return xasprintf(tr(y, "Last sent: %s", "Dernier envoi : %s"), when);
 }

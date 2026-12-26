@@ -1,0 +1,69 @@
+id: lines
+title: Straight lines
+summary: Intercept and slope of y = b₀ + b₁x
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/lines
+
+== read 1
+title: The equation of a line
+Every straight line (that is not vertical) can be written
+$$y = b_0 + b_1 x$$
+- $b_0$ is the **intercept**: the height of the line when $x = 0$.
+- $b_1$ is the **slope**: how much $y$ goes up when $x$ increases by $1$.
+figure:
+  axes -1 6 -1 10
+  line 2 1.5
+  point 0 2 b0
+  xlabel x
+  ylabel y
+
+== number 2
+q: For the line $y = 2 + 1.5x$, what is $y$ when $x = 4$?
+answer: 8
+why: $2 + 1.5 \times 4 = 2 + 6 = 8$.
+
+== read 3
+title: Reading the slope
+The slope is "rise over run": go right by $1$, and the line goes up by $b_1$.
+- $b_1 > 0$: the line goes up.
+- $b_1 < 0$: the line goes down.
+- $b_1 = 0$: the line is flat.
+
+In our shop story, the slope answers the question: *"if I spend 1 more on ads, how much more do I sell?"*
+
+== choice 4
+q: The line $y = 10 - 2x$ goes...
+- [ ] up
+- [x] down
+- [ ] flat
+why: Its slope is $b_1 = -2 < 0$: each step to the right takes $y$ down by $2$.
+
+== read 5
+title: Slope from two points
+If a line goes through $(x_A, y_A)$ and $(x_B, y_B)$, its slope is
+$$b_1 = \frac{y_B - y_A}{x_B - x_A} = \frac{\text{rise}}{\text{run}}$$
+
+== number 6
+q: What is the slope of the line through $(1, 3)$ and $(5, 11)$?
+answer: 2
+hint: Rise: $11 - 3$. Run: $5 - 1$.
+why: $\frac{11 - 3}{5 - 1} = \frac{8}{4} = 2$.
+
+== number 7
+q: That line has slope $2$ and goes through $(1, 3)$. What is its intercept $b_0$?
+hint: Write $3 = b_0 + 2 \times 1$ and solve.
+answer: 1
+why: $3 = b_0 + 2$, so $b_0 = 1$. The line is $y = 1 + 2x$.
+
+== read 8
+title: The hat notation
+In regression, the value predicted by the line wears a hat:
+$$\hat{y} = b_0 + b_1 x$$
+$\hat{y}$ ("y hat") is the line's guess. The real data $y$ is usually a bit above or below it. In general, a hat means *estimated from the data*.
+
+== write 9
+q: A shop finds the line $\hat{y} = 2.1 + 1.3x$ ($x$ = ads, $y$ = sales, in thousands). Explain the slope in one sentence, then predict the sales for $x = 4$.
+solution:
+- Slope: each extra thousand spent on ads goes with about $1.3$ thousand more in sales, on average.
+- Prediction: $\hat{y} = 2.1 + 1.3 \times 4 = 2.1 + 5.2 = 7.3$.

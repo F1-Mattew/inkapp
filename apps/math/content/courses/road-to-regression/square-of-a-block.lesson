@@ -1,0 +1,84 @@
+id: square-of-a-block
+title: The square of a block
+summary: (u²)′ = 2·u·u′, the rule behind least squares
+minutes: 9
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-functions
+
+== read 1
+title: Rule 4: the square of a block
+When a whole expression (a "block" $u$) is squared:
+$$(u^2)' = 2 \cdot u \cdot u'$$
+In words: **two times the block, times the derivative of what is inside**.
+
+This is the most important rule of the course: every least-squares calculation uses it.
+
+== steps why-block
+title: Where the rule comes from
+- Take the same growing square, but its side is now the block $u$.
+- Move $a$ by a tiny $h$. The block does not move by $h$, but by $u' \times h$: that is what its slope $u'$ says.
+- The square of side $u$ gains two strips of length $u$ and width $u'h$. The corner is too small to count.
+- Its area changes by $2 \times u \times u'h$. Divided by $h$: $2 \cdot u \cdot u'$.
+- Before, the block was $a$ itself, with $u' = 1$: we find $2a$ again.
+
+== steps 2
+title: Worked example: $f(a) = (7 - 2a)^2$
+- The block: $u = 7 - 2a$.
+- Its derivative: $u' = -2$ (the $7$ is a constant, it disappears).
+- Apply the rule: $f'(a) = 2 \cdot (7 - 2a) \cdot (-2) = -4(7 - 2a)$.
+- Minimum: $-4(7 - 2a) = 0 \iff a = 3.5$.
+
+== steps check-block
+title: Check it another way
+- Expand first: $(7 - 2a)^2 = 49 - 28a + 4a^2$.
+- Differentiate term by term: $0 - 28 + 8a$.
+- The rule gave $-4(7 - 2a) = -28 + 8a$. The same.
+- So why a rule? Because with $\sum (y_i - b_0 - b_1 x_i)^2$, expanding everything would take pages.
+
+== read 3
+title: Trap number 1: forgetting u′
+$(7 - 2a)^2$ does **not** differentiate to $2(7 - 2a)$. The factor $u' = -2$ is missing!
+
+In regression, $u'$ is usually $-1$ or $-x_i$. That is where all the minus signs come from.
+
+== choice 4
+q: What is the derivative of $(3 - 2a)^2$?
+- [ ] $2(3 - 2a)$
+- [x] $-4(3 - 2a)$
+- [ ] $(3 - 2a)$
+- [ ] $-2$
+hint: Block: $u = 3 - 2a$. What is $u'$?
+why: $u' = -2$, so $2 \cdot (3 - 2a) \cdot (-2) = -4(3 - 2a)$.
+
+== number 5
+q: Where is the minimum of $f(a) = (3 - 2a)^2$?
+answer: 1.5
+hint: Solve $-4(3 - 2a) = 0$.
+why: $3 - 2a = 0$ gives $a = 1.5$. Check: the square is zero there, its smallest possible value.
+
+== choice 6
+q: Differentiate $(y_i - a)^2$ with respect to $a$ ($y_i$ is a fixed number).
+- [x] $-2(y_i - a)$
+- [ ] $2(y_i - a)$
+- [ ] $2y_i$
+- [ ] $-2a$
+hint: The block is $u = y_i - a$, and $u' = -1$.
+why: $2 \cdot (y_i - a) \cdot (-1) = -2(y_i - a)$.
+
+== choice 7
+q: Differentiate $(y_i - b x_i)^2$ with respect to $b$.
+- [ ] $-2(y_i - b x_i)$
+- [x] $-2 x_i (y_i - b x_i)$
+- [ ] $2 x_i$
+hint: Block $u = y_i - b x_i$. With respect to $b$, $x_i$ is a constant factor.
+why: $u' = -x_i$, so the derivative is $2(y_i - b x_i)(-x_i) = -2 x_i (y_i - b x_i)$.
+
+== write 8
+q: Let $g(b) = \sum (y_i - b x_i)^2$ (a line through the origin). Differentiate and find the $b$ that makes $g'(b) = 0$.
+hint: Differentiate term by term with the rule for a square block.
+hint: You should reach $\sum x_i y_i - b \sum x_i^2 = 0$.
+solution:
+- Each term: $u = y_i - b x_i$, $u' = -x_i$.
+- $g'(b) = -2 \sum x_i (y_i - b x_i) = -2 \left( \sum x_i y_i - b \sum x_i^2 \right)$.
+- Set it to zero: $\sum x_i y_i = b \sum x_i^2$.
+- So $\hat{b} = \frac{\sum x_i y_i}{\sum x_i^2}$.

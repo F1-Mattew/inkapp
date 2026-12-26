@@ -17,6 +17,8 @@ Example: $f(x, y) = 3x^2 + 5xy - y^2$
 - $\frac{\partial f}{\partial x} = 6x + 5y$: here $5y$ is the number in front of $x$, and $y^2$ a constant.
 - $\frac{\partial f}{\partial y} = 5x - 2y$: here $5x$ is the number in front of $y$.
 
+The regression line did the same: one slope with $b_1$ frozen, the other with $b_0$ frozen.
+
 == lab formula
 q: Both partial derivatives, then the gradient at a point.
 lab: partial

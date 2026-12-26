@@ -1,57 +1,79 @@
 # D'après Sésamath, Manuel Cycle 4 (2016), chapitre A2 « Nombres relatifs »
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
+# Modifications : extraits choisis, raccourcis et mis en cartes ; explications et
+# figures ajoutées ; version anglaise traduite.
 id: signed-numbers
 title: Cours : nombres relatifs
 summary: Comparer, additionner, soustraire, multiplier, diviser
-minutes: 12
+minutes: 20
 
-== read
+== read 1
 title: Définitions
-Un **nombre relatif** est un nombre positif ou négatif. Il peut être précédé d'un signe $+$ ou $-$.
+Un **nombre relatif** est un nombre positif ou négatif. Sur une droite graduée, les négatifs sont à gauche de zéro, les positifs à droite.
+figure:
+  numberline -7 7
+  hop 0 -5 $-5$
+  height 230
+Le nombre sans son signe s'appelle sa **distance à zéro**. La distance à zéro de $-5$ est $5$.
 
-Le nombre sans son signe s'appelle sa **distance à zéro**. La distance à zéro de $-2.7$ est $2.7$.
+Deux nombres à la même distance de zéro, de part et d'autre, sont **opposés** : l'opposé de $-5$ est $+5$, l'opposé de $+2.7$ est $-2.7$.
 
-Deux nombres qui ont la même distance à zéro mais des signes contraires sont **opposés** : l'opposé de $-2.7$ est $+2.7$.
-
-== read
+== read 2
 title: Comparer
-- Un nombre négatif est inférieur à un nombre positif.
-- Deux nombres positifs sont rangés dans l'ordre de leurs distances à zéro.
-- Deux nombres négatifs sont rangés dans l'**ordre inverse** de leurs distances à zéro.
-
-Ainsi $-2 > -6$, $+2 < +6$ et $-2 < +6$.
+Sur la droite graduée, le plus grand est toujours celui qui est **le plus à droite**.
+- Un nombre négatif est inférieur à un nombre positif : $-2 < +6$.
+- Entre deux positifs, le plus grand est le plus loin de zéro : $+2 < +6$.
+- Entre deux négatifs, c'est l'inverse : le plus grand est le plus **proche** de zéro. $-2 > -6$, comme $-2$ degrés est plus chaud que $-6$ degrés.
 
 == choice compare
 q: Quel est le plus grand nombre ?
 - [ ] $-5.6$
 - [x] $-5.06$
 - [ ] $-5.61$
+hint: Lequel est le plus proche de zéro ?
 why: Ils sont tous négatifs : le plus grand est celui qui a la plus petite distance à zéro, $5.06$.
 
-== read
-title: Additionner
-- **Même signe :** on garde le signe commun et on additionne les distances à zéro. $(-2) + (-3) = -(2 + 3) = -5$.
-- **Signes contraires :** on prend le signe de celui qui a la plus grande distance à zéro, et on soustrait la plus petite distance à zéro de la plus grande. $(+6) + (-9) = -(9 - 6) = -3$.
+== read 4
+title: Additionner, c'est se déplacer
+Ajouter un nombre positif fait avancer vers la droite, ajouter un négatif fait reculer vers la gauche. Le dessin montre $(+6) + (-9)$ : on arrive à $-3$.
+figure:
+  numberline -7 7
+  hop 0 6 $+6$
+  hop 6 -3 $-9$
+  height 300
 
-La somme de deux nombres opposés vaut $0$.
+Sans dessin, cela donne deux règles :
+- **Même signe :** on va deux fois du même côté. On additionne les distances et on garde le signe : $(-2) + (-3) = -5$.
+- **Signes contraires :** on va d'un côté puis on revient. On soustrait les distances, et le signe est celui du plus long trajet : $9 - 6 = 3$, donc $-3$.
 
 == number add
 q: Calcule $(-5) + (+7)$.
 answer: 2
+hint: Pars de $-5$ et avance de $7$ vers la droite.
 why: Signes contraires : $7 - 5 = 2$, avec le signe de $+7$.
 
-== read
-title: Soustraire
-**Règle.** Soustraire un nombre relatif revient à **ajouter son opposé**.
-$$(-2) - (-3) = (-2) + (+3) = +1$$
-Pour une suite d'additions et de soustractions, on transforme les soustractions en additions, puis on calcule de gauche à droite ou en regroupant les nombres de même signe.
+== read 6
+title: Soustraire, c'est ajouter l'opposé
+$4 - (-6)$ demande : « quel écart y a-t-il de $-6$ jusqu'à $4$ ? » Regarde le dessin.
+figure:
+  numberline -7 7
+  hop -6 0 $6$
+  hop 0 4 $4$
+  height 300
+Il faut $6$ pour arriver à zéro, puis encore $4$ : l'écart vaut $10$. On a donc $4 - (-6) = 4 + 6$.
 
-== steps
+Une autre image : si on te **retire** une dette de $6$ euros, tu as $6$ euros de plus.
+
+**Règle.** Soustraire un nombre revient à ajouter son opposé :
+$$(-2) - (-3) = (-2) + (+3) = +1$$
+
+== steps 7
 title: Méthode : $E = (-15) - (+14) + (-15) - (-20)$
-- Les soustractions deviennent des additions : $E = (-15) + (-14) + (-15) + (+20)$.
+- On transforme chaque soustraction. Le signe de l'opération **et** celui du nombre changent : $-(+14)$ devient $+(-14)$, et $-(-20)$ devient $+(+20)$.
+- $E = (-15) + (-14) + (-15) + (+20)$.
 - On regroupe les négatifs : $(-15) + (-14) + (-15) = -44$.
-- On termine : $E = (-44) + (+20) = -24$.
+- On termine : $E = (-44) + (+20)$. Signes contraires : $44 - 20 = 24$, avec le signe de $-44$.
+- $E = -24$.
 
 == number sub
 q: Calcule $D = (+4) + (-5) - (-8)$.
@@ -59,43 +81,99 @@ answer: 7
 hint: $-(-8)$ devient $+(+8)$.
 why: $D = (+4) + (-5) + (+8) = (-1) + (+8) = +7$.
 
-== read
+== read 9
 title: Écriture simplifiée
-Dans une suite d'additions, on omet les parenthèses et les signes $+$ de l'addition : on n'écrit que les nombres avec leurs signes.
-$$(+4) + (-11) - (+3) = 4 - 11 - 3 = -10$$
-Attention : le signe $-$ qui semble être une soustraction est en réalité l'addition d'un nombre négatif.
+Écrire toutes les parenthèses est long. Dans une suite d'additions, on n'écrit que les nombres avec leurs signes :
+$$(+4) + (-11) + (-3) = 4 - 11 - 3 = -10$$
+Quand deux signes se suivent, on les remplace par un seul :
+- $+(-3)$ devient $- 3$, et $-(+3)$ devient aussi $- 3$ ;
+- $-(-3)$ devient $+ 3$.
 
-== read
+== read why-plus
+title: Pourquoi « moins par moins » donne plus
+$3 \times (-2)$, c'est $(-2) + (-2) + (-2) = -6$. Continue la liste vers le bas, et regarde les résultats :
+$$3 \times (-2) = -6$$
+$$2 \times (-2) = -4$$
+$$1 \times (-2) = -2$$
+$$0 \times (-2) = 0$$
+À chaque ligne, le premier nombre baisse de $1$ et le résultat **augmente de 2**. Pour que cela continue, la ligne suivante doit être :
+$$(-1) \times (-2) = +2$$
+Multiplier par $-1$ fait passer de l'autre côté de zéro. Le faire deux fois ramène au départ.
+
+== read 10
 title: Multiplier et diviser
 On multiplie (ou divise) les distances à zéro, puis on applique la **règle des signes** :
-- le produit de deux nombres de **même signe** est positif ;
-- le produit de deux nombres de **signes contraires** est négatif.
+- **même signe** : le résultat est positif ;
+- **signes contraires** : le résultat est négatif.
 
-Un produit de plusieurs facteurs est positif s'il a un nombre **pair** de facteurs négatifs, négatif si ce nombre est **impair**.
+Avec plusieurs facteurs, compte les négatifs. Ils se neutralisent deux par deux : le produit est positif s'il y en a un nombre **pair**, négatif si ce nombre est **impair**.
+
+Attention : cette règle est pour $\times$ et $\div$. Pour une addition, elle ne marche pas : $(-2) + (-3) = -5$, un nombre négatif.
 
 == choice sign
 q: Quel est le signe de $H = -6 \times 7 \times (-8) \times (-9)$ ?
 - [ ] Positif
 - [x] Négatif
-why: Trois facteurs négatifs : $3$ est impair, donc $H$ est négatif.
+hint: Compte les facteurs négatifs.
+why: Trois facteurs négatifs : deux se neutralisent, il en reste un. $H$ est négatif.
 
 == number div
 q: Calcule $K = 65 \div (-5)$.
 answer: -13
+hint: Le signe d'abord, puis $65 \div 5$.
 why: $65 \div 5 = 13$, et les signes sont contraires : $K = -13$.
 
-== read
-title: Les quatre opérations
-On respecte les priorités : d'abord les parenthèses, puis les multiplications et divisions, enfin les additions et soustractions. On détermine le signe des produits avant de calculer.
-$$G = 5 - (-2) \times 5 = 5 + 10 = 15$$
+== read 13
+title: Plusieurs opérations : dans quel ordre ?
+- d'abord les **parenthèses**, en commençant par la plus intérieure ;
+- puis les **multiplications et divisions**, de gauche à droite ;
+- enfin les **additions et soustractions**, de gauche à droite.
+
+Dans $5 - (-2) \times 5$, le produit passe donc en premier : $(-2) \times 5 = -10$. Il reste $5 - (-10) = 5 + 10 = 15$.
+
+== steps one-line
+title: Méthode : une opération par ligne, et on recopie tout le reste
+- On veut $A = -14 + (9 - 2) \times (-4)$. À chaque ligne, on fait **un seul** calcul et on recopie le reste, signes compris.
+- La parenthèse : $A = -14 + 7 \times (-4)$. Le $-14$ garde son signe moins.
+- Le produit, signes contraires : $A = -14 + (-28)$.
+- L'addition, même signe : $14 + 28 = 42$, donc $A = -42$.
+- Vérifie le signe : on part à gauche de zéro et on recule encore. Un résultat positif serait impossible.
 
 == number mixed
 q: Calcule $F = -2 \times (-3) + 5$.
 answer: 11
+hint: Le produit d'abord. Même signe.
 why: $-2 \times (-3) = 6$, puis $6 + 5 = 11$.
 
-== read
+== number whole-line
+q: Calcule $G = -9 + (12 - 5) \times (-3)$, une opération par ligne.
+answer: -30
+hint: La parenthèse : $12 - 5 = 7$. Recopie le reste : $-9 + 7 \times (-3)$.
+hint: Le produit : $7 \times (-3) = -21$. Il reste $-9 + (-21)$.
+solution:
+- $G = -9 + 7 \times (-3)$
+- $G = -9 + (-21)$
+- $G = -30$
+
+== read by-parts
+title: Un produit trop grand pour la tête ?
+Coupe l'un des nombres en dizaines et unités. Le rectangle montre $17 \times 4$ :
+figure:
+  boxes 10 7 | 4
+  top 10 | 7
+  left 4
+  cells $40$ | *$28$
+  height 265
+$17 \times 4 = 10 \times 4 + 7 \times 4 = 40 + 28 = 68$. Pour $-17 \times 4$, mets le signe à la fin : $-68$.
+
+== number by-parts-try
+q: Calcule $-15 \times 7$.
+answer: -105
+hint: $15 \times 7 = 10 \times 7 + 5 \times 7$.
+why: $70 + 35 = 105$, et les signes sont contraires : $-105$.
+
+== read 15
 title: Source
-Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A2, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.
+Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A2, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net. Les figures et une partie des explications ont été ajoutées pour cette application.
 
 Deux séries d'exercices suivent, tirées du même manuel : la série 1 applique chaque règle, la série 2 les mélange.
