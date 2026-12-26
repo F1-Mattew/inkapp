@@ -1,0 +1,84 @@
+id: sigma
+title: The sigma sign
+summary: Σ simply means "add them all up"
+minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/sigma
+
+== read 1
+title: A story to carry us
+Imagine you run a small shop. Each month you write down how much you spent on advertising, $x$, and how much you sold, $y$. After a few months you have a list of pairs $(x_1, y_1), (x_2, y_2), \dots$
+
+The small number $i$ in $x_i$ is just the **month number**: $x_1$ is month 1, $x_2$ is month 2. The whole course is about finding the line that best fits these points.
+
+== read 2
+title: What Σ means
+The big Greek letter $\Sigma$ (sigma) means **"add them all up"**:
+$$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
+- Below: where $i$ starts ($i = 1$).
+- Above: where it stops ($n$, the number of values).
+- Right: what you add for each $i$.
+
+== number 3
+q: The values are $x_1 = 2$, $x_2 = 5$, $x_3 = 1$. Compute $\sum_{i=1}^{3} x_i$.
+answer: 8
+why: $2 + 5 + 1 = 8$.
+
+== read 4
+title: Σ of a calculation
+Often, we compute something for each $i$ first, then add. One column per value of $i$: replace $i$, compute, and only then add.
+$$\sum_{i=1}^{3} x_i^2 = x_1^2 + x_2^2 + x_3^2$$
+The index can also be part of the calculation. $2i$ means $2 \times i$, so for $i = 1$ it is $2$. The table shows $\sum_{i=1}^{3} (2i + 1) = 3 + 5 + 7 = 15$.
+figure:
+  boxes 3 3 3 | 1 1 1
+  left $i$ | $2i$ | $2i + 1$
+  cells 1 | 2 | 3 | 2 | 4 | 6 | *3 | *5 | *7
+  height 280
+
+== lab terms
+q: Unroll the sum: one cell per value of $i$, then the total.
+lab: sum
+hint: Replace $i$ by its value, multiply, then add.
+hint: The last cell is the sum of the three others.
+why: $\Sigma$ only says what to write in each column, then to add.
+
+== number 5
+q: With $x_1 = 2$, $x_2 = 5$, $x_3 = 1$, compute $\sum x_i^2$.
+answer: 30
+hint: Square each value first: $4$, $25$ and $1$.
+why: $4 + 25 + 1 = 30$.
+
+== choice 6
+q: With the same values, is $\sum x_i^2$ equal to $\left(\sum x_i\right)^2$?
+- [ ] Yes, it is the same thing
+- [x] No: $30$ is not $64$
+hint: Compute $\left(\sum x_i\right)^2 = 8^2$.
+why: The sum of squares ($30$) is not the square of the sum ($8^2 = 64$). The order matters.
+
+== play columns
+title: What changes, what does not
+q: On the left, values $x_i$: they change with $i$. On the right, a constant $c$: the same in every column. Change $n$, then $c$. Why is $n \times c$ enough on the right?
+lab: sum
+
+== read 7
+title: Three rules, unrolled
+Write three terms, and each rule becomes something you already know.
+- **Constants come out**, because we factorise: $3x_1 + 3x_2 + 3x_3 = 3(x_1 + x_2 + x_3)$, so $\sum 3x_i = 3 \sum x_i$.
+- **Sums split**, because the order of an addition does not matter: $\sum (x_i + y_i) = \sum x_i + \sum y_i$.
+- **A constant alone is counted**: $\sum_{i=1}^{n} c = c + c + \dots + c = n \times c$.
+
+Why $n \times c$, and not $n \times x_i$? Because $x_i$ is a different number in each column: with $2, 5, 1$, which one would you multiply by $3$? Only a letter **without** $i$ can be counted $n$ times. And $\sum x_i = n \times (\text{one number})$ does exist, if that number is the *mean*: it is the next lesson.
+
+== number 8
+q: If $\sum x_i = 8$ with $n = 3$ values, what is $\sum (2x_i + 1)$?
+answer: 19
+hint: Split it: $2 \sum x_i + \sum 1$.
+hint: $\sum_{i=1}^{3} 1 = 3$.
+why: $2 \cdot 8 + 3 = 19$.
+
+== write 9
+q: For the points $(x, y) = (1, 3), (2, 5), (3, 6)$, compute $\sum x_i y_i$.
+hint: Multiply inside each pair first, then add.
+solution:
+- $1 \cdot 3 = 3$, $2 \cdot 5 = 10$, $3 \cdot 6 = 18$.
+- $\sum x_i y_i = 3 + 10 + 18 = 31$.

@@ -1,0 +1,94 @@
+id: expanding
+title: Développer
+summary: (a + b)² et compagnie
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/expanding
+
+== read 1
+title: Distribuer
+Pour multiplier un nombre par une parenthèse, on le multiplie par **chaque** terme à l'intérieur :
+$$k(a + b) = ka + kb$$
+Par exemple $3(x + 2) = 3x + 6$, et $-2(x - 5) = -2x + 10$.
+
+== choice 2
+q: Développe $4(2x - 3)$.
+- [ ] $8x - 3$
+- [x] $8x - 12$
+- [ ] $6x - 7$
+- [ ] $8x + 12$
+hint: Multiplie $4$ par $2x$, puis $4$ par $-3$.
+why: $4 \times 2x = 8x$ et $4 \times (-3) = -12$.
+
+== read 3
+title: Deux parenthèses
+Pour multiplier deux parenthèses, on multiplie chaque terme de la première par chaque terme de la seconde :
+$$(a + b)(c + d) = ac + ad + bc + bd$$
+
+== lab four
+q: Deux parenthèses font un rectangle coupé en quatre. Remplis les morceaux, puis ajoute les deux gris.
+lab: area
+hint: Chaque morceau est sa largeur (en haut) fois sa hauteur (à gauche).
+hint: Les deux morceaux gris sont des $x$ : ajoute-les.
+why: Toujours quatre produits. Les deux gris forment un seul terme en $x$.
+
+== steps 4
+title: Exemple : $(x + 2)(x + 3)$
+- $x \times x = x^2$
+- $x \times 3 = 3x$ et $2 \times x = 2x$
+- $2 \times 3 = 6$
+- On additionne tout : $x^2 + 5x + 6$.
+
+== play square
+title: Que manque-t-il ?
+q: Le grand carré a pour côté $a + b$. Déplace le point, puis change $b$. Est-ce que $a^2$ et $b^2$ remplissent le grand carré ? Que manque-t-il ?
+lab: area
+
+== read 5
+title: Le carré d'une somme
+Un carré, c'est une parenthèse multipliée par elle-même, donc :
+$$(a + b)^2 = (a + b)(a + b) = a^2 + 2ab + b^2$$
+Le terme du milieu $2ab$ est celui qu'on oublie. Retiens-le : il reviendra plus tard comme terme de *covariance* dans $\Var(X + Y)$.
+
+== choice 6
+q: Laquelle est égale à $(x + 3)^2$ ?
+- [ ] $x^2 + 9$
+- [x] $x^2 + 6x + 9$
+- [ ] $x^2 + 3x + 9$
+- [ ] $2x + 6$
+hint: Utilise $(a + b)^2 = a^2 + 2ab + b^2$ avec $a = x$ et $b = 3$.
+why: $x^2 + 2 \cdot x \cdot 3 + 3^2 = x^2 + 6x + 9$. Le piège $x^2 + 9$ oublie le terme du milieu.
+
+== read 7
+title: Le carré d'une différence
+Sur le dessin, le grand carré a pour côté $a$, et on cherche le blanc, de côté $a - b$. On enlève la bande de droite (aire $ab$, coin compris), puis celle du bas ($ab$ aussi). Le coin $b^2$ a été enlevé **deux fois** : on le rend une fois.
+$$(a - b)^2 = a^2 - 2ab + b^2$$
+Seul le terme du milieu change de signe. Le dernier reste positif.
+figure:
+  boxes 3.4 1.6 | 3.4 1.6
+  top $a - b$ | $b$
+  left $a - b$ | $b$
+  cells $(a - b)^2$ | *bande | *bande | *$b^2$
+  height 440
+
+== number 8
+q: Vérifie la formule avec des nombres : calcule $a^2 - 2ab + b^2$ pour $a = 5$ et $b = 2$.
+answer: 9
+hint: $25 - 20 + 4$.
+why: $25 - 2 \cdot 5 \cdot 2 + 4 = 9$, qui vaut bien $(5 - 2)^2 = 3^2$.
+
+== write 9
+q: Développe $(7 - 2a)^2$. Tu retrouveras exactement cette expression dans le chapitre sur les dérivées.
+hint: Ici le premier terme est $7$ et le second est $2a$.
+solution:
+- On utilise $(A - B)^2 = A^2 - 2AB + B^2$ avec $A = 7$ et $B = 2a$.
+- $A^2 = 49$, $2AB = 2 \cdot 7 \cdot 2a = 28a$, $B^2 = (2a)^2 = 4a^2$.
+- Donc $(7 - 2a)^2 = 49 - 28a + 4a^2$.
+
+== write 10
+q: Développe $(2x + 3y)^2$.
+solution:
+- $(2x)^2 = 4x^2$
+- $2 \cdot 2x \cdot 3y = 12xy$
+- $(3y)^2 = 9y^2$
+- Total : $4x^2 + 12xy + 9y^2$.

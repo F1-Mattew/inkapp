@@ -17,6 +17,8 @@ Exemple : $f(x, y) = 3x^2 + 5xy - y^2$
 - $\frac{\partial f}{\partial x} = 6x + 5y$ : ici, $5y$ est le nombre devant $x$, et $y^2$ une constante.
 - $\frac{\partial f}{\partial y} = 5x - 2y$ : ici, $5x$ est le nombre devant $y$.
 
+La droite de régression faisait pareil : une pente avec $b_1$ figé, l'autre avec $b_0$ figé.
+
 == lab formula
 q: Les deux dérivées partielles, puis le gradient en un point.
 lab: partial

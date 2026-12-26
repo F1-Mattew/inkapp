@@ -17,6 +17,8 @@ This number says how much the two arrows **agree**:
 - zero: they are at a right angle;
 - negative: they go against each other.
 
+With $n$ numbers in each list, it is $\sum x_i y_i$, the sum met in the regression formulas.
+
 == lab cells
 q: Compute the dot product, step by step.
 lab: dot

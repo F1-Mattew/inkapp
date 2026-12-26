@@ -1,0 +1,42 @@
+# The first short course: the algebra, derivatives and statistics behind one line.
+# Its last lesson leads to ideas/ (From curves to neural networks). Each lesson
+# names the full chapter to fall back on with "see:".
+id: road-to-regression
+kind: short
+order: 1
+title: From Zero to Linear Regression
+subtitle: The maths behind "the line that best fits the points", step by step
+
+unit: 1. Warm-up: the algebra you need
+lesson: signs.lesson
+lesson: squares.lesson
+lesson: expanding.lesson
+lesson: equations.lesson
+
+unit: 2. Reading formulas
+lesson: sigma.lesson
+lesson: mean.lesson
+lesson: lines.lesson
+
+unit: 3. Derivatives from scratch
+lesson: slope-of-a-curve.lesson
+lesson: derivative-rules.lesson
+lesson: square-of-a-block.lesson
+lesson: finding-a-minimum.lesson
+
+unit: 4. Measuring the error
+lesson: residuals.lesson
+lesson: least-squares.lesson
+
+unit: 5. Spread and moving together
+lesson: expectation.lesson
+lesson: variance.lesson
+lesson: covariance.lesson
+
+unit: 6. Your first regression by hand
+lesson: regression-by-hand.lesson
+lesson: r-squared.lesson
+lesson: prediction.lesson
+
+unit: 7. Towards neural networks
+lesson: line-to-neuron.lesson

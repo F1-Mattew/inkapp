@@ -3,55 +3,173 @@
 id: sigma
 title: Lesson: the sum sign Σ
 summary: Reading and computing sums written with Σ
-minutes: 12
+minutes: 20
 
-== read
-title: Notation
+== read 1
+title: A shortcut for "add everything up"
+Writing $x_1 + x_2 + x_3 + \dots + x_{100}$ takes long. The Greek letter $\Sigma$ (*sigma*, our S, as in Sum) says it in one sign:
 $$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
-Read "the sum of the $x_i$ for $i$ from $1$ to $n$". The letter $i$ is the **index**: it takes the values $1, 2, \dots, n$ in turn.
+- Below, $i = 1$: the number to start from.
+- Above, $n$: the number to stop at, included.
+- On the right: what to write for each value of $i$.
 
-== number
+The letter $i$ is called the **index**. It is only a counter: it is $1$, then $2$, then $3$, up to $n$.
+
+== read unroll
+title: Unrolling a sum
+Faced with a $\Sigma$, always make the same three moves:
+- write the values of $i$, one per column;
+- in each column, copy the expression with $i$ replaced by its value;
+- add the columns.
+
+For $\sum_{i=1}^{4} 10i$, the table below gives $10 + 20 + 30 + 40 = 100$.
+figure:
+  boxes 3 3 3 3 | 1 1
+  left $i$ | $10i$
+  cells 1 | 2 | 3 | 4 | *10 | *20 | *30 | *40
+  height 160
+
+== number 2
 q: Compute $\sum_{i=1}^{4} i$.
 answer: 10
+hint: Here the expression is $i$ alone: each column holds the value of $i$ itself.
 why: $1 + 2 + 3 + 4 = 10$.
 
-== read
-title: The sum of an expression
-The index can appear in a calculation. Compute the expression for each value of the index, then add:
-$$\sum_{i=1}^{3} (2i + 1) = 3 + 5 + 7 = 15$$
+== read product
+title: $2i$ means $2 \times i$
+Between a number and a letter, the sign $\times$ is not written. So when $i$ takes a value, the $\times$ comes back:
+- for $i = 1$: $2i = 2 \times 1 = 2$. It is neither $1$ (that is $i$ alone) nor $21$.
+- for $i = 3$: $2i = 2 \times 3 = 6$, not $23$.
 
-== number
+In $2i + 1$, multiply first, then add $1$:
+figure:
+  boxes 3 3 3 | 1 1 1
+  left $i$ | $2i$ | $2i + 1$
+  cells 1 | 2 | 3 | 2 | 4 | 6 | *3 | *5 | *7
+  height 280
+
+== steps 3
+title: Method: $\sum_{i=1}^{3} (2i + 1)$
+- $i$ goes from $1$ to $3$: there will be three terms.
+- For $i = 1$: $2 \times 1 + 1 = 3$.
+- For $i = 2$: $2 \times 2 + 1 = 5$.
+- For $i = 3$: $2 \times 3 + 1 = 7$.
+- Add them: $3 + 5 + 7 = 15$.
+
+== lab terms
+q: Unroll the sum: one cell per value of $i$, then the total.
+lab: sum
+hint: One column at a time: replace $i$ by its value, multiply, then add.
+hint: The last cell is the sum of the three others.
+why: $\Sigma$ computes nothing new: it only says what to write in each column, then to add.
+
+== number 4
 q: Compute $\sum_{i=1}^{3} i^2$.
 answer: 14
+hint: Square each value of $i$ first: $1^2$, $2^2$, $3^2$.
 why: $1 + 4 + 9 = 14$.
 
-== read
-title: Rules
-- $\sum (x_i + y_i) = \sum x_i + \sum y_i$
-- $\sum c\,x_i = c \sum x_i$ (a constant factor comes out)
-- $\sum_{i=1}^{n} c = nc$ (adding $c$, $n$ times)
+== play columns
+title: What changes, what does not
+q: On the left, values $x_i$: each column has its own height. On the right, a constant $c$: all the columns are the same. Change $n$, then $c$. Why can we write $n \times c$ on the right, while on the left we have to add?
+lab: sum
 
-== steps
+== read constant
+title: Adding the same number $n$ times
+In $\sum_{i=1}^{n} c$, there is no $i$ to replace. So $c$ is copied into each column, and there are $n$ columns:
+$$\sum_{i=1}^{n} c = c + c + \dots + c = n \times c$$
+With numbers: $\sum_{i=1}^{4} 3 = 3 + 3 + 3 + 3 = 4 \times 3 = 12$.
+figure:
+  boxes 3 3 3 3 | 1 1
+  left $i$ | $c$
+  cells 1 | 2 | 3 | 4 | *3 | *3 | *3 | *3
+  height 160
+
+== read why-not
+title: And why not $n \times x_i$?
+Because $x_i$ is not **one** number: it changes with $i$. Take $x_1 = 2$, $x_2 = 5$, $x_3 = 1$, $x_4 = 4$. The total is $12$. But would "$4 \times x_i$" be $4 \times 2$, or $4 \times 5$, or $4 \times 1$? Nobody can tell which $x_i$ to take.
+
+The idea of "$n$ times something" is still a good one. It needs one number that stands for all the values at once: the **mean**.
+$$\sum_{i=1}^{n} x_i = n \times \bar{x} \qquad \text{here } 12 = 4 \times 3$$
+Remember: a letter **with** the index $i$ changes from column to column. A letter **without** $i$ ($c$, $a$, $n$, $\bar{x}$) is the same everywhere.
+
+== choice constant-or-not
+q: Which of these sums can be written at once as "$5$ times a number"?
+- [ ] $\sum_{i=1}^{5} x_i$
+- [x] $\sum_{i=1}^{5} a$
+- [ ] $\sum_{i=1}^{5} 2i$
+- [ ] $\sum_{i=1}^{5} a\,x_i$
+hint: Look for the expression with no $i$ in it at all.
+why: $a$ carries no $i$: it is the same in all five columns, so the sum is $5a$. The three others change from column to column.
+
+== read 5
+title: The three rules, and why they work
+To see them, unroll with three terms.
+
+**Splitting a sum.** The same numbers are added in another order:
+$$(x_1 + y_1) + (x_2 + y_2) + (x_3 + y_3) = (x_1 + x_2 + x_3) + (y_1 + y_2 + y_3)$$
+so $\sum (x_i + y_i) = \sum x_i + \sum y_i$.
+
+**Taking out a constant factor.** Factorise:
+$$c\,x_1 + c\,x_2 + c\,x_3 = c\,(x_1 + x_2 + x_3)$$
+so $\sum c\,x_i = c \sum x_i$.
+
+**Adding a constant.** $n$ columns equal to $c$: $\sum_{i=1}^{n} c = n\,c$.
+
+== steps 6
 title: Method: $\sum_{i=1}^{4} (3x_i - 2)$ knowing $\sum x_i = 10$
-- Split: $\sum 3x_i - \sum 2$.
-- Constant factor out: $3 \sum x_i = 3 \times 10 = 30$.
-- Constant added $4$ times: $\sum_{i=1}^{4} 2 = 8$.
+- The $x_i$ are unknown, only their sum is known. The aim is to make it appear.
+- Split: $\sum 3x_i - \sum_{i=1}^{4} 2$.
+- First part: $3$ does not depend on $i$, it comes out. $3 \sum x_i = 3 \times 10 = 30$.
+- Second part: $2$ is added in each of the $4$ columns. $4 \times 2 = 8$.
 - Result: $30 - 8 = 22$.
 
-== read
+== lab rules
+q: You know the sum of the $x_i$, but not the $x_i$. Compute the two parts, then the total.
+lab: sum
+level: 3
+hint: On the left, the factor comes out: it multiplies the sum you already know.
+hint: In the middle, the constant is added once per term. The number of terms is written above the $\Sigma$.
+why: Split, take out the factor, count the constants: the formulas of statistics need nothing more.
+
+== read 7
 title: Two traps
-- $\sum x_i^2$ (square, then add) is **not** $\left(\sum x_i\right)^2$ (add, then square).
-- $\sum x_i y_i$ is **not** $\sum x_i \times \sum y_i$.
+Take $x = 1, 2, 3$ and $y = 1, 1, 2$.
 
-== choice
-q: With $x_1 = 1$, $x_2 = 2$, $x_3 = 3$: what are $\sum x_i^2$ and $\left(\sum x_i\right)^2$?
-- [ ] Both $14$
-- [x] $14$ and $36$
-- [ ] $36$ and $14$
-- [ ] Both $36$
-why: $1 + 4 + 9 = 14$, while $(1 + 2 + 3)^2 = 36$.
+**Square.** $\sum x_i^2$ is **not** $\left(\sum x_i\right)^2$:
+- square, then add: $1 + 4 + 9 = 14$;
+- add, then square: $(1 + 2 + 3)^2 = 36$.
 
-== read
+**Product.** $\sum x_i y_i$ is **not** $\sum x_i \times \sum y_i$:
+- multiply in each column, then add: $1 + 2 + 6 = 9$;
+- add each list, then multiply: $6 \times 4 = 24$.
+
+Read the formula in order: what touches $x_i$ is done inside the column, what surrounds the $\Sigma$ is done at the end.
+
+== choice 8
+q: With $x_1 = 2$, $x_2 = 1$, $x_3 = 4$: what are $\sum x_i^2$ and $\left(\sum x_i\right)^2$?
+- [ ] Both $21$
+- [x] $21$ and $49$
+- [ ] $49$ and $21$
+- [ ] Both $49$
+hint: In the first one, the square touches $x_i$: do it inside each column.
+why: $4 + 1 + 16 = 21$, while $(2 + 1 + 4)^2 = 7^2 = 49$.
+
+== read bounds
+title: What you will also meet
+- **Another letter.** $\sum_{k=1}^{3} k^2$ and $\sum_{i=1}^{3} i^2$ are the same sum: the letter is only a counter.
+- **Another start.** $\sum_{i=2}^{4} i = 2 + 3 + 4$. There are $4 - 2 + 1 = 3$ terms, not $2$: the first and the last both count.
+- **Nothing around the Σ.** $\sum x_i$ means "all the values".
+
+== lab other-start
+q: This time $i$ does not always start at $1$. Fill the cells, then the total.
+lab: sum
+level: 2
+hint: Write the calculation of each column on the paper, with $i$ replaced.
+hint: The square comes before the addition. Mind the minus sign.
+why: Wherever $i$ starts: one column per value, then add.
+
+== read 9
 title: Go further
 Set 1 practises reading and computing sums. Set 2 uses the rules on the sums of statistics: $\sum x_i y_i$, $\sum (x_i - \bar{x})$ and others.
 

@@ -1,0 +1,76 @@
+id: variance
+title: Variance and standard deviation
+summary: Measuring how spread out things are
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/variance
+
+== read 1
+title: Definition
+The variance is the average squared distance to the mean:
+$$\Var(X) = E\left[(X - E[X])^2\right]$$
+Squares again: so that deviations above and below do not cancel.
+
+Its unit is "squared". The **standard deviation** $\sigma = \sqrt{\Var(X)}$ brings it back to the original unit.
+
+== read 2
+title: On data
+For a list of values $x_1, \dots, x_n$:
+$$\Var(x) = \frac{1}{n} \sum (x_i - \bar{x})^2 = \frac{S_{xx}}{n}$$
+A shortcut, faster with a calculator:
+$$\Var(x) = \frac{1}{n} \sum x_i^2 - \bar{x}^2$$
+
+== steps shortcut
+title: Where the shortcut comes from
+- Expand one square: $(x_i - \bar{x})^2 = x_i^2 - 2\bar{x}\,x_i + \bar{x}^2$.
+- Average each part. The first gives $\frac{1}{n} \sum x_i^2$.
+- In the second, $2\bar{x}$ has no index, it comes out: $2\bar{x} \times \frac{1}{n} \sum x_i = 2\bar{x} \times \bar{x} = 2\bar{x}^2$.
+- The third is a constant: its average is itself, $\bar{x}^2$.
+- Total: $\frac{1}{n} \sum x_i^2 - 2\bar{x}^2 + \bar{x}^2 = \frac{1}{n} \sum x_i^2 - \bar{x}^2$.
+
+== number 3
+q: Compute the variance of $1, 2, 3, 4, 5$ (use $\frac{1}{n}$).
+hint: The mean is $3$ and the deviations are $-2, -1, 0, 1, 2$.
+answer: 2
+why: $\frac{4 + 1 + 0 + 1 + 4}{5} = \frac{10}{5} = 2$.
+
+== number 4
+q: What is the standard deviation of the same values? (2 decimals are enough)
+answer: sqrt(2)
+tolerance: 0.01
+why: $\sigma = \sqrt{2} \approx 1.41$.
+
+== read 5
+title: Rule: shifting and scaling
+$$\Var(aX + c) = a^2 \Var(X)$$
+- Adding a constant moves everything together: the spread does not change.
+- Multiplying by $a$ multiplies the spread by $a^2$ (squares, again).
+
+== number 6
+q: $\Var(X) = 4$. What is $\Var(3X + 10)$?
+answer: 36
+hint: The $+10$ does not change anything. Then $3^2 \times 4$.
+why: $\Var(3X + 10) = 9 \times 4 = 36$.
+
+== choice 7
+q: $\Var(X) = 4$. What is $\Var(-X)$?
+- [ ] $-4$
+- [x] $4$
+- [ ] $16$
+- [ ] $0$
+hint: Here $a = -1$, and $a^2 = 1$.
+why: Flipping the values does not change how spread out they are: $(-1)^2 \times 4 = 4$. A variance is never negative.
+
+== read 8
+title: More data, more precision
+Average $n$ independent measurements that each have variance $\sigma^2$.
+- *Independent* means that one tells nothing about the others. Their variances then simply add up: the sum has variance $n\sigma^2$.
+- The mean is that sum multiplied by $\frac{1}{n}$. By the rule $\Var(aX) = a^2 \Var(X)$, the variance is multiplied by $\frac{1}{n^2}$.
+
+$$\Var(\bar{X}) = \frac{1}{n^2} \times n\sigma^2 = \frac{\sigma^2}{n}$$
+So big samples give precise answers. For the slope, the same kind of calculation gives $\Var(\hat{b}_1) = \frac{\sigma^2}{S_{xx}}$: less noise and more spread-out $x$ give a more precise slope.
+
+== number 9
+q: Each measure has variance $\sigma^2 = 9$. What is the variance of the average of $n = 36$ measures?
+answer: 0.25
+why: $9 / 36 = 0.25$.

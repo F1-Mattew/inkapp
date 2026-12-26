@@ -1,0 +1,82 @@
+id: derivative-rules
+title: The rules you need (and no more)
+summary: Constants, powers, sums and factors
+minutes: 8
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/derivative-functions
+
+== read 1
+title: Rule 1: constants and powers
+- The derivative of a **constant** is $0$: a flat line has no slope. $(7)' = 0$.
+- $(a)' = 1$: the line $y = a$ has slope $1$.
+- $(a^2)' = 2a$.
+
+More generally $(a^k)' = k \cdot a^{k-1}$, but $a$ and $a^2$ are all we need.
+
+== read why-2a
+title: Why the slope of $a^2$ is $2a$
+Take a square of side $a$, and lengthen the side by a tiny $h$. The area grows by two strips and a corner, in gray:
+$$(a + h)^2 - a^2 = 2ah + h^2$$
+The slope is this change divided by $h$: $\frac{2ah + h^2}{h} = 2a + h$. Now let $h$ shrink to almost nothing: $2a$ is left.
+
+Example: at $a = 5$ with $h = 0.01$, the area goes from $25$ to $25.1001$. The change divided by $h$ is $10.01$, close to $2 \times 5$.
+figure:
+  boxes 4 0.8 | 4 0.8
+  top $a$ | $h$
+  left $a$ | $h$
+  cells $a^2$ | *$ah$ | *$ah$ | *
+  height 400
+
+== choice 2
+q: What is the derivative of $f(a) = 12$?
+- [x] $0$
+- [ ] $12$
+- [ ] $1$
+- [ ] $12a$
+why: A constant never changes, so its slope is $0$.
+
+== read 3
+title: Rule 2: sums
+The derivative of a sum is the sum of the derivatives. Differentiate **term by term**:
+$$(u + v)' = u' + v'$$
+This works for $\Sigma$ too: differentiate each term of the sum.
+
+== read 4
+title: Rule 3: constant factors come out
+A number multiplying the function just stays in front:
+$$(k \cdot u)' = k \cdot u'$$
+For example $(5a^2)' = 5 \cdot 2a = 10a$.
+
+== steps 5
+title: Worked example: $f(a) = 4a^2 - 28a + 49$
+- Term by term (rule 2).
+- $(4a^2)' = 4 \cdot 2a = 8a$ (rules 1 and 3).
+- $(-28a)' = -28 \cdot 1 = -28$.
+- $(49)' = 0$.
+- So $f'(a) = 8a - 28$.
+
+== number 6
+q: If $f(a) = 3a^2 + 6a + 1$, what is $f'(2)$?
+hint: First find $f'(a)$ with the rules, then put $a = 2$.
+hint: $f'(a) = 6a + 6$.
+answer: 18
+why: $f'(a) = 6a + 6$, so $f'(2) = 12 + 6 = 18$.
+
+== number 7
+q: Where is the minimum of $f(a) = 4a^2 - 28a + 49$?
+hint: Solve $f'(a) = 0$ with $f'(a) = 8a - 28$.
+answer: 3.5
+why: $8a - 28 = 0$ gives $a = 3.5$.
+
+== choice 8
+q: In a formula like $(y_i - a)^2$, which letter is the unknown when we differentiate with respect to $a$?
+- [ ] $y_i$
+- [x] $a$
+- [ ] both
+why: The data $y_i$ are fixed numbers you measured. Only $a$ can change, so $y_i$ behaves like a constant.
+
+== write 9
+q: Differentiate $g(b) = 2b^2 - 10b + 3$ and find where $g'(b) = 0$.
+solution:
+- $g'(b) = 4b - 10$.
+- $4b - 10 = 0$ gives $b = 2.5$.

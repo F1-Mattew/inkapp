@@ -1,0 +1,65 @@
+id: equations
+title: Solving simple equations
+summary: Find the unknown that makes it true
+minutes: 7
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/equations
+
+== read 1
+title: The balance rule
+An equation is a balance: both sides weigh the same. You may do anything to it, **as long as you do the same thing to both sides**.
+
+The goal is to get the unknown alone on one side.
+
+== steps 2
+title: Worked example: $3x + 5 = 17$
+- Subtract $5$ from both sides: $3x = 12$.
+- Divide both sides by $3$: $x = 4$.
+- Check: $3 \cdot 4 + 5 = 17$. Correct.
+
+== number 3
+q: Solve $2x - 6 = 10$.
+answer: 8
+hint: First add $6$ to both sides.
+why: $2x = 16$, so $x = 8$.
+
+== number 4
+q: Solve $5 - x = 2$.
+answer: 3
+hint: Add $x$ to both sides, then subtract $2$.
+why: $5 = 2 + x$, so $x = 3$.
+
+== read 5
+title: When a product is zero
+If a product equals zero, one of its factors must be zero:
+$$k \times u = 0 \text{ with } k \ne 0 \implies u = 0$$
+This saves a lot of work. For example $-4(7 - 2a) = 0$ means $7 - 2a = 0$.
+
+== number 6
+q: Solve $-4(7 - 2a) = 0$.
+answer: 3.5
+hint: The factor $-4$ is not zero, so the bracket must be: $7 - 2a = 0$.
+why: $7 - 2a = 0$ gives $2a = 7$, so $a = 3.5$. You can type decimals with a point, or as a fraction like 7/2.
+
+== read 7
+title: Letters that stand for numbers
+In statistics the "numbers" are often letters, like $n$ or $\bar{y}$. The rules do not change: treat them as fixed numbers.
+
+For example, to solve $\sum y_i = n \cdot a$ for $a$, divide both sides by $n$:
+$$a = \frac{\sum y_i}{n}$$
+
+== choice 8
+q: Solve $b_0 + b_1 \bar{x} = \bar{y}$ for $b_0$.
+- [x] $b_0 = \bar{y} - b_1 \bar{x}$
+- [ ] $b_0 = \bar{y} + b_1 \bar{x}$
+- [ ] $b_0 = \frac{\bar{y}}{b_1 \bar{x}}$
+hint: Subtract $b_1 \bar{x}$ from both sides.
+why: This is the formula for the intercept of the regression line. You just derived it!
+
+== write 9
+q: Solve $-2(10 - 3b) = 4$ and check your answer.
+solution:
+- Divide both sides by $-2$: $10 - 3b = -2$.
+- Subtract $10$: $-3b = -12$.
+- Divide by $-3$: $b = 4$.
+- Check: $-2(10 - 12) = -2 \cdot (-2) = 4$. Correct.

@@ -189,6 +189,24 @@ static void test_ask(void)
 	}
 }
 
+static void test_box_figures(void)
+{
+	const char *src = "id: s\ntitle: T\n\n== read\na\nfigure:\n  boxes 3 2 | 3 2\n  top $a$ | $b$\n  left $a$ | $b$\n  cells $a^2$ | *$ab$ | *$ab$ | $b^2$\n\n"
+	                  "== read\na\nfigure:\n  numberline -7 7\n  hop 0 6 $+6$\n  hop 6 -3\n";
+	Lesson        L;
+	ContentErrors errs = { 0 };
+	CHECK(lesson_parse(&L, src, "boxes.lesson", &errs) && errs.n == 0 && L.nitems == 2);
+	CHECK(L.items[0].figure && L.items[0].figure->type == FIGURE_BOXES);
+	CHECK(L.items[1].figure && L.items[1].figure->type == FIGURE_NUMBERS);
+	lesson_free(&L);
+	/* three texts for four boxes, a box of no width, an arrow without its line */
+	const char *bad = "id: s\ntitle: T\n\n== read\na\nfigure:\n  boxes 3 2 | 3 2\n  cells a | b | c\n\n"
+	                  "== read\na\nfigure:\n  boxes 0 2 | 1\n  cells a | b\n\n== read\na\nfigure:\n  axes 0 1 0 1\n  hop 0 1\n";
+	CHECK(!lesson_parse(&L, bad, "boxes.lesson", &errs) && errs.n == 3);
+	lesson_free(&L);
+	content_errors_free(&errs);
+}
+
 static void test_lesson_parse(void)
 {
 	Lesson        L;
@@ -763,6 +781,9 @@ static void test_real_content(void)
 	CHECK(lib.courses[ci].kind == COURSE_FULL);
 	CHECK(!library_find(&lib, "school-courses/nope", &ci, &li));
 	CHECK(!library_find(&lib, "mean", &ci, &li));
+	int first, second; /* the two short courses are read one after the other */
+	CHECK(library_find(&lib, "road-to-regression/line-to-neuron", &first, &li) && li == lib.courses[first].nlessons - 1);
+	CHECK(library_find(&lib, "ideas/functions", &second, &li) && first < second);
 	library_free(&lib);
 
 	library_load(&lib, "tests/fixtures/courses", &errs);
@@ -1337,6 +1358,7 @@ int main(void)
 	test_ask();
 	test_see();
 	test_lab_cards();
+	test_box_figures();
 	test_net();
 	test_labs();
 	test_close_handles();

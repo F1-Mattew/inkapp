@@ -40,6 +40,7 @@ typedef enum {
 	FIG_SQUARES,   /* a square on each of those gaps: its area is the squared error */
 	FIG_VLINE,     /* dashed vertical guide */
 	FIG_HLINE,     /* dashed horizontal guide */
+	FIG_HOP,       /* number line: an arrow from a to b */
 } FigCmdKind;
 
 typedef struct {
@@ -51,7 +52,20 @@ typedef struct {
 	char      *label;
 } FigCmd;
 
+#define FIG_BOXES 8 /* columns, or rows, of a cut rectangle */
+
+typedef enum { FIGURE_PLOT, FIGURE_BOXES, FIGURE_NUMBERS } FigureType;
+
 typedef struct {
+	FigureType type;
+	/* boxes: a rectangle cut in pieces; its sides and its pieces carry formulas */
+	double  size[2][FIG_BOXES]; /* widths of the columns, heights of the rows */
+	int     nsize[2];
+	char  **side[2];            /* above the columns, left of the rows */
+	int     nside[2];
+	char  **cells;              /* row by row; a leading '*' shades the piece */
+	int     ncells;
+	/* plot, and number line from xmin to xmax */
 	double  xmin, xmax, ymin, ymax;
 	char   *xlabel, *ylabel;
 	int     height; /* in pixels at 300 dpi */
@@ -123,6 +137,7 @@ typedef struct {
 	Lesson *lessons;
 	int     nlessons;
 	CourseKind kind;
+	int     order; /* courses are listed by increasing order, then by folder name */
 } Course;
 
 typedef struct {

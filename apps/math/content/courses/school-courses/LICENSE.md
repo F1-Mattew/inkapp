@@ -22,7 +22,8 @@ Sésamath states that the content it publishes is under a dual licence:
 
 **Changes made here:** extracts were selected and shortened, worked examples and
 exercises were turned into interactive cards (some numbers were changed, some
-exercises were added in the same style), and everything was translated into English.
+exercises were added in the same style), explanations, drawings and interactive
+cards were added, and everything was translated into English.
 Each lesson file names its source chapter in its first lines, and the first
 lesson of each of these chapters ends with a "Source" card.
 

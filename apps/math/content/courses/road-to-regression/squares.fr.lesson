@@ -1,0 +1,132 @@
+id: squares
+title: Carrés et racines carrées
+summary: Pourquoi un carré n'est jamais négatif
+minutes: 6
+# The full course on this topic, offered by the "Course" button and after a mistake.
+see: school-courses/powers
+
+== read 1
+title: Ce qu'est un carré
+Le carré d'un nombre, c'est ce nombre multiplié par lui-même : $3^2 = 3 \times 3 = 9$.
+
+Le petit 2 s'appelle un *exposant*. Il dit combien de copies du nombre on multiplie.
+
+== number 2
+q: Calcule $7^2$.
+answer: 49
+why: $7^2 = 7 \times 7 = 49$.
+
+== read 3
+title: Un carré n'est jamais négatif
+À cause des règles des signes, un nombre négatif multiplié par lui-même donne un résultat positif :
+$$(-3)^2 = (-3) \times (-3) = 9$$
+Un carré est donc toujours positif ou nul. Ce seul fait explique pourquoi la régression met ses erreurs au carré : les erreurs positives et négatives ne peuvent plus s'annuler.
+
+== choice 4
+q: Combien fait $(-5)^2$ ?
+- [ ] $-25$
+- [x] $25$
+- [ ] $-10$
+- [ ] $10$
+hint: $(-5)^2$ veut dire $(-5) \times (-5)$.
+why: Même signe donne un résultat positif : $(-5) \times (-5) = 25$.
+
+== read 5
+title: Attention aux parenthèses
+$-3^2$ et $(-3)^2$, ce n'est pas la même chose !
+- $(-3)^2 = 9$ : on met $-3$ au carré.
+- $-3^2 = -(3^2) = -9$ : la puissance passe avant le signe moins.
+
+Quand tu mets un nombre négatif au carré, écris toujours les parenthèses.
+
+== choice 6
+q: Laquelle est égale à $-9$ ?
+- [x] $-3^2$
+- [ ] $(-3)^2$
+- [ ] $3^2$
+hint: Les puissances se calculent avant le signe moins placé devant.
+why: $-3^2 = -(3 \times 3) = -9$, alors que $(-3)^2 = 9$.
+
+== read 7
+title: La racine carrée défait le carré
+La racine carrée $\sqrt{x}$ est le nombre positif dont le carré vaut $x$ : $\sqrt{9} = 3$ car $3^2 = 9$.
+
+Tu retrouveras les racines carrées quand on transformera une *variance* en *écart-type* : $\sigma = \sqrt{\text{variance}}$.
+
+== number 8
+q: Calcule $\sqrt{16} + \sqrt{25}$.
+answer: 9
+hint: $\sqrt{16} = 4$ car $4^2 = 16$.
+why: $\sqrt{16} = 4$ et $\sqrt{25} = 5$, donc la somme vaut $9$.
+
+== read 9
+title: Les grosses erreurs coûtent beaucoup plus
+Regarde à quelle vitesse les carrés grandissent :
+- une erreur de $1$ coûte $1^2 = 1$,
+- une erreur de $2$ coûte $4$,
+- une erreur de $10$ coûte $100$.
+
+Le carré *punit fortement les grosses erreurs*. Garde-le en tête : c'est pour cela qu'un seul point bizarre peut attirer une droite de régression vers lui.
+
+== number 10
+q: Une erreur de $3$ et une erreur de $-4$ : quelle est la somme de leurs carrés ?
+answer: 25
+hint: Mets d'abord chacune au carré : $3^2$ et $(-4)^2$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+
+== read error-picture
+title: Les erreurs en image
+Une droite essaie de passer près de quatre points. Les traits pointillés sont ses **erreurs** : de combien chaque point est au-dessus ($+$) ou en dessous ($-$) de la droite.
+Ici les erreurs valent $+2$, $-1$, $-1$ et $0$. Additionne-les : $2 - 1 - 1 + 0 = 0$. Selon ce calcul la droite serait parfaite, alors qu'elle rate clairement les points !
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  residuals 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== read error-squares
+title: Un carré sur chaque erreur
+Dessine maintenant un carré sur chaque écart. Son côté est l'erreur, donc son **aire** est l'erreur au carré.
+Une aire n'est jamais négative, donc rien ne s'annule : $4 + 1 + 1 + 0 = 6$. Cette aire totale est la **somme des carrés**. La régression cherche la droite dont les carrés ont la plus petite aire totale : c'est pour cela qu'on parle de *moindres carrés*.
+figure:
+  axes 0 5 0 7
+  points 1 4, 2 2, 3 3, 4 5
+  line 1 1
+  squares 1 1
+  xlabel x
+  ylabel y
+  height 460
+
+== choice compare-lines
+q: La droite A a pour erreurs $2, -1, -1, 0$ (aire totale $6$). La droite B a pour erreurs $1, -1, 1, -1$. Quelle droite passe le mieux par les points ?
+- [ ] La droite A
+- [x] La droite B
+- [ ] Elles se valent : les deux sommes d'erreurs font $0$
+hint: Mets au carré chaque erreur de la droite B et additionne les aires.
+why: Droite B : $1 + 1 + 1 + 1 = 4$, moins que $6$. Ses carrés sont plus petits au total, donc B passe plus près des points. La simple somme des erreurs ($0$ pour les deux) ne permet pas de les départager.
+
+== read why-root
+title: Alors pourquoi une racine carrée ?
+Les aires sont en unités *au carré* : si $y$ est en euros, les carrés sont en euros². C'est difficile à lire.
+
+Pour retrouver une erreur typique dans l'unité de $y$, on prend l'aire moyenne, puis sa racine carrée : le côté du « carré moyen ».
+$$\text{erreur typique} = \sqrt{\frac{\text{somme des carrés}}{n}}$$
+Pour la droite A : $\sqrt{6 / 4} \approx 1.22$ : la droite se trompe d'environ $1.2$ sur un point typique. En machine learning, c'est la **RMSE** (*root mean squared error*, racine de l'erreur quadratique moyenne). La racine défait le carré, exactement comme $\sqrt{9} = 3$ défait $3^2$.
+
+== number rmse
+q: Une droite a pour erreurs $3, -3, 3, -3$. Calcule son erreur typique $\sqrt{\frac{\text{somme des carrés}}{n}}$.
+answer: 3
+hint: Chaque carré a une aire de $9$, donc la somme des carrés vaut $36$ et $n = 4$.
+why: $\sqrt{36 / 4} = \sqrt{9} = 3$. Chaque point est à $3$ de la droite, et la RMSE redonne exactement cette distance, dans la même unité que $y$.
+
+== write 11
+q: Une autre droite a pour erreurs $1, -2, 3, -2$ sur quatre points. Calcule leur somme, puis la somme de leurs carrés, puis l'erreur typique. Quel nombre montre que la droite n'est pas parfaite ?
+hint: Dessine les quatre carrés si ça t'aide : leurs aires valent $1$, $4$, $9$ et $4$.
+solution:
+- Somme : $1 - 2 + 3 - 2 = 0$. Les erreurs s'annulent !
+- Somme des carrés : $1 + 4 + 9 + 4 = 18$, l'aire totale des carrés.
+- Erreur typique : $\sqrt{18 / 4} = \sqrt{4.5} \approx 2.12$.
+- Seuls les carrés (et leur racine) montrent que la droite se trompe. C'est pour cela qu'on met au carré.

@@ -3,55 +3,173 @@
 id: sigma
 title: Cours : le symbole somme Σ
 summary: Lire et calculer des sommes écrites avec Σ
-minutes: 12
+minutes: 20
 
-== read
-title: Notation
+== read 1
+title: Un raccourci pour « additionne tout »
+Écrire $x_1 + x_2 + x_3 + \dots + x_{100}$ est long. La lettre grecque $\Sigma$ (*sigma*, notre S, comme Somme) l'écrit en un seul signe :
 $$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
-On lit « somme des $x_i$ pour $i$ allant de $1$ à $n$ ». La lettre $i$ est l'**indice** : elle prend les valeurs $1, 2, \dots, n$ tour à tour.
+- En dessous, $i = 1$ : le nombre où l'on commence.
+- Au-dessus, $n$ : le nombre où l'on s'arrête, compris.
+- À droite : ce qu'on écrit pour chaque valeur de $i$.
 
-== number
+La lettre $i$ s'appelle l'**indice**. C'est un simple compteur : il vaut $1$, puis $2$, puis $3$, jusqu'à $n$.
+
+== read unroll
+title: Dérouler une somme
+Devant un $\Sigma$, fais toujours les trois mêmes gestes :
+- écris les valeurs de $i$, une par colonne ;
+- dans chaque colonne, recopie l'expression en remplaçant $i$ par sa valeur ;
+- additionne les colonnes.
+
+Pour $\sum_{i=1}^{4} 10i$, le tableau en dessous donne $10 + 20 + 30 + 40 = 100$.
+figure:
+  boxes 3 3 3 3 | 1 1
+  left $i$ | $10i$
+  cells 1 | 2 | 3 | 4 | *10 | *20 | *30 | *40
+  height 160
+
+== number 2
 q: Calcule $\sum_{i=1}^{4} i$.
 answer: 10
+hint: Ici l'expression est $i$ tout seul : chaque colonne contient la valeur de $i$ elle-même.
 why: $1 + 2 + 3 + 4 = 10$.
 
-== read
-title: La somme d'une expression
-L'indice peut apparaître dans un calcul. On calcule l'expression pour chaque valeur de l'indice, puis on additionne :
-$$\sum_{i=1}^{3} (2i + 1) = 3 + 5 + 7 = 15$$
+== read product
+title: $2i$ veut dire $2 \times i$
+Entre un nombre et une lettre, on n'écrit pas le signe $\times$. Donc quand $i$ prend une valeur, le $\times$ réapparaît :
+- pour $i = 1$ : $2i = 2 \times 1 = 2$. Ce n'est ni $1$ (ça, c'est $i$ tout seul), ni $21$.
+- pour $i = 3$ : $2i = 2 \times 3 = 6$, et pas $23$.
 
-== number
+Dans $2i + 1$, on multiplie d'abord, puis on ajoute $1$ :
+figure:
+  boxes 3 3 3 | 1 1 1
+  left $i$ | $2i$ | $2i + 1$
+  cells 1 | 2 | 3 | 2 | 4 | 6 | *3 | *5 | *7
+  height 280
+
+== steps 3
+title: Méthode : $\sum_{i=1}^{3} (2i + 1)$
+- $i$ va de $1$ à $3$ : il y aura trois termes.
+- Pour $i = 1$ : $2 \times 1 + 1 = 3$.
+- Pour $i = 2$ : $2 \times 2 + 1 = 5$.
+- Pour $i = 3$ : $2 \times 3 + 1 = 7$.
+- On additionne : $3 + 5 + 7 = 15$.
+
+== lab terms
+q: Déroule la somme : une case par valeur de $i$, puis le total.
+lab: sum
+hint: Une colonne à la fois : remplace $i$ par sa valeur, multiplie, puis ajoute.
+hint: La dernière case est la somme des trois autres.
+why: $\Sigma$ ne calcule rien de nouveau : il dit seulement quoi écrire dans chaque colonne, puis d'additionner.
+
+== number 4
 q: Calcule $\sum_{i=1}^{3} i^2$.
 answer: 14
+hint: Mets d'abord chaque valeur de $i$ au carré : $1^2$, $2^2$, $3^2$.
 why: $1 + 4 + 9 = 14$.
 
-== read
-title: Règles
-- $\sum (x_i + y_i) = \sum x_i + \sum y_i$
-- $\sum c\,x_i = c \sum x_i$ (un facteur constant sort)
-- $\sum_{i=1}^{n} c = nc$ (on ajoute $c$, $n$ fois)
+== play columns
+title: Ce qui change, ce qui ne change pas
+q: À gauche, des valeurs $x_i$ : chaque colonne a sa hauteur. À droite, une constante $c$ : toutes les colonnes ont la même. Change $n$, puis $c$. Pourquoi peut-on écrire $n \times c$ à droite, alors qu'à gauche il faut additionner ?
+lab: sum
 
-== steps
+== read constant
+title: Ajouter $n$ fois le même nombre
+Dans $\sum_{i=1}^{n} c$, il n'y a pas de $i$ à remplacer. On recopie donc $c$ dans chaque colonne, et il y a $n$ colonnes :
+$$\sum_{i=1}^{n} c = c + c + \dots + c = n \times c$$
+Avec des nombres : $\sum_{i=1}^{4} 3 = 3 + 3 + 3 + 3 = 4 \times 3 = 12$.
+figure:
+  boxes 3 3 3 3 | 1 1
+  left $i$ | $c$
+  cells 1 | 2 | 3 | 4 | *3 | *3 | *3 | *3
+  height 160
+
+== read why-not
+title: Et pourquoi pas $n \times x_i$ ?
+Parce que $x_i$ n'est pas **un** nombre : il change avec $i$. Prends $x_1 = 2$, $x_2 = 5$, $x_3 = 1$, $x_4 = 4$. Le total est $12$. Mais « $4 \times x_i$ » serait $4 \times 2$, ou $4 \times 5$, ou $4 \times 1$ ? On ne sait pas quel $x_i$ prendre.
+
+L'idée « $n$ fois quelque chose » est pourtant bonne. Il faut un nombre qui remplace toutes les valeurs à la fois : la **moyenne**.
+$$\sum_{i=1}^{n} x_i = n \times \bar{x} \qquad \text{ici } 12 = 4 \times 3$$
+À retenir : une lettre **avec** l'indice $i$ change d'une colonne à l'autre. Une lettre **sans** $i$ ($c$, $a$, $n$, $\bar{x}$) est la même partout.
+
+== choice constant-or-not
+q: Laquelle de ces sommes peut-on écrire tout de suite « $5$ fois un nombre » ?
+- [ ] $\sum_{i=1}^{5} x_i$
+- [x] $\sum_{i=1}^{5} a$
+- [ ] $\sum_{i=1}^{5} 2i$
+- [ ] $\sum_{i=1}^{5} a\,x_i$
+hint: Cherche l'expression qui ne contient pas du tout $i$.
+why: $a$ ne porte pas de $i$ : il est le même dans les cinq colonnes, donc la somme vaut $5a$. Les trois autres changent d'une colonne à l'autre.
+
+== read 5
+title: Les trois règles, et pourquoi elles marchent
+Pour les voir, il suffit de dérouler avec trois termes.
+
+**Séparer une somme.** On additionne les mêmes nombres dans un autre ordre :
+$$(x_1 + y_1) + (x_2 + y_2) + (x_3 + y_3) = (x_1 + x_2 + x_3) + (y_1 + y_2 + y_3)$$
+donc $\sum (x_i + y_i) = \sum x_i + \sum y_i$.
+
+**Sortir un facteur constant.** On factorise :
+$$c\,x_1 + c\,x_2 + c\,x_3 = c\,(x_1 + x_2 + x_3)$$
+donc $\sum c\,x_i = c \sum x_i$.
+
+**Ajouter une constante.** $n$ colonnes égales à $c$ : $\sum_{i=1}^{n} c = n\,c$.
+
+== steps 6
 title: Méthode : $\sum_{i=1}^{4} (3x_i - 2)$ sachant $\sum x_i = 10$
-- On sépare : $\sum 3x_i - \sum 2$.
-- Le facteur constant sort : $3 \sum x_i = 3 \times 10 = 30$.
-- La constante est ajoutée $4$ fois : $\sum_{i=1}^{4} 2 = 8$.
+- On ne connaît pas les $x_i$, seulement leur somme. On va la faire apparaître.
+- On sépare : $\sum 3x_i - \sum_{i=1}^{4} 2$.
+- Première partie : $3$ ne dépend pas de $i$, il sort. $3 \sum x_i = 3 \times 10 = 30$.
+- Deuxième partie : $2$ est ajouté dans chacune des $4$ colonnes. $4 \times 2 = 8$.
 - Résultat : $30 - 8 = 22$.
 
-== read
+== lab rules
+q: Tu connais la somme des $x_i$, mais pas les $x_i$. Calcule les deux parties, puis le total.
+lab: sum
+level: 3
+hint: À gauche, le facteur sort : il multiplie la somme déjà connue.
+hint: Au milieu, la constante est ajoutée une fois par terme. Le nombre de termes est écrit au-dessus du $\Sigma$.
+why: Séparer, sortir le facteur, compter les constantes : c'est tout ce qu'il faut pour les formules de statistique.
+
+== read 7
 title: Deux pièges
-- $\sum x_i^2$ (on élève au carré, puis on additionne) n'est **pas** $\left(\sum x_i\right)^2$ (on additionne, puis on élève au carré).
-- $\sum x_i y_i$ n'est **pas** $\sum x_i \times \sum y_i$.
+Prends $x = 1, 2, 3$ et $y = 1, 1, 2$.
 
-== choice
-q: Avec $x_1 = 1$, $x_2 = 2$, $x_3 = 3$ : que valent $\sum x_i^2$ et $\left(\sum x_i\right)^2$ ?
-- [ ] Les deux $14$
-- [x] $14$ et $36$
-- [ ] $36$ et $14$
-- [ ] Les deux $36$
-why: $1 + 4 + 9 = 14$, alors que $(1 + 2 + 3)^2 = 36$.
+**Carré.** $\sum x_i^2$ n'est **pas** $\left(\sum x_i\right)^2$ :
+- on met au carré, puis on additionne : $1 + 4 + 9 = 14$ ;
+- on additionne, puis on met au carré : $(1 + 2 + 3)^2 = 36$.
 
-== read
+**Produit.** $\sum x_i y_i$ n'est **pas** $\sum x_i \times \sum y_i$ :
+- on multiplie dans chaque colonne, puis on additionne : $1 + 2 + 6 = 9$ ;
+- on additionne chaque liste, puis on multiplie : $6 \times 4 = 24$.
+
+Lis la formule dans l'ordre : ce qui touche $x_i$ se fait dans la colonne, ce qui entoure le $\Sigma$ se fait à la fin.
+
+== choice 8
+q: Avec $x_1 = 2$, $x_2 = 1$, $x_3 = 4$ : que valent $\sum x_i^2$ et $\left(\sum x_i\right)^2$ ?
+- [ ] Les deux $21$
+- [x] $21$ et $49$
+- [ ] $49$ et $21$
+- [ ] Les deux $49$
+hint: Dans la première, le carré touche $x_i$ : on le fait dans chaque colonne.
+why: $4 + 1 + 16 = 21$, alors que $(2 + 1 + 4)^2 = 7^2 = 49$.
+
+== read bounds
+title: Ce que tu verras aussi
+- **Une autre lettre.** $\sum_{k=1}^{3} k^2$ et $\sum_{i=1}^{3} i^2$ sont la même somme : la lettre n'est qu'un compteur.
+- **Un autre départ.** $\sum_{i=2}^{4} i = 2 + 3 + 4$. Il y a $4 - 2 + 1 = 3$ termes, et non $2$ : le premier et le dernier comptent tous les deux.
+- **Rien autour du Σ.** $\sum x_i$ veut dire « toutes les valeurs ».
+
+== lab other-start
+q: Cette fois $i$ ne commence pas toujours à $1$. Remplis les cases, puis le total.
+lab: sum
+level: 2
+hint: Écris le calcul de chaque colonne sur la feuille en remplaçant $i$.
+hint: Le carré passe avant l'addition. Fais attention au signe moins.
+why: Peu importe où $i$ commence : une colonne par valeur, puis on additionne.
+
+== read 9
 title: Pour aller plus loin
 La série 1 entraîne la lecture et le calcul de sommes. La série 2 applique les règles aux sommes de la statistique : $\sum x_i y_i$, $\sum (x_i - \bar{x})$ et d'autres.
 

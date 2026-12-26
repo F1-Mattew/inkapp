@@ -20,6 +20,7 @@ Run `make preview` to render every card into `build/preview/` (as first shown, a
 id: my-course          # unique, no spaces; used in save files: never change it
 kind: short                     # short = one idea per lesson; full (default) = theory and many exercises;
                                 # check = tries the app on the tablet, no maths (debug version)
+order: 1                        # optional: courses are listed by increasing order (0 if left out)
 title: My course
 subtitle: One line shown under the title
 
@@ -31,7 +32,7 @@ unit: 2. Reading formulas
 lesson: sigma.lesson
 ```
 
-The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names. The `check` course has a button at the top instead, in the [debug version](debug.md) only: nothing done in it counts for the reviews, the levels or "Continue".
+The home screen lists the short courses first, then the full ones, each by `order:`, then in alphabetical order of their folder names. At the end of a course, **Next course** opens the next one of the same kind: this is how *From Zero to Linear Regression* leads to *From curves to neural networks*. The `check` course has a button at the top instead, in the [debug version](debug.md) only: nothing done in it counts for the reviews, the levels or "Continue".
 
 The order of the lessons is the order of this file: do not put numbers in the names of the lesson files, so that a chapter can be added in the middle.
 
@@ -112,6 +113,8 @@ why: At $x = h + 1$ the square is $1$, so the curve is at $k + a$.
 
 | Lab | The learner | Levels |
 |---|---|---|
+| `area` | cuts a rectangle in four to multiply two brackets (exploring: the square of side $a + b$ and its pieces) | 1: $(x + b)(x + d)$; 2: any two brackets, with minus signs |
+| `sum` | unrolls a sum, one cell per value of $i$ (exploring: columns that change beside columns that do not) | 1: the substitution is written; 2: it is not, and $i$ may start elsewhere than at 1; 3: with the rules, from $\sum x_i$ |
 | `machine` | follows a number through machines in a row (exploring: changes `x`, `a` and `b`) | 1: forwards and backwards; 2: finds the two hidden numbers; 3: the same machines in both orders |
 | `match-line` | puts $y = mx + p$ on the dashed line | 1: slopes in halves; 2: in quarters; 3: through two points, shown only once checked |
 | `rate` | works out the average rate between two points of a curve (exploring: drags both) | 1: types the two changes and the rate; 2: places the second point for a given rate |
@@ -235,7 +238,26 @@ figure:
   height 420                     # pixels at 300 dpi (150..1000)
 ```
 
-Each figure command is indented by two spaces under `figure:`.
+Each figure command is indented by two spaces under `figure:`. The figure is drawn below the text of the card, wherever it stands in the file: write "the drawing below", not "here is:".
+
+Instead of `axes`, a figure can be a rectangle cut in pieces, for products and small tables:
+
+```
+figure:
+  boxes 3 2 | 3 2                          # widths of the columns | heights of the rows
+  top $a$ | $b$                            # optional: above each column
+  left $a$ | $b$                           # optional: left of each row
+  cells $a^2$ | *$ab$ | *$ab$ | $b^2$      # row by row; * shades the piece
+```
+
+or a number line, with arrows drawn one above the other:
+
+```
+figure:
+  numberline -7 7
+  hop 0 6 $+6$                             # from, to, optional label
+  hop 6 -3 $-9$
+```
 
 ## Translations
 
