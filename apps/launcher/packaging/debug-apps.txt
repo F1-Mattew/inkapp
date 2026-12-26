@@ -1,0 +1,4 @@
+# What the debug version adds to the list of apps.txt, in the same format
+# (docs/debug.md).
+?Math Lab (record)|●|Records the session, to replay it on a computer|/mnt/onboard/.adds/mathlab/mathlab.sh --record
+?ML compare|≈|Both handwriting engines; runs in the background|/mnt/onboard/.adds/mathlab/ml-compare.sh > /dev/null 2>&1 &

@@ -16,6 +16,8 @@
  * its own place at the bottom, with the version in use and the newer one that
  * Sync has seen, and a line of FILE that starts it is left out.
  *
+ * The debug version (docs/debug.md) adds the apps of ROOT/debug-apps.txt.
+ *
  * English or French: the language chosen in Math Lab, which the button at the
  * top changes for both (.adds/mathlab/data/settings.txt).
  *
@@ -61,6 +63,8 @@ static const struct {
 	{ "Ideas to play with, and full courses", "Des idées à manipuler et des cours complets" },
 	{ "Two players, or against a bot with six levels", "À deux, ou contre un robot à six niveaux" },
 	{ "The old maths app, as it was", "L'ancienne app de maths, telle quelle" },
+	{ "Records the session, to replay it on a computer", "Enregistre la séance, à rejouer sur un ordinateur" },
+	{ "Both handwriting engines; runs in the background", "Les deux moteurs d'écriture ; tourne en arrière-plan" },
 	{ "Not installed", "Pas installée" },
 	{ "No apps in apps.txt", "Aucune app dans apps.txt" },
 };
@@ -191,7 +195,7 @@ static void render(Screen *s, UI *ui)
 	canvas_reset_clip(c);
 	canvas_clear(c, GRAY_WHITE);
 	ui_icon_button(ui, ID_CLOSE, rect_make(c->w - dp(ui, 130), dp(ui, 20), dp(ui, 110), dp(ui, 110)), ICON_CLOSE, false, true);
-	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), "inkapp", GRAY_BLACK);
+	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), debug_on() ? "inkapp debug" : "inkapp", GRAY_BLACK);
 	ui_button(ui, ID_LANG, rect_make(c->w - dp(ui, 400), dp(ui, 30), dp(ui, 240), dp(ui, 90)), g_fr ? "English" : "Français", BTN_QUIET);
 	if (g_sync) render_sync(c, ui);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
@@ -225,15 +229,6 @@ static void render(Screen *s, UI *ui)
 		free(desc);
 		if (a->installed) ui_hit(ui, ID_APP + i, r);
 	}
-}
-
-static char *exe_dir(const char *argv0)
-{
-	char    buf[4096];
-	ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
-	if (n > 0) buf[n] = 0;
-	else snprintf(buf, sizeof buf, "%s", argv0);
-	return xstrdup(dirname(buf));
 }
 
 int main(int argc, char **argv)
@@ -270,6 +265,11 @@ int main(int argc, char **argv)
 	char *list = apps ? xstrdup(apps) : path_join(rootdir, "apps.txt");
 	load_apps(list, rootdir);
 	free(list);
+	if (debug_on()) {
+		char *more = path_join(rootdir, "debug-apps.txt");
+		load_apps(more, rootdir);
+		free(more);
+	}
 
 	PlatformInfo info;
 	if (!platform_init(argc, argv, &info)) return 2;

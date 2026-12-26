@@ -14,7 +14,6 @@
 
    **With your own launcher**, run `/mnt/onboard/.adds/mathlab/mathlab.sh`.
 
-   To record sessions for debugging, add a second entry that runs `mathlab.sh --record` (see [recording.md](recording.md)).
 4. Eject the Kobo and open the app from the menu.
 
 ### Coming from Math Workbook
@@ -31,8 +30,8 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 `make package-apps` (or the `kobo-inkapp` artifact of a CI run) gives an `inkapp/` folder:
 
 - `inkapp.sh` and `launcher-bin`: the **inkapp** screen (the app list);
-- `inkapp-traced`: the system trace's watcher ([tracing.md](tracing.md));
 - `apps.txt`: the list it shows;
+- `debug.sh`, `debug-apps.txt`, `inkapp-traced`: the debug version, which has its own menu entry ([debug.md](debug.md));
 - `fonts/`: shared by the apps;
 - `chess/`: Chess;
 - `sync/`: Sync, under the list; its own menu entry can also turn Wi-Fi on, and sending notes needs a key ([sync.md](sync.md));

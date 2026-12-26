@@ -44,7 +44,6 @@ typedef struct {
 	const char *next_lesson, *next_course, *your_answers;
 	const char *back_to_course;
 	const char *back_home;
-	const char *show_question;
 	const char *did_you_get_it;
 	const char *solution_title;
 	const char *page;         /* "%d/%d" */
@@ -56,7 +55,6 @@ typedef struct {
 	const char *pen_title, *size_title, *color_title;
 	const char *eraser_title, *erase_stroke, *erase_precise, *clear_page;
 	const char *delete_, *done, *convert, *to_formula, *to_text, *reading;
-	const char *language;      /* this language's own name: "English", "Français" */
 	const char *translate_to;  /* short label of the button that shows this language: "EN", "FR" */
 	const char *full_course;   /* top-bar button that opens the full course on this topic */
 	const char *too_hard;      /* shown after a miss: open the full course */

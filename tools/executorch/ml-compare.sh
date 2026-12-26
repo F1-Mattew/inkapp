@@ -1,8 +1,8 @@
 #!/bin/sh
 # On the Kobo: compare the C network and the ExecuTorch backend on the
 # installed models (same results? how fast?). Installed by
-# `make package ML=executorch` beside mathlab-bin. NickelMenu entry:
-#   menu_item :main :ML compare :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/ml-compare.sh
+# `make package ML=executorch` beside mathlab-bin, and started from the list of
+# the debug version (apps/launcher/packaging/debug-apps.txt).
 # Results: data/ml-compare.txt. If ExecuTorch fails with the program mapped
 # from storage, a second run reads it into memory (INKAPP_ET_LOAD=file).
 # The results go to a file in /tmp first, then to the storage with a sync:
@@ -23,8 +23,7 @@ if [ "$DIR" != "$RUN" ]; then
 fi
 DEST="${INKAPP_ML_DEST:-$DIR}"
 OUT=/tmp/inkapp-ml-compare.txt
-export INKAPP_TRACE="${INKAPP_TRACE:-/mnt/onboard/.adds/inkapp-trace/trace.log}"
-trace() { [ "$INKAPP_TRACE" != off ] && echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) ml-compare.sh[$$] script $*" >> "$INKAPP_TRACE" 2> /dev/null; }
+trace() { [ "${INKAPP_TRACE:-off}" != off ] && echo "$(date '+%Y-%m-%d %H:%M:%S.000') b=$(cut -d' ' -f1 /proc/uptime) ml-compare.sh[$$] script $*" >> "$INKAPP_TRACE" 2> /dev/null; }
 trace "start"
 {
 	date

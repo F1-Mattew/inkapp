@@ -66,6 +66,7 @@ bool  dir_ensure(const char *path); /* mkdir -p */
  * (docs/research/DEVICE-FACTS.md, part 14). Needs root. */
 bool  disk_forget_cache(void);
 char *path_join(const char *a, const char *b);
+char *exe_dir(const char *argv0); /* the folder of the running program */
 
 /* Strings. */
 char *str_trim(char *s); /* in place, returns s advanced past leading space */
@@ -78,6 +79,10 @@ void     time_skip(uint32_t ms); /* simulator and tests: pretend that time passe
 void     time_set(uint32_t ms);  /* session replay: from now on time_ms() returns exactly this */
 int      today_days(void); /* days since 1970-01-01 in local time */
 void     today_set(int days); /* session replay and tests: pin the date */
+
+/* The debug version (docs/debug.md): INKAPP_DEBUG=1 in the environment. */
+bool debug_on(void);
+void debug_set(bool on); /* session replay: as when it was recorded */
 
 /* Logging (stderr, and optionally a log file on device). */
 void log_open_file(const char *path);

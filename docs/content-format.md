@@ -19,7 +19,7 @@ Run `make preview` to render every card into `build/preview/` (as first shown, a
 ```
 id: my-course          # unique, no spaces; used in save files: never change it
 kind: short                     # short = one idea per lesson; full (default) = theory and many exercises;
-                                # check = tries the app on the tablet, no maths
+                                # check = tries the app on the tablet, no maths (debug version)
 title: My course
 subtitle: One line shown under the title
 
@@ -31,7 +31,7 @@ unit: 2. Reading formulas
 lesson: sigma.lesson
 ```
 
-The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names. The `check` course has a button at the top instead: nothing done in it counts for the reviews, the levels or "Continue".
+The home screen lists the short courses first, then the full ones, each in alphabetical order of their folder names. The `check` course has a button at the top instead, in the [debug version](debug.md) only: nothing done in it counts for the reviews, the levels or "Continue".
 
 The order of the lessons is the order of this file: do not put numbers in the names of the lesson files, so that a chapter can be added in the middle.
 

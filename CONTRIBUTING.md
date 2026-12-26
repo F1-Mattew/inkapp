@@ -55,4 +55,4 @@ Never change the `id:` of a published course, lesson or item: saved progress ref
 
 ## Reporting a problem on a device
 
-Please include your Kobo model and firmware version, and the app's log (`.adds/mathlab/data/mathlab.log`, or `data/*.log` beside the app). The system trace (`.adds/inkapp-trace/trace.log`, see [docs/tracing.md](docs/tracing.md)) shows what happened around the problem. Read it before sharing: it names the books you opened.
+Please include your Kobo model and firmware version, and the app's log (`.adds/mathlab/data/mathlab.log`, or `data/*.log` beside the app). The system trace (`.adds/inkapp-trace/trace.log`, written by the [debug version](docs/debug.md)) shows what happened around the problem. Read it before sharing: it names the books you opened.
