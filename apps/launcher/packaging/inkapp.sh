@@ -5,7 +5,7 @@
 # The launcher prints the chosen command and exits, so each program has the
 # screen and the input devices to itself while it runs.
 #
-# With --debug: the debug version (debug.sh).
+# --debug, or the switch in the list: the debug version (debug.sh).
 DIR="$(cd "$(dirname "$0")" && pwd)"
 # first starts after an update (apps/sync/packaging/trial.sh)
 ADDS="$(dirname "$DIR")" APP=inkapp
@@ -26,6 +26,14 @@ trace "start (parent $PPID)"
 while CMD=$("$DIR/launcher-bin" --root "$DIR" 2>> "$DIR/data/launch.log"); do
 	[ -n "$CMD" ] || break
 	[ -e "$INKAPP_USB_FLAG" ] && break
+	if [ "$CMD" = restart ]; then # the switch was used: the list again, in the other version
+		trace "debug mode switched"
+		unset INKAPP_DEBUG INKAPP_TRACE
+		set --
+		. "$DIR/debug.sh"
+		[ -n "$INKAPP_DEBUG" ] || killall inkapp-traced 2> /dev/null
+		continue
+	fi
 	echo "$(date '+%H:%M:%S') inkapp: $CMD" >> "$DIR/data/launch.log"
 	trace "running: $CMD"
 	/bin/sh -c "$CMD" >> "$DIR/data/launch.log" 2>&1

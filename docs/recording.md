@@ -19,7 +19,7 @@ Recording is **off unless you ask for it**. A recording holds your handwriting a
 
 ## Recording on the Kobo
 
-Open **inkapp (debug)** ([debug.md](debug.md)), then **Math Lab (record)** in its list, and use the app normally. When you quit, the session is in `.adds/mathlab/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
+Turn on **Debug mode** in the inkapp list ([debug.md](debug.md)), open **Math Lab (record)**, and use the app normally. When you quit, the session is in `.adds/mathlab/data/sessions/<date-time>/` on the Kobo drive. The file is also saved whenever the app is idle, so a crash loses at most the last moments.
 
 ## Recording in the simulator
 
