@@ -39,10 +39,12 @@ type fakeGitHub struct {
 	blobs    map[string]string
 	pending  []treeEntry
 	commits  int
-	releases []string // JSON, newest last
-	zip      []byte   // of the last one
-	cut      int      // bytes sent before the connection breaks, 0 = all of them
-	ranges   []string // Range headers received
+	releases []string          // JSON, newest last
+	zip      []byte            // of the last one
+	cut      int               // bytes sent before the connection breaks, 0 = all of them
+	ranges   []string          // Range headers received
+	models   map[string]string // name -> content, nil = no such folder
+	asked    int               // blobs downloaded
 }
 
 func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -81,6 +83,27 @@ func (f *fakeGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			list = append(list, treeEntry{path, "100644", "blob", s})
 		}
 		reply(map[string]any{"tree": list})
+	case p == "/contents/training/models":
+		if f.models == nil {
+			http.Error(w, "", 404)
+			return
+		}
+		list := []modelFile{{"old", "dir", "x", 0}}
+		for name, text := range f.models {
+			list = append(list, modelFile{name, "file", blobSHA([]byte(text)), int64(len(text))})
+		}
+		reply(list)
+	case strings.HasPrefix(p, "/git/blobs/"):
+		f.asked++
+		if f.cut > 0 {
+			w = &cutWriter{w, f.cut}
+			f.cut = 0
+		}
+		for _, text := range f.models {
+			if blobSHA([]byte(text)) == strings.TrimPrefix(p, "/git/blobs/") {
+				w.Write([]byte(text))
+			}
+		}
 	case p == "/git/blobs":
 		var in struct{ Content string }
 		json.NewDecoder(r.Body).Decode(&in)
@@ -176,6 +199,58 @@ func TestUploadRefusals(t *testing.T) {
 	g.token = "bad"
 	if _, err := upload(g, "me/data", adds, none); codeOf(err) != "token" {
 		t.Fatal(err)
+	}
+}
+
+func TestModels(t *testing.T) {
+	pause = time.Millisecond
+	f, g, adds := start(t)
+	get := func(count int) {
+		t.Helper()
+		f.asked = 0
+		if n, err := models(g, "me/data", adds, func(int) {}); err != nil || n != count {
+			t.Fatalf("%d models (%v), want %d", n, err, count)
+		}
+	}
+	put(t, adds, "mathlab/models/math.seq", "general")
+	put(t, adds, "mathlab/models/mine/math.seq", "copied by hand")
+	get(0) // no such folder in the repository: nothing is touched
+	want(t, adds, "mathlab/models/mine/math.seq", "copied by hand")
+
+	f.models = map[string]string{"math.seq": "mine 1", "line-fr.pte": strings.Repeat("x", 5000), "README.md": "no", "..seq": "no"}
+	f.cut = 1000 // a lost connection
+	get(2)
+	want(t, adds, "mathlab/models/mine/math.seq", "mine 1")
+	want(t, adds, "mathlab/models/mine/line-fr.pte", f.models["line-fr.pte"])
+	want(t, adds, "mathlab/models/math.seq", "general")
+	entries, _ := os.ReadDir(filepath.Join(adds, "mathlab/models/mine"))
+	if len(entries) != 2 {
+		t.Fatalf("%v", entries)
+	}
+	get(0)
+	if f.asked != 0 {
+		t.Fatal("downloaded again")
+	}
+
+	// stopped by a cable after one file: only the other one is still to come
+	f.models["math.seq"], f.models["math.pte"] = "mine 2", "program 2"
+	put(t, adds, "mathlab/models/mine.new/math.seq", "mine 2")
+	want(t, adds, "mathlab/models/mine/math.seq", "mine 1")
+	get(2)
+	if f.asked != 1 {
+		t.Fatalf("%d downloads", f.asked)
+	}
+	want(t, adds, "mathlab/models/mine/math.seq", "mine 2")
+
+	// taken out of the repository: back to the general model
+	delete(f.models, "math.seq")
+	get(0)
+	if _, err := os.Stat(filepath.Join(adds, "mathlab/models/mine/math.seq")); err == nil {
+		t.Fatal("kept a model that is gone")
+	}
+	g.token = "bad"
+	if _, err := models(g, "me/data", adds, func(int) {}); err == nil {
+		t.Fatal("no key, no models")
 	}
 }
 

@@ -2,7 +2,8 @@
 //
 //	inkapp-sync VERB --adds DIR --config FILE --run DIR [--log FILE] [--version TAG]
 //
-//	send      what the learner wrote and the apps' logs go to a private GitHub repository
+//	send      what the learner wrote and the apps' logs go to a private GitHub repository,
+//	          and the models trained on it come back (models.go)
 //	check     lists the published versions of the apps
 //	get       downloads --version and unpacks it next to the apps; goes on where it stopped
 //	install   puts the downloaded version in place; finishes an installation cut short
@@ -201,6 +202,22 @@ func main() {
 		arg = fmt.Sprint(n)
 		if err == nil {
 			err = os.WriteFile(filepath.Join(filepath.Dir(*conf), "sent.txt"), []byte(arg+"\n"), 0o644) // its date is what counts
+		}
+		if err == nil {
+			// the notes are safe: trouble with the models is no failure of the whole
+			last := -1
+			got, merr := models(gh, cfg.repo, *adds, func(percent int) {
+				if percent != last {
+					last = percent
+					set("models", fmt.Sprint(percent))
+				}
+			})
+			if merr != nil {
+				log(merr)
+				arg += " " + codeOf(merr)
+			} else if got > 0 {
+				arg += " new"
+			}
 		}
 	case "get":
 		arg = *version

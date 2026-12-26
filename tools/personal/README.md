@@ -39,4 +39,4 @@ Look at both figures of step 2: the owner's lines must go up, and *Other people*
 
 ## On the Kobo
 
-Copy the models into `.adds/mathlab/models/mine/`, with the names they have in `models/`: `math.seq` and `math.pte`, `line.pte`, `line-fr.pte`. The app prefers them, an update leaves them alone, and deleting `mine/` goes back to the general models. The log says `math.seq is your own`.
+Put the models in `training/models/` of the private repository, with the names they have in `models/`: `math.seq` and `math.pte`, `line.pte`, `line-fr.pte`. The next **Send** of [Sync](../../docs/sync.md#your-handwriting-models) brings them into `.adds/mathlab/models/mine/`. The app prefers them, an update leaves them alone, and deleting `mine/` goes back to the general models. The log says `math.seq is your own`.
